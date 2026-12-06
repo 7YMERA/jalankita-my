@@ -1523,6 +1523,7 @@ mark.hl.hl--green.is-lit {
 }
 
 /* 21st.dev Spring-Stacked 3D Card Deck mode */
+.charter-grid:not(.is-deck) .charter-card--principle { grid-column: 1 / -1; }
 .charter-grid.is-deck {
   display: block;
   position: relative;
