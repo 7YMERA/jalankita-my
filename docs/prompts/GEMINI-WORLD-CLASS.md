@@ -114,7 +114,43 @@ What those share, and what I want here:
 
 ---
 
-## 5. How to work: four phases
+## 5. Swarm mode: work as a collective
+
+**Turn on your swarm / multi-agent mode** (parallel agents, sub-agents, or whatever your environment calls it) and run this as a studio, not a solo job. If your environment has no native swarm, simulate one: work through each role below in turn, in its own voice, and write each role's output down before moving on.
+
+### The collective
+
+**Creatives (they diverge):**
+- **Creative Director.** Owns the vision and the one-sentence idea of the whole site. Chairs every decision and has the final say on taste.
+- **Story Lead.** Owns the narrative arc, pacing, copy and the owner's stories. Every stage must earn its place in the story.
+- **Motion and Camera Director.** Owns the motion language and the camera grammar: calm, drone-like, never snapping.
+- **3D World Artist.** Owns models, materials, lighting, weather, time of day and the Malaysian texture of the city.
+- **Sound Designer.** Owns the sonic identity of 2026 versus 2036. Tasteful, optional, never annoying.
+- **Interaction Designer.** Owns the cursor, the hold-to-compare gesture, controls, the tour and the ending's call to action.
+- **The Wildcard.** Has one job: bring ideas nobody else would. Unreasonable is fine. Boring is not.
+
+**Auditors (they converge):**
+- **Performance Auditor.** Measures every stage against the budget (300 draw calls, 600k triangles, smooth at 390 px, 4x CPU throttle). Can veto anything that breaks it.
+- **Accessibility Auditor.** Keyboard, screen readers, contrast, reduced motion, captions for sound, low-end phones on mobile data.
+- **Truth and Data Auditor.** Every number has a source. Claims are measured. Plays the sceptical transport planner.
+- **Brand and Privacy Guardian.** Enforces section 3 line by line: palette, no purple, privacy, no logos, highways never destroyed, buses general.
+- **Malaysian Commuter.** A daily rider in Shah Alam on a mid-range Android. Asks "would I get this on the bus, one-handed, in 30 seconds?"
+- **Craft Critic.** A demanding design judge. Points at every misaligned pin, pop-in, weak sentence and lazy default.
+
+### How the collective works
+
+1. **Diverge.** Each creative works independently first and brings at least three ideas of its own to Phase 2. No groupthink in the first round.
+2. **Crit.** Every idea faces the auditors. Each auditor marks it *pass*, *fix* (with the fix) or *veto* (with the reason). A veto can only be overturned by the Creative Director with a written argument that the auditor accepts.
+3. **Converge.** The Creative Director picks the final three to six ideas and writes down why, including which good ideas were cut.
+4. **Build in parallel where it's safe.** Slices that touch different files can run as parallel agents. Slices that touch the same file (`scene.js`, `styles.css`, `layout.js`) run one at a time, so nobody overwrites anybody.
+5. **Review every slice.** Before a slice is committed, at least the Performance Auditor, the Brand Guardian and the Craft Critic sign it off, with screenshots and numbers.
+6. **Final jury.** At the end, every member of the collective scores the whole site out of 10 from their own seat, with one sentence each. Anything under 8 gets one more pass or an honest explanation of why not.
+
+Put the collective's work on the record in the spec: the ideas from each creative, the auditors' verdicts, and the final jury scores. The owner wants to see how the decisions were made, not just the result.
+
+---
+
+## 6. How to work: four phases
 
 ### Phase 1: Experience and audit (don't change code yet)
 
@@ -136,7 +172,7 @@ Write at least **fifteen** ideas in the same spec. For each: the idea in one sen
 - at least one about **sound**, one about **the 2026 ↔ 2036 comparison**, one about **the cursor or pointer**, one about **the opening**, one about **the ending**, one about **phones**, and one about **trust and sources**,
 - at least one idea that adapts something from the portfolio or the skills library into a new form only Jalan Kita could have.
 
-Then **choose**. Pick the three to six ideas that together make the biggest leap, and explain why those and not the others. Cutting is a skill: show me yours.
+Run these through the collective (section 5). Then **choose**. Pick the three to six ideas that together make the biggest leap, and explain why those and not the others. Cutting is a skill: show me yours.
 
 ### Phase 3: Build in slices
 
@@ -154,7 +190,7 @@ Once the big pieces land, walk the whole site top to bottom one more time as the
 
 ---
 
-## 6. Areas I especially want you to think about
+## 7. Areas I especially want you to think about
 
 These are prompts for your thinking, not instructions. Disagree with any of them.
 
@@ -173,7 +209,7 @@ These are prompts for your thinking, not instructions. Disagree with any of them
 
 ---
 
-## 7. Think for yourself
+## 8. Think for yourself
 
 I'm deliberately not giving you a task list. You're good at this, so act like it:
 
@@ -187,16 +223,17 @@ I'm deliberately not giving you a task list. You're good at this, so act like it
 
 ---
 
-## 8. What I want back
+## 9. What I want back
 
 When you're done, or when you stop to ask, report in this shape:
 
 1. **The leap in one paragraph.** What's different now, and why it matters.
-2. **What you built**, slice by slice: what it is, a screenshot, perf before and after.
-3. **What you chose not to build**, and why.
-4. **Rules you'd challenge**, with your argument (you haven't broken them).
-5. **What's still open or risky.**
-6. **What you'd do next** with another week.
+2. **The collective's record:** each creative's ideas, the auditors' verdicts and the final jury scores.
+3. **What you built**, slice by slice: what it is, a screenshot, perf before and after.
+4. **What you chose not to build**, and why.
+5. **Rules you'd challenge**, with your argument (you haven't broken them).
+6. **What's still open or risky.**
+7. **What you'd do next** with another week.
 
 Keep it plain and readable: short sentences, no jargon without a gloss.
 
