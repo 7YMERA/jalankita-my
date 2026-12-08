@@ -265,7 +265,7 @@ function ribbonGeo(lines, width, y, gaps) {
   return g;
 }
 
-function dashTexture() {
+export function dashTexture() {
   const c = document.createElement('canvas'); c.width = 128; c.height = 32;
   const g = c.getContext('2d');
   g.clearRect(0, 0, 128, 32);
@@ -300,33 +300,38 @@ function crossGeo() {
 export function createConnections({ links = true } = {}) {
   const group = new THREE.Group();
   group.visible = false;
-  const tex = {};
-  const mats = {};
-  const meshes = {};
   const W = { bus: 3.0, bike: 2.4, walk: 1.8, rail: 1.1 };
   const Y = { bus: BUS_Y, bike: BIKE_Y, walk: WALK_Y, rail: RAIL_Y };
   const base = dashTexture();
-  ['bus', 'bike', 'walk', 'rail'].forEach((m) => {
-    tex[m] = base.clone(); tex[m].needsUpdate = true;
-    mats[m] = new THREE.MeshBasicMaterial({ map: tex[m], color: MODE_COL[m], transparent: true, opacity: 0.9, depthWrite: false, toneMapped: false, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 });
-    meshes[m] = new THREE.Mesh(ribbonGeo(NET[m], W[m], Y[m]), mats[m]);
-    meshes[m].renderOrder = 7; meshes[m].frustumCulled = false;
-    group.add(meshes[m]);
-  });
-  // a dark soft underlay beneath all four modes (one draw), so the bright ribbons read on grass, paving and asphalt alike
-  const underMat = new THREE.MeshBasicMaterial({ color: 0x0a2236, transparent: true, opacity: 0, depthWrite: false, toneMapped: false, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
-  const underGeoms = ['bus', 'bike', 'walk'].map((m) => ribbonGeo(NET[m], W[m] + 1.0, Y[m] - 0.05));
-  const under = new THREE.Mesh(BufferGeometryUtils.mergeBufferGeometries(underGeoms.map((g) => { g.deleteAttribute('uv'); return g; }), false), underMat);
-  under.renderOrder = 6; under.frustumCulled = false;
-  group.add(under);
-  // 2026: the same network, in grey fragments with dead ends at the breaks
+  // One mesh, one draw, for the whole overlay: the dark underlay, the four modes and the 2026 grey fragments. Each part carries a
+  // mode index; its colour, opacity and whether it crawls come from small uniform arrays (read in the vertex shader).
+  const MODES = ['bus', 'bike', 'walk', 'rail'];
+  const UNDER = 4, GREY = 5;
+  const tag = (g, m) => { const n = g.attributes.position.count; g.setAttribute('aMode', new THREE.Float32BufferAttribute(new Float32Array(n).fill(m), 1)); return g; };
   const gaps = BREAKS.map((b) => [b[0], b[1], 0, 14]);
-  const greyTex = base.clone(); greyTex.needsUpdate = true;
-  const greyMat = new THREE.MeshBasicMaterial({ map: greyTex, color: 0x9aa0a8, transparent: true, opacity: 0.0, depthWrite: false, toneMapped: false, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 });
   const greyLines = NET.bus.slice(0, 2).concat(NET.bike.slice(0, 4), NET.walk.slice(0, 2));
-  const grey = new THREE.Mesh(ribbonGeo(greyLines, 1.1, 0.4, gaps), greyMat);
-  grey.renderOrder = 7; grey.frustumCulled = false;
-  group.add(grey);
+  const parts = [
+    ...['bus', 'bike', 'walk'].map((m) => tag(ribbonGeo(NET[m], W[m] + 1.0, Y[m] - 0.05), UNDER)),   // underlay first: drawn beneath (index order)
+    tag(ribbonGeo(greyLines, 1.1, 0.4, gaps), GREY),
+    ...MODES.map((m, i) => tag(ribbonGeo(NET[m], W[m], Y[m]), i)),
+  ];
+  const netGeo = BufferGeometryUtils.mergeBufferGeometries(parts, false);
+  const uCol = [...MODES.map((m) => new THREE.Color(MODE_COL[m])), new THREE.Color(0x0a2236), new THREE.Color(0x9aa0a8)];
+  const uAlpha = [0, 0, 0, 0, 0, 0];
+  const uCrawl = { value: 0 };
+  const netMat = new THREE.MeshBasicMaterial({ map: base, transparent: true, depthWrite: false, toneMapped: false, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 });
+  netMat.onBeforeCompile = (sh) => {
+    sh.uniforms.uCol = { value: uCol }; sh.uniforms.uAlpha = { value: uAlpha }; sh.uniforms.uCrawl = uCrawl;
+    sh.vertexShader = sh.vertexShader
+      .replace('#include <common>', '#include <common>\nattribute float aMode;\nuniform vec3 uCol[6];\nuniform float uAlpha[6];\nuniform float uCrawl;\nvarying vec3 vMCol;\nvarying float vMA;\nvarying float vSolid;')
+      .replace('#include <uv_vertex>', '#include <uv_vertex>\nint mi = int(aMode + 0.5);\nvMCol = uCol[mi]; vMA = uAlpha[mi]; vSolid = mi == 4 ? 1.0 : 0.0;\nif (mi < 4) vUv.x -= uCrawl;');
+    sh.fragmentShader = sh.fragmentShader
+      .replace('#include <common>', '#include <common>\nvarying vec3 vMCol;\nvarying float vMA;\nvarying float vSolid;')
+      .replace('#include <map_fragment>', '#include <map_fragment>\ndiffuseColor = mix(diffuseColor, vec4(1.0), vSolid);\ndiffuseColor.rgb *= vMCol; diffuseColor.a *= vMA;');
+  };
+  const net = new THREE.Mesh(netGeo, netMat);
+  net.renderOrder = 7; net.frustumCulled = false;
+  group.add(net);
 
   // interchange nodes: a soft disc, a ring and one small dot per mode
   const discGeo = new THREE.CircleGeometry(1, 28); discGeo.rotateX(-Math.PI / 2);
@@ -399,19 +404,18 @@ export function createConnections({ links = true } = {}) {
       group.visible = amount > 0.01;
       if (!group.visible) return;
       crawl = (crawl + dt * 3.2) % 1;                   // 3.2 dashes per second: a slow crawl in the direction of travel
+      uCrawl.value = crawl;
       const on = Math.min(1, Math.max(0, (k36 - 0.35) / 0.3));
-      ['bus', 'bike', 'walk', 'rail'].forEach((m) => {
-        tex[m].offset.x = -crawl;
+      MODES.forEach((m, i) => {
         const target = focusMode ? (focusMode === m ? 1 : 0.55) : 0.9;
         bright[m] = snap ? target : bright[m] + (target - bright[m]) * 0.12;
-        mats[m].opacity = amount * on * bright[m];
-        meshes[m].visible = mats[m].opacity > 0.01;
+        uAlpha[i] = amount * on * bright[m];
       });
-      underMat.opacity = amount * on * 0.42; under.visible = underMat.opacity > 0.01;
-      greyMat.opacity = amount * (1 - on) * 0.75; grey.visible = greyMat.opacity > 0.01;
+      uAlpha[UNDER] = amount * on * 0.42;
+      uAlpha[GREY] = amount * (1 - on) * 0.75;
       nodeMat.opacity = amount * (0.35 + 0.65 * on) * 0.95; nodes.visible = nodeMat.opacity > 0.01;
       crossMat.opacity = amount * (1 - on); crosses.visible = crossMat.opacity > 0.01;
     },
-    setCrawlStatic() { ['bus', 'bike', 'walk', 'rail'].forEach((m) => { tex[m].offset.x = 0; }); },
+    setCrawlStatic() { uCrawl.value = 0; },
   };
 }

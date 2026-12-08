@@ -90,16 +90,17 @@ export function createSharedSpaces({ beforeScene, afterScene, parkScene, pedScen
   }
 
   const clocks = people.map(() => 0);
-  function update(f, dt, speedMult, elapsed) {
+  /** far: the camera is too far away to make the people out (they are a few pixels tall), so skip their ~36 draws (and the park's ~15) */
+  function update(f, dt, speedMult, elapsed, far = false) {
     if (before) { const k = 1 - smooth(0, 0.45, f); before.visible = k > 0.02; if (before.visible) before.scale.y = Math.max(0.001, k); }
     if (after) { const k = easeOut(clamp01((f - 0.35) / 0.4)); after.visible = k > 0.01; if (after.visible) after.scale.y = Math.max(0.001, k); }
     if (park) {
       const k = smooth(0.45, 0.9, f);
-      park.visible = k > 0.02;
+      park.visible = k > 0.02 && !far;   // the park's trees and flowers are specks from afar (the buildings stay)
       if (park.visible) { const xz = 0.6 + 0.4 * k; park.scale.set(xz, Math.max(0.001, k), xz); }
     }
     const vis = smooth(0.7, 0.85, f);
-    world.visible = vis > 0.02;
+    world.visible = vis > 0.02 && !far;
     if (world.visible) {
       for (let i = 0; i < people.length; i++) {
         const p = people[i];

@@ -19,7 +19,7 @@ import { createDreamTransit, createTransitToday, DT } from './city/dreamTransit.
 import { createStationDistrict, HIDDEN_SHOP_ROWS } from './city/stationDistrict.js';
 import { createUnderLine, UL } from './city/underLine.js';
 import { createUnderDeck } from './city/underDeck.js';
-import { createSharedSpaces } from './city/sharedSpaces.js';
+import { createSharedSpaces, SHARED_SITE } from './city/sharedSpaces.js';
 import { createConnections, FEEDERS, JOURNEY, feederAt, pointOn, bridgeY, BRIDGE_Z0, MODE_COL } from './city/connections.js';
 import { TOUR_SITES, TOUR_PERIOD } from './city/tourSites.js';
 import { createSurfaces } from './city/surfaces.js';
@@ -348,6 +348,7 @@ export function createManifestoScene({ mode = 'story' } = {}) {
   underDeck.group.name = 'underDeck'; underDeck.g36.name = 'ud36'; underDeck.g26.name = 'ud26';
   world.add(underDeck.group);
   // groups the Showcase tour hides while it orbits a site far away from them (cheap distance toggles; the stage code sets `visible` again each frame)
+  const connectFarStation = { hid: false };
   const tourFar = [{ o: underLine.g36, x: 30, z: -93, r: 70, m: true }, { o: underLine.g26, x: 30, z: -93, r: 70, m: true }, { o: underDeck.g36, x: -52, z: -87, r: 70, m: true }, { o: underDeck.g26, x: -52, z: -87, r: 70, m: true }];
   street.g36.visible = false;
   // End to end (spec 3, part 2): the network overlay (bus, bike, walk, rail ribbons joined at interchange nodes), the few links that were missing,
@@ -1476,7 +1477,7 @@ export function createManifestoScene({ mode = 'story' } = {}) {
         };
         o.material = Array.isArray(o.material) ? o.material.map(sw) : sw(o.material);
       }));
-      instSets.push(new InstancedSet({ template: vTpl, proxies: viaductModules, parent: highwayGroup, chunkSize: 4, extent: 12, cull: 12 }));
+      instSets.push(new InstancedSet({ template: vTpl, proxies: viaductModules, parent: highwayGroup, chunkSize: 0, extent: 12, cull: 12 }));   // one chunk: 6 draws, not 18 (instances are still culled one by one)
     }
 
     if (shoplotScene) {
@@ -2646,11 +2647,15 @@ export function createManifestoScene({ mode = 'story' } = {}) {
     if (street.g36.visible !== is36) { street.g36.visible = is36; street.g26.visible = !is36; tunnel.visible = is36; homes.setStreet(is36); }   // the residential street (road, lanes, paint, doors) is part of g36; its homes are the last instances of the homes set
     motoLaneMat.opacity = Math.min(1, laneFactor * 1.1);
     hubFactor = smoothstep(0.30, 0.75, laneFactor);   // Bike & Ride follows the lane
+    // Door to door shows the whole 2036 network, so the shared-spaces site follows its 2026 / 2036 switch while it plays (it used to fall
+    // back to the 2026 car park there). The station district does not: its 2036 blocks cost ~40 more draws than the old station.
+    const connectLive = !lockedIntro && ratio === null && goalT[12] > 0.005 && goalT[12] < 0.995;
+    const connectWant = connectLive && !goalHold[12] ? smoothstep(0.0, 0.1, goalT[12]) : 0;
     const targetStation = lockedIntro || goalHold[1] ? 0 : (ratio !== null ? ratio : smoothstep(0.12, 0.60, goalT[1]));
     stationFactor = lerp(stationFactor, targetStation, damp);
     const targetCross = lockedIntro || goalHold[2] ? 0 : (ratio !== null ? ratio : smoothstep(0.12, 0.55, goalT[2]));
     crossFactor = lerp(crossFactor, targetCross, damp);
-    const targetShared = lockedIntro || goalHold[3] ? 0 : (ratio !== null ? ratio : smoothstep(0.12, 0.60, goalT[3]));
+    const targetShared = lockedIntro || goalHold[3] ? 0 : (ratio !== null ? ratio : Math.max(connectWant, smoothstep(0.12, 0.60, goalT[3])));
     sharedFactor = lerp(sharedFactor, targetShared, damp);
     const targetStops = lockedIntro || goalHold[6] ? 0 : (ratio !== null ? ratio : smoothstep(0.12, 0.55, goalT[6]));
     stopsFactor = lerp(stopsFactor, targetStops, damp);
@@ -2681,7 +2686,7 @@ export function createManifestoScene({ mode = 'story' } = {}) {
     neverBuiltFactor = lerp(neverBuiltFactor, targetNever, damp);
     const targetEve = lockedIntro || goalHold[8] || ratio !== null ? 0 : smoothstep(0.05, 0.3, goalT[8]) * (1 - smoothstep(0.9, 1.0, goalT[8]));
     eveningFactor = lerp(eveningFactor, targetEve, damp);
-    if (sharedSpaces) sharedSpaces.update(sharedFactor, dt, speedMult, elapsed);
+    if (sharedSpaces) sharedSpaces.update(sharedFactor, dt, speedMult, elapsed, Math.hypot(camera.position.x - SHARED_SITE.x, camera.position.z - SHARED_SITE.z) > 160);
     // the raised zebra: traffic stops for people (crossFactor), with a respace once so the queue never overlaps
     const stopMode = false;   // Fix D: the boulevard's traffic no longer stops at a zebra (the zebra is on the residential street)
     const needRespace = stopMode && !crossStopWas;
@@ -3277,6 +3282,14 @@ export function createManifestoScene({ mode = 'story' } = {}) {
         if (far && f.o.visible) { f.o.visible = false; f.hid = true; }
         else if (!far && f.hid) { if (!f.m) f.o.visible = true; f.hid = false; }
       }
+    }
+    // Door to door: its first, northern shots look down the boulevard with the station district 230 m+ away, past the network they show;
+    // it is skipped there (~50 draws) and comes back as the camera swings south towards it
+    if (stationDistrict) {
+      const f = connectFarStation;
+      const far = !tour.on && goalT[12] > 0.005 && goalT[12] < 0.995 && Math.hypot(camera.position.x - 66, camera.position.z + 118) - 85 > 150;
+      if (far && stationDistrict.group.visible) { stationDistrict.group.visible = false; f.hid = true; }
+      else if (!far && f.hid) { stationDistrict.group.visible = true; f.hid = false; }
     }
     const frameMs = wallDt * 1000;
     if (skipRender) return;

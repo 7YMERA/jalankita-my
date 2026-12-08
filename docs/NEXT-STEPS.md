@@ -123,7 +123,7 @@ Also fixed first: the `#stage-stops` late pan to the residential street no longe
 ### 6. Dream transit + fixes A to F: DONE (built on the branch, not merged)
 Spec: `docs/specs/4-dream-transit.md`. Details in the top entry of `docs/CLAUDE-LOG.md`.
 - **A** every bus carries passengers (`city/busPassengers.js`, one extra draw). **B** the Goal 2 camera looks down on the grand station from the north-east. **C** feeder buses follow rounded 12 m paths with left turns only, through bus gates (`city/busTurns.js`); lane and bay buses yaw along their path. **D** no at-grade crossing on the boulevard: the safe-crossing stage is on the residential street (`city/resCrossing.js`), people cross the boulevard on footbridges (a third at z 80). **E** Merdeka 118, Exchange 106 and Menara KL are back as far background. **F** the LRT viaduct ramps were tilted the wrong way and the train popped in mid-air: fixed.
-- **Part C:** the Elizabeth-line style cutaway diorama (`city/dreamTransit.js`, `TRANSIT_DEMO` in layout.js), stage `#stage-transit` (key `transit`), a tour site, a 2026 "today" plot for the hold. Rail ribbons for it in the network overlay were not added.
+- **Part C:** the Elizabeth-line style cutaway diorama (`city/dreamTransit.js`, `TRANSIT_DEMO` in layout.js), stage `#stage-transit` (key `transit`), a tour site, a 2026 "today" plot for the hold. The overlay's white rail ribbon now runs along its track (one draw, crawls with the network).
 
 ### 7. Known issues to fix along the way
 - From step 6 (dream transit + fixes):
@@ -132,7 +132,7 @@ Spec: `docs/specs/4-dream-transit.md`. Details in the top entry of `docs/CLAUDE-
   - The motorbike tunnel at z -96 is no longer under a cross street (the street stops at the promenade); it still works as an underpass but its reason is gone. `RAISED_CROSSINGS` and `createRaisedCrossings` in busMotoLane.js are unused.
   - The new footbridge at z 80 is the same model as the other two (stairs and lift positions are approximate for the traveller's climb); the 2026 hold still shows it standing.
   - The diorama's vertical scale is exaggerated (ramps 1:5), the escalator shaft is an overlay in front of the cut face, and the people are simple instanced figures, not the pedestrian models. The "Today" plot is deliberately plain.
-  - Dream transit has no rail ribbon in the network overlay and no phone-specific pose tuning (the portrait pull is the generic one).
+  - Dream transit has no phone-specific pose tuning (the portrait pull is the generic one).
   - The 2026 hold of `#goal-3`: the waiting parent and child sit at the west kerb, which a tree hides from the stage camera.
 
 - From step 5 (tour + connectivity):
@@ -141,7 +141,7 @@ Spec: `docs/specs/4-dream-transit.md`. Details in the top entry of `docs/CLAUDE-
   - The journey's first bike leg crosses the boulevard on the new raised crossing at z 106..112; vehicles in the simulation ignore it (no stop for people there yet).
   - The overlay's walk ribbons skip the footbridges (their deck height is not in `layout.js`).
   - The 2026 hold in `#stage-connect` greys the network and shows the breaks; the street under it stays as the earlier stages left it. Only the added links and feeder buses go away.
-  - The RAIL charter card became the PRINCIPLE card (the rail line itself is still in the story and in the overlay). Ask the owner whether rail wants its own card back as a seventh.
+  - RAIL is back as a charter card; PRINCIPLE is the full-width seventh card.
   - Phone `#stage-connect`: the camera is the desktop path pulled back by the usual portrait share, so the traveller can be small. Tune the per-pose phone pull if the owner finds it hard to follow.
   - `Scene.project` allocates one small object per call (existing API, also used by the stage pins); the tour calls it once per pin per frame.
 - From step 3 (under the highway):
@@ -184,3 +184,11 @@ Spec: `docs/specs/4-dream-transit.md`. Details in the top entry of `docs/CLAUDE-
 - The berm under the highway only runs where no court, kiosk or wakaf stands (four short stretches); it is not a continuous screen.
 - The stops stage keeps its bus at the kerb for the whole stage, so in 2026 the people at the pole stand beside it; the street layout in that stage is already the 2036 one, only the shelter, railings and board are missing.
 - The railings leave a 9 m gap on the bay side (bus doors) and a 5.6 m gap at the zebra on the motorbike side.
+
+## Perf pass on #stage-connect
+- Draw calls across the whole stage now peak at 292 (was 365 at t 0.05, 349 at 0.3). Triangles still exceed 600k at t 0.05 to 0.35 (up to ~710k).
+- The network overlay is one shader mesh (underlay, four modes and the 2026 grey version), the greened-highway modules are one instanced chunk,
+  the shared-spaces people and park are skipped beyond 160 m, and the station district is skipped in the stage's northern shots.
+- The shared-spaces site now follows the stage's 2026 / 2036 switch (it showed the 2026 car park inside the 2036 map).
+- Found, not fixed: the 22 cars on the elevated highway (`highwayCars`) are empty proxies with no instanced set, so they never draw
+  (their `userData` is overwritten, which drops `hi` / `lo`). Adding them to the jam-car sets costs no draws but ~100k+ triangles.

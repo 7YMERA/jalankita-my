@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { BufferGeometryUtils } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { TRANSIT_DEMO } from './layout.js';
 import { bakePlain } from './mergeStatic.js';
+import { dashTexture, MODE_COL } from './connections.js';
 
 /**
  * "Dream transit" (spec 4, Part C): a cutaway diorama of an Elizabeth-line style railway, built on the free plot east of the station district
@@ -451,9 +452,36 @@ export function createDreamTransit({ people = true } = {}) {
     }
     cars.instanceMatrix.needsUpdate = true; doors.instanceMatrix.needsUpdate = true;
   }
+  // ═══ 6. the line on the map: the network overlay's white rail ribbon, laid along the track through every alignment (one draw) ════════════════
+  const routeTex = dashTexture();
+  const routeMat = new THREE.MeshBasicMaterial({ map: routeTex, color: MODE_COL.rail, transparent: true, opacity: 0.9, depthWrite: false, toneMapped: false, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 });
+  {
+    const pos = [], uv = [], idx = [], HW = 0.55;
+    let i = 0;
+    for (let z = DT.zN - 3, d = 0; z >= DT.zS + 3; z -= 2, d += 2, i++) {
+      const y = railY(z) + 0.28;
+      pos.push(DT.trackX - HW, y, z, DT.trackX + HW, y, z);
+      uv.push(d / 6, 0, d / 6, 1);
+      if (i) { const a = (i - 1) * 2; idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); }
+    }
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+    g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+    g.setIndex(idx);
+    const route = new THREE.Mesh(g, routeMat);
+    route.renderOrder = 7; route.frustumCulled = false;
+    group.add(route);
+  }
+  let routeCrawl = 0;
+  const updateTrain = update;
+  function updateAll(dt, staticPose) {
+    updateTrain(dt, staticPose);
+    routeCrawl = staticPose ? 0 : (routeCrawl + dt * 3.2) % 1;   // the same slow crawl as the network overlay, in the direction of travel
+    routeTex.offset.x = -routeCrawl;
+  }
   update(0, true);
 
-  return { group, update, DT, railY };
+  return { group, update: updateAll, DT, railY };
 }
 
 /**
