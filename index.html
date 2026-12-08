@@ -8,16 +8,18 @@
   <meta property="og:title" content="Jalan Kita · Selamat, bukan nasib">
   <meta property="og:description" content="Three signature goals for 2036: own lanes for buses and motorbikes, a city around every station, and car parks turned into places for people, all joined end to end, door to door. Explore it in 3D.">
   <meta property="og:type" content="website">
+  <meta property="og:url" content="https://jalankita-my.vercel.app/">
   <meta property="og:locale" content="en_MY">
-  <meta property="og:image" content="./assets/og-card.png">
+  <meta property="og:image" content="https://jalankita-my.vercel.app/assets/og-card.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="Jalan Kita: Alif Najmi’s plan for 2026–2036. Selamat, bukan nasib (safe, not lucky).">
+  <link rel="canonical" href="https://jalankita-my.vercel.app/">
   <meta name="theme-color" content="#0047ab">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Jalan Kita · Selamat, bukan nasib">
   <meta name="twitter:description" content="Three signature goals for 2036: own lanes for buses and motorbikes, a city around every station, and car parks turned into places for people, all joined end to end.">
-  <meta name="twitter:image" content="./assets/og-card.png">
+  <meta name="twitter:image" content="https://jalankita-my.vercel.app/assets/og-card.png">
   <link rel="icon" type="image/png" href="./assets/icons/github-avatar.png">
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -84,11 +86,11 @@
           <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
           <span>Play</span>
         </a>
-        <a class="top-link" href="https://kakilima-iota.vercel.app" target="_blank" rel="noopener">
+        <a class="top-link" href="https://kakilima-iota.vercel.app" target="_blank" rel="noopener" aria-label="KakiLima: report broken walkways" title="KakiLima: report broken walkways">
           <img class="nav-logo" src="./assets/icons/kakilima-logo.svg" alt="" width="20" height="20">
           <span>KakiLima</span>
         </a>
-        <a class="top-link" href="https://7ymera.github.io" target="_blank" rel="noopener">
+        <a class="top-link" href="https://7ymera.github.io" target="_blank" rel="noopener" aria-label="7YMERA 3D Portfolio" title="7YMERA 3D Portfolio">
           <img class="nav-logo" src="./assets/icons/7ymera-glass-logo-256.png" alt="7YMERA logo" width="20" height="20">
           <span>Portfolio</span>
         </a>
@@ -517,9 +519,19 @@
             <span class="signature-badge">&#9733; Signature goal 1 of 3</span>
             <h2 id="g1-title" class="goal-stage__title">Their own lanes: <mark class="hl">buses</mark>, and <mark class="hl">motorbikes</mark>.</h2>
             <p class="goal-stage__sub">Buses in one. Motorbikes on the far left, like the Federal Highway. Bicycles and people get a wide, tree-lined promenade.</p>
+            <div class="stage-share-group">
+              <button type="button" class="stage-share-btn" data-stage-share="lane" aria-label="Share Goal 1 link">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+                <span>Share</span>
+              </button>
+              <button type="button" class="stage-share-btn" data-stage-postcard="lane" data-postcard-stat="40 min → 22 min · express corridor*" aria-label="Save Goal 1 postcard image">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9.5" r="1.5"/><path d="M21 15l-5-5L5 20"/></svg>
+                <span>Postcard</span>
+              </button>
+            </div>
           </div>
           <div class="goal-pins" aria-hidden="true"></div>
-          <button type="button" class="goal-hold" data-goal="lane" aria-pressed="false">
+          <button type="button" class="goal-hold" data-goal="lane" data-cursor="zebra" aria-pressed="false">
             <span class="goal-hold__label">Hold or tap for 2026</span>
           </button>
           <p class="goal-stage__year" aria-live="off"><b>2026</b> &rarr; <b>2036</b></p>
@@ -631,9 +643,19 @@
             <span class="signature-badge">&#9733; Signature goal 2 of 3</span>
             <h2 id="g2-title" class="goal-stage__title">A <mark class="hl hl--red">city</mark> around every station.</h2>
             <p class="goal-stage__sub">Not a shed behind a highway. Scroll and watch it grow.</p>
+            <div class="stage-share-group">
+              <button type="button" class="stage-share-btn" data-stage-share="station" aria-label="Share Goal 2 link">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+                <span>Share</span>
+              </button>
+              <button type="button" class="stage-share-btn" data-stage-postcard="station" data-postcard-stat="10-min shaded walk to homes, clinics & rail" aria-label="Save Goal 2 postcard image">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9.5" r="1.5"/><path d="M21 15l-5-5L5 20"/></svg>
+                <span>Postcard</span>
+              </button>
+            </div>
           </div>
           <div class="goal-pins" aria-hidden="true"></div>
-          <button type="button" class="goal-hold" data-goal="station" aria-pressed="false">
+          <button type="button" class="goal-hold" data-goal="station" data-cursor="zebra" aria-pressed="false">
             <span class="goal-hold__label">Hold or tap for 2026</span>
           </button>
           <p class="goal-stage__year" aria-live="off"><b>2026</b> &rarr; <b>2036</b></p>
@@ -720,7 +742,7 @@
             <p class="goal-stage__sub">On the streets people live on: a raised zebra at 30 km/h, and drivers who stop. Every time. A highway is crossed on a low bridge with a lift, never at street level.</p>
           </div>
           <div class="goal-pins" aria-hidden="true"></div>
-          <button type="button" class="goal-hold" data-goal="crossing" aria-pressed="false">
+          <button type="button" class="goal-hold" data-goal="crossing" data-cursor="zebra" aria-pressed="false">
             <span class="goal-hold__label">Hold or tap for 2026</span>
           </button>
           <p class="goal-stage__year" aria-live="off"><b>2026</b> &rarr; <b>2036</b></p>
@@ -798,9 +820,19 @@
               </summary>
               <blockquote class="field-note__quote">“Near my home there’s a hypermarket with a car park the size of a neighbourhood. Most of it sits empty, and nobody goes there unless they’re shopping.”</blockquote>
             </details>
+            <div class="stage-share-group">
+              <button type="button" class="stage-share-btn" data-stage-share="shared" aria-label="Share Goal 3 link">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+                <span>Share</span>
+              </button>
+              <button type="button" class="stage-share-btn" data-stage-postcard="shared" data-postcard-stat="Futsal, wakaf & pasar malam on reclaimed asphalt" aria-label="Save Goal 3 postcard image">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9.5" r="1.5"/><path d="M21 15l-5-5L5 20"/></svg>
+                <span>Postcard</span>
+              </button>
+            </div>
           </div>
           <div class="goal-pins" aria-hidden="true"></div>
-          <button type="button" class="goal-hold" data-goal="shared" aria-pressed="false">
+          <button type="button" class="goal-hold" data-goal="shared" data-cursor="zebra" aria-pressed="false">
             <span class="goal-hold__label">Hold or tap for 2026</span>
           </button>
           <p class="goal-stage__year" aria-live="off"><b>2026</b> &rarr; <b>2036</b></p>
@@ -937,11 +969,27 @@
           <blockquote>
             "In the end, when you die, you don't bring your wealth with you. People remember you for the good you built for others."
           </blockquote>
-          <div class="creed-footer">
-            <span class="creed-sign">— Muhammad Alif Najmi · Written Nov 2026</span>
+          <span class="creed-sign">— Muhammad Alif Najmi · Written Nov 2026</span>
+
+          <div class="commuter-pass-box" aria-labelledby="commuter-pass-title">
+            <div class="commuter-pass-box__head">
+              <h3 class="commuter-pass-box__title" id="commuter-pass-title">Your 2036 Commuter Pass</h3>
+              <span class="commuter-pass-box__calc" id="pass-commute-preview">Illustrative: ~138 hrs/yr back (18 min/trip)</span>
+            </div>
+            <p class="commuter-pass-box__prompt">Pick your #1 street priority for Klang Valley:</p>
+            <div class="pass-priorities" role="radiogroup" aria-label="Choose your number one street priority">
+              <button type="button" class="pass-priority is-selected" role="radio" aria-checked="true" data-priority="Own bus &amp; motorbike lanes">Own bus &amp; motorbike lanes</button>
+              <button type="button" class="pass-priority" role="radio" aria-checked="false" data-priority="City around every station">City around every station</button>
+              <button type="button" class="pass-priority" role="radio" aria-checked="false" data-priority="Car parks into places for people">Car parks into places for people</button>
+              <button type="button" class="pass-priority" role="radio" aria-checked="false" data-priority="Safe 30 km/h crossings">Safe 30 km/h crossings</button>
+            </div>
             <div class="creed-actions">
               <button class="pledge-btn" id="pledge-btn" type="button">
-                I'm in. Add my name
+                Witness this 2036 plan
+              </button>
+              <button class="pass-export-btn" id="commuter-pass-btn" type="button">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><line x1="3" y1="10" x2="21" y2="10"/><line x1="15" y1="10" x2="15" y2="19"/></svg>
+                <span>Save your 2036 Commuter Pass</span>
               </button>
               <button class="share-btn" id="share-btn" type="button">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -954,11 +1002,15 @@
                 <span>Share Manifesto</span>
               </button>
             </div>
+            <p class="commuter-pass-box__note">Honest local witness stamp — stays on this device only. Zero account, zero personal data collected.</p>
           </div>
         </div>
 
         <div class="proof-links">
-          <a class="btn btn--primary" href="https://kakilima-iota.vercel.app" target="_blank" rel="noopener">Explore KakiLima</a>
+          <a class="btn btn--primary btn--kakilima" href="https://kakilima-iota.vercel.app" target="_blank" rel="noopener">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+            <span>Spot a broken crossing or bus stop? Report it on KakiLima &rarr;</span>
+          </a>
           <button type="button" class="btn" data-evidence-open="noise">Sources &amp; math</button>
           <a class="btn" href="https://7ymera.github.io" target="_blank" rel="noopener">3D Portfolio</a>
           <a class="btn" href="https://www.linkedin.com/in/muhammad-alif-najmi-md-hisamudin" target="_blank" rel="noopener">LinkedIn</a>
@@ -981,10 +1033,22 @@
 
     <!-- Full-Bleed 100vh Unobstructed 3D Kuala Lumpur Finale Showcase -->
     <section class="city-showcase" id="city-showcase" aria-label="Full 3D Kuala Lumpur City Showcase">
-      <button type="button" class="tour-cta tour-cta--big js-tour-open" data-site="0">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-3.2-6.9"/><path d="M21 3v6h-6"/></svg>
-        <span>Tour the plan</span>
-      </button>
+      <div class="showcase-actions">
+        <button type="button" class="tour-cta tour-cta--big js-tour-open" data-site="0">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-3.2-6.9"/><path d="M21 3v6h-6"/></svg>
+          <span>Tour the plan</span>
+        </button>
+        <div class="showcase-share-row">
+          <button type="button" class="stage-share-btn stage-share-btn--solid" data-stage-share="finale" aria-label="Share 2036 finale link">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+            <span>Share 2036 view</span>
+          </button>
+          <button type="button" class="stage-share-btn stage-share-btn--solid" data-stage-postcard="finale" data-postcard-title="Jalan Kita · Klang Valley 2036" data-postcard-sub="Own lanes for buses & motorbikes, a city around every station, and empty car parks turned into places for people." data-postcard-stat="40 min → 22 min · Selamat, bukan nasib" aria-label="Save 2036 finale postcard image">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9.5" r="1.5"/><path d="M21 15l-5-5L5 20"/></svg>
+            <span>Save Postcard</span>
+          </button>
+        </div>
+      </div>
     </section>
   </main>
 

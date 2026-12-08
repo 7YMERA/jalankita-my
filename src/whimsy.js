@@ -134,6 +134,12 @@ export function initWhimsy() {
     return ok;
   }
 
+  // Allow app.js (per-stage share & postcard/pass exports) to reuse the same accessible toast
+  window.addEventListener('manifesto:toast', (e) => {
+    const msg = e && e.detail && e.detail.message;
+    if (msg) showShareToast(msg);
+  });
+
   if (shareBtn) {
     shareBtn.addEventListener('click', async () => {
       const url = window.location.origin + window.location.pathname;

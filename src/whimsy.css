@@ -36,8 +36,7 @@
     background-color 0.2s ease,
     color 0.2s ease,
     border-color 0.2s ease,
-    transform 0.22s cubic-bezier(0.22, 1, 0.36, 1),
-    box-shadow 0.2s ease;
+    transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .share-btn svg {
@@ -136,8 +135,7 @@ body.is-compare .share-toast {
   transition:
     transform 0.22s cubic-bezier(0.22, 1, 0.36, 1),
     background-color 0.2s ease,
-    border-color 0.2s ease,
-    box-shadow 0.22s ease;
+    border-color 0.2s ease;
 }
 
 .bus-intro-pill::before,
@@ -147,7 +145,7 @@ body.is-compare .share-toast {
   content: "";
   position: absolute;
   top: -20%;
-  left: -135%;
+  left: 0;
   width: 65%;
   height: 140%;
   pointer-events: none;
@@ -158,8 +156,9 @@ body.is-compare .share-toast {
     rgba(255, 178, 89, 0.24) 56%,
     transparent 100%
   );
-  transform: skewX(-18deg);
-  transition: left 0.56s cubic-bezier(0.22, 1, 0.36, 1);
+  transform: translate3d(-155%, 0, 0) skewX(-18deg);
+  transition: transform 0.56s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
   z-index: 0;
 }
 
@@ -179,7 +178,7 @@ body.is-compare .share-toast {
 .btn--primary:focus-visible::before,
 .timelapse-play:hover::before,
 .timelapse-play:focus-visible::before {
-  left: 145%;
+  transform: translate3d(265%, 0, 0) skewX(-18deg);
 }
 
 .bus-intro-pill:active,
@@ -251,6 +250,14 @@ body.is-compare .share-toast {
 
 /* ── Reduced Motion Parity ───────────────────────────────────────────────── */
 @media (prefers-reduced-motion: reduce) {
+  .pledge-btn,
+  .share-btn,
+  .bus-intro-pill,
+  .btn--primary,
+  .timelapse-play {
+    transition: none !important;
+  }
+
   .bus-intro-pill::before,
   .pledge-btn::before,
   .btn--primary::before,
