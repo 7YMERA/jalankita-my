@@ -1,5 +1,6 @@
 import { TOUR_SITES } from './city/tourSites.js';
 import { GOAL_PINS } from './pins.js';
+import { ManifestoAudio } from './audio.js';
 
 /**
  * The Showcase tour UI (spec 3, part 1): a big "Tour the plan" button, an orbiting camera round one highlighted site, a bottom bar of site
@@ -66,7 +67,7 @@ export function initTour(Scene, { reduced = () => false } = {}) {
         <div class="tour__seg" role="group" aria-label="Before and after">
           <button type="button" data-r="0">2026</button><button type="button" data-r="1" class="is-on">2036</button>
         </div>
-        <button type="button" class="tour__hold">Hold to see 2026</button>
+        <button type="button" class="tour__hold" aria-pressed="false">Hold or tap for 2026</button>
         <button type="button" class="tour__tog" data-opt="net" aria-pressed="false">Show connections</button>
         <button type="button" class="tour__tog" data-opt="rain" aria-pressed="false">Hujan (Rain)</button>
         <button type="button" class="tour__tog" data-opt="cmp" aria-pressed="false">Auto-compare</button>
@@ -125,25 +126,42 @@ export function initTour(Scene, { reduced = () => false } = {}) {
     paintCards();
     pinSets.forEach((set, k) => { if (k !== state.i) set.forEach((p) => { if (p.shown) { p.shown = false; p.el.classList.remove('is-shown'); } }); });
   }
+  function syncTourAudio(r) {
+    const site = TOUR_SITES[state.i];
+    const is2026 = r < 0.5;
+    if (site) ManifestoAudio.setStage(site.id, is2026 ? 0 : 1);
+    ManifestoAudio.setCompareOverride(is2026);
+    if (state.rain) ManifestoAudio.setRain(0.88);
+    window.dispatchEvent(new CustomEvent('acoustic:sync', { detail: { tour: true, is2026, stageKey: site ? site.id : null } }));
+  }
   function paintRatio(r) {
     const after = r >= 0.5;
     segBtns.forEach((b) => b.classList.toggle('is-on', (b.dataset.r === '1') === after));
     when.textContent = state.cmp && !state.hold ? (after ? '2036' : 'Today · 2026') : after ? '2036' : 'Today · 2026';
     el.classList.toggle('is-before', !after);
+    if (holdBtn && !state.hold) {
+      holdBtn.setAttribute('aria-pressed', String(!after));
+      holdBtn.textContent = after ? 'Hold or tap for 2026' : 'Showing 2026 · tap for 2036';
+    }
+    syncTourAudio(r);
   }
   function go(i) {
     const n = TOUR_SITES.length;
     state.i = ((i % n) + n) % n;
     Scene.tourGo(state.i);
     Scene.setTourOverlay(state.net || !!TOUR_SITES[state.i].net);
-    paintSite(); measure();
+    paintSite(); syncTourAudio(ratioNow()); measure();
   }
   function setOpt(name, on) {
     state[name] = on;
     const b = el.querySelector(`[data-opt="${name}"]`);
     if (b) b.setAttribute('aria-pressed', String(on));
     if (name === 'net') Scene.setTourOverlay(on || !!TOUR_SITES[state.i].net);
-    if (name === 'rain' && Scene.setRainOverride) Scene.setRainOverride(on ? true : null);
+    if (name === 'rain') {
+      if (Scene.setRainOverride) Scene.setRainOverride(on ? true : null);
+      ManifestoAudio.setRain(on ? 0.88 : 0);
+      window.dispatchEvent(new CustomEvent('acoustic:sync', { detail: { tour: true, rain: on ? 0.88 : 0 } }));
+    }
   }
   function setRatio(r) { state.ratio = r; state.cmp = false; setOpt('cmp', false); }
 
@@ -170,6 +188,9 @@ export function initTour(Scene, { reduced = () => false } = {}) {
     Scene.setCompareRatio(null);
     if (state.rain) { state.rain = false; const rb = el.querySelector('[data-opt="rain"]'); if (rb) rb.setAttribute('aria-pressed', 'false'); }
     if (Scene.setRainOverride) Scene.setRainOverride(null);
+    ManifestoAudio.setCompareOverride(false);
+    ManifestoAudio.setStage(null);
+    ManifestoAudio.setRain(0);
     root.classList.remove('is-touring');
     el.hidden = true;
     pinSets.forEach((set) => set.forEach((p) => { p.shown = false; p.el.classList.remove('is-shown'); }));
@@ -232,11 +253,76 @@ export function initTour(Scene, { reduced = () => false } = {}) {
     setOpt(name, on);
     if (name === 'cmp' && on) state.hold = false;
   }));
-  const holdSet = (on) => { if (state.hold === on) return; state.hold = on; holdBtn.setAttribute('aria-pressed', String(on)); holdBtn.textContent = on ? 'Showing 2026 · release for 2036' : 'Hold to see 2026'; };
-  holdBtn.addEventListener('pointerdown', (e) => { e.preventDefault(); try { holdBtn.setPointerCapture(e.pointerId); } catch (_) {} holdSet(true); });
-  ['pointerup', 'pointercancel', 'pointerleave', 'lostpointercapture', 'blur'].forEach((ev) => holdBtn.addEventListener(ev, () => holdSet(false)));
-  holdBtn.addEventListener('keydown', (e) => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); holdSet(true); } });
-  holdBtn.addEventListener('keyup', (e) => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); holdSet(false); } });
+  // Tap-or-Hold hybrid on .tour__hold (short tap toggles 2026/2036; >=240ms press-hold peeks 2026)
+  let tourHoldDownX = 0;
+  let tourHoldDownY = 0;
+  let tourHoldActive = false;
+  let tourHoldEngaged = false;
+  let tourHoldTimer = 0;
+  let tourHoldWasBefore = false;
+  const clearTourHoldTimer = () => {
+    if (tourHoldTimer) { window.clearTimeout(tourHoldTimer); tourHoldTimer = 0; }
+  };
+  const holdSet = (on) => {
+    if (state.hold === on) return;
+    state.hold = on;
+    holdBtn.setAttribute('aria-pressed', String(on || state.ratio < 0.5));
+    holdBtn.textContent = on
+      ? 'Showing 2026 · release for 2036'
+      : (state.ratio < 0.5 ? 'Showing 2026 · tap for 2036' : 'Hold or tap for 2026');
+  };
+  holdBtn.addEventListener('pointerdown', (e) => {
+    e.preventDefault();
+    try { holdBtn.setPointerCapture(e.pointerId); } catch (_) {}
+    tourHoldDownX = e.clientX;
+    tourHoldDownY = e.clientY;
+    tourHoldWasBefore = state.ratio < 0.5;
+    tourHoldActive = true;
+    tourHoldEngaged = false;
+    clearTourHoldTimer();
+    if (!tourHoldWasBefore) {
+      tourHoldTimer = window.setTimeout(() => {
+        tourHoldTimer = 0;
+        if (!tourHoldActive) return;
+        tourHoldEngaged = true;
+        holdSet(true);
+      }, 240);
+    }
+  });
+  holdBtn.addEventListener('pointerup', (e) => {
+    if (!tourHoldActive) return;
+    tourHoldActive = false;
+    clearTourHoldTimer();
+    const moved = Math.hypot(e.clientX - tourHoldDownX, e.clientY - tourHoldDownY);
+    if (tourHoldEngaged) {
+      tourHoldEngaged = false;
+      holdSet(false);
+    } else if (moved <= 8) {
+      holdSet(false);
+      setRatio(tourHoldWasBefore ? 1 : 0);
+    }
+  });
+  ['pointercancel', 'lostpointercapture'].forEach((ev) => holdBtn.addEventListener(ev, () => {
+    tourHoldActive = false;
+    tourHoldEngaged = false;
+    clearTourHoldTimer();
+    holdSet(false);
+  }));
+  holdBtn.addEventListener('blur', () => {
+    if (tourHoldActive) {
+      tourHoldActive = false;
+      tourHoldEngaged = false;
+      clearTourHoldTimer();
+      holdSet(false);
+    }
+  });
+  holdBtn.addEventListener('keydown', (e) => {
+    if (e.key === ' ' || e.key === 'Enter') {
+      e.preventDefault();
+      state.hold = false;
+      setRatio(state.ratio >= 0.5 ? 0 : 1);
+    }
+  });
   holdBtn.addEventListener('contextmenu', (e) => e.preventDefault());
   $('.tour__prev').addEventListener('click', () => go(state.i - 1));
   $('.tour__next').addEventListener('click', () => go(state.i + 1));

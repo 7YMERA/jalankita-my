@@ -57,12 +57,8 @@
           <span>Start the commute</span>
           <span aria-hidden="true">&rarr;</span>
         </button>
-        <button class="bus-intro-sound" id="gate-sound-optin" type="button" aria-pressed="false">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
-            <line x1="23" y1="9" x2="17" y2="15"></line>
-            <line x1="17" y1="9" x2="23" y2="15"></line>
-          </svg>
+        <button class="bus-intro-sound" id="gate-sound-optin" type="button" aria-pressed="false" aria-label="Turn on street sound">
+          <span class="sound-bars" aria-hidden="true"><i></i><i></i><i></i></span>
           <span class="bus-intro-sound__label">Street sound: off</span>
         </button>
       </div>
@@ -99,13 +95,9 @@
       </nav>
 
       <div class="topbar-controls">
-        <button class="ctrl-btn" id="sound-toggle" type="button" aria-pressed="false">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
-            <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
-            <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
-          </svg>
-          <span>Sound</span>
+        <button class="ctrl-btn" id="sound-toggle" type="button" aria-pressed="false" aria-label="Turn on street sound">
+          <span class="sound-bars" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span class="ctrl-btn__label">Sound</span>
         </button>
       </div>
     </div>
@@ -115,6 +107,19 @@
   <div class="scroll-progress" aria-hidden="true">
     <div class="scroll-progress-bar" id="scroll-progress-bar"></div>
   </div>
+
+  <!-- Accessible Live Announcements for Hold-to-Compare & Rain -->
+  <div class="sr-only" id="compare-live-status" role="status" aria-live="polite" aria-atomic="true"></div>
+
+  <!-- Live Illustrative Street Decibel & Acoustic Caption Pill (works muted or unmuted) -->
+  <aside class="acoustic-pill" id="acoustic-pill" data-mode="2036" aria-label="Illustrative street sound level" hidden>
+    <div class="acoustic-pill__top">
+      <span class="acoustic-pill__meter" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+      <strong class="acoustic-pill__db" id="acoustic-pill-db">~61 dB</strong>
+      <span class="acoustic-pill__tag">illustrative dB</span>
+    </div>
+    <p class="acoustic-pill__caption" id="acoustic-pill-caption">Behind green noise wall · 2036</p>
+  </aside>
 
   <!-- Gentle Downward Scroll Cue (appears right after gate opens, fades on scroll) -->
   <a class="scroll-cue" id="scroll-cue" href="#opening" aria-label="Scroll down to read the manifesto">
@@ -424,7 +429,7 @@
       </section>
 
       <!-- STAGE: highways -->
-      <section class="goal-stage goal-stage--short" id="stage-highways" aria-labelledby="sh-title" data-goal="highways">
+      <section class="goal-stage goal-stage--short" id="stage-highways" aria-labelledby="sh-title" data-goal="highways" data-reality-2026="2026 today · Bare concrete walls radiating heat and highway roar into neighbouring homes.">
         <div class="goal-stage__sticky">
           <div class="goal-stage__head">
             <span class="eyebrow eyebrow--green">Supporting fix · Highways</span>
@@ -433,14 +438,14 @@
           </div>
           <div class="goal-pins" aria-hidden="true"></div>
           <button type="button" class="goal-hold" data-goal="highways" aria-pressed="false">
-            <span class="goal-hold__label">Hold to see 2026</span>
+            <span class="goal-hold__label">Hold or tap for 2026</span>
           </button>
           <p class="goal-stage__year" aria-live="off"><b>2026</b> &rarr; <b>2036</b></p>
         </div>
       </section>
 
       <!-- STAGE: under the highway -->
-      <section class="goal-stage goal-stage--short" id="stage-underdeck" aria-labelledby="sd-title" data-goal="deck">
+      <section class="goal-stage goal-stage--short" id="stage-underdeck" aria-labelledby="sd-title" data-goal="deck" data-reality-2026="2026 today · Empty gravel under the DASH, parked cars, and zero shade beside the river.">
         <div class="goal-stage__sticky">
           <div class="goal-stage__head">
             <span class="eyebrow eyebrow--green">Under the highway</span>
@@ -455,9 +460,15 @@
             </details>
           </div>
           <div class="goal-pins" aria-hidden="true"></div>
-          <button type="button" class="goal-hold" data-goal="deck" aria-pressed="false">
-            <span class="goal-hold__label">Hold to see 2026</span>
-          </button>
+          <div class="goal-stage__actions">
+            <button type="button" class="stage-rain-btn" data-rain-toggle aria-pressed="false" aria-label="Toggle 4:30 p.m. monsoon downpour test">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 13v8M8 13v8M12 15v8M20 16.58A5 5 0 0 0 18 7h-1.26A8 8 0 1 0 4 15.25"/></svg>
+              <span>Hujan</span>
+            </button>
+            <button type="button" class="goal-hold" data-goal="deck" aria-pressed="false">
+              <span class="goal-hold__label">Hold or tap for 2026</span>
+            </button>
+          </div>
           <p class="goal-stage__year" aria-live="off"><b>2026</b> &rarr; <b>2036</b></p>
         </div>
       </section>
@@ -484,7 +495,7 @@
       </section>
 
       <!-- STAGE: skyline (a what-if, never a demolition) -->
-      <section class="goal-stage goal-stage--short" id="stage-skyline" aria-labelledby="sk-title" data-goal="skyline">
+      <section class="goal-stage goal-stage--short" id="stage-skyline" aria-labelledby="sk-title" data-goal="skyline" data-reality-2026="2026 today · Stacked concrete flyovers slicing across the Klang Valley skyline.">
         <div class="goal-stage__sticky">
           <div class="goal-stage__head">
             <span class="eyebrow eyebrow--green">What if</span>
@@ -492,15 +503,15 @@
             <p class="goal-stage__sub">We won't tear them down. This is why we should stop building new ones.</p>
           </div>
           <div class="goal-pins" aria-hidden="true"></div>
-          <button type="button" class="goal-hold" data-goal="skyline" data-label-off="Hold to see the flyovers" data-label-on="Showing the flyovers · release for the what-if" aria-pressed="false">
-            <span class="goal-hold__label">Hold to see the flyovers</span>
+          <button type="button" class="goal-hold" data-goal="skyline" data-label-off="Hold or tap for flyovers" data-label-on="Showing flyovers · release for what-if" data-label-latched="Showing flyovers · tap for what-if" aria-pressed="false">
+            <span class="goal-hold__label">Hold or tap for flyovers</span>
           </button>
           <p class="goal-stage__year" aria-live="off"><b>2026</b> &rarr; <b>2036</b></p>
         </div>
       </section>
 
       <!-- GOAL STAGE 1: full-screen 3D, no card -->
-      <section class="goal-stage goal-stage--signature" id="goal-1" aria-labelledby="g1-title" data-goal="lane">
+      <section class="goal-stage goal-stage--signature" id="goal-1" aria-labelledby="g1-title" data-goal="lane" data-reality-2026="2026 today · Buses crawl at 27 km/h with cars while motorcyclists weave between mirrors.">
         <div class="goal-stage__sticky">
           <div class="goal-stage__head">
             <span class="signature-badge">&#9733; Signature goal 1 of 3</span>
@@ -509,7 +520,7 @@
           </div>
           <div class="goal-pins" aria-hidden="true"></div>
           <button type="button" class="goal-hold" data-goal="lane" aria-pressed="false">
-            <span class="goal-hold__label">Hold to see 2026</span>
+            <span class="goal-hold__label">Hold or tap for 2026</span>
           </button>
           <p class="goal-stage__year" aria-live="off"><b>2026</b> &rarr; <b>2036</b></p>
         </div>
@@ -562,7 +573,7 @@
       <div class="rail-link" data-from="blue" aria-hidden="true"></div>
 
       <!-- STAGE: stops -->
-      <section class="goal-stage goal-stage--short" id="stage-stops" aria-labelledby="ss-title" data-goal="stops">
+      <section class="goal-stage goal-stage--short" id="stage-stops" aria-labelledby="ss-title" data-goal="stops" data-reality-2026="2026 today · A bare pole on Old Klang Road — one misstep from fast traffic in the rain.">
         <div class="goal-stage__sticky">
           <div class="goal-stage__head">
             <span class="eyebrow ">Goal 1 · Safe bus stops</span>
@@ -577,15 +588,21 @@
             </details>
           </div>
           <div class="goal-pins" aria-hidden="true"></div>
-          <button type="button" class="goal-hold" data-goal="stops" aria-pressed="false">
-            <span class="goal-hold__label">Hold to see 2026</span>
-          </button>
+          <div class="goal-stage__actions">
+            <button type="button" class="stage-rain-btn" data-rain-toggle aria-pressed="false" aria-label="Toggle 4:30 p.m. monsoon downpour test">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 13v8M8 13v8M12 15v8M20 16.58A5 5 0 0 0 18 7h-1.26A8 8 0 1 0 4 15.25"/></svg>
+              <span>Hujan</span>
+            </button>
+            <button type="button" class="goal-hold" data-goal="stops" aria-pressed="false">
+              <span class="goal-hold__label">Hold or tap for 2026</span>
+            </button>
+          </div>
           <p class="goal-stage__year" aria-live="off"><b>2026</b> &rarr; <b>2036</b></p>
         </div>
       </section>
 
       <!-- STAGE: under the line -->
-      <section class="goal-stage goal-stage--short" id="stage-underline" aria-labelledby="su-title" data-goal="under">
+      <section class="goal-stage goal-stage--short" id="stage-underline" aria-labelledby="su-title" data-goal="under" data-reality-2026="2026 today · Dark parked bays under the LRT viaduct instead of a shaded walkway.">
         <div class="goal-stage__sticky">
           <div class="goal-stage__head">
             <span class="eyebrow eyebrow--green">Goal 1 · Under the line</span>
@@ -601,14 +618,14 @@
           </div>
           <div class="goal-pins" aria-hidden="true"></div>
           <button type="button" class="goal-hold" data-goal="under" aria-pressed="false">
-            <span class="goal-hold__label">Hold to see 2026</span>
+            <span class="goal-hold__label">Hold or tap for 2026</span>
           </button>
           <p class="goal-stage__year" aria-live="off"><b>2026</b> &rarr; <b>2036</b></p>
         </div>
       </section>
 
       <!-- GOAL STAGE 2: full-screen 3D, no card -->
-      <section class="goal-stage goal-stage--signature" id="goal-2" aria-labelledby="g2-title" data-goal="station">
+      <section class="goal-stage goal-stage--signature" id="goal-2" aria-labelledby="g2-title" data-goal="station" data-reality-2026="2026 today · A station shed isolated behind highway ramps and a baking surface car park.">
         <div class="goal-stage__sticky">
           <div class="goal-stage__head">
             <span class="signature-badge">&#9733; Signature goal 2 of 3</span>
@@ -617,7 +634,7 @@
           </div>
           <div class="goal-pins" aria-hidden="true"></div>
           <button type="button" class="goal-hold" data-goal="station" aria-pressed="false">
-            <span class="goal-hold__label">Hold to see 2026</span>
+            <span class="goal-hold__label">Hold or tap for 2026</span>
           </button>
           <p class="goal-stage__year" aria-live="off"><b>2026</b> &rarr; <b>2036</b></p>
         </div>
@@ -660,7 +677,7 @@
       <div class="rail-link" data-from="red" aria-hidden="true"></div>
 
       <!-- STAGE: dream transit (Elizabeth-line style cutaway) -->
-      <section class="goal-stage goal-stage--transit" id="stage-transit" aria-labelledby="stt-title" data-goal="transit">
+      <section class="goal-stage goal-stage--transit" id="stage-transit" aria-labelledby="stt-title" data-goal="transit" data-reality-2026="2026 today · Surface arterials choked with idling cars and disconnected transfers.">
         <div class="goal-stage__sticky">
           <div class="goal-stage__head">
             <span class="eyebrow eyebrow--blue">Dream transit</span>
@@ -669,7 +686,7 @@
           </div>
           <div class="goal-pins" aria-hidden="true"></div>
           <button type="button" class="goal-hold" data-goal="transit" aria-pressed="false">
-            <span class="goal-hold__label">Hold to see 2026</span>
+            <span class="goal-hold__label">Hold or tap for 2026</span>
           </button>
           <p class="goal-stage__foot">Inspired by London&rsquo;s Elizabeth line</p>
           <p class="goal-stage__year" aria-live="off"><b>2026</b> &rarr; <b>2036</b></p>
@@ -679,7 +696,7 @@
       <div class="rail-link" data-from="blue" aria-hidden="true"></div>
 
       <!-- STAGE: bridges -->
-      <section class="goal-stage goal-stage--short" id="stage-bridges" aria-labelledby="sb-title" data-goal="bridges">
+      <section class="goal-stage goal-stage--short" id="stage-bridges" aria-labelledby="sb-title" data-goal="bridges" data-reality-2026="2026 today · Steep concrete stairs with no lift — exhausting with groceries or a stroller.">
         <div class="goal-stage__sticky">
           <div class="goal-stage__head">
             <span class="eyebrow eyebrow--green">Footbridges</span>
@@ -688,14 +705,14 @@
           </div>
           <div class="goal-pins" aria-hidden="true"></div>
           <button type="button" class="goal-hold" data-goal="bridges" aria-pressed="false">
-            <span class="goal-hold__label">Hold to see 2026</span>
+            <span class="goal-hold__label">Hold or tap for 2026</span>
           </button>
           <p class="goal-stage__year" aria-live="off"><b>2026</b> &rarr; <b>2036</b></p>
         </div>
       </section>
 
       <!-- GOAL STAGE 3: full-screen 3D, no card -->
-      <section class="goal-stage" id="goal-3" aria-labelledby="g3-title" data-goal="crossing">
+      <section class="goal-stage" id="goal-3" aria-labelledby="g3-title" data-goal="crossing" data-reality-2026="2026 today · 50 km/h cut-through traffic where almost nobody stops at the zebra.">
         <div class="goal-stage__sticky">
           <div class="goal-stage__head">
             <span class="eyebrow eyebrow--green">Supporting fix &middot; Safe streets</span>
@@ -704,7 +721,7 @@
           </div>
           <div class="goal-pins" aria-hidden="true"></div>
           <button type="button" class="goal-hold" data-goal="crossing" aria-pressed="false">
-            <span class="goal-hold__label">Hold to see 2026</span>
+            <span class="goal-hold__label">Hold or tap for 2026</span>
           </button>
           <p class="goal-stage__year" aria-live="off"><b>2026</b> &rarr; <b>2036</b></p>
         </div>
@@ -752,7 +769,7 @@
       <div class="rail-link" data-from="green" aria-hidden="true"></div>
 
       <!-- STAGE: jalan -->
-      <section class="goal-stage goal-stage--short" id="stage-jalan" aria-labelledby="sj-title" data-goal="jalan">
+      <section class="goal-stage goal-stage--short" id="stage-jalan" aria-labelledby="sj-title" data-goal="jalan" data-reality-2026="2026 today · Without a car or a lift from home, going out means risking broken kerbs.">
         <div class="goal-stage__sticky">
           <div class="goal-stage__head">
             <span class="eyebrow eyebrow--green">Jalan-jalan</span>
@@ -761,14 +778,14 @@
           </div>
           <div class="goal-pins" aria-hidden="true"></div>
           <button type="button" class="goal-hold" data-goal="jalan" aria-pressed="false">
-            <span class="goal-hold__label">Hold to see 2026</span>
+            <span class="goal-hold__label">Hold or tap for 2026</span>
           </button>
           <p class="goal-stage__year" aria-live="off"><b>2026</b> &rarr; <b>2036</b></p>
         </div>
       </section>
 
       <!-- GOAL STAGE 4: signature goal 3, empty car parks to places for people -->
-      <section class="goal-stage goal-stage--signature" id="goal-shared" aria-labelledby="g4-title" data-goal="shared">
+      <section class="goal-stage goal-stage--signature" id="goal-shared" aria-labelledby="g4-title" data-goal="shared" data-reality-2026="2026 today · A hypermarket car park the size of a neighbourhood, sitting mostly empty asphalt.">
         <div class="goal-stage__sticky">
           <div class="goal-stage__head">
             <span class="signature-badge">&#9733; Signature goal 3 of 3</span>
@@ -784,7 +801,7 @@
           </div>
           <div class="goal-pins" aria-hidden="true"></div>
           <button type="button" class="goal-hold" data-goal="shared" aria-pressed="false">
-            <span class="goal-hold__label">Hold to see 2026</span>
+            <span class="goal-hold__label">Hold or tap for 2026</span>
           </button>
           <p class="goal-stage__year" aria-live="off"><b>2026</b> &rarr; <b>2036</b></p>
         </div>
@@ -825,7 +842,7 @@
       </section>
 
       <!-- STAGE: end to end, door to door (the synthesis of the fixes) -->
-      <section class="goal-stage goal-stage--connect" id="stage-connect" aria-labelledby="sc-title" data-goal="connect">
+      <section class="goal-stage goal-stage--connect" id="stage-connect" aria-labelledby="sc-title" data-goal="connect" data-reality-2026="2026 today · Broken gaps between every bus, kerb and crossing — forcing a car for short trips.">
         <div class="goal-stage__sticky">
           <div class="goal-stage__head">
             <span class="eyebrow eyebrow--green">End to end</span>
@@ -834,7 +851,7 @@
           </div>
           <div class="goal-pins" aria-hidden="true"></div>
           <button type="button" class="goal-hold" data-goal="connect" aria-pressed="false">
-            <span class="goal-hold__label">Hold to see 2026</span>
+            <span class="goal-hold__label">Hold or tap for 2026</span>
           </button>
           <button type="button" class="goal-stage__foot goal-stage__foot--btn" data-evidence-open="door-to-door">Illustrative 26 min &middot; Sources &amp; math</button>
           <p class="goal-stage__year" aria-live="off"><b>2026</b> &rarr; <b>2036</b></p>

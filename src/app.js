@@ -23,6 +23,10 @@ export function initApp(ManifestoScene) {
   const webglReloadBtn = document.getElementById('webgl-reload-btn');
   const sceneCanvas = document.getElementById('scene-canvas');
   const soundBtn = document.getElementById('sound-toggle');
+  const compareLiveStatus = document.getElementById('compare-live-status');
+  const acousticPill = document.getElementById('acoustic-pill');
+  const acousticPillDb = document.getElementById('acoustic-pill-db');
+  const acousticPillCaption = document.getElementById('acoustic-pill-caption');
   const scrollCue = document.getElementById('scroll-cue');
   const backToTopBtn = document.getElementById('back-to-top');
   const progressBar = document.getElementById('scroll-progress-bar');
@@ -110,8 +114,14 @@ export function initApp(ManifestoScene) {
   });
 
   function syncSoundBtn(on) {
-    if (!soundBtn) return;
-    soundBtn.setAttribute('aria-pressed', String(!!on));
+    const active = !!on;
+    if (soundBtn) {
+      soundBtn.setAttribute('aria-pressed', String(active));
+      soundBtn.setAttribute('aria-label', active ? 'Mute street sound' : 'Turn on street sound');
+    }
+    if (acousticPill) {
+      acousticPill.dataset.sound = active ? 'on' : 'off';
+    }
   }
 
   if (soundBtn) {
@@ -119,6 +129,7 @@ export function initApp(ManifestoScene) {
       syncSoundBtn(ManifestoAudio.toggle());
     });
   }
+  syncSoundBtn(ManifestoAudio.isEnabled());
 
   // ── Top Asset Loading Indicator (transform: scaleX only) ───────────────
   function finishSceneLoader() {
@@ -179,6 +190,7 @@ export function initApp(ManifestoScene) {
     gateSoundBtn.addEventListener('click', () => {
       gateSoundOptIn = !gateSoundOptIn;
       gateSoundBtn.setAttribute('aria-pressed', String(gateSoundOptIn));
+      gateSoundBtn.setAttribute('aria-label', gateSoundOptIn ? 'Mute street sound' : 'Turn on street sound');
       if (labelEl) labelEl.textContent = gateSoundOptIn ? 'Street sound: on' : 'Street sound: off';
     });
   }
@@ -450,8 +462,26 @@ export function initApp(ManifestoScene) {
     });
   }
 
+  let lastScrollProgress = 0;
+  let goalStages = [];
+  function getHeldGoal() {
+    return goalStages.find((g) => g.active && g.held) || null;
+  }
+
   function updateYearHud(progress, overrideRatio = null) {
+    lastScrollProgress = progress;
     if (!yearHud) return;
+    const heldGoal = overrideRatio === null ? getHeldGoal() : null;
+    if (heldGoal) {
+      yearHud.classList.add('is-compare-2026');
+      yearHud.dataset.line = 'red';
+      if (yearHudDot) yearHudDot.dataset.line = 'red';
+      if (yearHudYear) yearHudYear.textContent = '2026 · TODAY';
+      setYearHudStage(heldGoal.latched ? 'Showing 2026 · tap for 2036' : 'Showing 2026 · release for 2036');
+      if (yearHudFill) yearHudFill.style.transform = `scaleX(${Math.max(0.04, progress).toFixed(3)})`;
+      return;
+    }
+    yearHud.classList.remove('is-compare-2026');
     if (overrideRatio !== null) {
       const yr = Math.round(2026 + overrideRatio * 10);
       const isAfter = overrideRatio >= 0.5;
@@ -504,6 +534,7 @@ export function initApp(ManifestoScene) {
     }
     ManifestoAudio.setProgress(clamped);
     updateYearHud(1, clamped);
+    if (typeof syncAcousticPill === 'function') syncAcousticPill();
   }
 
   if (compareSlider) {
@@ -562,9 +593,9 @@ export function initApp(ManifestoScene) {
   if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
   window.scrollTo(0, 0);
 
-  // ── Goal stages: full-screen 3D moments with pins and "Hold to see 2026" ─────────────────────────
+  // ── Goal stages: full-screen 3D moments with pins and Sensory Hold-to-Compare 2.0 ────────────────
   const phoneQuery = window.matchMedia('(max-width: 720px)');
-  const goalStages = Array.from(document.querySelectorAll('.goal-stage')).map((el) => {
+  goalStages = Array.from(document.querySelectorAll('.goal-stage')).map((el) => {
     const key = el.dataset.goal;
     const pinsEl = el.querySelector('.goal-pins');
     const pins = (GOAL_PINS[key] || []).map((pn) => {
@@ -575,8 +606,77 @@ export function initApp(ManifestoScene) {
       if (pinsEl) pinsEl.appendChild(d);
       return { el: d, at: pn.at, anchor: pn.anchor || null, when: pn.when || null, win: pn.win || null, shown: false, flip: false, bw: 160, bh: 34 };
     });
-    return { el, key, top: 0, h: 1, t: 0, active: false, held: false, pins, headEls: Array.from(el.querySelectorAll('.signature-badge, .eyebrow, .goal-stage__title, .goal-stage__sub, .field-note')), hx0: 0, hy0: 0, hx1: 0, hy1: 0, bx0: 0, by0: 0, bx1: 0, by1: 0 };
+
+    // Inject authentic 2026 reality subline inside .goal-stage__head when data-reality-2026 is provided
+    let realityEl = null;
+    const realityCopy = el.getAttribute('data-reality-2026');
+    const headContainer = el.querySelector('.goal-stage__head');
+    if (realityCopy && headContainer) {
+      realityEl = document.createElement('p');
+      realityEl.className = 'goal-stage__reality';
+      realityEl.textContent = realityCopy;
+      realityEl.hidden = true;
+      const subEl = headContainer.querySelector('.goal-stage__sub');
+      if (subEl && subEl.parentNode === headContainer) {
+        subEl.insertAdjacentElement('afterend', realityEl);
+      } else {
+        headContainer.appendChild(realityEl);
+      }
+    }
+
+    return {
+      el,
+      key,
+      top: 0,
+      h: 1,
+      t: 0,
+      active: false,
+      held: false,
+      latched: false,
+      realityEl,
+      pins,
+      headEls: Array.from(el.querySelectorAll('.signature-badge, .eyebrow, .goal-stage__title, .goal-stage__sub, .goal-stage__reality, .field-note')),
+      hx0: 0, hy0: 0, hx1: 0, hy1: 0,
+      bx0: 0, by0: 0, bx1: 0, by1: 0,
+      px0: 0, py0: 0, px1: 0, py1: 0,
+    };
   });
+
+  // Live illustrative Street dB & Acoustic Caption Pill (works even when audio is muted)
+  let lastAcousticSig = '';
+  function announceLive(msg) {
+    if (!compareLiveStatus || !msg) return;
+    compareLiveStatus.textContent = '';
+    requestAnimationFrame(() => {
+      compareLiveStatus.textContent = msg;
+    });
+  }
+
+  function syncAcousticPill() {
+    if (!acousticPill) return;
+    const gated = document.body.classList.contains('is-gated');
+    const anyStageActive = goalStages.some((g) => g.active);
+    const show = !gated && !evidenceOpen && (anyStageActive || tourOn || document.body.classList.contains('is-compare'));
+    const st = ManifestoAudio.getAcousticState();
+    const sig = `${show ? 1 : 0}|${st.db}|${st.label}|${st.mode}|${st.rain ? 1 : 0}|${ManifestoAudio.isEnabled() ? 1 : 0}`;
+    if (sig === lastAcousticSig) return;
+    lastAcousticSig = sig;
+
+    acousticPill.hidden = !show;
+    acousticPill.classList.toggle('is-shown', show);
+    if (!show) return;
+
+    acousticPill.dataset.mode = st.mode;
+    acousticPill.dataset.rain = st.rain ? '1' : '0';
+    acousticPill.dataset.sound = ManifestoAudio.isEnabled() ? 'on' : 'off';
+    const level = Math.max(0.22, Math.min(1, (st.db - 46) / 42));
+    acousticPill.style.setProperty('--db-level', level.toFixed(3));
+    if (acousticPillDb) acousticPillDb.textContent = `~${st.db} dB`;
+    if (acousticPillCaption) {
+      acousticPillCaption.textContent = st.label;
+      acousticPillCaption.title = st.caption;
+    }
+  }
 
   // Field Notes: open by default on desktop, collapsed 1-line pill on 390px phones
   const fieldNotes = Array.from(document.querySelectorAll('details.field-note'));
@@ -599,8 +699,14 @@ export function initApp(ManifestoScene) {
       x0 = Math.min(x0, r.left); y0 = Math.min(y0, r.top); x1 = Math.max(x1, r.right); y1 = Math.max(y1, r.bottom);
     }
     g.hx0 = x0 - 8; g.hy0 = y0 - 8; g.hx1 = x1 + 8; g.hy1 = y1 + 8;
-    const hb = g.el.querySelector('.goal-hold');
+    const hb = g.el.querySelector('.goal-stage__actions') || g.el.querySelector('.goal-hold');
     if (hb) { const r = hb.getBoundingClientRect(); g.bx0 = r.left - 10; g.by0 = r.top - 10; g.bx1 = r.right + 10; g.by1 = r.bottom + 10; }
+    if (acousticPill && !acousticPill.hidden) {
+      const pr = acousticPill.getBoundingClientRect();
+      g.px0 = pr.left - 8; g.py0 = pr.top - 8; g.px1 = pr.right + 8; g.py1 = pr.bottom + 8;
+    } else {
+      g.px0 = g.py0 = g.px1 = g.py1 = 0;
+    }
   }
   function measurePins() {
     goalStages.forEach((g) => g.pins.forEach((p) => {
@@ -645,22 +751,44 @@ export function initApp(ManifestoScene) {
 
   function updateGoalStages(scrollTop, gated) {
     const vh = window.innerHeight;
+    let activeStage = null;
     for (let i = 0; i < goalStages.length; i++) {
       const g = goalStages[i];
       const span = Math.max(1, g.h - vh);
       const t = gated ? 0 : Math.max(0, Math.min(1, (scrollTop - g.top) / span));
       const active = !gated && scrollTop + vh > g.top && scrollTop < g.top + g.h;
       g.t = t;
-      if (active) measureHead(g);   // once per scroll event, not per frame
+      if (active) {
+        measureHead(g);   // once per scroll event, not per frame
+        if (!activeStage || (g.t > 0.05 && g.t < 0.96)) activeStage = g;
+      }
       if (g.active !== active) {
         g.active = active;
         g.el.classList.toggle('is-active', active);
+        if (!active && g.held) {
+          setGoalCompare(g, false, { latched: false, announce: false });
+        }
       }
       if (ManifestoScene && ManifestoScene.setGoalProgress) ManifestoScene.setGoalProgress(g.key, t);
       if (g.key === 'widen') {
         const on = !gated && scrollTop > g.top - vh * 0.3 && scrollTop < g.top + g.h - vh * 0.5;
         setWidenStep(on ? widenIndex(t) : -1);
       }
+    }
+    if (!tourOn) {
+      if (activeStage) {
+        if (activeStage.key === 'widen') {
+          ManifestoAudio.setStage('stage-widen', 0);
+        } else {
+          const factor = activeStage.held
+            ? 0
+            : (ManifestoScene && ManifestoScene.getGoalFactor ? ManifestoScene.getGoalFactor(activeStage.key) : (activeStage.t > 0.15 ? 1 : 0));
+          ManifestoAudio.setStage(activeStage.key, factor);
+        }
+      } else {
+        ManifestoAudio.setStage(null);
+      }
+      syncAcousticPill();
     }
     if (!pinRaf && goalStages.some((g) => g.active)) pinRaf = requestAnimationFrame(pinLoop);
   }
@@ -705,7 +833,8 @@ export function initApp(ManifestoScene) {
             if (labelHits(g, p, q.x, q.y, flip)) flip = !flip;
             const lx0 = flip ? q.x - 26 - p.bw : q.x + 26, lx1 = lx0 + p.bw, ly0 = q.y - 24 - p.bh, ly1 = q.y - 24;
             const onHold = (lx1 > g.bx0 && lx0 < g.bx1 && ly1 > g.by0 && ly0 < g.by1) || (q.x > g.bx0 && q.x < g.bx1 && q.y > g.by0 && q.y < g.by1);
-            if ((q.x > g.hx0 && q.x < g.hx1 && q.y > g.hy0 && q.y < g.hy1) || labelHits(g, p, q.x, q.y, flip) || labelOff(p, q.x, w, flip) || onHold) show = false;
+            const onPill = g.px1 > g.px0 && ((lx1 > g.px0 && lx0 < g.px1 && ly1 > g.py0 && ly0 < g.py1) || (q.x > g.px0 && q.x < g.px1 && q.y > g.py0 && q.y < g.py1));
+            if ((q.x > g.hx0 && q.x < g.hx1 && q.y > g.hy0 && q.y < g.hy1) || labelHits(g, p, q.x, q.y, flip) || labelOff(p, q.x, w, flip) || onHold || onPill) show = false;
             else if (flip !== p.flip) { p.flip = flip; p.el.classList.toggle('flip', flip); }
           }
           if (show) {   // never stack one label on another
@@ -727,25 +856,285 @@ export function initApp(ManifestoScene) {
     if (any) pinRaf = requestAnimationFrame(pinLoop);
   }
 
-  // "Hold to see 2026": while pressed, that goal's scene snaps back to the 2026 state
+  // ── Sensory Hold-to-Compare 2.0 (Tap-or-Hold + Hold-Anywhere + B key + Audio/HUD/dB sync) ────────
+  function setGoalCompare(g, on, { latched = false, announce = true } = {}) {
+    const nextOn = Boolean(on);
+    const nextLatched = nextOn && Boolean(latched);
+    const changed = g.held !== nextOn || g.latched !== nextLatched;
+    if (!changed) return;
+
+    g.held = nextOn;
+    g.latched = nextLatched;
+
+    const btn = g.el.querySelector('.goal-hold');
+    const label = btn && btn.querySelector('.goal-hold__label');
+    if (btn) btn.setAttribute('aria-pressed', String(nextOn));
+    g.el.classList.toggle('is-held', nextOn);
+    g.el.classList.toggle('is-latched', nextLatched);
+
+    if (label && btn) {
+      if (nextOn) {
+        label.textContent = nextLatched
+          ? (btn.dataset.labelLatched || 'Showing 2026 \u00b7 Tap for 2036')
+          : (btn.dataset.labelOn || 'Showing 2026 \u00b7 Release for 2036');
+      } else {
+        label.textContent = btn.dataset.labelOff || 'Hold or tap for 2026';
+      }
+    }
+
+    if (g.realityEl) {
+      g.realityEl.hidden = !nextOn;
+      measureHead(g);
+    }
+
+    if (ManifestoScene && ManifestoScene.setGoalHold) {
+      ManifestoScene.setGoalHold(g.key, nextOn);
+    }
+
+    const anyHeld = goalStages.some((st) => st.active && st.held);
+    ManifestoAudio.setCompareOverride(anyHeld);
+    if (g.active) {
+      ManifestoAudio.setStage(g.key, nextOn ? 0 : 1);
+    }
+    updateYearHud(lastScrollProgress, null);
+    syncAcousticPill();
+
+    if (announce) {
+      const ac = ManifestoAudio.getAcousticState();
+      announceLive(
+        nextOn
+          ? `Showing 2026 today. ${ac.label}, illustrative ${ac.db} decibels.`
+          : `Returned to 2036 plan. ${ac.label}, illustrative ${ac.db} decibels.`
+      );
+    }
+  }
+
   goalStages.forEach((g) => {
     const btn = g.el.querySelector('.goal-hold');
     if (!btn) return;
-    const label = btn.querySelector('.goal-hold__label');
-    const set = (on) => {
-      if (g.held === on) return;
-      g.held = on;
-      btn.setAttribute('aria-pressed', String(on));
-      g.el.classList.toggle('is-held', on);
-      if (label) label.textContent = on ? (btn.dataset.labelOn || 'Showing 2026 \u00b7 release for 2036') : (btn.dataset.labelOff || 'Hold to see 2026');
-      if (ManifestoScene && ManifestoScene.setGoalHold) ManifestoScene.setGoalHold(g.key, on);
+
+    let downX = 0;
+    let downY = 0;
+    let pointerActive = false;
+    let wasLatched = false;
+    let holdEngaged = false;
+    let holdTimer = 0;
+    let dragCancelled = false;
+    let suppressClick = false;
+
+    const clearHoldTimer = () => {
+      if (holdTimer) {
+        window.clearTimeout(holdTimer);
+        holdTimer = 0;
+      }
     };
-    btn.addEventListener('pointerdown', (e) => { e.preventDefault(); try { btn.setPointerCapture(e.pointerId); } catch (_) {} set(true); });
-    ['pointerup', 'pointercancel', 'pointerleave', 'lostpointercapture'].forEach((ev) => btn.addEventListener(ev, () => set(false)));
-    btn.addEventListener('blur', () => set(false));
-    btn.addEventListener('keydown', (e) => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); set(true); } });
-    btn.addEventListener('keyup', (e) => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); set(false); } });
+
+    btn.addEventListener('pointerdown', (e) => {
+      if (e.button !== undefined && e.button !== 0 && e.pointerType === 'mouse') return;
+      e.preventDefault();
+      try { btn.setPointerCapture(e.pointerId); } catch (_) {}
+      downX = e.clientX;
+      downY = e.clientY;
+      wasLatched = g.latched;
+      holdEngaged = false;
+      dragCancelled = false;
+      pointerActive = true;
+      suppressClick = true;
+      clearHoldTimer();
+      // Start press-and-hold preview after 240ms (so quick taps reliably latch even on busy GPUs)
+      if (!wasLatched) {
+        holdTimer = window.setTimeout(() => {
+          holdTimer = 0;
+          if (!pointerActive || dragCancelled) return;
+          holdEngaged = true;
+          setGoalCompare(g, true, { latched: false, announce: true });
+        }, 240);
+      }
+    });
+
+    btn.addEventListener('pointermove', (e) => {
+      if (!pointerActive || dragCancelled) return;
+      if (Math.hypot(e.clientX - downX, e.clientY - downY) > 8) {
+        dragCancelled = true;
+        clearHoldTimer();
+        if (holdEngaged) {
+          holdEngaged = false;
+          setGoalCompare(g, wasLatched, { latched: wasLatched, announce: false });
+        }
+      }
+    });
+
+    btn.addEventListener('pointerup', (e) => {
+      if (!pointerActive) return;
+      pointerActive = false;
+      clearHoldTimer();
+      const moved = Math.hypot(e.clientX - downX, e.clientY - downY);
+      if (holdEngaged) {
+        // Long press-and-hold: spring cleanly back to 2036 on release
+        holdEngaged = false;
+        setGoalCompare(g, false, { latched: false, announce: true });
+      } else if (!dragCancelled && moved <= 8) {
+        // Short tap: toggle 2026 latch cleanly
+        const nextLatched = !wasLatched;
+        setGoalCompare(g, nextLatched, { latched: nextLatched, announce: true });
+      }
+      setTimeout(() => { suppressClick = false; }, 80);
+    });
+
+    ['pointercancel', 'lostpointercapture'].forEach((ev) => {
+      btn.addEventListener(ev, () => {
+        if (!pointerActive) return;
+        pointerActive = false;
+        clearHoldTimer();
+        if (holdEngaged) {
+          holdEngaged = false;
+          if (!g.latched) setGoalCompare(g, false, { latched: false, announce: false });
+        }
+        setTimeout(() => { suppressClick = false; }, 80);
+      });
+    });
+
+    // Synthetic / assistive-tech click fallback when pointer events didn't drive the interaction
+    btn.addEventListener('click', (e) => {
+      if (suppressClick) {
+        e.preventDefault();
+        return;
+      }
+      const next = !g.held;
+      setGoalCompare(g, next, { latched: next, announce: true });
+    });
+
+    btn.addEventListener('keydown', (e) => {
+      if (e.key === ' ' || e.key === 'Enter') {
+        e.preventDefault();
+        suppressClick = true;
+        const next = !g.held;
+        setGoalCompare(g, next, { latched: next, announce: true });
+        setTimeout(() => { suppressClick = false; }, 80);
+      }
+    });
     btn.addEventListener('contextmenu', (e) => e.preventDefault());
+  });
+
+  // Hold-anywhere on open .goal-stage canvas (cancelled immediately on >8px scroll drag)
+  const HOLD_BLOCKED = 'button, a, input, textarea, select, details, summary, .field-note, .goal-stage__head, .goal-stage__foot, .goal-stage__actions, .year-hud-wrap, .topbar, .acoustic-pill, .evidence-backdrop, .compare-dock, .back-to-top';
+  let canvasHoldGoal = null;
+  let canvasHoldTimer = 0;
+  let canvasDownX = 0;
+  let canvasDownY = 0;
+  let canvasHoldEngaged = false;
+
+  function findActiveHoldableGoal() {
+    const vh = window.innerHeight;
+    let best = null;
+    let bestDist = Infinity;
+    for (let i = 0; i < goalStages.length; i++) {
+      const g = goalStages[i];
+      if (!g.active || !g.el.querySelector('.goal-hold')) continue;
+      const r = g.el.getBoundingClientRect();
+      const mid = (Math.max(0, r.top) + Math.min(vh, r.bottom)) * 0.5;
+      const dist = Math.abs(mid - vh * 0.5);
+      if (dist < bestDist) { bestDist = dist; best = g; }
+    }
+    return best;
+  }
+
+  function cancelCanvasHold() {
+    if (canvasHoldTimer) {
+      window.clearTimeout(canvasHoldTimer);
+      canvasHoldTimer = 0;
+    }
+    if (canvasHoldEngaged && canvasHoldGoal && !canvasHoldGoal.latched) {
+      setGoalCompare(canvasHoldGoal, false, { latched: false, announce: true });
+    }
+    canvasHoldEngaged = false;
+    canvasHoldGoal = null;
+  }
+
+  document.addEventListener('pointerdown', (e) => {
+    if (e.button !== undefined && e.button !== 0 && e.pointerType === 'mouse') return;
+    if (tourOn || evidenceOpen || document.body.classList.contains('is-gated')) return;
+    if (e.target instanceof Element && e.target.closest(HOLD_BLOCKED)) return;
+    const g = findActiveHoldableGoal();
+    if (!g || g.latched) return;
+    canvasHoldGoal = g;
+    canvasDownX = e.clientX;
+    canvasDownY = e.clientY;
+    canvasHoldEngaged = false;
+    canvasHoldTimer = window.setTimeout(() => {
+      canvasHoldTimer = 0;
+      if (!canvasHoldGoal) return;
+      canvasHoldEngaged = true;
+      setGoalCompare(canvasHoldGoal, true, { latched: false, announce: true });
+    }, 180);
+  }, { passive: true });
+
+  window.addEventListener('pointermove', (e) => {
+    if (!canvasHoldGoal) return;
+    if (Math.hypot(e.clientX - canvasDownX, e.clientY - canvasDownY) > 8) {
+      cancelCanvasHold();
+    }
+  }, { passive: true });
+  ['pointerup', 'pointercancel', 'blur'].forEach((ev) => window.addEventListener(ev, cancelCanvasHold, { passive: true }));
+
+  // Global 'B' shortcut across all story .goal-stage sections
+  window.addEventListener('keydown', (e) => {
+    if (e.key !== 'b' && e.key !== 'B') return;
+    if (e.metaKey || e.ctrlKey || e.altKey || e.repeat) return;
+    if (tourOn || evidenceOpen || document.body.classList.contains('is-gated')) return;
+    if (e.target instanceof Element && e.target.closest('input, textarea, select, [contenteditable]')) return;
+    const g = findActiveHoldableGoal();
+    if (!g) return;
+    e.preventDefault();
+    const next = !g.held;
+    setGoalCompare(g, next, { latched: next, announce: true });
+  });
+
+  // ── Story "Hujan" Monsoon Test Toggle & Scene Atmosphere Sync ──────────
+  const storyRainBtns = Array.from(document.querySelectorAll('[data-rain-toggle]'));
+  let storyRainOverride = false;
+
+  function syncStoryRainBtns(on) {
+    storyRainOverride = Boolean(on);
+    storyRainBtns.forEach((b) => {
+      b.setAttribute('aria-pressed', String(storyRainOverride));
+    });
+  }
+
+  storyRainBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const next = !storyRainOverride;
+      syncStoryRainBtns(next);
+      if (ManifestoScene && ManifestoScene.setRainOverride) {
+        ManifestoScene.setRainOverride(next ? true : null);
+      }
+      const nextIntensity = next
+        ? 0.9
+        : (ManifestoScene && ManifestoScene.getRainState ? ManifestoScene.getRainState().intensity : 0);
+      ManifestoAudio.setRain(nextIntensity);
+      syncAcousticPill();
+      const ac = ManifestoAudio.getAcousticState();
+      announceLive(
+        next
+          ? `Monsoon downpour test on. ${ac.label}, illustrative ${ac.db} decibels.`
+          : `Monsoon downpour test off. ${ac.label}, illustrative ${ac.db} decibels.`
+      );
+    });
+  });
+
+  window.addEventListener('scene:atmosphere', (e) => {
+    const detail = (e && e.detail) || {};
+    if (typeof detail.rain === 'number') {
+      ManifestoAudio.setRain(detail.rain);
+    }
+    if (!tourOn && detail.stageKey && !getHeldGoal()) {
+      ManifestoAudio.setStage(detail.stageKey, detail.is2026 ? 0 : 1);
+    }
+    syncAcousticPill();
+  });
+
+  window.addEventListener('acoustic:sync', () => {
+    syncAcousticPill();
   });
 
   function updateScroll() {
@@ -834,11 +1223,14 @@ export function initApp(ManifestoScene) {
     closeRouteDrawer({ restoreFocus: false });
     stopTimelapse();
     syncLenis();
+    syncAcousticPill();
   });
   window.addEventListener('tour:end', () => {
     tourOn = false;
+    syncStoryRainBtns(false);
     syncLenis();
     updateScroll();
+    syncAcousticPill();
   });
   if (ManifestoScene) initTour(ManifestoScene, { reduced: () => reducedQuery.matches });
   syncGatedTopbar(document.body.classList.contains('is-gated'));
@@ -849,10 +1241,12 @@ export function initApp(ManifestoScene) {
     evidenceOpen = true;
     closeRouteDrawer({ restoreFocus: false });
     syncLenis();
+    syncAcousticPill();
   });
   window.addEventListener('evidence:close', () => {
     evidenceOpen = false;
     syncLenis();
+    syncAcousticPill();
   });
   const calcMount = document.getElementById('commute-calc-mount');
   if (calcMount) {
