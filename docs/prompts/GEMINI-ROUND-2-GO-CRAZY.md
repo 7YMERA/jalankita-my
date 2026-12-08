@@ -20,10 +20,11 @@ You also asked permission for things you didn't need permission for. The owner's
 
 ## 1. Your new mandate
 
-1. **Go crazy with the 3D world.** It's the star of the site, and it's where the leap has to happen.
-2. **Rework anything** that isn't good enough. Scenes, stages, cameras, layout, copy, the order of the story. If a stage is weak, rebuild it from scratch. If two stages repeat, merge them. If the finale is a city with a slider, throw that away and make an ending people remember.
-3. **Suggest a lot.** At least **40 ideas** this time, most of them about the 3D world, and build as many of the best ones as you can.
-4. **Bias to building, not to deferring.** If an idea is good and fits the rules in section 4, build it. Don't park it in "what's next". If something is genuinely too big, build a rough, working first version, not a note.
+1. **Turn the site into a living, explorable map** (section 2). This is the headline.
+2. **Go crazy with the 3D world.** It's the star of the site, and it's where the leap has to happen.
+3. **Rework anything** that isn't good enough. Scenes, stages, cameras, layout, copy, the order of the story. If a stage is weak, rebuild it from scratch. If two stages repeat, merge them. If the finale is a city with a slider, throw that away and make an ending people remember.
+4. **Suggest a lot.** At least **40 ideas** this time, most of them about the 3D world, and build as many of the best ones as you can.
+5. **Bias to building, not to deferring.** If an idea is good and fits the rules in section 5, build it. Don't park it in "what's next". If something is genuinely too big, build a rough, working first version, not a note.
 
 You don't need to ask before:
 - replacing or remodelling any 3D model (in code, or in Blender under `blender/`, exporting GLBs to `assets/models/`),
@@ -35,7 +36,65 @@ You don't need to ask before:
 
 ---
 
-## 2. The 3D world: what "go crazy" means
+## 2. The big pivot: from manifesto to a living map
+
+**This is the headline of round 2.** The owner wants Jalan Kita to grow beyond a manifesto you scroll through once. It should become a **free-roam, explorable map** of the Klang Valley: a place anyone can wander, zoom into their own neighbourhood, and see how each suggestion transforms the landscape for **everyone involved**.
+
+Think of a game world map, the kind you open in a great open-world game, then make it **better**: real places, real problems, real proposals, and real people affected. Not a game you win, but a world you explore and argue about.
+
+### Two modes, one world
+
+- **Story mode** (what exists now, tightened): the guided, authored scroll through the manifesto. It stays, as the best first visit.
+- **Map mode** (new): the same 3D world, opened up. The visitor leaves the guided path and roams freely, at their own pace, anywhere on the map.
+
+Moving between the two should feel seamless. Story mode can end by "zooming out" into the map, and every map location can offer "see this in the story".
+
+### What map mode should let people do
+
+- **Roam freely:** drag to pan, scroll or pinch to zoom from a whole-valley overview down to street level, rotate gently. Smooth and calm, with easing and no jolts. Keyboard and touch both work.
+- **Find their own place:** search or tap a neighbourhood (Section 13 Shah Alam, Old Klang Road, the Federal Highway corridor, Mid Valley and so on) and fly there smoothly.
+- **Toggle each proposal on the map:** bus lanes, motorbike lanes, island stops, station cities, car parks into parks, safe crossings, greened highways, footbridges with lifts, the dream transit line. Each one is a layer you can switch on and off, and watch the landscape change **in place**, at that spot.
+- **Compare 2026 and 2036 anywhere,** not just in authored stages: a wipe, a toggle or a time slider that works wherever the camera is.
+- **See it through everyone's eyes.** A "who's affected" lens with personas, for example:
+  - a daily bus rider, a motorbike rider, a driver, a cyclist,
+  - a grandmother crossing the road, a parent with a stroller, a wheelchair user, a schoolchild,
+  - a shopkeeper on the kaki lima, a hawker at the pasar malam, a delivery rider, a bus driver,
+  - someone living next to the highway.
+
+  Pick a persona and the map shows what changes **for them**: their route, their time, their safety, the noise outside their window, the shade on their walk. Be honest: show trade-offs too (a driver may lose a lane; show what they gain instead).
+- **Read the place:** tapping a spot opens a calm card with what's there in 2026, what the proposal changes, the numbers (time, safety, noise, green space) with sources, and the owner's own note where one exists.
+- **Leave a mark:** let visitors pin a problem or a suggestion ("broken crossing here", "this stop needs a shelter"), linked to the KakiLima community report wall. No accounts needed to browse; any data collected must be minimal, consented and anonymous by default.
+- **Share a place:** every location, layer combination, persona and year is a shareable link with its own preview image, so people can send "look what this would do to my street".
+
+### How the map should look and feel
+
+- **Stylised, beautiful, readable.** A crafted miniature of the Klang Valley, not a satellite clone: the existing low-poly style, pushed further. Clear roads, recognisable landmarks on the horizon, districts with their own character.
+- **Real geography, simplified.** Use OpenStreetMap data (already credited on the site) for road layout, rivers and building footprints where it helps, simplified into the site's style. Keep the attribution.
+- **Living:** buses, trains, motorbikes, people and weather move across the map at every zoom level, so it never feels like a static diagram.
+- **Readable at every zoom:** from far away, colour-coded network lines and district labels (like a beautiful transit map in 3D); up close, full street detail with people and shops.
+- **Calm controls:** this is still the owner's calm-camera rule. Free movement is fine; motion sickness, snapping, shaking and mouse-follow drift are not.
+
+### How to build it without melting phones
+
+- Split the world into **tiles or districts** that stream in and out with level of detail: far districts as cheap impostors, near ones in full detail. Keep the per-frame budget from section 5.
+- Reuse the existing city, models and instancing systems as the first district. Expand outwards from there.
+- Start with a **working first version**: the current corridor as a roamable map with layers, the 2026/2036 toggle and two or three personas. Then grow it district by district. A rough but real map mode beats a perfect plan.
+- Phones get a lighter map (fewer props, 2.5D top-down option), still smooth.
+
+### Ideas to push further (pick, combine, beat)
+
+- A **"My commute"** mode: set home and work, watch your trip animate today versus 2036, with time and cost.
+- A **heatmap layer** for danger (crashes), noise, heat (shade) and walkability, before and after.
+- A **"day in the life" timeline** at any spot, from subuh to midnight.
+- **Discovery:** small hidden stories and Easter eggs around the map that reward exploring.
+- A **planner's view** with lane widths, costs and phasing per district, for the sceptics.
+- A **community layer** showing where visitors pinned problems, clustered and anonymous.
+
+In your report, give map mode its own section: what you built, how it feels, screenshots at overview and street level, perf at both zooms, and what you'd build next to turn it into the best civic map anyone has made.
+
+---
+
+## 3. The 3D world: what "go crazy" means
 
 Here's a long list to get you going. **Steal from it, combine it, beat it.** Your own ideas count for more than these.
 
@@ -70,7 +129,7 @@ Here's a long list to get you going. **Steal from it, combine it, beat it.** You
 
 ---
 
-## 3. Rework list: the owner wants these looked at hard
+## 4. Rework list: the owner wants these looked at hard
 
 - **The opening.** It's better than before. Now make it *cinematic*: the first five seconds should be a shot nobody forgets.
 - **The 2026 views.** They often look empty and broken (bare concrete, stubs of islands). 2026 should feel *real*: full, noisy, hot, hostile, with the jam, the touts, the motorbikes in the gutter, the bus stuck. Also fix the **blue car floating sideways near the pavement in Goal 1's 2026 view.**
@@ -81,7 +140,7 @@ Here's a long list to get you going. **Steal from it, combine it, beat it.** You
 
 ---
 
-## 4. What still holds (short version)
+## 5. What still holds (short version)
 
 Everything in section 3 of `GEMINI-WORLD-CLASS.md` still applies. In short:
 
@@ -105,19 +164,20 @@ If a great idea doesn't fit the budget, **make it fit** (bake it, instance it, f
 
 ---
 
-## 5. Run the collective again, louder
+## 6. Run the collective again, louder
 
 Use the same swarm as round 1 (section 5 of `GEMINI-WORLD-CLASS.md`), with these changes:
 
-- **Add three creative seats:** a **Malaysian Street Life Director** (people, food, culture, signage, community), a **Lighting and Weather Director** (time of day, rain, haze, night), and a **Set Designer** (new districts, landmarks, set pieces and the finale).
+- **Add four creative seats:** a **Map Experience Director** (map mode: roaming, layers, personas, search, sharing; owns section 2), a **Malaysian Street Life Director** (people, food, culture, signage, community), a **Lighting and Weather Director** (time of day, rain, haze, night), and a **Set Designer** (new districts, landmarks, set pieces and the finale).
+- **Add one auditor seat:** a **Fairness Auditor** who checks that map mode shows every persona's trade-offs honestly, drivers and shopkeepers included, and that nobody is left out (elderly, disabled, children, low-income riders).
 - **The Wildcard now leads the first round**, before anyone else speaks.
-- **Auditors may only veto for a section 4 rule.** "Risky", "big" or "could break" are not vetoes. They're reasons to build carefully and test well.
+- **Auditors may only veto for a section 5 rule.** "Risky", "big" or "could break" are not vetoes. They're reasons to build carefully and test well.
 - **The jury bar is now 9.** Anything under 9 gets another pass.
 - **"Would someone screenshot this and send it to a friend?"** Ask this about every slice. If the answer is no, it's not done.
 
 ---
 
-## 6. Working method
+## 7. Working method
 
 - Start a new branch from `feat/world-class-leap` (or from `main` if it's been merged), e.g. `feat/round-2`.
 - Build in slices, one big idea per commit, with screenshots (1440 px and 390 px) and perf numbers for every stage you touch.
@@ -127,17 +187,18 @@ Use the same swarm as round 1 (section 5 of `GEMINI-WORLD-CLASS.md`), with these
 
 ---
 
-## 7. What I want back
+## 8. What I want back
 
 1. **The leap in one paragraph**, and **three screenshots** that show it best.
-2. **The 40+ ideas**, each marked *built*, *built (rough)* or *not built*, with one line each. Aim for more built than not.
-3. **What you reworked or removed**, and why.
-4. **Perf and load numbers**: every stage (calls and triangles), plus total download before the first stage is interactive, before and after.
-5. **What's still rough**, honestly.
-6. **The jury scores** (bar: 9).
+2. **Map mode**: what you built, how it feels, screenshots at overview and street level, perf at both zooms.
+3. **The 40+ ideas**, each marked *built*, *built (rough)* or *not built*, with one line each. Aim for more built than not.
+4. **What you reworked or removed**, and why.
+5. **Perf and load numbers**: every stage (calls and triangles), plus total download before the first stage is interactive, before and after.
+6. **What's still rough**, honestly.
+7. **The jury scores** (bar: 9).
 
 ---
 
-Round 1 proved you can be careful. Round 2 is about being **brave**. Make a city that people in the Klang Valley recognise as their own, and then show them the version they'd fight for.
+Round 1 proved you can be careful. Round 2 is about being **brave**. Make a map of the Klang Valley that people recognise as their own, let them wander it freely, and show everyone, street by street, the version they'd fight for.
 
 **Selamat, bukan nasib.** Go big.
