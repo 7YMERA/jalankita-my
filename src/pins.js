@@ -56,10 +56,10 @@ export const GOAL_PINS = {
     { label: 'Homes right behind the stop', at: [HOME_X, 6, 2], tone: 'ok' }
   ],
   station: [
-    { label: 'Grand station', at: [40 + FRONT_SHIFT, 10, -128], tone: 'rail' },
-    { label: 'Plaza, was a car park', at: [31 + FRONT_SHIFT, 1, -128], tone: 'ok' },
-    { label: 'Bus interchange, step-free', at: [38 + FRONT_SHIFT, 4, -62], tone: 'rail' },
-    { label: 'Homes & shops, 10-minute walk', at: [72 + FRONT_SHIFT, 32, -62], tone: 'ok' },
+    { label: 'Grand station', at: [62 + FRONT_SHIFT, 11, -128], tone: 'rail' },
+    { label: 'Plaza, was a car park', at: [36 + FRONT_SHIFT, 1.4, -122], tone: 'ok' },
+    { label: 'Bus interchange, step-free', at: [42 + FRONT_SHIFT, 4, -62], tone: 'rail' },
+    { label: 'Homes & shops, 10-minute walk', at: [82 + FRONT_SHIFT, 28, -62], tone: 'ok' },
     { label: 'Komuter every few minutes', at: [74.2 + FRONT_SHIFT, 5, -128], tone: 'rail' }
   ],
   shared: [
@@ -85,14 +85,18 @@ export const GOAL_PINS = {
     { label: 'Open roof: daylight to the platforms', at: [DT.cutX + 9, DT.lift + 6.8, -84], tone: 'ok' },
     { label: 'Ticket hall opens onto a square, with buses and bikes', at: [DT.cutX + DT.depth + 9, DT.lift + 4.2, -78], tone: 'ok' },
     { label: 'Bored tunnels under the dense core', at: [DT.cutX + DT.trackX, DT.lift - 14, -150], tone: 'rail' },
-    { label: 'Platform screen doors', at: [DT.cutX + 4.35, DT.lift - 16.4, -208], tone: 'ok' },
-    { label: 'Step-free: lifts at every station', at: [DT.cutX - 4.4, DT.lift - 9, -213], tone: 'ok' },
+    { label: 'Platform screen doors', at: [DT.cutX + 4.35, DT.lift - 7.5, -96], win: [0.34, 0.72], tone: 'ok' },
+    { label: 'Step-free: lifts at every station', at: [DT.cutX - 4.4, DT.lift - 9, -213], win: [0.66, 1.01], tone: 'ok' },
     { label: 'Today: stairs, no shade, no daylight', at: [DT.x - 40 + 47.4, 5.5, -122], when: 'old', tone: 'bad' },
     { label: 'Today: a footbridge over a highway', at: [DT.x - 40 + 29, 6.4, 4.7], when: 'old', tone: 'bad' }
   ],
-  // door to door: the traveller's legs (`anchor: 'journey'` follows the traveller; `win` is the stage-t window), and the breaks shown in 2026 (`when: 'old'`)
+  // door to door: the traveller's legs (`anchor: 'journey'` follows the traveller; `win` is the stage-t window), persistent 2036 spine pins in clear upper-right space, and the breaks shown in 2026 (`when: 'old'`)
   connect: [
     ...JOURNEY.pins.map((p) => ({ label: p.label, at: [0, 0, 0], anchor: 'journey', win: p.t, tone: p.leg === 3 ? 'rail' : 'ok' })),
+    { label: 'Bike & Ride under the highway', at: [DECK_X, 2.4, 88], win: [0.25, 0.62], tone: 'ok' },
+    { label: 'Protected bike track', at: [X.bikeC, 2.2, -32], win: [0.55, 0.88], tone: 'ok' },
+    { label: 'Bus lane spine · 12 min', at: [-X.busC, 3.2, -52], win: [0.55, 0.88], tone: 'rail' },
+    { label: 'Grand station · door to door', at: [46, 8, -110], win: [0.58, 0.96], tone: 'rail' },
     { label: 'Today: you\u2019d drive', at: [0, 0, 0], anchor: 'journey', when: 'old', tone: 'bad' },
     { label: 'The bike lane ends at the highway', at: [X.bikeC + 1, 1.4, 100], when: 'old', tone: 'bad' },
     { label: 'A pole by fast traffic', at: [-X.islandC - 1.5, 1.6, STOPS[0] + 3], when: 'old', tone: 'bad' },

@@ -224,12 +224,15 @@ export function createDreamTransit({ people = true } = {}) {
   for (let z = -52; z >= -122; z -= 7) {
     box(P, 0, D, CY, CY + 0.14, z + 0.1, z - 0.1, TEAL);                                         // cross beam
     box(P, 0, D, CY + 0.14, CY + 0.2, z + 0.03, z - 0.03, BRASS);
-    for (let x = 0; x < D - 0.5; x += 3.4) {                                                      // diagonals of the lattice
-      const g = new THREE.BoxGeometry(0.08, 0.08, Math.hypot(3.4, 7)); g.rotateY(Math.atan2(3.4, 7)); g.translate(x + 1.7, CY + 0.07, z - 3.5);
-      P.push({ geo: g, color: TEAL_D });
+    if (z > -122) {
+      for (let x = 0; x < D - 0.5; x += 3.4) {                                                    // diagonals stay strictly inside -52..-122 (no protruding sky lines)
+        const g = new THREE.BoxGeometry(0.08, 0.08, Math.hypot(3.4, 7)); g.rotateY(Math.atan2(3.4, 7)); g.translate(x + 1.7, CY + 0.07, z - 3.5);
+        P.push({ geo: g, color: TEAL_D });
+      }
     }
   }
-  box(P, 0, D, CY, CY + 0.14, -52, -122, TEAL);
+  box(P, 0, 0.24, CY, CY + 0.14, -52, -122, TEAL);                                               // longitudinal edge beams (keeps open-roof glass canopy clear)
+  box(P, D - 0.24, D, CY, CY + 0.14, -52, -122, TEAL);
   box(P, -0.05, 0.05, CY, CY + 0.14, -52, -122, BRASS);
   [0.4, D - 0.4].forEach((x) => { for (let z = -52; z >= -122; z -= 14) cyl(P, 0.14, 0.2, CY, x, CY / 2, z, TEAL_D, 6); });   // posts (hidden below the ground except the part above it)
   G.push({ geo: new THREE.BoxGeometry(D - 0.2, 0.06, 70).translate(D / 2, CY + 0.18, -87), color: 0xcfeceb });   // the glass roof

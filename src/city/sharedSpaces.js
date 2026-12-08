@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { easeOutCubic } from './growth.js';
 
 /**
  * Signature Goal 3: an empty hypermarket car park becomes places for people. The three site models share one
@@ -31,7 +32,7 @@ const STROLLS = [
 // cyclists ride the band between the parking building and the store
 const RIDES = [[-6.6, -44, 50, 0.0], [-6.6, -44, 50, 0.3], [-6.6, -44, 50, 0.55], [-6.6, -44, 50, 0.8]];
 
-export function createSharedSpaces({ beforeScene, afterScene, parkScene, pedScene, cycleScene, prep, phone }) {
+export function createSharedSpaces({ beforeScene, afterScene, parkScene, pedScene, cycleScene, prep, phone, registerPed, registerCyclist }) {
   const group = new THREE.Group();
   group.position.set(SHARED_SITE.x, 0, SHARED_SITE.z);
   group.rotation.y = Math.PI;
@@ -48,29 +49,43 @@ export function createSharedSpaces({ beforeScene, afterScene, parkScene, pedScen
   if (after) { after.scale.y = 0.001; after.visible = false; }
   if (park) { park.scale.set(0.6, 0.001, 0.6); park.visible = false; }
 
-  // people and bikes (world space, they walk the park paths)
+  // people and bikes (world space, instanced via scene's shared archetype sets when callbacks provided -> 0 extra draws)
   const people = [];
   const world = new THREE.Group();
-  if (pedScene) {
+  if (pedScene || registerPed) {
     STROLLS.forEach(([name, mz, x0, x1, ph]) => {
-      const src = pedScene.getObjectByName(name);
-      if (!src) return;
-      const o = src.clone(true);
+      let o = null;
+      if (registerPed) {
+        o = registerPed(name, world);
+      } else if (pedScene) {
+        const src = pedScene.getObjectByName(name);
+        if (src) {
+          o = src.clone(true);
+          o.traverse((m) => { if (m.isMesh) { m.castShadow = false; m.receiveShadow = !phone; } });
+          world.add(o);
+        }
+      }
+      if (!o) return;
       o.position.set(0, 0, 0); o.rotation.set(0, 0, 0); o.scale.setScalar(0.001); o.visible = false;
-      o.traverse((m) => { if (m.isMesh) { m.castShadow = false; m.receiveShadow = !phone; } });
-      world.add(o);
       people.push({ obj: o, mz, x0, x1, ph, speed: 0.7, s: 1, kind: 0 });
     });
   }
-  if (cycleScene) {
+  if (cycleScene || registerCyclist) {
     RIDES.forEach(([mz, x0, x1, ph], i) => {
-      const o = prep(cycleScene, 1.76, 0);
-      o.scale.setScalar(o.scale.x);        // keep the prep scale as the base
-      o.userData.base = o.scale.x;
+      let o = null, baseScale = 1;
+      if (registerCyclist) {
+        o = registerCyclist(world, i);
+        baseScale = 1;
+      } else if (cycleScene) {
+        o = prep(cycleScene, 1.76, 0);
+        baseScale = o.scale.x;
+        o.userData.base = baseScale;
+        world.add(o);
+      }
+      if (!o) return;
       o.visible = false;
       o.scale.setScalar(0.001);
-      world.add(o);
-      people.push({ obj: o, mz: mz - (i % 2) * 1.2, x0, x1, ph, speed: 3.4, s: o.userData.base, kind: 1 });
+      people.push({ obj: o, mz: mz - (i % 2) * 1.2, x0, x1, ph, speed: 3.4, s: baseScale, kind: 1 });
     });
   }
   world.visible = false;
@@ -92,14 +107,14 @@ export function createSharedSpaces({ beforeScene, afterScene, parkScene, pedScen
   const clocks = people.map(() => 0);
   /** far: the camera is too far away to make the people out (they are a few pixels tall), so skip their ~36 draws (and the park's ~15) */
   function update(f, dt, speedMult, elapsed, far = false) {
-    if (before) { const k = 1 - smooth(0, 0.45, f); before.visible = k > 0.02; if (before.visible) before.scale.y = Math.max(0.001, k); }
-    if (after) { const k = easeOut(clamp01((f - 0.35) / 0.4)); after.visible = k > 0.01; if (after.visible) after.scale.y = Math.max(0.001, k); }
+    if (before) { const k = 1 - smooth(0, 0.42, f); before.visible = k > 0.02; if (before.visible) before.scale.y = Math.max(0.001, k); }
+    if (after) { const k = easeOutCubic(clamp01((f - 0.30) / 0.42)); after.visible = k > 0.01; if (after.visible) after.scale.y = Math.max(0.001, k); }
     if (park) {
-      const k = smooth(0.45, 0.9, f);
+      const k = smooth(0.42, 0.86, f);
       park.visible = k > 0.02 && !far;   // the park's trees and flowers are specks from afar (the buildings stay)
-      if (park.visible) { const xz = 0.6 + 0.4 * k; park.scale.set(xz, Math.max(0.001, k), xz); }
+      if (park.visible) { const xz = 0.72 + 0.28 * k; park.scale.set(xz, Math.max(0.001, easeOutCubic(k)), xz); }
     }
-    const vis = smooth(0.7, 0.85, f);
+    const vis = smooth(0.68, 0.88, f);
     world.visible = vis > 0.02 && !far;
     if (world.visible) {
       for (let i = 0; i < people.length; i++) {

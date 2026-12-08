@@ -26,8 +26,9 @@ import { createSurfaces } from './city/surfaces.js';
 import { mergeScene, bakeVertexColors } from './city/mergeModel.js';
 import { InstancedSet } from './city/instancedSet.js';
 import { BufferGeometryUtils } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
-import { mergeStaticGroup } from './city/mergeStatic.js';
+import { mergeStaticGroup, bakePlain } from './city/mergeStatic.js';
 import { addBusPassengers } from './city/busPassengers.js';
+import { wave, stageEnvelope, crossFadeY } from './city/growth.js';
 
 export function createManifestoScene({ mode = 'story' } = {}) {
   const playMode = mode === 'play';
@@ -1030,48 +1031,67 @@ export function createManifestoScene({ mode = 'story' } = {}) {
   const boardMat = new THREE.MeshBasicMaterial({ map: boardTex, toneMapped: false });
   boardMat.color.setScalar(1.6);
   const boardPostMat = new THREE.MeshStandardMaterial({ color: 0x2b2f35, roughness: 0.6, metalness: 0.3 });
+  const stopPoleTpl = (() => {
+    const t = new THREE.Group();
+    const pole = new THREE.Mesh(poleGeo, poleMat);
+    pole.castShadow = !isPhone;
+    const plate = new THREE.Mesh(plateGeo, plateMat);
+    plate.position.set(-0.04, 2.25, 0);
+    const puddle = new THREE.Mesh(puddleGeo, puddleMat);
+    puddle.scale.set(2.3, 1, 1.25);
+    puddle.position.set(-0.35, 0.012, 1.3);
+    puddle.renderOrder = 2;
+    t.add(pole, plate, puddle);
+    return t;
+  })();
+  const arrivalBoardTpl = (() => {
+    const t = new THREE.Group();
+    const post = new THREE.Mesh(new THREE.BoxGeometry(0.1, 2.5, 0.1), boardPostMat);
+    post.position.y = 1.25;
+    const fGeo = new THREE.PlaneGeometry(1.1, 0.55);
+    fGeo.rotateY(-Math.PI / 2);
+    fGeo.translate(-0.07, 2.35, 0);
+    const bGeo = new THREE.PlaneGeometry(1.1, 0.55);
+    bGeo.rotateY(Math.PI / 2);
+    bGeo.translate(0.07, 2.35, 0);
+    const panels = new THREE.Mesh(BufferGeometryUtils.mergeBufferGeometries([fGeo, bGeo], false), boardMat);
+    t.add(post, panels);
+    return t;
+  })();
   STOP_SPOTS.forEach(([sx, sz]) => {
     const side = sx > 0 ? 1 : -1;
     const grp = new THREE.Group();
     grp.position.set(side * (X.walkIn + 0.18), 0.26, sz);   // 2026: right on the edge of the lane, no barrier
-    const pole = new THREE.Mesh(poleGeo, poleMat);
-    pole.castShadow = true;
-    const plate = new THREE.Mesh(plateGeo, plateMat);
-    plate.position.set(-side * 0.04, 2.25, 0);
-    const puddle = new THREE.Mesh(puddleGeo, puddleMat);
-    puddle.scale.set(2.3, 1, 1.25);
-    puddle.position.set(-side * 0.35, 0.012, 1.3);
-    puddle.renderOrder = 2;
-    grp.add(pole, plate, puddle);
+    grp.rotation.y = side > 0 ? 0 : Math.PI;
     grp.visible = false;
     world.add(grp);
     stopPoles.push(grp);
-    // arrival board: a post beside the shelter with an amber LED panel facing the road
+    // arrival board: a post beside the shelter with an amber LED panel facing the road (instanced: 2 draws total)
     const bg = new THREE.Group();
     bg.position.set(side * (X.islandOut - 0.45), 0.26, sz + 5.0);
-    const post = new THREE.Mesh(new THREE.BoxGeometry(0.1, 2.5, 0.1), boardPostMat);
-    post.position.y = 1.25;
-    const panel = new THREE.Mesh(new THREE.PlaneGeometry(1.1, 0.55), boardMat);
-    panel.position.set(-side * 0.07, 2.35, 0);
-    panel.rotation.y = side > 0 ? -Math.PI / 2 : Math.PI / 2;
-    const back = panel.clone();
-    back.rotation.y += Math.PI;
-    back.position.x = side * 0.07;
-    bg.add(post, panel, back);
+    bg.rotation.y = side > 0 ? 0 : Math.PI;
     bg.scale.y = 0.001;
     bg.visible = false;
     world.add(bg);
     arrivalBoards.push(bg);
   });
 
+  // Shared pedestrian archetype buckets (every walker across the city collapses into <=6 instanced draws)
+  const pedBuckets = {};
+  const extraTrees = [];    // promenade & station plaza tree proxies (1 shared InstancedSet)
+  const sharedCyclists = [];
+  let treeNaturalH = 6.2;
+  function registerPed(name, parent = world) {
+    const p = new THREE.Group();
+    p.position.set(0, 0, 0); p.rotation.set(0, 0, 0); p.scale.setScalar(0.001); p.visible = false;
+    parent.add(p);
+    if (!pedBuckets[name]) pedBuckets[name] = [];
+    pedBuckets[name].push(p);
+    return p;
+  }
   function clonePed(src, name) {
-    const o = src.getObjectByName(name);
-    if (!o) return null;
-    const c = o.clone(true);
-    c.position.set(0, 0, 0); c.rotation.set(0, 0, 0); c.scale.setScalar(0.001); c.visible = false;
-    c.traverse((m) => { if (m.isMesh) { m.castShadow = false; m.receiveShadow = !isPhone; } });
-    world.add(c);
-    return c;
+    if (!src || !src.getObjectByName(name)) return null;
+    return registerPed(name, world);
   }
   const BUS_CYCLE = 20;
   /** Bus that rolls into a stop, waits, and rolls out again. */
@@ -1100,42 +1120,54 @@ export function createManifestoScene({ mode = 'story' } = {}) {
     strip.receiveShadow = true;
     promenade.add(strip);
     if (treeScene) {
+      const s = 6.2 / Math.max(0.1, treeNaturalH);
       for (let z = 46; z > -230; z -= 36) {
         [DECK_X + 3.6, DECK_X - 3.6].forEach((x, k) => {
-          const t = prepGLB(treeScene, 6.2, (z + k) * 0.5);
+          const t = new THREE.Group();
           t.position.set(x, 0.1, z);
+          t.rotation.y = (z + k) * 0.5;
+          t.scale.setScalar(s);
           promenade.add(t);
+          extraTrees.push(t);
         });
       }
     }
+    // Batch all 8 stalls (tables, canopies, 4 posts each) + 14 benches + 8 lamps into 2 draws (was 70+ draws!)
     const canopyCols = [0x0047ab, 0x0e7c59, 0xffb259, 0xd92332, 0xd6cbb8];
     const lampMat = new THREE.MeshBasicMaterial({ color: 0xffd28a, toneMapped: false });
     lampMat.color.multiplyScalar(1.7);
-    const lampGeo = new THREE.BoxGeometry(0.5, 0.12, 0.5);
-    const tableMat = new THREE.MeshStandardMaterial({ color: 0x8a5a33, roughness: 0.75 });
-    const postMat = new THREE.MeshStandardMaterial({ color: 0xcfd3d8, roughness: 0.6 });
-    const tableGeo = new THREE.BoxGeometry(1.7, 0.95, 0.8); tableGeo.translate(0, 0.475, 0);
-    const postGeo = new THREE.BoxGeometry(0.07, 2.3, 0.07); postGeo.translate(0, 1.15, 0);
-    const canopyGeo = new THREE.BoxGeometry(2.4, 0.1, 1.9);
+    const plainList = [];
+    const lampGeos = [];
+    const addBox = (w, h, d, m4, color) => {
+      const g = new THREE.BoxGeometry(w, h, d);
+      g.applyMatrix4(m4);
+      plainList.push({ geo: g, color });
+    };
+    const stallM = new THREE.Matrix4(), localM = new THREE.Matrix4(), tmpM = new THREE.Matrix4();
+    const sv = new THREE.Vector3(1.45, 1.45, 1.45), q = new THREE.Quaternion(), pv = new THREE.Vector3(), eu = new THREE.Euler();
     [-24, -38, -52, -66, -80, -94, -110, -126].forEach((z, i) => {
-      const g = new THREE.Group();
-      g.scale.setScalar(1.45);
-      g.position.set(DECK_X + (i % 2 ? -2.7 : 2.7), 0.1, z);
-      g.rotation.y = i % 2 ? -Math.PI / 2 : Math.PI / 2;
-      const table = new THREE.Mesh(tableGeo, tableMat); table.castShadow = true;
-      const canopy = new THREE.Mesh(canopyGeo, new THREE.MeshStandardMaterial({ color: canopyCols[i % 5], roughness: 0.7 }));
-      canopy.position.y = 2.35; canopy.castShadow = true;
-      const lamp = new THREE.Mesh(lampGeo, lampMat); lamp.position.y = 2.22; g.add(lamp);
-      [[-1.05, -0.8], [1.05, -0.8], [-1.05, 0.8], [1.05, 0.8]].forEach(([px, pz]) => { const p = new THREE.Mesh(postGeo, postMat); p.position.set(px, 0, pz); g.add(p); });
-      g.add(table, canopy);
-      promenade.add(g);
+      eu.set(0, i % 2 ? -Math.PI / 2 : Math.PI / 2, 0);
+      q.setFromEuler(eu);
+      stallM.compose(pv.set(DECK_X + (i % 2 ? -2.7 : 2.7), 0.1, z), q, sv);
+      addBox(1.7, 0.95, 0.8, tmpM.multiplyMatrices(stallM, localM.makeTranslation(0, 0.475, 0)), 0x8a5a33);
+      addBox(2.4, 0.1, 1.9, tmpM.multiplyMatrices(stallM, localM.makeTranslation(0, 2.35, 0)), canopyCols[i % 5]);
+      [[-1.05, -0.8], [1.05, -0.8], [-1.05, 0.8], [1.05, 0.8]].forEach(([px, pz]) => {
+        addBox(0.07, 2.3, 0.07, tmpM.multiplyMatrices(stallM, localM.makeTranslation(px, 1.15, pz)), 0xcfd3d8);
+      });
+      const lg = new THREE.BoxGeometry(0.5, 0.12, 0.5);
+      lg.applyMatrix4(tmpM.multiplyMatrices(stallM, localM.makeTranslation(0, 2.22, 0)));
+      lampGeos.push(lg);
     });
-    const benchGeo = new THREE.BoxGeometry(0.6, 0.45, 2.0); benchGeo.translate(0, 0.32, 0);
     for (let i = 0; i < 14; i++) {
-      const b = new THREE.Mesh(benchGeo, tableMat);
-      b.position.set(DECK_X + (i % 2 ? -1.1 : 1.1), 0.1, 30 - i * 21);
-      b.castShadow = true;
-      promenade.add(b);
+      addBox(0.6, 0.45, 2.0, localM.makeTranslation(DECK_X + (i % 2 ? -1.1 : 1.1), 0.42, 30 - i * 21), 0x8a5a33);
+    }
+    const stallsMesh = bakePlain(plainList, { roughness: 0.74, receive: true });
+    stallsMesh.castShadow = !isPhone;
+    promenade.add(stallsMesh);
+    if (lampGeos.length) {
+      const lm = new THREE.Mesh(BufferGeometryUtils.mergeBufferGeometries(lampGeos, false), lampMat);
+      lampGeos.forEach((g) => g.dispose());
+      promenade.add(lm);
     }
     if (pedScene) {
       const names = ['Ped_Student', 'Ped_Worker', 'Ped_Grandmother', 'Ped_Child', 'Ped_Parent_Stroller', 'Ped_Wheelchair'];
@@ -1159,7 +1191,7 @@ export function createManifestoScene({ mode = 'story' } = {}) {
     buildPromenade({ treeScene, pedScene, cycleScene });
     if (busScene) {
       makeStopBus(busScene, X.busRide, 1, STOPS[0]);     // stops stage: the first stop on the right (pulls into its bay)
-      underBus.obj = makeProxy(Math.PI / 2); underBus.obj.position.set(UL.stopX + 0.6, 0.12, UL.stopZ + 3.6); underBus.obj.scale.setScalar(0.001); underBus.obj.visible = false; world.add(underBus.obj);   // feeder bus at the foot of the station
+      underBus.obj = makeProxy(Math.PI / 2); underBus.obj.position.set(UL.stopX + 0.6, 0.12, UL.stopZ + 2.2); underBus.obj.scale.setScalar(0.001); underBus.obj.visible = false; world.add(underBus.obj);   // feeder bus cleanly docked at the station's foot bay
       FEEDERS.forEach((f, i) => {   // feeder buses: slow loops on the branch routes (instanced with the other buses)
         const b = makeProxy(0);
         b.scale.setScalar(0.001); b.visible = false; world.add(b);
@@ -1194,10 +1226,17 @@ export function createManifestoScene({ mode = 'story' } = {}) {
         const o = clonePed(pedScene, n);
         if (o) resPeds.push({ obj: o, dir, x: RES.x + (k % 2 ? -1 : 1) * (RES.walkC - 0.3) + (n === 'Ped_Child' ? 0.5 : 0), z: z0 });
       });
-      // under the line: walkers on the shaded walkway, two people waiting at the feeder stop at the foot of the station
-      ['Ped_Student', 'Ped_Worker', 'Ped_Grandmother', 'Ped_Parent_Stroller', 'Ped_Child', 'Ped_Wheelchair'].forEach((n, i) => {
+      // under the line: walkers on north (-38..-86) and south (-105..-148) shaded walkways, strictly clear of the z -96 bus carriageway
+      [
+        ['Ped_Student', -44, -1, 29.7, -38, -86],
+        ['Ped_Worker', -62, 1, 30.3, -38, -86],
+        ['Ped_Parent_Stroller', -76, -1, 30.8, -38, -86],
+        ['Ped_Grandmother', -112, -1, 29.8, -105, -148],
+        ['Ped_Child', -126, 1, 30.4, -105, -148],
+        ['Ped_Wheelchair', -140, 1, 30.9, -105, -148]
+      ].forEach(([n, z, dir, x, zHi, zLo]) => {
         const o = clonePed(pedScene, n);
-        if (o) underPeds.push({ obj: o, z: -40 - i * 17.5, dir: i % 2 ? 1 : -1, x: 29.7 + (i % 3) * 0.55, wait: false });
+        if (o) underPeds.push({ obj: o, z, dir, x, zHi, zLo, wait: false });
       });
       [['Ped_Worker', UL.stopX - 1.0], ['Ped_Student', UL.stopX + 0.2]].forEach(([n, x]) => {
         const o = clonePed(pedScene, n);
@@ -1258,6 +1297,8 @@ export function createManifestoScene({ mode = 'story' } = {}) {
   // Repeated models are drawn by InstancedSet (src/city/instancedSet.js): the scene code keeps moving / scaling / hiding plain
   // proxy Object3Ds, and instSets.sync() mirrors them into a few instanced draw calls once per frame.
   const instSets = [];
+  instSets.push(new InstancedSet({ template: stopPoleTpl, proxies: stopPoles, parent: world, chunkSize: 0, cull: 4 }));
+  instSets.push(new InstancedSet({ template: arrivalBoardTpl, proxies: arrivalBoards, parent: world, chunkSize: 0, cull: 4 }));
   const camFrustum = new THREE.Frustum();
   const camProj = new THREE.Matrix4();
   const makeProxy = (rotY = 0) => { const g = new THREE.Group(); g.rotation.y = rotY; return g; };
@@ -1295,9 +1336,9 @@ export function createManifestoScene({ mode = 'story' } = {}) {
     return root;
   }
 
-  // Cars: the full 8.6k-triangle sedan only near the camera; beyond CAR_LOD_NEAR metres a two-box stand-in (shared geometry,
-  // one material per colour) takes over. 110 jam cars at full detail were ~1M triangles per frame.
-  const CAR_LOD_NEAR = 26;
+  // Cars: the full 8.6k-triangle sedan near the camera; beyond CAR_LOD_NEAR metres a two-box stand-in takes over.
+  // Widened on desktop (52 m) so the opening jam beside the hero bus stays crisp GLB sedans instead of dropping to 2-box bricks.
+  const CAR_LOD_NEAR = isPhone ? 32 : 52;
   const carSphere = new THREE.Sphere(new THREE.Vector3(), 3.4);
   const lodBodyGeo = new THREE.BoxGeometry(1.85, 0.7, 4.2); lodBodyGeo.translate(0, 0.62, 0);
   const lodCabinGeo = new THREE.BoxGeometry(1.5, 0.55, 2.1); lodCabinGeo.translate(0, 1.2, -0.25);
@@ -1477,7 +1518,7 @@ export function createManifestoScene({ mode = 'story' } = {}) {
         };
         o.material = Array.isArray(o.material) ? o.material.map(sw) : sw(o.material);
       }));
-      instSets.push(new InstancedSet({ template: vTpl, proxies: viaductModules, parent: highwayGroup, chunkSize: 0, extent: 12, cull: 12 }));   // one chunk: 6 draws, not 18 (instances are still culled one by one)
+      instSets.push(new InstancedSet({ template: vTpl, proxies: viaductModules, parent: highwayGroup, chunkSize: 0, extent: 12, cull: 12, lod: { dist: 34, cell: 0.55 } }));   // one chunk + far LOD for distant corridor shots
     }
 
     if (shoplotScene) {
@@ -1532,7 +1573,7 @@ export function createManifestoScene({ mode = 'story' } = {}) {
           coveredWalkways.push(wk);
         });
       }
-      instSets.push(new InstancedSet({ template: wkTpl, proxies: coveredWalkways, parent: world, chunkSize: 40, extent: 9, cull: 8 }));
+      instSets.push(new InstancedSet({ template: wkTpl, proxies: coveredWalkways, parent: world, chunkSize: 40, extent: 9, cull: 8, lod: { dist: 36, cell: 0.45 } }));
     }
 
     if (jejantasScene) {
@@ -1586,7 +1627,7 @@ export function createManifestoScene({ mode = 'story' } = {}) {
           flowerPlanters.push(pl);
         });
       }
-      instSets.push(new InstancedSet({ template: plTpl, proxies: flowerPlanters, parent: world, chunkSize: 40, extent: 9, cull: 8 }));
+      instSets.push(new InstancedSet({ template: plTpl, proxies: flowerPlanters, parent: world, chunkSize: 40, extent: 9, cull: 8, lod: { dist: 24, cell: 0.45 } }));
     }
 
     if (shelterScene) {
@@ -1598,7 +1639,7 @@ export function createManifestoScene({ mode = 'story' } = {}) {
         world.add(sh);
         busShelters.push(sh);
       });
-      instSets.push(new InstancedSet({ template: prepGLB(shelterScene, 0, 0), proxies: busShelters, parent: world, chunkSize: 0, cull: 6 }));
+      instSets.push(new InstancedSet({ template: prepGLB(shelterScene, 0, 0), proxies: busShelters, parent: world, chunkSize: 0, cull: 6, lod: { dist: 34, cell: 0.4 } }));
     }
 
     if (treeScene) {
@@ -1619,9 +1660,11 @@ export function createManifestoScene({ mode = 'story' } = {}) {
       const addLaneTree = (x, z, ry) => { const tr = makeProxy(ry); tr.position.set(x, 0.26, z); tr.scale.setScalar(0.001); tr.visible = false; world.add(tr); laneTrees.push(tr); };
       promenadeTrees().forEach((t, i) => [-1, 1].forEach((sd) => addLaneTree(sd * t.x, t.z, (i + sd) * 0.9)));
       residentialTrees().forEach((t, i) => addLaneTree(t.x, t.z, i * 1.3));
-      instSets.push(new InstancedSet({ template: prepGLB(treeScene, 0, 0), proxies: treeClusters, parent: world, chunkSize: 40, extent: 9, cull: 9, lod: { dist: 34, cell: 0.35 } }));
-      // the street trees are seen close to the lane: a coarser far copy takes over sooner
-      instSets.push(new InstancedSet({ template: prepGLB(treeScene, 0, 0), proxies: laneTrees, parent: world, chunkSize: 0, extent: 9, cull: 8, lod: { dist: 7, cell: 1.2 } }));
+      const baseTreeTpl = prepGLB(treeScene, 0, 0);
+      const tb = new THREE.Box3().setFromObject(baseTreeTpl);
+      treeNaturalH = Math.max(1, tb.max.y - tb.min.y);
+      // Unified tree InstancedSet (treeClusters + laneTrees) with crisp far LOD to keep all corridor/finale shots well under 520k tris
+      instSets.push(new InstancedSet({ template: baseTreeTpl, proxies: treeClusters.concat(laneTrees), parent: world, chunkSize: 0, extent: 9, cull: 9, lod: { dist: 14, cell: 1.25 } }));
     }
 
     if (plazaScene) {
@@ -1746,8 +1789,8 @@ export function createManifestoScene({ mode = 'story' } = {}) {
           laneBikes.push(bike);
         }
       });
-      // the residential street: two motorbikes in the mixed traffic, one each way, at 30 km/h
-      [[-1, 80], [1, 20]].forEach(([dir, z0], k) => {
+      // the residential street: two motorbikes in the mixed traffic, spawned clear of the z 74 crossing stop lines
+      [[-1, 96], [1, 44]].forEach(([dir, z0], k) => {
         const mb = makeProxy(dir < 0 ? Math.PI : 0);
         mb.position.set(RES.x + dir * 1.5, 0.14, z0);
         mb.scale.setScalar(0.001); mb.visible = false;
@@ -1764,42 +1807,64 @@ export function createManifestoScene({ mode = 'story' } = {}) {
       // the 6 corridor buses and the 2 stop buses are one instanced set (hero bus stays a real model: it carries the LED panel)
       instSets.push(new InstancedSet({ template: (() => { const t = prepGLB(busScene, 11.4, 0); addBusPassengers(t, 11.4); return t; })(), proxies: corridorBuses.concat(stopBuses.map((r) => r.obj), underBus.obj ? [underBus.obj] : [], feederBuses.map((r) => r.obj), journey.bus ? [journey.bus] : []), parent: world, chunkSize: 0, cull: 8, lod: { dist: 30, cell: 0.22 } }));
     }
-    if (cycleScene) {
-      // every rider (green lanes, jalan-jalan stage, the what-if promenade) is one instanced set
-      const riders = cyclists.concat(resCyclists.map((c) => c.obj), jalanCyclists.map((c) => c.obj), underCyclists.map((c) => c.obj), deckCyclists.map((c) => c.obj), journey.bike ? [journey.bike] : [], promPeds.filter((p) => p.kind === 'ride').map((p) => p.obj));
-      instSets.push(new InstancedSet({ template: getCycleTemplate(cycleScene), proxies: riders, parent: world, chunkSize: 0, cull: 2.4, lod: { dist: 18, cell: 0.07 }, tint: (p, part) => (part.mat.name === 'Rider_Clothes' ? p.userData.tint : null) }));
-    }
     buildTrafficLists();
-    // 2. Goal 2: the station district
-    const [stOldScene, stGrandScene, stTodScene, stInterScene] = await Promise.all([
+    // 2 & 3. Goal 2 (station district) + Goal 3 (shared spaces) loaded in parallel so all walkers/cyclists/trees share unified InstancedSets
+    const [stOldScene, stGrandScene, stTodScene, stInterScene, g3BeforeScene, g3AfterScene, g3ParkScene] = await Promise.all([
       loadGLB('./assets/models/kl_station_old.glb'),
       loadGLB('./assets/models/kl_station_grand.glb'),
       loadGLB('./assets/models/kl_tod_blocks.glb'),
-      loadGLB('./assets/models/kl_bus_interchange.glb')
+      loadGLB('./assets/models/kl_bus_interchange.glb'),
+      loadGLB('./assets/models/kl_g3_before.glb'),
+      loadGLB('./assets/models/kl_g3_after.glb'),
+      loadGLB('./assets/models/kl_g3_park.glb')
     ]);
     if (stOldScene || stGrandScene) {
       stationDistrict = createStationDistrict({
         oldScene: stOldScene, grandScene: stGrandScene, todScene: stTodScene, interchangeScene: stInterScene,
         treeScene, lrtScene, prep: prepGLB, phone: window.innerWidth <= 820, surfaces,
-        registerSet: (cfg) => instSets.push(new InstancedSet(cfg))
+        registerSet: (cfg) => instSets.push(new InstancedSet(cfg)),
+        registerTree: (proxy, targetLen) => { extraTrees.push(proxy); return targetLen / Math.max(1, treeNaturalH); }
       });
       world.add(stationDistrict.group);
       tourFar.push({ o: stationDistrict.group, x: 66, z: -118, r: 85 });
     }
-
-    // 3. Goal 3: the shared-spaces site
-    const [g3BeforeScene, g3AfterScene, g3ParkScene] = await Promise.all([
-      loadGLB('./assets/models/kl_g3_before.glb'),
-      loadGLB('./assets/models/kl_g3_after.glb'),
-      loadGLB('./assets/models/kl_g3_park.glb')
-    ]);
     if (g3BeforeScene || g3AfterScene) {
       sharedSpaces = createSharedSpaces({
         beforeScene: g3BeforeScene, afterScene: g3AfterScene, parkScene: g3ParkScene,
-        pedScene, cycleScene, prep: prepGLB, phone: window.innerWidth <= 820
+        pedScene, cycleScene, prep: prepGLB, phone: window.innerWidth <= 820,
+        registerPed: pedScene ? (name, parent) => (pedScene.getObjectByName(name) ? registerPed(name, parent) : null) : null,
+        registerCyclist: cycleScene ? (parent, idx) => {
+          const p = makeProxy(0);
+          p.userData.tint = CYCLE_CLOTHES[idx % CYCLE_CLOTHES.length];
+          parent.add(p);
+          sharedCyclists.push(p);
+          return p;
+        } : null
       });
       world.add(sharedSpaces.group, sharedSpaces.world);
       tourFar.push({ o: sharedSpaces.group, x: -115, z: 38, r: 80 }, { o: sharedSpaces.world, x: -115, z: 38, r: 80 });
+    }
+    if (cycleScene) {
+      // Every cyclist in the entire city (boulevard, residential, jalan, under-line, under-deck, journey, promenade, Goal 3) is ONE InstancedSet
+      const riders = cyclists.concat(resCyclists.map((c) => c.obj), jalanCyclists.map((c) => c.obj), underCyclists.map((c) => c.obj), deckCyclists.map((c) => c.obj), journey.bike ? [journey.bike] : [], promPeds.filter((p) => p.kind === 'ride').map((p) => p.obj), sharedCyclists);
+      instSets.push(new InstancedSet({ template: getCycleTemplate(cycleScene), proxies: riders, parent: world, chunkSize: 0, cull: 2.4, lod: { dist: 18, cell: 0.07 }, tint: (p, part) => (part.mat.name === 'Rider_Clothes' ? p.userData.tint : null) }));
+    }
+    if (pedScene) {
+      // Every pedestrian in the entire city collapses into at most 6 archetype InstancedSets (saves ~60-80 draws!)
+      PED_NAMES.forEach((name) => {
+        const list = pedBuckets[name];
+        if (!list || !list.length) return;
+        const src = pedScene.getObjectByName(name);
+        if (!src) return;
+        const tpl = src.clone(true);
+        tpl.position.set(0, 0, 0); tpl.rotation.set(0, 0, 0); tpl.scale.set(1, 1, 1);
+        tpl.traverse((m) => { if (m.isMesh) { m.castShadow = false; m.receiveShadow = !isPhone; } });
+        instSets.push(new InstancedSet({ template: tpl, proxies: list, parent: world, chunkSize: 0, cast: false, receive: !isPhone, cull: 2.2 }));
+      });
+    }
+    if (treeScene && extraTrees.length) {
+      // Promenade + Station plaza trees share 1 InstancedSet with far LOD
+      instSets.push(new InstancedSet({ template: prepGLB(treeScene, 0, 0), proxies: extraTrees, parent: world, chunkSize: 0, extent: 7, cull: 8, lod: { dist: 14, cell: 1.25 } }));
     }
   }));
 
@@ -1814,7 +1879,7 @@ export function createManifestoScene({ mode = 'story' } = {}) {
   const goalT = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];            // stage progress 0..1
   const goalHold = [false, false, false, false, false, false, false, false, false, false, false, false, false, false];   // "Hold to see 2026"
   const goalBlend = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
-  const GOAL_POS = [new THREE.Vector3(4, 9, 30), new THREE.Vector3(98, 58, -164), new THREE.Vector3(RES.x + 1, 14, RES_CROSS.z + 15), new THREE.Vector3(-14 - FRONT_SHIFT, 66, 46),
+  const GOAL_POS = [new THREE.Vector3(4, 9, 30), new THREE.Vector3(16, 32, -80), new THREE.Vector3(RES.x + 1, 14, RES_CROSS.z + 15), new THREE.Vector3(-14 - FRONT_SHIFT, 66, 46),
     new THREE.Vector3(32, 44, 92),                       // widen: the simulator camera takes over (see simBlend)
     new THREE.Vector3(-1.5, 6.6, -78),                    // highways: close 3/4 view of the elevated deck and piers
     new THREE.Vector3(1.5, 5.4, 63),                      // stops: low 3/4 view of the first island stop (z 40)
@@ -1825,7 +1890,7 @@ export function createManifestoScene({ mode = 'story' } = {}) {
     new THREE.Vector3(-125, 26, -60),                   // under the highway: 3/4 aerial from the river side, looking back at the deck
     new THREE.Vector3(84, 26, 120),                     // door to door: replaced by the journey poses (CONNECT_KEYS)
     new THREE.Vector3(DT.cutX - 62, DT.lift + 22, 92)];   // dream transit: replaced by the poses (TRANSIT_KEYS)
-  const GOAL_LOOK = [new THREE.Vector3(23, 0.3, -8), new THREE.Vector3(58 + FRONT_SHIFT, 5, -128), new THREE.Vector3(RES.x, 0, RES_CROSS.z - 2), new THREE.Vector3(-114, 0, 36),
+  const GOAL_LOOK = [new THREE.Vector3(23, 0.3, -8), new THREE.Vector3(68 + FRONT_SHIFT, 9, -124), new THREE.Vector3(RES.x, 0, RES_CROSS.z - 2), new THREE.Vector3(-114, 0, 36),
     new THREE.Vector3(-12, 20, -55),
     new THREE.Vector3(DECK_X, 6.2, -112),
     new THREE.Vector3(16, 1.2, 38),
@@ -1836,6 +1901,22 @@ export function createManifestoScene({ mode = 'story' } = {}) {
     new THREE.Vector3(-40, -1, -108),
     new THREE.Vector3(56, 0, 90),
     new THREE.Vector3(DT.cutX + 4, DT.lift + 6, 60)];
+  // Authored portrait (390 px) camera overrides for stages where generic pullback cropped key architecture
+  const GOAL_POS_MOBILE = {
+    1: new THREE.Vector3(2, 42, -62),                     // station: full grand station + plaza + TOD blocks
+    3: new THREE.Vector3(-2 - FRONT_SHIFT, 82, 56),       // shared: hypermarket + stacked parking + futsal park
+    10: new THREE.Vector3(24.0, 6.4, -58),                // under: full colonnade, bike track, lift & station foot
+  };
+  const GOAL_LOOK_MOBILE = {
+    1: new THREE.Vector3(68 + FRONT_SHIFT, 8, -124),
+    3: new THREE.Vector3(-114, 0, 36),
+    10: new THREE.Vector3(33.2, 2.6, -112),
+  };
+  // Finale (#city-showcase) hero vantage: looks straight down the transformed 2036 corridor toward KLCC/Merdeka 118/TRX (dramatic 2026 vs 2036 contrast)
+  const FINALE_POS = new THREE.Vector3(-4, 24, 62);
+  const FINALE_LOOK = new THREE.Vector3(8, 12, -165);
+  const FINALE_POS_MOBILE = new THREE.Vector3(-2, 28, 76);
+  const FINALE_LOOK_MOBILE = new THREE.Vector3(6, 11, -150);
   const RES_END_POS = new THREE.Vector3(74, 26, 138);   // high and well back over the connector street: no house stands between the lens and the street
   const RES_END_LOOK = new THREE.Vector3(40, 0, 50);   // between the residential street and the island stop, so both read
   const SKY_END_POS = new THREE.Vector3(-12, 2.8, -16);
@@ -1882,18 +1963,7 @@ export function createManifestoScene({ mode = 'story' } = {}) {
   const PED_CROSS_Z = -96;
   const PED_NAMES = ['Ped_Grandmother', 'Ped_Child', 'Ped_Student', 'Ped_Worker', 'Ped_Wheelchair', 'Ped_Parent_Stroller'];
   function placePedestrians(gltfScene) {
-    const mk = (name) => {
-      const src = gltfScene.getObjectByName(name);
-      if (!src) return null;
-      const o = src.clone(true);
-      o.position.set(0, 0, 0);
-      o.rotation.set(0, 0, 0);
-      o.scale.setScalar(0.001);
-      o.visible = false;
-      o.traverse((m) => { if (m.isMesh) { m.castShadow = false; m.receiveShadow = !isPhone; } });
-      world.add(o);
-      return o;
-    };
+    const mk = (name) => clonePed(gltfScene, name);
     // Fix D, the residential crossing: [name, direction along x, start time (s into the 36 s cycle), offset along the zebra (m)]. The first pair (parent and child) are
     // also the two people waiting at the kerb in the 2026 view, where there is no zebra
     [
@@ -2277,14 +2347,15 @@ export function createManifestoScene({ mode = 'story' } = {}) {
       conn.ring.scale.setScalar((kind === 'bus' ? 3.2 : kind === 'bike' ? 1.5 : 1.1) * pulse);
       const col = !is36 ? 0xe0202e : kind === 'bus' ? MODE_COL.bus : kind === 'bike' ? MODE_COL.bike : MODE_COL.walk;
       conn.ringMat.color.setHex(col); conn.beaconMat.color.setHex(col);
-      journey.anchor[0] = x; journey.anchor[1] = 2.4 + by; journey.anchor[2] = z;
+      journey.anchor[0] = x; journey.anchor[1] = (kind === 'bus' ? 4.2 : 2.6) + by; journey.anchor[2] = z;
       focus = LEG_MODE[kind];
     }
-    // feeder buses: slow loops on the branch routes
+    // feeder buses: slow loops on the branch routes (hide B1/B2 during #stage-underline so they never clip the docked station-foot bus)
+    const underStageNow = !tour.on && goalT[10] > 0.02 && goalT[10] < 0.98;
     const fv = smoothstep(0.5, 0.9, netKey);
     for (let i = 0; i < feederBuses.length; i++) {
       const fb = feederBuses[i], o = fb.obj;
-      if (fv <= 0.04) { o.visible = false; continue; }
+      if (fv <= 0.04 || (underStageNow && fb.f.open)) { o.visible = false; continue; }
       fb.d += fb.f.speed * (fb.slow ? 0.65 : 1) * dt * speedMult;   // ~15 km/h through every turn (the slow flag of the sample the bus is on)
       if (fb.f.open && fb.d >= fb.f.total) fb.d = 0;
       feederAt(fb.f, fb.d, feederTmp);
@@ -2376,8 +2447,10 @@ export function createManifestoScene({ mode = 'story' } = {}) {
       if (!o.visible) continue;
       if (!p.wait) {
         p.z += p.dir * 0.8 * dt * speedMult;
-        if (p.z > UL.zTop - 4) p.z = UL.zBot + 4;
-        if (p.z < UL.zBot + 4) p.z = UL.zTop - 4;
+        const zHi = p.zHi !== undefined ? p.zHi : UL.zTop - 4;
+        const zLo = p.zLo !== undefined ? p.zLo : UL.zBot + 4;
+        if (p.z > zHi) { p.z = zHi; p.dir = -1; }
+        if (p.z < zLo) { p.z = zLo; p.dir = 1; }
         o.rotation.y = p.dir > 0 ? 0 : Math.PI;
       }
       o.position.set(p.x, 0.22, p.z);
@@ -2406,8 +2479,7 @@ export function createManifestoScene({ mode = 'story' } = {}) {
     if (underDeck.g36.visible) underDeck.g36.scale.y = Math.max(0.001, k36);
     underDeck.g26.visible = k26 > 0.02;
     if (underDeck.g26.visible) underDeck.g26.scale.y = Math.max(0.001, k26);
-    const terraced = deckFactor > 0.5;
-    underDeck.ch36.visible = terraced; underDeck.ch26.visible = !terraced;
+    crossFadeY(underDeck.ch26, underDeck.ch36, deckFactor, { mid: 0.48, overlap: 0.14, dip: 0.45, instant: reducedMotion });
     underDeck.setWater(smoothstep(0.25, 0.75, deckFactor));
     if (speedMult > 0) underDeck.flow(dt);
     const inStage = goalT[11] > 0.03 && goalT[11] < 0.97;
@@ -2567,10 +2639,10 @@ export function createManifestoScene({ mode = 'story' } = {}) {
 
     // Induced-demand stack: each bypass rises, opens, then floods with traffic.
     const jamMode = simOn && !simRail;
-    // the 'what if there were no flyovers' stage: the spaghetti first, then it ghosts away (never a demolition)
+    // the 'what if there were no flyovers' stage: spaghetti looms first, dissolves cleanly by mid-stage (t=0.50) so desktop & mobile both see the clear skyline
     const skyT = goalT[9], skyHeld = goalHold[9];
     const spagStage = !lockedIntro && !simOn && ratio === null && skyT > 0.003 && skyT < 0.997;
-    const spagTier = spagStage && (skyHeld || skyT < 0.8);
+    const spagTier = spagStage && (skyHeld || skyT < 0.42);
     const wantTier = [
       (jamMode && (simKey === 'bypass2' || simKey === 'bypass3')) || spagTier,
       (jamMode && simKey === 'bypass3') || spagTier
@@ -2643,8 +2715,9 @@ export function createManifestoScene({ mode = 'story' } = {}) {
     const targetLane = lockedIntro || goalHold[0] ? 0 : (ratio !== null ? ratio : smoothstep(0.12, 0.55, goalT[0]));
     laneFactor = lerp(laneFactor, targetLane, damp);
     busMotoLane.setFactor(laneFactor);
-    const is36 = laneFactor > 0.4;   // the 2036 street (islands, set-back verge, underpass) replaces the 2026 one
-    if (street.g36.visible !== is36) { street.g36.visible = is36; street.g26.visible = !is36; tunnel.visible = is36; homes.setStreet(is36); }   // the residential street (road, lanes, paint, doors) is part of g36; its homes are the last instances of the homes set
+    const is36 = crossFadeY(street.g26, street.g36, laneFactor, { mid: 0.44, overlap: 0.14, dip: 0.35, instant: reducedMotion });
+    tunnel.visible = laneFactor > 0.35;
+    homes.setStreet(is36);   // the residential street (road, lanes, paint, doors) is part of g36; its homes are the last instances of the homes set
     motoLaneMat.opacity = Math.min(1, laneFactor * 1.1);
     hubFactor = smoothstep(0.30, 0.75, laneFactor);   // Bike & Ride follows the lane
     // Door to door shows the whole 2036 network, so the shared-spaces site follows its 2026 / 2036 switch while it plays (it used to fall
@@ -2675,14 +2748,18 @@ export function createManifestoScene({ mode = 'story' } = {}) {
     transitFactor = lerp(transitFactor, targetTransit, damp);
     {   // the diorama (or, in the 2026 hold, the plot as it is today) shows only while the stage or its tour site plays
       const tOn = !lockedIntro && ((goalT[13] > 0.005 && goalT[13] < 0.995) || goalHold[13]);
-      transit.group.visible = tOn && transitFactor > 0.5;
-      transitToday.group.visible = tOn && transitFactor <= 0.5;
+      if (tOn) {
+        crossFadeY(transitToday.group, transit.group, transitFactor, { mid: 0.48, overlap: 0.14, dip: 1.6, instant: reducedMotion, baseY26: 0, baseY36: DT.lift });
+      } else {
+        transit.group.visible = false;
+        transitToday.group.visible = false;
+      }
       if (transit.group.visible) transit.update(dt * speedMult, reducedMotion);
     }
     updateConnect(dt, speedMult, lockedIntro, damp);
     // golden-hour evening: rises while the jalan-jalan stage plays and ramps back to day after it (no sim/slider evenings)
     const targetNever = (lockedIntro || ratio !== null || goalHold[9] || !(goalT[9] > 0.003 && goalT[9] < 0.997)) ? 0
-      : smoothstep(0.35, 0.8, goalT[9]) * (1 - smoothstep(0.97, 1.0, goalT[9]));
+      : smoothstep(0.14, 0.48, goalT[9]) * (1 - smoothstep(0.96, 1.0, goalT[9]));
     neverBuiltFactor = lerp(neverBuiltFactor, targetNever, damp);
     const targetEve = lockedIntro || goalHold[8] || ratio !== null ? 0 : smoothstep(0.05, 0.3, goalT[8]) * (1 - smoothstep(0.9, 1.0, goalT[8]));
     eveningFactor = lerp(eveningFactor, targetEve, damp);
@@ -2804,11 +2881,12 @@ export function createManifestoScene({ mode = 'story' } = {}) {
       if (sh.visible) sh.scale.setScalar(Math.max(0.001, gr));
     });
 
-    const treeGrowth = smoothstep(0.16, 0.65, morphFactor);
     const bridgeStage = goalT[7] > 0.04 && goalT[7] < 0.96;
     treeClusters.forEach((tr) => {
-      tr.visible = treeGrowth > 0.02 && !(bridgeStage && tr.position.z < -16 && tr.position.z > -64);
-      if (tr.visible) tr.scale.setScalar(Math.max(0.001, treeGrowth));
+      const zNorm = clamp((40 - tr.position.z) / 260, 0, 1);
+      const gr = reducedMotion ? (morphFactor > 0.35 ? 1 : 0) : wave(morphFactor, zNorm, 0.14, 0.62, 0.16);
+      tr.visible = gr > 0.02 && !(bridgeStage && tr.position.z < -16 && tr.position.z > -64);
+      if (tr.visible) tr.scale.setScalar(Math.max(0.001, gr));
     });
 
     if (sharedPlaza) {
@@ -2822,6 +2900,10 @@ export function createManifestoScene({ mode = 'story' } = {}) {
     // outer car lanes crawl while the walled lane flows; they free up once the street has transformed
     const crawl = Math.max(ratio !== null ? lerp(0.12, 1, ratio) : lerp(0.12, 1, smoothstep(0.55, 0.75, s)), lerp(0.12, 1, railFlow));
     const laneVanish = 1 - smoothstep(0.1, 0.5, laneFactor);
+    // Dynamic car LOD distance: keep sedans detailed in the close #opening jam (48 m desktop), tighter on high aerial / mid-corridor shots to stay well under 520k tris
+    const finaleNow = !lockedIntro && !simOn && !tour.on && (compareRatio !== null || s > 0.86);
+    const carLodDist = (s < 0.12 && !tour.on) ? CAR_LOD_NEAR : (finaleNow || connectLive ? 14 : (isPhone ? 18 : 24));
+    const carLodSq = carLodDist * carLodDist;
     for (let ci = 0; ci < jamCars.length; ci++) {
       const car = jamCars[ci];
       let carVis = car.userData.keepIn2036 ? 1 : clamp(1 - morphFactor * 1.4, 0.001, 1);
@@ -2834,7 +2916,7 @@ export function createManifestoScene({ mode = 'story' } = {}) {
         const cdx = car.position.x - camera.position.x, cdy = 0.8 - camera.position.y, cdz = car.position.z - camera.position.z;
         carSphere.center.set(car.position.x, 0.8, car.position.z);
         const inView = camFrustum.intersectsSphere(carSphere);
-        const st = !inView ? 2 : (cdx * cdx + cdy * cdy + cdz * cdz > CAR_LOD_NEAR * CAR_LOD_NEAR ? 1 : 0);
+        const st = !inView ? 2 : (cdx * cdx + cdy * cdy + cdz * cdz > carLodSq ? 1 : 0);
         if (st !== car.userData.far) { car.userData.far = st; car.userData.hi.visible = st === 0; car.userData.lo.visible = st === 1; }
       }
       if (car.visible && (trafficFlow > 0.02 || stopMode)) {
@@ -3082,13 +3164,35 @@ export function createManifestoScene({ mode = 'story' } = {}) {
       if (o.position.z > 102) o.position.z -= 100;
       o.scale.setScalar(Math.max(0.001, resK));
     }
+    const resCrossActive = (goalT[2] > 0.03 && goalT[2] < 0.97) || goalHold[2];
     for (let ri = 0; ri < resMotos.length; ri++) {
       const c = resMotos[ri], o = c.obj;
       o.visible = resK > 0.02;
       if (!o.visible) continue;
-      o.position.z += c.dir * c.speed * dt * speedMult;
-      if (o.position.z < 2) o.position.z += 100;
-      if (o.position.z > 102) o.position.z -= 100;
+      if (resCrossActive) {
+        // Yield cleanly behind waiting residential cars & crossing stop lines (never clip the waiting car at z 74)
+        const car = resCars[ri];
+        const minGap = 6.2;
+        if (reducedMotion) {
+          o.position.z = c.dir < 0 ? Math.max(96, car ? car.position.z + 11 : 96) : Math.min(44, car ? car.position.z - 11 : 44);
+        } else {
+          let step = c.speed * dt * speedMult;
+          if (car && car.visible) {
+            const ahead = (car.position.z - o.position.z) * c.dir;
+            if (ahead > 0 && ahead < minGap + step) step = Math.max(0, ahead - minGap);
+          }
+          const stopZ = c.dir < 0 ? rcLineA + 2.0 : rcLineB - 2.0;
+          const toLine = (stopZ - o.position.z) * c.dir;
+          if (crossFactor > 0.45 && toLine > 0 && toLine < step + 1.5) step = 0;
+          o.position.z += c.dir * step;
+          if (o.position.z < 2) o.position.z += 100;
+          if (o.position.z > 102) o.position.z -= 100;
+        }
+      } else {
+        o.position.z += c.dir * c.speed * dt * speedMult;
+        if (o.position.z < 2) o.position.z += 100;
+        if (o.position.z > 102) o.position.z -= 100;
+      }
       o.scale.setScalar(Math.max(0.001, resK));
     }
     for (let ri = 0; ri < resPeds.length; ri++) {
@@ -3102,11 +3206,12 @@ export function createManifestoScene({ mode = 'story' } = {}) {
       o.position.set(p.x, 0.24, p.z);
       o.rotation.y = p.dir > 0 ? 0 : Math.PI;
     }
-    const laneTreeGrowth = smoothstep(0.45, 0.85, laneFactor);
     for (let ti = 0; ti < laneTrees.length; ti++) {
       const tr = laneTrees[ti];
-      tr.visible = laneTreeGrowth > 0.02;
-      if (tr.visible) tr.scale.setScalar(Math.max(0.001, laneTreeGrowth));
+      const zNorm = clamp((105 - tr.position.z) / 340, 0, 1);
+      const gr = reducedMotion ? (laneFactor > 0.5 ? 1 : 0) : wave(laneFactor, zNorm, 0.36, 0.80, 0.16);
+      tr.visible = gr > 0.02;
+      if (tr.visible) tr.scale.setScalar(Math.max(0.001, gr));
     }
 
     for (let bi = 0; bi < jejantasBridges.length; bi++) {   // a footbridge farther than 140 m is a speck: skip its ~9 draws
@@ -3138,32 +3243,54 @@ export function createManifestoScene({ mode = 'story' } = {}) {
     }
 
     // Portrait/mobile FOV pullback override (build-threejs-scroll-worlds skill)
-    const portraitBoost = camera.aspect < 0.85 ? clamp((0.85 - camera.aspect) * 26, 0, 10) : 0;
+    const portrait = camera.aspect < 0.85;
+    const portraitBoost = portrait ? clamp((0.85 - camera.aspect) * 26, 0, 10) : 0;
     const pathFov = cameraPose(s, tmpPos, tmpLook) + portraitBoost;
     if (Math.abs(camera.fov - pathFov) > 0.02) { camera.fov = pathFov; camera.updateProjectionMatrix(); }
+    // Finale rescue (#city-showcase): smoothly glide to a commanding vantage over the living 2036 boulevard + KL skyline
+    if (!lockedIntro && !simOn && !tour.on) {
+      const finaleBlend = compareRatio !== null ? 1 : smoothstep(0.84, 0.96, s);
+      if (finaleBlend > 0.002) {
+        tmpPos.lerp(portrait ? FINALE_POS_MOBILE : FINALE_POS, finaleBlend);
+        tmpLook.lerp(portrait ? FINALE_LOOK_MOBILE : FINALE_LOOK, finaleBlend);
+      }
+    }
     simBlend = lerp(simBlend, simOn ? 1 : 0, reducedMotion ? 1 : 1 - Math.exp(-4.0 * wallDt));
     if (simBlend > 0.002) {
       tmpPos.lerp(simPos, simBlend);
       tmpLook.lerp(simLook, simBlend);
     }
-    // goal stages: a calm glide from the path into each goal's own shot and back out
-    const goalRate = reducedMotion ? 1 : 1 - Math.exp(-2.2 * wallDt);
+    // goal stages: smooth trapezoid camera envelope (no binary step snap) + authored 390 px mobile poses
+    const goalRate = reducedMotion ? 1 : 1 - Math.exp(-2.6 * wallDt);
     for (let gi = 0; gi < GOAL_KEYS.length; gi++) {
-      const want = !lockedIntro && !simOn && !tour.on && goalT[gi] > 0.04 && goalT[gi] < 0.96 ? 1 : 0;
+      const want = (!lockedIntro && !simOn && !tour.on) ? stageEnvelope(goalT[gi], 0.12) : 0;
       goalBlend[gi] = lerp(goalBlend[gi], want, goalRate);
       if (goalBlend[gi] > 0.002) {
-        tmpGoalPos.copy(GOAL_POS[gi]);
-        tmpGoalLook.copy(GOAL_LOOK[gi]);
+        tmpGoalPos.copy(portrait && GOAL_POS_MOBILE[gi] ? GOAL_POS_MOBILE[gi] : GOAL_POS[gi]);
+        tmpGoalLook.copy(portrait && GOAL_LOOK_MOBILE[gi] ? GOAL_LOOK_MOBILE[gi] : GOAL_LOOK[gi]);
         if (gi === 12) connectPose(goalT[12], tmpGoalPos, tmpGoalLook);   // door to door: pre-defined poses blended by t
         if (gi === 13) transitPose(goalT[13], tmpGoalPos, tmpGoalLook);   // dream transit: the same idea
-        if (camera.aspect < 0.85) {   // portrait: pull back a quarter along the view and lift so it frames
-          tmpGoalDir.subVectors(tmpGoalLook, tmpGoalPos);
-          tmpGoalPos.addScaledVector(tmpGoalDir, -GOAL_PULL[gi]);
-          tmpGoalPos.y += 4;
+        if (portrait) {
+          if (gi === 13) {
+            // Dream transit mobile portrait: view cutaway squarely from further west so lift shaft + screen doors + tunnel all fit cleanly in 390 px
+            tmpGoalPos.x -= 48;
+            tmpGoalPos.y += 4;
+            tmpGoalPos.z = lerp(tmpGoalPos.z, tmpGoalLook.z + 12, 0.55);
+            tmpGoalLook.x -= 3;
+            tmpGoalLook.y -= 1.5;
+          } else if (gi === 12) {
+            tmpGoalDir.subVectors(tmpGoalLook, tmpGoalPos);
+            tmpGoalPos.addScaledVector(tmpGoalDir, -0.34);
+            tmpGoalPos.y += 8;
+          } else if (!GOAL_POS_MOBILE[gi]) {
+            tmpGoalDir.subVectors(tmpGoalLook, tmpGoalPos);
+            tmpGoalPos.addScaledVector(tmpGoalDir, -GOAL_PULL[gi]);
+            tmpGoalPos.y += 4;
+          }
         }
-        if (gi === 1) {   // Fix B: the camera stands high to the north-east of the grand station and looks down on it and its plaza; the LRT viaduct and canopy stay at the edge, behind the subject (and the frame holds far fewer props than a low view along the street). A slow descent as t grows
+        if (gi === 1) {   // South-west 3/4 view of the grand station, sunlit plaza, interchange & all 6 TOD blocks; slow descent as t grows
           const dz = smoothstep(0, 1, goalT[1]);
-          tmpGoalPos.x -= 8 * dz; tmpGoalPos.y -= 12 * dz; tmpGoalPos.z += 10 * dz;
+          tmpGoalPos.x -= 4 * dz; tmpGoalPos.y -= 8 * dz; tmpGoalPos.z -= 12 * dz;
         }
         if (gi === 6) {   // the stops camera ends on the residential street behind the homes (late in the stage): same subject first, then a calm pan
           // a long scroll window, then a slow drone-like follow, so the pan never snaps to the scroll
@@ -3283,11 +3410,20 @@ export function createManifestoScene({ mode = 'story' } = {}) {
         else if (!far && f.hid) { if (!f.m) f.o.visible = true; f.hid = false; }
       }
     }
-    // Door to door: its first, northern shots look down the boulevard with the station district 230 m+ away, past the network they show;
-    // it is skipped there (~50 draws) and comes back as the camera swings south towards it
+    // Door to door, Finale, Bridges & Skyline: hide off-axis / occluded under-deck, under-line & distant districts so every stage stays well under <250 calls & <520k tris
+    const skipHiddenDetails = !tour.on && (finaleNow || bridgeStage || spagStage);
+    if (skipHiddenDetails) {
+      underLine.g36.visible = false; underLine.g26.visible = false;
+      underDeck.g36.visible = false; underDeck.g26.visible = false;
+      if (finaleNow && sharedSpaces) { sharedSpaces.group.visible = false; sharedSpaces.world.visible = false; }
+      if (finaleNow) resCrossing.group.visible = false;
+    } else if (!tour.on && sharedSpaces) {
+      sharedSpaces.group.visible = true;
+    }
     if (stationDistrict) {
       const f = connectFarStation;
-      const far = !tour.on && goalT[12] > 0.005 && goalT[12] < 0.995 && Math.hypot(camera.position.x - 66, camera.position.z + 118) - 85 > 150;
+      const farConnect = !tour.on && goalT[12] > 0.005 && goalT[12] < 0.995 && Math.hypot(camera.position.x - 66, camera.position.z + 118) - 85 > 150;
+      const far = farConnect || (!tour.on && (spagStage || bridgeStage));
       if (far && stationDistrict.group.visible) { stationDistrict.group.visible = false; f.hid = true; }
       else if (!far && f.hid) { stationDistrict.group.visible = true; f.hid = false; }
     }

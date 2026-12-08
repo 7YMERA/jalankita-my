@@ -208,9 +208,10 @@ export const JOURNEY = {
   pins: [
     { label: 'Walk 4 min', t: [0.05, 0.2], leg: 0 },
     { label: 'Cycle 6 min, protected', t: [0.2, 0.42], leg: 1 },
+    { label: 'Bike & Ride -> walk to island stop', t: [0.42, 0.60], leg: 2 },
     { label: 'Bus 12 min, own lane', t: [0.6, 0.82], leg: 3 },
-    { label: 'Walk 4 min, over the footbridge', t: [0.83, 0.94], leg: 4 },
-    { label: 'Arrived: 25 min, no car', t: [0.95, 1.01], leg: 4 },
+    { label: 'Walk 4 min, over the footbridge', t: [0.83, 0.93], leg: 4 },
+    { label: 'Arrived: 26 min, no car', t: [0.93, 1.01], leg: 4 },
   ],
 };
 JOURNEY.legs.forEach((lg) => {
