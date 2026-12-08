@@ -43,7 +43,7 @@ const TOUR_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" st
 export function initTour(Scene, { reduced = () => false } = {}) {
   if (!Scene || !Scene.setTour) return null;
   const root = document.documentElement;
-  const state = { on: false, i: 0, ratio: 1, hold: false, net: false, cmp: false, auto: false, raf: 0, last: -1 };
+  const state = { on: false, i: 0, ratio: 1, hold: false, net: false, cmp: false, auto: false, rain: false, raf: 0, last: -1 };
 
   // ── the DOM (built once) ─────────────────────────────────────────────────────────────────────────────────────────────────
   const el = document.createElement('div');
@@ -68,6 +68,7 @@ export function initTour(Scene, { reduced = () => false } = {}) {
         </div>
         <button type="button" class="tour__hold">Hold to see 2026</button>
         <button type="button" class="tour__tog" data-opt="net" aria-pressed="false">Show connections</button>
+        <button type="button" class="tour__tog" data-opt="rain" aria-pressed="false">Hujan (Rain)</button>
         <button type="button" class="tour__tog" data-opt="cmp" aria-pressed="false">Auto-compare</button>
         <button type="button" class="tour__tog" data-opt="auto" aria-pressed="false">Auto</button>
       </div>
@@ -142,6 +143,7 @@ export function initTour(Scene, { reduced = () => false } = {}) {
     const b = el.querySelector(`[data-opt="${name}"]`);
     if (b) b.setAttribute('aria-pressed', String(on));
     if (name === 'net') Scene.setTourOverlay(on || !!TOUR_SITES[state.i].net);
+    if (name === 'rain' && Scene.setRainOverride) Scene.setRainOverride(on ? true : null);
   }
   function setRatio(r) { state.ratio = r; state.cmp = false; setOpt('cmp', false); }
 
@@ -166,6 +168,8 @@ export function initTour(Scene, { reduced = () => false } = {}) {
     Scene.setTour(false);
     Scene.setTourOverlay(false);
     Scene.setCompareRatio(null);
+    if (state.rain) { state.rain = false; const rb = el.querySelector('[data-opt="rain"]'); if (rb) rb.setAttribute('aria-pressed', 'false'); }
+    if (Scene.setRainOverride) Scene.setRainOverride(null);
     root.classList.remove('is-touring');
     el.hidden = true;
     pinSets.forEach((set) => set.forEach((p) => { p.shown = false; p.el.classList.remove('is-shown'); }));

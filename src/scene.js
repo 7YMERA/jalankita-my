@@ -28,7 +28,8 @@ import { InstancedSet } from './city/instancedSet.js';
 import { BufferGeometryUtils } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { mergeStaticGroup, bakePlain } from './city/mergeStatic.js';
 import { addBusPassengers } from './city/busPassengers.js';
-import { wave, stageEnvelope, crossFadeY } from './city/growth.js';
+import { easeOutCubic, wave, stageEnvelope, crossFadeY } from './city/growth.js';
+import { createRain } from './city/rain.js';
 
 export function createManifestoScene({ mode = 'story' } = {}) {
   const playMode = mode === 'play';
@@ -151,7 +152,9 @@ export function createManifestoScene({ mode = 'story' } = {}) {
     uPhoto: { value: 0.0 },     // 0 = today's smog gradient, 1 = the 2036 photo sky
     uYaw: { value: 0.0556 },    // turns the photo so its sun sits where the scene's sun is
     uGain: { value: 1.12 },
-    uEve: { value: 0.0 }
+    uEve: { value: 0.0 },
+    uRain: { value: 0.0 },
+    uNight: { value: 0.0 }
   };
   skyUniforms.uSky.value.needsUpdate = true;
   // 2036 sky: Poly Haven kloofendal_48d_partly_cloudy_puresky (CC0), see assets/city/SKY_CREDITS.md. Loaded lazily.
@@ -174,7 +177,7 @@ export function createManifestoScene({ mode = 'story' } = {}) {
       'varying vec3 vWorldPos; void main() { vec4 wp = modelMatrix * vec4(position, 1.0); vWorldPos = wp.xyz; gl_Position = projectionMatrix * viewMatrix * wp; }',
     fragmentShader:
       'uniform vec3 uTop; uniform vec3 uMid; uniform vec3 uHorizon; uniform vec3 uSunDir; uniform float uSunGlow; varying vec3 vWorldPos;' +
-      'uniform sampler2D uSky; uniform float uPhoto; uniform float uYaw; uniform float uGain; uniform float uEve;' +
+      'uniform sampler2D uSky; uniform float uPhoto; uniform float uYaw; uniform float uGain; uniform float uEve; uniform float uRain; uniform float uNight;' +
       'void main() {' +
       '  vec3 dir = normalize(vWorldPos);' +
       '  float h = dir.y;' +
@@ -182,13 +185,18 @@ export function createManifestoScene({ mode = 'story' } = {}) {
       '  col = mix(col, uTop, smoothstep(0.20, 0.76, max(h, 0.0)));' +
       '  vec2 suv = vec2(atan(dir.x, -dir.z) / 6.2831853 + 0.5 + uYaw, 0.5 + asin(clamp(dir.y, -1.0, 1.0)) / 3.14159265);' +
       '  vec3 photo = texture2D(uSky, suv).rgb * uGain;' +
-      '  photo = mix(photo, photo * vec3(1.0, 0.70, 0.52) + vec3(0.22, 0.08, 0.0), uEve);' +
+      '  photo = mix(photo, photo * vec3(1.0, 0.78, 0.54) + vec3(0.18, 0.09, 0.0), uEve);' +
       '  photo = mix(uHorizon, photo, smoothstep(-0.03, 0.10, dir.y));' +   // the horizon melts into the fog colour
       '  float sunDot = max(dot(dir, uSunDir), 0.0);' +
       '  float halo = pow(sunDot, 10.0) * 0.42 + pow(sunDot, 96.0) * 0.85;' +
       '  float disc = smoothstep(0.9982, 0.9994, sunDot) * 1.4;' +
-      '  col += vec3(1.0, 0.78, 0.46) * (halo + disc) * uSunGlow * (1.0 - uPhoto);' +
-      '  col = mix(col, photo, uPhoto);' +
+      '  float clearK = (1.0 - uRain) * (1.0 - uNight);' +
+      '  col += vec3(1.0, 0.78, 0.46) * (halo + disc) * uSunGlow * (1.0 - uPhoto) * clearK;' +
+      '  col = mix(col, photo, uPhoto * clearK);' +
+      '  vec3 stormCol = mix(uHorizon, uTop, smoothstep(-0.02, 0.68, max(h, 0.0)));' +
+      '  col = mix(col, stormCol, uRain * 0.78);' +
+      '  vec3 nightCol = mix(vec3(0.125, 0.227, 0.337), vec3(0.043, 0.102, 0.188), smoothstep(0.0, 0.62, max(h, 0.0)));' +
+      '  col = mix(col, nightCol, uNight);' +
       '  gl_FragColor = vec4(col, 1.0);' +
       '}'
   });
@@ -277,8 +285,10 @@ export function createManifestoScene({ mode = 'story' } = {}) {
     };
     groundMat.customProgramCacheKey = () => 'groundBlotch';
   }
-  const asphaltMat = new THREE.MeshStandardMaterial({ color: 0x333a44, roughness: 0.88 });
-  const farAsphaltMat = applyHorizonFade(asphaltMat.clone(), 560, 625); // boulevard and cross streets melt into the haze
+  const asphaltMat = surfaces.trackWet(new THREE.MeshStandardMaterial({ color: 0x333a44, roughness: 0.88 }), { dryRough: 0.88, wetRough: 0.22, darken: 0.28 });
+  const farAsphaltMat = surfaces.trackWet(applyHorizonFade(asphaltMat.clone(), 560, 625), { dryRough: 0.88, wetRough: 0.24, darken: 0.24 }); // boulevard and cross streets melt into the haze
+  const rain = createRain({ phone: isPhone });
+  scene.add(rain.mesh);
   surfaces.use('asphalt', farAsphaltMat, 3.2, (m) => { m.color.setHex(0xb4bac4); });   // the texture carries the dark; the tint keeps it blue-grey
   // (the KLCC ring road and its arterials were removed: the boulevard runs straight to the horizon, see src/city/network.js)
 
@@ -390,7 +400,7 @@ export function createManifestoScene({ mode = 'story' } = {}) {
   hwyDeck.receiveShadow = true;
   highwayGroup.add(hwyDeck);
 
-  const hwyAsphaltMat = asphaltMat.clone();
+  const hwyAsphaltMat = surfaces.trackWet(asphaltMat.clone(), { dryRough: 0.88, wetRough: 0.25, darken: 0.26 });
   const hwyAsphalt = new THREE.Mesh(new THREE.BoxGeometry(7.8, 0.12, 316), hwyAsphaltMat);
   hwyAsphalt.position.set(DECK_X, 7.75, -84);
   hwyAsphalt.receiveShadow = true;
@@ -1346,12 +1356,29 @@ export function createManifestoScene({ mode = 'story' } = {}) {
   const lodBodyMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.5, metalness: 0.2 });   // tinted per instance
   let lodTemplate = null;
   let hiTemplate = null;
+  const brakeMats = [];   // red tail/brake lamp materials pulsed subtly during the gated 2026 morning jam
+  function trackBrakeMats(root) {
+    const seen = new Set();
+    root.traverse((o) => {
+      if (!o.isMesh) return;
+      [].concat(o.material).forEach((m) => {
+        if (!m || seen.has(m)) return;
+        const n = (m.name || '').toLowerCase();
+        const isTail = /tail|brake|rear_light|red_light/.test(n) || (m.emissive && m.emissive.r > 0.5 && m.emissive.g < 0.25 && m.emissive.b < 0.25);
+        if (isTail && m.emissive) {
+          seen.add(m);
+          brakeMats.push({ m, base: Math.max(0.5, m.emissiveIntensity || 0.8) });
+        }
+      });
+    });
+  }
   function makeTintedSedan(sedanScene, colHex, rotY = 0) {
     if (!hiTemplate) {
       hiTemplate = prepGLB(sedanScene, 4.3, 0);
       hiTemplate.traverse((o) => {   // the paint takes its colour per instance
         if (o.isMesh && o.material.name && o.material.name.toLowerCase().includes('car_paint')) { o.material = o.material.clone(); o.material.color.setHex(0xffffff); }
       });
+      trackBrakeMats(hiTemplate);
     }
     // a car is two empty proxies: the full model (near) and a two-box stand-in (far); both are instanced sets (see jamCars below)
     const car = new THREE.Group();
@@ -1406,6 +1433,7 @@ export function createManifestoScene({ mode = 'story' } = {}) {
 
     if (busScene) {
       const busModel = prepGLB(busScene, 11.8, 0, true);
+      trackBrakeMats(busModel);
       addBusPassengers(busModel, 11.8);   // Fix A: passengers in the seats and aisle (one draw call)
       heroBus.add(busModel);
 
@@ -1465,7 +1493,7 @@ export function createManifestoScene({ mode = 'story' } = {}) {
             dir < 0 ? Math.PI : 0
           );
           car.position.set(lx, 0.12, z + (carIdx % 3) * 0.6);
-          Object.assign(car.userData, { dir, speed: 8.5 + (carIdx % 3) * 1.4, inLane: Math.abs(lx) > X.carOuter, keepIn2036: carIdx % 5 === 0, rank: (carIdx * 0.6180339) % 1 });
+          Object.assign(car.userData, { dir, speed: 8.5 + (carIdx % 3) * 1.4, inLane: Math.abs(lx) > X.carOuter, keepIn2036: carIdx % 5 === 0, rank: (carIdx * 0.6180339) % 1, zBase: car.position.z, phase: (carIdx * 0.73) % 6.283 });
           world.add(car);
           jamCars.push(car);
           carIdx++;
@@ -1944,12 +1972,30 @@ export function createManifestoScene({ mode = 'story' } = {}) {
   let connectFactor = 0;
   let transitFactor = 0;
   let eveningFactor = 0;
+  let nightFactor = 0;
+  let rainFactor = 0;
+  let rainOverride = null;   // null = auto by stage, true = force 4:30 p.m. downpour, false = clear
+  let lastAtmoEmit = 0, lastAtmoRain = -1, lastAtmo2026 = null, lastAtmoStage = '';
   let neverBuiltFactor = 0;
   let ghostWasOn = false;
   const EVE_FOG = new THREE.Color(0xf0b07a);
   const EVE_SUN = new THREE.Color(0xff9a4a);
   const EVE_HEMI = new THREE.Color(0xffc690);
   const SUN_OFFSET_EVE = new THREE.Vector3(104, 30, 40);
+  // 4:30 p.m. monsoon downpour palette (slate-blue #6C7F93, zero purple/magenta/pink)
+  const RAIN_TOP = new THREE.Color(0x3b4e63);
+  const RAIN_MID = new THREE.Color(0x5c7185);
+  const RAIN_FOG = new THREE.Color(0x6c7f93);
+  const RAIN_SUN = new THREE.Color(0xcfdce6);
+  const RAIN_HEMI = new THREE.Color(0x8ea4b8);
+  // 8:30 p.m. shared-spaces pasar malam / futsal warm-tungsten evening (deep cobalt-navy #0B1A30 + #FFB259 amber, zero purple/pink)
+  const NIGHT_TOP = new THREE.Color(0x0b1a30);
+  const NIGHT_MID = new THREE.Color(0x162e4d);
+  const NIGHT_FOG = new THREE.Color(0x203a56);
+  const NIGHT_SUN = new THREE.Color(0xffb259);
+  const NIGHT_HEMI = new THREE.Color(0x3b5d85);
+  const NIGHT_GND = new THREE.Color(0x664824);
+  const SUN_OFFSET_NIGHT = new THREE.Vector3(76, 48, 36);
   const sunOffsetNow = new THREE.Vector3();
   let shopEveApplied = 0;
   let shopPrettyApplied = -1;
@@ -2567,6 +2613,14 @@ export function createManifestoScene({ mode = 'story' } = {}) {
     setSimScenario(key) {
       simKey = key || (playMode ? 'base' : null);
     },
+    /** Control the 4:30 p.m. monsoon downpour: true = force rain, false = clear, null = auto by stage. */
+    setRainOverride(mode) {
+      rainOverride = (mode === null || mode === undefined) ? null : Boolean(mode);
+    },
+    /** Current rain intensity (0..1) and override state, for UI pills & audio sync. */
+    getRainState() {
+      return { intensity: Number(rainFactor.toFixed(2)), override: rainOverride };
+    },
     triggerBusDeparture
   };
   window.ManifestoScene = api;
@@ -2633,9 +2687,32 @@ export function createManifestoScene({ mode = 'story' } = {}) {
     // the highway only turns green once its own chapter (47-52%) arrives.
     const targetGreen = lockedIntro || goalHold[5] ? 0 : (ratio !== null ? ratio : smoothstep(0.12, 0.60, goalT[5]));   // the #stage-highways stage greens the highway
     const targetMorph = lockedIntro ? 0 : (ratio !== null ? ratio : smoothstep(0.30, 0.80, s));
-    // stage-local lift for the 'what if' stage: sky, fog and light lean toward the 2036 look, then return to normal
+    // stage-local lift for the 'what if' stage and every 2036 goal stage (banishes gloomy 2026 grey haze from 2036 stages; Hold snaps sky straight back to 2026)
     const skyPretty = (lockedIntro || ratio !== null || goalHold[9]) ? 0 : 0.85 * smoothstep(0.1, 0.6, goalT[9]) * (1 - smoothstep(0.97, 1.0, goalT[9]));
-    const targetPretty = lockedIntro ? 0 : (ratio !== null ? ratio : Math.max(smoothstep(0.30, 0.82, s), skyPretty, railTease ? 0.45 : 0));
+    let activeStageKey = null, activeStageWeight = 0, activeStageHeld = false, activeStage2036 = 0;
+    if (!lockedIntro && !simOn && !tour.on) {
+      for (let gi = 0; gi < GOAL_KEYS.length; gi++) {
+        const w = stageEnvelope(goalT[gi], 0.08);
+        if (w > activeStageWeight) {
+          activeStageWeight = w;
+          activeStageKey = GOAL_KEYS[gi];
+          activeStageHeld = goalHold[gi];
+        }
+      }
+      if (activeStageKey && activeStageWeight > 0.05 && activeStageKey !== 'widen' && activeStageKey !== 'skyline') {
+        const fMap = {
+          lane: laneFactor, station: stationFactor, crossing: crossFactor, shared: sharedFactor,
+          highways: greenFactor, stops: stopsFactor, bridges: bridgeFactor, jalan: jalanFactor,
+          under: underFactor, deck: deckFactor, connect: connectFactor, transit: transitFactor
+        };
+        activeStage2036 = activeStageHeld ? 0 : (fMap[activeStageKey] || 0);
+      }
+    }
+    const basePretty = Math.max(smoothstep(0.30, 0.82, s), skyPretty, railTease ? 0.45 : 0);
+    const stagePretty = activeStageWeight > 0.05 && activeStageKey !== 'widen' && activeStageKey !== 'skyline'
+      ? lerp(basePretty, activeStageHeld ? 0 : Math.max(0.25, activeStage2036), activeStageWeight)
+      : (activeStageHeld ? 0 : basePretty);
+    const targetPretty = lockedIntro ? 0 : (ratio !== null ? ratio : stagePretty);
 
     // Induced-demand stack: each bypass rises, opens, then floods with traffic.
     const jamMode = simOn && !simRail;
@@ -2761,8 +2838,23 @@ export function createManifestoScene({ mode = 'story' } = {}) {
     const targetNever = (lockedIntro || ratio !== null || goalHold[9] || !(goalT[9] > 0.003 && goalT[9] < 0.997)) ? 0
       : smoothstep(0.14, 0.48, goalT[9]) * (1 - smoothstep(0.96, 1.0, goalT[9]));
     neverBuiltFactor = lerp(neverBuiltFactor, targetNever, damp);
-    const targetEve = lockedIntro || goalHold[8] || ratio !== null ? 0 : smoothstep(0.05, 0.3, goalT[8]) * (1 - smoothstep(0.9, 1.0, goalT[8]));
+    const targetEve = lockedIntro || goalHold[8] || ratio !== null || rainOverride === true ? 0 : smoothstep(0.05, 0.3, goalT[8]) * (1 - smoothstep(0.9, 1.0, goalT[8]));
     eveningFactor = lerp(eveningFactor, targetEve, damp);
+    // 4:30 p.m. Klang Valley downpour: auto on #stage-stops & #stage-underdeck (heavy exposed discomfort in 2026 -> clearing sheltered shower in 2036), or forced by "Hujan (Rain)" toggle
+    const stopsRainOn = (!lockedIntro && !simOn && !tour.on && goalT[6] > 0.04 && goalT[6] < 0.96) || (tour.on && TOUR_SITES[tour.i].id === 'stops');
+    const deckRainOn = (!lockedIntro && !simOn && !tour.on && goalT[11] > 0.04 && goalT[11] < 0.96) || (tour.on && TOUR_SITES[tour.i].id === 'deck');
+    let targetRain = 0;
+    if (rainOverride === true) targetRain = 0.92;
+    else if (rainOverride === false || lockedIntro || simOn) targetRain = 0;
+    else if (stopsRainOn) targetRain = lerp(0.94, 0.24, goalHold[6] ? 0 : (ratio !== null ? ratio : stopsFactor));
+    else if (deckRainOn) targetRain = lerp(0.88, 0.18, goalHold[11] ? 0 : (ratio !== null ? ratio : deckFactor));
+    rainFactor = lerp(rainFactor, targetRain, damp);
+    // 8:30 p.m. warm-tungsten futsal & pasar malam glow on #goal-shared (2036 state only; deep cobalt-navy sky + #FFB259 amber, zero purple/pink)
+    const sharedActive = (!lockedIntro && !simOn && !tour.on && goalT[3] > 0.04 && goalT[3] < 0.96) || (tour.on && TOUR_SITES[tour.i].id === 'shared');
+    const targetNight = (sharedActive && !goalHold[3] && rainOverride !== true)
+      ? smoothstep(0.32, 0.78, ratio !== null ? ratio : sharedFactor) * (1 - rainFactor * 0.75)
+      : 0;
+    nightFactor = lerp(nightFactor, targetNight, damp);
     if (sharedSpaces) sharedSpaces.update(sharedFactor, dt, speedMult, elapsed, Math.hypot(camera.position.x - SHARED_SITE.x, camera.position.z - SHARED_SITE.z) > 160);
     // the raised zebra: traffic stops for people (crossFactor), with a respace once so the queue never overlaps
     const stopMode = false;   // Fix D: the boulevard's traffic no longer stops at a zebra (the zebra is on the residential street)
@@ -2919,7 +3011,12 @@ export function createManifestoScene({ mode = 'story' } = {}) {
         const st = !inView ? 2 : (cdx * cdx + cdy * cdy + cdz * cdz > carLodSq ? 1 : 0);
         if (st !== car.userData.far) { car.userData.far = st; car.userData.hi.visible = st === 0; car.userData.lo.visible = st === 1; }
       }
-      if (car.visible && (trafficFlow > 0.02 || stopMode)) {
+      if (car.visible && lockedIntro && !reducedMotion && car.userData.zBase !== undefined) {
+        // Breathing 40-minute opening: surrounding 2026 jam cars gently creep 1.15 m and brake-stall in stop-and-go waves
+        const jamWave = (elapsed * 0.85 + (car.userData.phase || 0)) % 6.283;
+        const creep = smoothstep(0.3, 2.2, jamWave) * (1 - smoothstep(3.8, 5.6, jamWave)) * 1.15;
+        car.position.z = car.userData.zBase + car.userData.dir * creep;
+      } else if (car.visible && (trafficFlow > 0.02 || stopMode)) {
         const d = car.userData.dir;
         const want = car.userData.speed * 2.4 * Math.max(trafficFlow, stopMode ? 1 : 0) * crawl * dt * speedMult;
         if (!car.userData.inLane && car.userData.laneRef) crossAdvance(car, d, want, car.userData.laneRef, stopMode, instant);
@@ -2927,6 +3024,10 @@ export function createManifestoScene({ mode = 'story' } = {}) {
         if (car.position.z < -245) car.position.z = 58;
         if (car.position.z > 58) car.position.z = -245;
       }
+    }
+    if (brakeMats.length) {
+      const pulse = (lockedIntro && !reducedMotion) ? (0.75 + 0.95 * (0.5 + 0.5 * Math.sin(elapsed * 2.1))) : (1.0 + nightFactor * 0.5);
+      for (let bi = 0; bi < brakeMats.length; bi++) brakeMats[bi].m.emissiveIntensity = brakeMats[bi].base * pulse;
     }
 
     // Walled lane: hero bus, corridor buses and motorbikes share one speed per side so they never overlap.
@@ -3336,56 +3437,79 @@ export function createManifestoScene({ mode = 'story' } = {}) {
       camera.position.copy(introCamPos);
       camera.lookAt(introCamLook);
     } else if (introState === 'departing') {
-      if (introT < 0.28) {
-        const zt = smoothstep(0, 0.28, introT);
-        tmpIntroPos.copy(introCamPos).lerp(introZoomPos, zt);
-        camera.position.copy(tmpIntroPos);
-        camera.lookAt(introCamLook);
-      } else {
-        const pt = smoothstep(0.28, 1.0, introT);
-        tmpIntroPos.copy(introZoomPos).lerp(tmpPos, pt);
-        tmpIntroLook.copy(introCamLook).lerp(tmpLook, pt);
-        camera.position.copy(tmpIntroPos);
-        camera.lookAt(tmpIntroLook);
-      }
+      // Single continuous calm crane-rise out of the 2026 jam straight into #opening (no abrupt 2-phase direction reversal)
+      const pt = easeOutCubic(introT);
+      tmpIntroPos.copy(introCamPos).lerp(tmpPos, pt);
+      tmpIntroPos.y += Math.sin(pt * Math.PI) * 1.1;
+      tmpIntroLook.copy(introCamLook).lerp(tmpLook, pt);
+      camera.position.copy(tmpIntroPos);
+      camera.lookAt(tmpIntroLook);
     } else {
       camera.position.copy(tmpPos);
       camera.lookAt(tmpLook);
     }
 
+    const atmoDamp = reducedMotion ? 1 : 0.09;
     tmpColor.copy(uglySkyTop).lerp(GOLDEN_PALETTE.skyTop, prettyFactor);
-    skyUniforms.uTop.value.lerp(tmpColor, 0.08);
+    if (nightFactor > 0.001) tmpColor.lerp(NIGHT_TOP, nightFactor);
+    if (rainFactor > 0.001) tmpColor.lerp(RAIN_TOP, rainFactor * 0.88);
+    skyUniforms.uTop.value.lerp(tmpColor, atmoDamp);
+
     tmpColor.copy(uglySkyMid).lerp(GOLDEN_PALETTE.skyMid, prettyFactor);
-    skyUniforms.uMid.value.lerp(tmpColor, 0.08);
+    if (nightFactor > 0.001) tmpColor.lerp(NIGHT_MID, nightFactor);
+    if (rainFactor > 0.001) tmpColor.lerp(RAIN_MID, rainFactor * 0.88);
+    skyUniforms.uMid.value.lerp(tmpColor, atmoDamp);
+
     tmpColor.copy(uglyFogCol).lerp(GOLDEN_PALETTE.fog, prettyFactor);
     if (eveningFactor > 0.001) tmpColor.lerp(EVE_FOG, eveningFactor * 0.65);
+    if (nightFactor > 0.001) tmpColor.lerp(NIGHT_FOG, nightFactor * 0.92);
+    if (rainFactor > 0.001) tmpColor.lerp(RAIN_FOG, rainFactor * 0.88);
     skyUniforms.uEve.value = eveningFactor;
-    skyUniforms.uHorizon.value.lerp(tmpColor, 0.08);
-    scene.background.lerp(tmpColor, 0.08);
-    scene.fog.color.lerp(tmpColor, 0.08);
-    scene.fog.density = lerp(scene.fog.density, lerp(0.0038, 0.0011, prettyFactor), 0.08);
+    skyUniforms.uRain.value = rainFactor;
+    skyUniforms.uNight.value = nightFactor;
+    skyUniforms.uHorizon.value.lerp(tmpColor, atmoDamp);
+    scene.background.lerp(tmpColor, atmoDamp);
+    scene.fog.color.lerp(tmpColor, atmoDamp);
+    const targetFogD = lerp(0.0038, 0.0011, prettyFactor) + rainFactor * 0.0022 + nightFactor * 0.0005;
+    scene.fog.density = lerp(scene.fog.density, targetFogD, atmoDamp);
 
-    // Sun breaks through 2026 exhaust haze into radiant 2036 golden hour
-    const sunAppear = smoothstep(0.16, 0.86, prettyFactor);
-    skyUniforms.uSunGlow.value = lerp(skyUniforms.uSunGlow.value, sunAppear, 0.08);
-    skyUniforms.uPhoto.value = lerp(skyUniforms.uPhoto.value, skyPhotoReady ? smoothstep(0.15, 0.60, prettyFactor) : 0, 0.08);
-    sunHaloMat.opacity = lerp(sunHaloMat.opacity, sunAppear * 0.85 * (1 - 0.92 * skyUniforms.uPhoto.value), 0.08);
+    // Sun breaks through 2026 exhaust haze into radiant 2036 sunlight (softened by monsoon storm or evening futsal twilight)
+    const clearAtmo = (1 - rainFactor * 0.85) * (1 - nightFactor * 0.85);
+    const sunAppear = smoothstep(0.16, 0.86, prettyFactor) * clearAtmo;
+    skyUniforms.uSunGlow.value = lerp(skyUniforms.uSunGlow.value, sunAppear, atmoDamp);
+    skyUniforms.uPhoto.value = lerp(skyUniforms.uPhoto.value, skyPhotoReady ? smoothstep(0.15, 0.60, prettyFactor) * clearAtmo : 0, atmoDamp);
+    sunHaloMat.opacity = lerp(sunHaloMat.opacity, sunAppear * 0.85 * (1 - 0.92 * skyUniforms.uPhoto.value), atmoDamp);
     sunHaloSprite.visible = sunHaloMat.opacity > 0.01;
     if (sunHaloSprite.visible) {
       const pulse = reducedMotion ? 1 : 1 + Math.sin(elapsed * 0.9) * 0.04;
       sunHaloSprite.scale.set(300 * pulse, 300 * pulse, 1);
     }
-    sunLight.intensity = lerp(sunLight.intensity, lerp(0.92, GOLDEN_PALETTE.sunInt, prettyFactor) * (1 - 0.3 * eveningFactor), 0.08);
-    hemiLight.intensity = lerp(hemiLight.intensity, lerp(0.68, GOLDEN_PALETTE.hemiInt, prettyFactor) * (1 - 0.12 * eveningFactor) * (1 - 0.3 * (spagStage ? 1 - neverBuiltFactor : 0)), 0.08);
-    sunLight.color.copy(GOLDEN_PALETTE.sun).lerp(EVE_SUN, eveningFactor);
-    hemiLight.color.copy(GOLDEN_PALETTE.hemiSky).lerp(EVE_HEMI, eveningFactor);
-    if (post && post.setMood) post.setMood(prettyFactor);
+    const baseSunInt = lerp(0.92, GOLDEN_PALETTE.sunInt, prettyFactor) * (1 - 0.28 * eveningFactor);
+    const targetSunInt = lerp(lerp(baseSunInt, 1.18, nightFactor), 0.72, rainFactor * 0.75);
+    const baseHemiInt = lerp(0.68, GOLDEN_PALETTE.hemiInt, prettyFactor) * (1 - 0.12 * eveningFactor) * (1 - 0.3 * (spagStage ? 1 - neverBuiltFactor : 0));
+    const targetHemiInt = lerp(lerp(baseHemiInt, 0.74, nightFactor), 0.84, rainFactor * 0.6);
+    sunLight.intensity = lerp(sunLight.intensity, targetSunInt, atmoDamp);
+    hemiLight.intensity = lerp(hemiLight.intensity, targetHemiInt, atmoDamp);
+    sunLight.color.copy(GOLDEN_PALETTE.sun).lerp(EVE_SUN, eveningFactor).lerp(NIGHT_SUN, nightFactor).lerp(RAIN_SUN, rainFactor * 0.85);
+    hemiLight.color.copy(GOLDEN_PALETTE.hemiSky).lerp(EVE_HEMI, eveningFactor).lerp(NIGHT_HEMI, nightFactor).lerp(RAIN_HEMI, rainFactor * 0.85);
+    hemiLight.groundColor.copy(GOLDEN_PALETTE.hemiGround).lerp(NIGHT_GND, nightFactor);
+    surfaces.setWetness(rainFactor);
+    rain.update(camera.position, dt, rainFactor, reducedMotion);
+    if (post && post.setMood) post.setMood(prettyFactor * (1 - rainFactor * 0.55));
+
+    // Throttled atmosphere event so audio/HUD layers stay in sync without per-frame DOM churn
+    const curIs2026 = lockedIntro || activeStageHeld || (ratio !== null ? ratio < 0.5 : prettyFactor < 0.45);
+    const curStage = tour.on ? TOUR_SITES[tour.i].id : (activeStageKey || (s > 0.84 ? 'showcase' : 'corridor'));
+    if (now - lastAtmoEmit > 120 && (Math.abs(rainFactor - lastAtmoRain) > 0.04 || curIs2026 !== lastAtmo2026 || curStage !== lastAtmoStage)) {
+      lastAtmoEmit = now; lastAtmoRain = rainFactor; lastAtmo2026 = curIs2026; lastAtmoStage = curStage;
+      window.dispatchEvent(new CustomEvent('scene:atmosphere', { detail: { rain: Number(rainFactor.toFixed(2)), is2026: curIs2026, stageKey: curStage } }));
+    }
 
     const sunZ = Math.round((camera.position.z - 45) / 6) * 6;
     sunLight.target.position.set(0, 0, sunZ);
-    sunOffsetNow.copy(SUN_OFFSET).lerp(SUN_OFFSET_EVE, eveningFactor);
+    sunOffsetNow.copy(SUN_OFFSET).lerp(SUN_OFFSET_EVE, eveningFactor).lerp(SUN_OFFSET_NIGHT, nightFactor);
     sunLight.position.copy(sunLight.target.position).add(sunOffsetNow);
-    if (eveningFactor > 0.001 && eveningFactor < 0.999) sunLight.shadow.needsUpdate = true;
+    if ((eveningFactor > 0.001 && eveningFactor < 0.999) || (nightFactor > 0.001 && nightFactor < 0.999)) sunLight.shadow.needsUpdate = true;
 
     // Skip shadow-map update when camera is barely moving (saves ~4 ms/frame at idle)
     const camMoved = Math.abs(camera.position.z - _lastCamZ) > 0.4;

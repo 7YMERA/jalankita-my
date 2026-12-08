@@ -2,6 +2,13 @@
 
 > Read this first alongside `7YMERA/skills/project-skills/alif-manifesto/SKILL.md`. Update it in the same commit as any change. Keep under ~200 lines.
 
+## 2026-12-08 · Slice 2: 4:30 p.m. Klang Valley downpour, living day-cycle & breathing opening
+
+- **1-draw tropical downpour (`src/city/rain.js`, `src/city/surfaces.js`, `src/scene.js`):** Single `InstancedBufferGeometry` draw call (`400` angled streaks desktop / `160` phone, 0 per-frame allocations, auto-hidden when clear or under `prefers-reduced-motion`). Darkens wet asphalt roughness/albedo via `surfaces.trackWet`/`setWetness`, shifts sky/fog to warm slate-blue `#6C7F93` (zero purple/pink), auto-activates on `#stage-stops` and `#stage-underdeck` (heavy exposed 2026 vs sheltered 2036), and exposes `setRainOverride`, `getRainState`, and throttled `scene:atmosphere` events. Added `Hujan (Rain)` toggle in `src/tour.js`.
+- **Uniform-only Malaysian commute day-cycle (`src/scene.js`):** Stage-coupled atmosphere banishes gloomy 2026 haze from 2036 Goals 1/2 and Finale, brings warm 6:45 p.m. golden amber (`#FFB259`) to `#stage-jalan`, and warm evening futsal/pasar malam tungsten glow (`#0B1A30` + `#FFB259`) to `#goal-shared`; Hold-for-2026 snaps sky/haze back to 2026 on any stage.
+- **Breathing 40-minute opening (`src/scene.js`):** Subtle stop-and-go jam creep (`1.15 m`) and pulsing red brake lights while gated (frozen under `prefers-reduced-motion`), lifting via one calm crane-rise on dismiss.
+- **Verified (1440px, `?perf=1`):** All stages `<275 calls / <496k tris`; live rain override adds `+1` draw call (`131 → 132` on `goal-1`). `npm run check` & `npm run build` PASS.
+
 ## 2026-12-08 · World-class leap audit (spec 5) + Slice 1 (instancing perf, finale rescue, 4-beat growth, 390px poses)
 
 - **Spec 5 (`docs/specs/5-world-class-audit.md`):** Multi-seat baseline audit (1440px & 390px), 31 divergent ideas, 6-auditor crit, and 5-slice execution plan.
