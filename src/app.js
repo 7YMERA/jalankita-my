@@ -6,12 +6,22 @@ import { ManifestoAudio } from './audio.js';
 import { WIDEN_STEPS } from './scenarioCopy.js';
 import { GOAL_PINS } from './pins.js';
 import { initTour } from './tour.js';
+import { initCommuteCalculator, initEvidenceDrawer } from './evidence.js';
 
 gsap.registerPlugin(ScrollTrigger);
 
 export function initApp(ManifestoScene) {
   const busOverlay = document.getElementById('bus-intro-overlay');
   const busTrigger = document.getElementById('bus-intro-trigger');
+  const gateSoundBtn = document.getElementById('gate-sound-optin');
+  const gateStuckClock = document.getElementById('gate-stuck-clock');
+  const gateDistEl = document.getElementById('gate-2036-dist');
+  const sceneLoader = document.getElementById('scene-loader');
+  const sceneLoaderBar = document.getElementById('scene-loader-bar');
+  const sceneLoaderStatus = document.getElementById('scene-loader-status');
+  const webglNotice = document.getElementById('webgl-notice');
+  const webglReloadBtn = document.getElementById('webgl-reload-btn');
+  const sceneCanvas = document.getElementById('scene-canvas');
   const soundBtn = document.getElementById('sound-toggle');
   const scrollCue = document.getElementById('scroll-cue');
   const backToTopBtn = document.getElementById('back-to-top');
@@ -38,6 +48,7 @@ export function initApp(ManifestoScene) {
   // ── Lenis Smooth Scroll + GSAP ScrollTrigger sync ──────────────────────
   let lenis = null;
   let tourOn = false;   // the Showcase tour owns the page: no scrolling, no stage updates
+  let evidenceOpen = false;
   let lenisRaf = 0;
 
   const stopLenisRaf = () => {
@@ -78,7 +89,7 @@ export function initApp(ManifestoScene) {
         if (typeof queueUpdate === 'function') queueUpdate();
       });
     }
-    if (document.body.classList.contains('is-gated') || tourOn) {
+    if (document.body.classList.contains('is-gated') || tourOn || evidenceOpen) {
       lenis.stop();
       stopLenisRaf();
     } else if (!document.hidden) {
@@ -109,6 +120,95 @@ export function initApp(ManifestoScene) {
     });
   }
 
+  // ── Top Asset Loading Indicator (transform: scaleX only) ───────────────
+  function finishSceneLoader() {
+    if (!sceneLoader || sceneLoader.dataset.done === '1') return;
+    sceneLoader.dataset.done = '1';
+    if (sceneLoaderBar) sceneLoaderBar.style.transform = 'scaleX(1)';
+    if (sceneLoaderStatus) sceneLoaderStatus.textContent = '3D Klang Valley corridor ready';
+    setTimeout(() => {
+      sceneLoader.classList.add('is-done');
+      setTimeout(() => { sceneLoader.hidden = true; }, reducedQuery.matches ? 0 : 380);
+    }, reducedQuery.matches ? 0 : 180);
+  }
+  if (sceneLoader && sceneLoaderBar) {
+    sceneLoaderBar.style.transform = 'scaleX(0.24)';
+    if (!ManifestoScene) {
+      finishSceneLoader();
+    } else {
+      let loadTicks = 0;
+      const pollReady = setInterval(() => {
+        loadTicks++;
+        const ready = Boolean(ManifestoScene.isReady && ManifestoScene.isReady());
+        if (ready || loadTicks >= 20) {
+          clearInterval(pollReady);
+          finishSceneLoader();
+        } else {
+          const pct = Math.min(0.9, 0.24 + loadTicks * 0.06);
+          sceneLoaderBar.style.transform = `scaleX(${pct.toFixed(2)})`;
+        }
+      }, 220);
+      window.addEventListener('load', () => {
+        if (ManifestoScene.isReady && ManifestoScene.isReady()) {
+          clearInterval(pollReady);
+          finishSceneLoader();
+        } else if (sceneLoader.dataset.done !== '1') {
+          sceneLoaderBar.style.transform = 'scaleX(0.84)';
+        }
+      }, { once: true });
+    }
+  }
+
+  // ── WebGL Context Loss & Fallback Notice ───────────────────────────────
+  function showWebglNotice(show) {
+    if (!webglNotice) return;
+    webglNotice.hidden = !show;
+  }
+  if (webglReloadBtn) {
+    webglReloadBtn.addEventListener('click', () => window.location.reload());
+  }
+  if (sceneCanvas) {
+    sceneCanvas.addEventListener('webglcontextlost', () => showWebglNotice(true));
+    sceneCanvas.addEventListener('webglcontextrestored', () => showWebglNotice(false));
+  }
+
+  // ── Gate Opt-In Sound Toggle & Live Stuck Clock ────────────────────────
+  let gateSoundOptIn = false;
+  if (gateSoundBtn) {
+    const labelEl = gateSoundBtn.querySelector('.bus-intro-sound__label');
+    gateSoundBtn.addEventListener('click', () => {
+      gateSoundOptIn = !gateSoundOptIn;
+      gateSoundBtn.setAttribute('aria-pressed', String(gateSoundOptIn));
+      if (labelEl) labelEl.textContent = gateSoundOptIn ? 'Street sound: on' : 'Street sound: off';
+    });
+  }
+
+  let gateClockTimer = 0;
+  if (gateStuckClock && document.body.classList.contains('is-gated')) {
+    const gateStart = Date.now();
+    const tickGate = () => {
+      if (document.hidden || !document.body.classList.contains('is-gated')) return;
+      const secs = Math.floor((Date.now() - gateStart) / 1000);
+      gateStuckClock.textContent = `${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, '0')}`;
+      if (gateDistEl) {
+        // 49 km/h express bus lane vs 27 km/h jammed bus = 22 km/h (6.11 m/s) gap gained
+        const metres = Math.round(secs * 6.11);
+        gateDistEl.textContent = metres >= 1000 ? `${(metres / 1000).toFixed(2)} km` : `${metres} m`;
+      }
+    };
+    tickGate();
+    gateClockTimer = window.setInterval(tickGate, 1000);
+  }
+
+  function syncGatedTopbar(gated) {
+    const tourBtn = document.querySelector('.top-link--tour');
+    if (tourBtn) {
+      tourBtn.disabled = gated;
+      tourBtn.setAttribute('aria-disabled', String(gated));
+      tourBtn.tabIndex = gated ? -1 : 0;
+    }
+  }
+
   // Live "time here" clock in #opening: starts once when the gate opens.
   const timeHere = document.getElementById('time-here');
   let clockStarted = false;
@@ -125,12 +225,25 @@ export function initApp(ManifestoScene) {
   }
 
   window.onBusIntroStart = () => {
-    if (busOverlay) busOverlay.classList.add('is-hidden');
+    if (gateClockTimer) {
+      window.clearInterval(gateClockTimer);
+      gateClockTimer = 0;
+    }
+    if (busOverlay) {
+      busOverlay.classList.add('is-hidden');
+      busOverlay.setAttribute('aria-hidden', 'true');
+    }
     startTimeHere();
-    syncSoundBtn(ManifestoAudio.start());
-    ManifestoAudio.setProgress(0);
+    // Respectful opt-in sound: only start audio if the visitor opted in on the gate.
+    if (gateSoundOptIn) {
+      syncSoundBtn(ManifestoAudio.start());
+      ManifestoAudio.setProgress(0);
+    } else {
+      syncSoundBtn(ManifestoAudio.isEnabled());
+    }
     setTimeout(() => {
       document.body.classList.remove('is-gated');
+      syncGatedTopbar(false);
       window.scrollTo({ top: 0, behavior: 'auto' });
       syncLenis();
       updateScroll();
@@ -150,14 +263,39 @@ export function initApp(ManifestoScene) {
   if (!ManifestoScene) {
     document.body.classList.add('no-webgl');
     document.body.classList.remove('is-gated');
-    if (busOverlay) busOverlay.classList.add('is-hidden');
+    if (busOverlay) {
+      busOverlay.classList.add('is-hidden');
+      busOverlay.setAttribute('aria-hidden', 'true');
+    }
+    showWebglNotice(true);
     startTimeHere();
   }
 
   if (busTrigger) busTrigger.addEventListener('click', startFromBus);
   window.addEventListener('keydown', (e) => {
+    if (!document.body.classList.contains('is-gated')) return;
+    if (e.key === 'Tab' && busOverlay) {
+      const focusable = Array.from(
+        busOverlay.querySelectorAll('button:not([disabled]), a[href], [tabindex]:not([tabindex="-1"])')
+      );
+      if (focusable.length) {
+        const first = focusable[0];
+        const last = focusable[focusable.length - 1];
+        const active = document.activeElement;
+        if (e.shiftKey) {
+          if (active === first || !busOverlay.contains(active)) {
+            e.preventDefault();
+            last.focus();
+          }
+        } else if (active === last || !busOverlay.contains(active)) {
+          e.preventDefault();
+          first.focus();
+        }
+      }
+      return;
+    }
     const onControl = e.target instanceof Element && e.target.closest('button, a, input, select, textarea');
-    if (document.body.classList.contains('is-gated') && !onControl && (e.key === 'Enter' || e.key === ' ')) {
+    if (!onControl && (e.key === 'Enter' || e.key === ' ')) {
       e.preventDefault();
       startFromBus();
     }
@@ -195,27 +333,28 @@ export function initApp(ManifestoScene) {
   }
 
   // ── Kinetic Year & Transit Line HUD + Klang Valley Route Drawer ────────
+  // Chronology is strictly monotonic from 2026 -> 2036.
   const HUD_CHAPTERS = [
     { id: 'opening',             year: '2026', stage: 'Shah Alam gridlock',   line: 'red' },
     { id: 'frustration',         year: '2026', stage: 'RapidKL bus · 40 min', line: 'red' },
     { id: 'stage-widen',         year: '2026', stage: 'Why widening fails',   line: 'red' },
-    { id: 'stage-highways',      year: '2027', stage: 'Fix 1 · Green highways', line: 'green', stop: 'highways-reimagined' },
+    { id: 'stage-highways',      year: '2027', stage: 'Support · Green highways', line: 'green', stop: 'highways-reimagined' },
     { id: 'stage-underdeck',     year: '2027', stage: 'Under the highway',    line: 'green', stop: 'stage-underdeck' },
-    { id: 'highways-reimagined', year: '2027', stage: 'Fix 1 · Highways',     line: 'green' },
+    { id: 'highways-reimagined', year: '2027', stage: 'Support · Highways',   line: 'green' },
     { id: 'stage-skyline',       year: '2027', stage: 'What if: no flyovers', line: 'green' },
     { id: 'goal-1',              year: '2027', stage: '★ Goal 1 · Own lanes for buses and motorbikes', line: 'blue', stop: 'phase-1' },
-    { id: 'phase-1',             year: '2027', stage: '★ Own lanes for buses and motorbikes', line: 'blue' },
-    { id: 'stage-stops',         year: '2028', stage: 'Bus stops you’d wait at', line: 'blue', stop: 'stage-stops' },
+    { id: 'phase-1',             year: '2027', stage: '★ Goal 1 · Own lanes', line: 'blue' },
+    { id: 'stage-stops',         year: '2028', stage: 'Safe bus stops',       line: 'blue', stop: 'stage-stops' },
     { id: 'stage-underline',     year: '2029', stage: 'Under the line',       line: 'green', stop: 'stage-underline' },
     { id: 'goal-2',              year: '2029', stage: '★ Goal 2 · Station cities', line: 'red', stop: 'phase-2' },
-    { id: 'phase-2',             year: '2029', stage: '★ Station cities',     line: 'red' },
-    { id: 'stage-transit',       year: '2032', stage: 'Dream transit',        line: 'blue', stop: 'stage-transit' },
+    { id: 'phase-2',             year: '2029', stage: '★ Goal 2 · Station cities', line: 'red' },
+    { id: 'stage-transit',       year: '2030', stage: 'Dream transit',        line: 'blue', stop: 'stage-transit' },
     { id: 'stage-bridges',       year: '2030', stage: 'Footbridges you’d use', line: 'green', stop: 'stage-bridges' },
     { id: 'goal-3',              year: '2031', stage: 'Safe, not lucky',      line: 'green', stop: 'phase-3' },
-    { id: 'phase-3',             year: '2031', stage: 'Fix 4 · Safe, not lucky', line: 'green' },
+    { id: 'phase-3',             year: '2031', stage: 'Support · Safe, not lucky', line: 'green' },
     { id: 'stage-jalan',         year: '2032', stage: 'Jalan-jalan without a car', line: 'green', stop: 'stage-jalan' },
     { id: 'goal-shared',         year: '2033', stage: '★ Goal 3 · Shared spaces', line: 'green', stop: 'shared-spaces' },
-    { id: 'shared-spaces',       year: '2033', stage: '★ Shared spaces',      line: 'green' },
+    { id: 'shared-spaces',       year: '2033', stage: '★ Goal 3 · Shared spaces', line: 'green' },
     { id: 'stage-connect',       year: '2034', stage: 'End to end · Door to door', line: 'green', stop: 'stage-connect' },
     { id: 'phase-4',             year: '2036', stage: '2036 · One morning',   line: 'blue' },
     { id: 'city-showcase',       year: '2036', stage: '2036 · Shared KL',     line: 'gold' }
@@ -436,7 +575,17 @@ export function initApp(ManifestoScene) {
       if (pinsEl) pinsEl.appendChild(d);
       return { el: d, at: pn.at, anchor: pn.anchor || null, when: pn.when || null, win: pn.win || null, shown: false, flip: false, bw: 160, bh: 34 };
     });
-    return { el, key, top: 0, h: 1, t: 0, active: false, held: false, pins, headEls: Array.from(el.querySelectorAll('.signature-badge, .eyebrow, .goal-stage__title, .goal-stage__sub')), hx0: 0, hy0: 0, hx1: 0, hy1: 0, bx0: 0, by0: 0, bx1: 0, by1: 0 };
+    return { el, key, top: 0, h: 1, t: 0, active: false, held: false, pins, headEls: Array.from(el.querySelectorAll('.signature-badge, .eyebrow, .goal-stage__title, .goal-stage__sub, .field-note')), hx0: 0, hy0: 0, hx1: 0, hy1: 0, bx0: 0, by0: 0, bx1: 0, by1: 0 };
+  });
+
+  // Field Notes: open by default on desktop, collapsed 1-line pill on 390px phones
+  const fieldNotes = Array.from(document.querySelectorAll('details.field-note'));
+  fieldNotes.forEach((note) => {
+    note.open = !phoneQuery.matches;
+    note.addEventListener('toggle', () => {
+      const st = goalStages.find((g) => g.el.contains(note));
+      if (st) measureHead(st);
+    });
   });
   // where the Before/After dock takes over: a little way into the 2036 card (the stages made the page longer)
   let endAt = 0.86;
@@ -609,7 +758,7 @@ export function initApp(ManifestoScene) {
       }
       ManifestoAudio.setProgress(0);
       updateGoalStages(0, true);
-      if (progressBar) progressBar.style.width = '0%';
+      if (progressBar) progressBar.style.transform = 'scaleX(0)';
       if (scrollCue) scrollCue.classList.remove('is-shown');
       if (backToTopBtn) backToTopBtn.classList.remove('is-shown');
       if (compareDock) compareDock.classList.remove('is-shown');
@@ -636,7 +785,7 @@ export function initApp(ManifestoScene) {
       updateYearHud(progress, null);
     }
 
-    if (progressBar) progressBar.style.width = `${(progress * 100).toFixed(2)}%`;
+    if (progressBar) progressBar.style.transform = `scaleX(${progress.toFixed(4)})`;
     if (scrollCue) scrollCue.classList.toggle('is-shown', progress < 0.03);
     if (backToTopBtn) backToTopBtn.classList.toggle('is-shown', progress > 0.14);
     if (yearHud) {
@@ -692,6 +841,23 @@ export function initApp(ManifestoScene) {
     updateScroll();
   });
   if (ManifestoScene) initTour(ManifestoScene, { reduced: () => reducedQuery.matches });
+  syncGatedTopbar(document.body.classList.contains('is-gated'));
+
+  // ── Evidence Drawer & Personal Commute Cost Calculator (src/evidence.js) ─
+  initEvidenceDrawer();
+  window.addEventListener('evidence:open', () => {
+    evidenceOpen = true;
+    closeRouteDrawer({ restoreFocus: false });
+    syncLenis();
+  });
+  window.addEventListener('evidence:close', () => {
+    evidenceOpen = false;
+    syncLenis();
+  });
+  const calcMount = document.getElementById('commute-calc-mount');
+  if (calcMount) {
+    initCommuteCalculator(calcMount);
+  }
 
   // ── Witness Pledge Stamp ───────────────────────────────────────────────
   const pledgeBtn = document.getElementById('pledge-btn');

@@ -28,20 +28,44 @@
   <noscript><p class="noscript-note">This manifesto is an interactive 3D experience and needs JavaScript. The story: enforce RapidKL bus lanes, run rail more often, keep and green existing highways, and build continuous shaded sidewalks by 2036.</p></noscript>
   <a class="skip-link" href="#main-content">Skip to manifesto</a>
 
+  <!-- Top Scene Asset Loader (transform: scaleX only) -->
+  <div class="scene-loader" id="scene-loader" role="status" aria-live="polite">
+    <div class="scene-loader__bar" id="scene-loader-bar"></div>
+    <span class="sr-only" id="scene-loader-status">Loading 3D Klang Valley corridor</span>
+  </div>
+
+  <!-- Calm WebGL Fallback / Context-Loss Notice -->
+  <div class="webgl-notice" id="webgl-notice" role="alert" hidden>
+    <p><strong>3D view paused.</strong> Your browser paused or could not start WebGL. The full story below is still readable, or you can reload the 3D scene.</p>
+    <button type="button" class="webgl-notice__btn" id="webgl-reload-btn">Reload 3D view</button>
+  </div>
+
   <!-- Opening Gate: Click the 3D RapidKL Bus or Press to Go -->
-  <div class="bus-intro-overlay" id="bus-intro-overlay" aria-live="polite">
+  <div class="bus-intro-overlay" id="bus-intro-overlay" role="dialog" aria-modal="true" aria-labelledby="bus-intro-title" aria-describedby="bus-intro-clock">
     <div class="bus-intro-top">
-      <span class="bus-intro-eyebrow">Jalan Kita · Alif Najmi’s plan for 2026–2036</span>
+      <span class="bus-intro-eyebrow">Jalan Kita · Selamat, bukan nasib · Alif Najmi’s 2026–2036 plan</span>
     </div>
 
     <div class="bus-intro-bottom">
-      <p class="bus-intro-headline">18 km. 40 minutes. Every morning.</p>
-      <p class="bus-intro-goals">Three fixes: <b>own lanes for buses &amp; motorbikes</b>, <b>a city around every station</b>, and <b>car parks turned into places for people</b>.</p>
-      <p class="bus-intro-join">All joined end to end: <b>walk, bike, bus and rail</b>.</p>
-      <button class="bus-intro-pill" id="bus-intro-trigger" type="button">
-        <span>Start the commute</span>
-        <span aria-hidden="true">&rarr;</span>
-      </button>
+      <p class="bus-intro-headline" id="bus-intro-title">18 km. 40 minutes. Every morning.</p>
+      <p class="bus-intro-clock" id="bus-intro-clock" aria-live="off">
+        <svg class="bus-intro-clock__ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15.5 14"/></svg>
+        <span>Stuck here <b id="gate-stuck-clock">0:00</b> &middot; a 2036 bus is already <b id="gate-2036-dist">0 m</b> ahead</span>
+      </p>
+      <div class="bus-intro-actions">
+        <button class="bus-intro-pill" id="bus-intro-trigger" type="button">
+          <span>Start the commute</span>
+          <span aria-hidden="true">&rarr;</span>
+        </button>
+        <button class="bus-intro-sound" id="gate-sound-optin" type="button" aria-pressed="false">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <line x1="23" y1="9" x2="17" y2="15"></line>
+            <line x1="17" y1="9" x2="23" y2="15"></line>
+          </svg>
+          <span class="bus-intro-sound__label">Street sound: off</span>
+        </button>
+      </div>
     </div>
   </div>
 
@@ -129,7 +153,7 @@
         <li>
           <button type="button" class="route-stop" data-target="#stage-widen" data-line="red">
             <span class="route-stop__dot" aria-hidden="true"></span>
-            <span class="route-stop__code">Act 2</span>
+            <span class="route-stop__code">02</span>
             <span class="route-stop__sep" aria-hidden="true">&middot;</span>
             <span class="route-stop__label">Why widening fails</span>
             <span class="route-stop__badge" aria-hidden="true">Now</span>
@@ -138,9 +162,9 @@
         <li>
           <button type="button" class="route-stop" data-target="#highways-reimagined" data-line="green">
             <span class="route-stop__dot" aria-hidden="true"></span>
-            <span class="route-stop__code">Fix 1</span>
+            <span class="route-stop__code">Support</span>
             <span class="route-stop__sep" aria-hidden="true">&middot;</span>
-            <span class="route-stop__label">Highways</span>
+            <span class="route-stop__label">Green highways</span>
             <span class="route-stop__badge" aria-hidden="true">Now</span>
           </button>
         </li>
@@ -165,7 +189,7 @@
         <li>
           <button type="button" class="route-stop" data-target="#phase-1" data-line="blue">
             <span class="route-stop__dot" aria-hidden="true"></span>
-            <span class="route-stop__code">★ Fix 2</span>
+            <span class="route-stop__code">★ Goal 1</span>
             <span class="route-stop__sep" aria-hidden="true">&middot;</span>
             <span class="route-stop__label">Own lanes: buses, motorbikes</span>
             <span class="route-stop__badge" aria-hidden="true">Now</span>
@@ -176,7 +200,7 @@
             <span class="route-stop__dot" aria-hidden="true"></span>
             <span class="route-stop__code">Stops</span>
             <span class="route-stop__sep" aria-hidden="true">&middot;</span>
-            <span class="route-stop__label">Bus stops</span>
+            <span class="route-stop__label">Safe bus stops</span>
             <span class="route-stop__badge" aria-hidden="true">Now</span>
           </button>
         </li>
@@ -192,7 +216,7 @@
         <li>
           <button type="button" class="route-stop" data-target="#phase-2" data-line="red">
             <span class="route-stop__dot" aria-hidden="true"></span>
-            <span class="route-stop__code">★ Fix 3</span>
+            <span class="route-stop__code">★ Goal 2</span>
             <span class="route-stop__sep" aria-hidden="true">&middot;</span>
             <span class="route-stop__label">Station cities</span>
             <span class="route-stop__badge" aria-hidden="true">Now</span>
@@ -219,7 +243,7 @@
         <li>
           <button type="button" class="route-stop" data-target="#phase-3" data-line="green">
             <span class="route-stop__dot" aria-hidden="true"></span>
-            <span class="route-stop__code">Fix 4</span>
+            <span class="route-stop__code">Support</span>
             <span class="route-stop__sep" aria-hidden="true">&middot;</span>
             <span class="route-stop__label">Safe, not lucky</span>
             <span class="route-stop__badge" aria-hidden="true">Now</span>
@@ -237,7 +261,7 @@
         <li>
           <button type="button" class="route-stop" data-target="#shared-spaces" data-line="green">
             <span class="route-stop__dot" aria-hidden="true"></span>
-            <span class="route-stop__code">★ Fix 5</span>
+            <span class="route-stop__code">★ Goal 3</span>
             <span class="route-stop__sep" aria-hidden="true">&middot;</span>
             <span class="route-stop__label">Shared spaces</span>
             <span class="route-stop__badge" aria-hidden="true">Now</span>
@@ -328,7 +352,7 @@
           Tail lights from Shah Alam to Kuala Lumpur. A sidewalk that ends in a drain. A crossing timed for cars,
           not for your grandmother. Nobody takes the bus to jalan-jalan. None of this is bad luck. It was designed, which means it can be redesigned.
         </p>
-        <p class="live-clock"><span aria-hidden="true">⏱</span> You've been here <b id="time-here">0:00</b>. Someone on a bus just lost the same.</p>
+        <p class="live-clock"><svg class="live-clock__ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15.5 14"/></svg><span>You've been here <b id="time-here">0:00</b>. Someone on a bus just lost the same.</span></p>
       </section>
 
       <!-- ACT 1 · 01 · THE BUS -->
@@ -357,7 +381,21 @@
           </div>
         </div>
         <p class="audit-gain"><strong>≈140 hours a year back</strong> for one daily rider.*</p>
-        <p class="footnote">*Projection, not measured: 49 km/h average in a lane free of cars. 18 min saved × 2 trips × 230 workdays.</p>
+        <p class="footnote">
+          *Express-corridor projection, not measured (49 km/h average in a defended highway bus lane; 18 min &times; 2 trips &times; 230 workdays).
+          <button type="button" class="evidence-inline-link" data-evidence-open="audit">Show the working &rarr;</button>
+        </p>
+
+        <div id="commute-calc-mount"></div>
+
+        <div class="thesis-strip" aria-label="Three signature goals">
+          <span class="thesis-strip__eyebrow">The 2036 plan &middot; 3 signature goals, joined end to end</span>
+          <ol class="thesis-strip__list">
+            <li><b>Own lanes</b> for buses &amp; motorbikes</li>
+            <li><b>A city</b> around every station</li>
+            <li><b>Car parks</b> turned into places for people</li>
+          </ol>
+        </div>
       </section>
 
 
@@ -375,7 +413,10 @@
             <p class="goal-stage__sub">People do not cause congestion. Cars do. Keep scrolling.</p>
             <p class="goal-stage__caption" id="widen-caption" aria-live="polite"></p>
             <div class="widen-steps" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
-            <a class="widen-play" href="./play.html">Play the congestion game &rarr;</a>
+            <div class="stage-action-row">
+              <a class="widen-play" href="./play.html">Play the congestion game &rarr;</a>
+              <button type="button" class="stage-source-btn" data-evidence-open="induced-demand">Sources &amp; math</button>
+            </div>
           </div>
           <div class="goal-pins" aria-hidden="true"></div>
           <p class="goal-stage__year" aria-live="off"><b>2026</b> &rarr; <b>2036</b></p>
@@ -386,7 +427,7 @@
       <section class="goal-stage goal-stage--short" id="stage-highways" aria-labelledby="sh-title" data-goal="highways">
         <div class="goal-stage__sticky">
           <div class="goal-stage__head">
-            <span class="eyebrow eyebrow--green">Fix 1 · Highways</span>
+            <span class="eyebrow eyebrow--green">Supporting fix · Highways</span>
             <h2 id="sh-title" class="goal-stage__title">Keep the highways. Make them <mark class="hl hl--green">beautiful</mark>.</h2>
             <p class="goal-stage__sub">Not one new mega-highway. The concrete we have, wrapped in green.</p>
           </div>
@@ -405,6 +446,13 @@
             <span class="eyebrow eyebrow--green">Under the highway</span>
             <h2 id="sd-title" class="goal-stage__title">The land under the highway, <mark class="hl hl--green">given back</mark>.</h2>
             <p class="goal-stage__sub">Today it's gravel and parked cars. It could be the best park in the neighbourhood, and it can hold the flood.</p>
+            <details class="field-note">
+              <summary class="field-note__toggle">
+                <svg class="field-note__ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+                <span>Field Note &middot; Under the DASH, Klang River</span>
+              </summary>
+              <blockquote class="field-note__quote">“It’s empty, full of cars and just ugly gravel. Under built highways: gravel car parks, no areas of recreation, ugly.”</blockquote>
+            </details>
           </div>
           <div class="goal-pins" aria-hidden="true"></div>
           <button type="button" class="goal-hold" data-goal="deck" aria-pressed="false">
@@ -415,10 +463,10 @@
       </section>
 
 
-      <!-- FIX 1 · KEEP & GREEN HIGHWAYS -->
+      <!-- SUPPORTING FIX · KEEP & GREEN HIGHWAYS -->
       <section class="blog-section blog-section--right animate-on-scroll" data-spotlight id="highways-reimagined" aria-labelledby="highways-title">
         <div class="section-meta">
-          <span class="eyebrow eyebrow--green">Fix 1 · Highways</span>
+          <span class="eyebrow eyebrow--green">Supporting fix · Highways</span>
           <span class="meta-tag">Keep &amp; green</span>
         </div>
         <h2 id="highways-title" data-split-reveal>Keep the highways. <mark class="hl hl--red">Stop building</mark> new ones. Make the old ones <mark class="hl hl--green">beautiful</mark>.</h2>
@@ -467,10 +515,10 @@
         </div>
       </section>
 
-      <!-- FIX 2 · SIGNATURE GOAL 1 · BUSES & MOTORBIKES -->
+      <!-- GOAL 1 · BUSES & MOTORBIKES -->
       <section class="blog-section blog-section--left blog-section--signature animate-on-scroll" data-spotlight id="phase-1" aria-labelledby="p1-title">
         <div class="section-meta">
-          <span class="eyebrow">Fix 2 · Own lanes for buses &amp; motorbikes</span>
+          <span class="eyebrow">Goal 1 · Own lanes for buses &amp; motorbikes</span>
           <span class="signature-badge">★ Signature goal 1 of 3</span>
         </div>
         <h2 id="p1-title" data-split-reveal>Their own lanes: <mark class="hl">buses</mark>, and <mark class="hl">motorbikes</mark>.</h2>
@@ -485,7 +533,7 @@
           <li>
             <span class="milestone-code">Safety</span>
             <strong>Fewer people forced to ride</strong>
-            <span>Motorcyclists are most of Malaysia's road deaths. The surest fix is a bus fast enough that people don't need a motorbike at all. For those who still ride, a wide lane of their own with a 50 km/h cap, 30 km/h at stops.</span>
+            <span>Motorcyclists are over 60% of Malaysia's road deaths (PDRM &amp; MIROS). The surest fix is a bus fast enough that people don't need a motorbike at all. For those who still ride, a wide lane of their own with a 50 km/h cap, 30 km/h at stops. <button type="button" class="evidence-inline-link" data-evidence-open="safety">Source &rarr;</button></span>
           </li>
           <li>
             <span class="milestone-code">Enforcement</span>
@@ -507,7 +555,7 @@
             <strong>Use the space under the LRT</strong>
             <span>Like the covered walk under LRT Hang Tuah: a shaded path, a bike track and the bus stop right at the station's foot.</span>
           </li>
-          <li class="milestone-next" aria-hidden="true">Next &rarr; Fix 3 · Station cities</li>
+          <li class="milestone-next" aria-hidden="true">Next &rarr; Goal 2 · Station cities</li>
         </ol>
       </section>
 
@@ -517,9 +565,16 @@
       <section class="goal-stage goal-stage--short" id="stage-stops" aria-labelledby="ss-title" data-goal="stops">
         <div class="goal-stage__sticky">
           <div class="goal-stage__head">
-            <span class="eyebrow ">Better bus stops</span>
+            <span class="eyebrow ">Goal 1 · Safe bus stops</span>
             <h2 id="ss-title" class="goal-stage__title">Bus stops you'd actually <mark class="hl">wait at</mark>.</h2>
             <p class="goal-stage__sub">Today it's a pole and a puddle.</p>
+            <details class="field-note">
+              <summary class="field-note__toggle">
+                <svg class="field-note__ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+                <span>Field Note &middot; Old Klang Road</span>
+              </summary>
+              <blockquote class="field-note__quote">“I’m waiting for buses beside a roaring highway full of cars and motorcycles, and a single misstep and I can literally fall onto the highway.”</blockquote>
+            </details>
           </div>
           <div class="goal-pins" aria-hidden="true"></div>
           <button type="button" class="goal-hold" data-goal="stops" aria-pressed="false">
@@ -533,9 +588,16 @@
       <section class="goal-stage goal-stage--short" id="stage-underline" aria-labelledby="su-title" data-goal="under">
         <div class="goal-stage__sticky">
           <div class="goal-stage__head">
-            <span class="eyebrow eyebrow--green">Under the line</span>
+            <span class="eyebrow eyebrow--green">Goal 1 · Under the line</span>
             <h2 id="su-title" class="goal-stage__title">Under the LRT: a <mark class="hl hl--green">street</mark>, not a car park.</h2>
             <p class="goal-stage__sub">Walk, cycle and catch the bus, all in the shade of the line.</p>
+            <details class="field-note">
+              <summary class="field-note__toggle">
+                <svg class="field-note__ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+                <span>Field Note &middot; Under LRT Hang Tuah</span>
+              </summary>
+              <blockquote class="field-note__quote">“Below the station there’s a Hong Kong-esque walk path under it. Not only a walk path, but also bike lanes and easy access to bus stops.”</blockquote>
+            </details>
           </div>
           <div class="goal-pins" aria-hidden="true"></div>
           <button type="button" class="goal-hold" data-goal="under" aria-pressed="false">
@@ -561,10 +623,10 @@
         </div>
       </section>
 
-      <!-- FIX 3 · SIGNATURE GOAL 2 · STATION CITIES -->
+      <!-- GOAL 2 · STATION CITIES -->
       <section class="blog-section blog-section--left blog-section--signature animate-on-scroll" data-spotlight id="phase-2" aria-labelledby="p2-title">
         <div class="section-meta">
-          <span class="eyebrow eyebrow--red">Fix 3 · Stations</span>
+          <span class="eyebrow eyebrow--red">Goal 2 · Station cities</span>
           <span class="signature-badge">★ Signature goal 2 of 3</span>
         </div>
         <h2 id="p2-title" data-split-reveal>Put a <mark class="hl hl--red">city</mark> beside the station, not a highway.</h2>
@@ -591,7 +653,7 @@
             <strong>Often enough to stop checking</strong>
             <span>Frequent LRT and MRT, a KTM Komuter you can rely on, and ETS between towns.</span>
           </li>
-          <li class="milestone-next" aria-hidden="true">Next &rarr; Fix 4 · Safe streets &amp; bikes</li>
+          <li class="milestone-next" aria-hidden="true">Next &rarr; Supporting fix · Safe streets &amp; bikes</li>
         </ol>
       </section>
 
@@ -636,7 +698,7 @@
       <section class="goal-stage" id="goal-3" aria-labelledby="g3-title" data-goal="crossing">
         <div class="goal-stage__sticky">
           <div class="goal-stage__head">
-            <span class="eyebrow eyebrow--green">Fix 4 &middot; Safe streets</span>
+            <span class="eyebrow eyebrow--green">Supporting fix &middot; Safe streets</span>
             <h2 id="g3-title" class="goal-stage__title">Cross the road and feel <mark class="hl hl--green">safe</mark>, not <mark class="hl hl--red">lucky</mark>.</h2>
             <p class="goal-stage__sub">On the streets people live on: a raised zebra at 30 km/h, and drivers who stop. Every time. A highway is crossed on a low bridge with a lift, never at street level.</p>
           </div>
@@ -648,10 +710,10 @@
         </div>
       </section>
 
-      <!-- FIX 4 · STREETS -->
+      <!-- SUPPORTING FIX · STREETS -->
       <section class="blog-section blog-section--right animate-on-scroll" data-spotlight id="phase-3" aria-labelledby="p3-title">
         <div class="section-meta">
-          <span class="eyebrow eyebrow--green">Fix 4 · Streets &amp; bikes</span>
+          <span class="eyebrow eyebrow--green">Supporting fix · Streets &amp; bikes</span>
           <span class="meta-tag">Safe, not lucky</span>
         </div>
         <h2 id="p3-title" data-split-reveal>Cross the road and feel <mark class="hl hl--green">safe</mark>, not <mark class="hl hl--red">lucky</mark>.</h2>
@@ -683,7 +745,7 @@
             <strong>A bus that's fun to take</strong>
             <span>Frequent evening and weekend buses, so students head out with friends, explore and join in, without waiting for someone with a car.</span>
           </li>
-          <li class="milestone-next" aria-hidden="true">Next &rarr; Fix 5 · Shared spaces</li>
+          <li class="milestone-next" aria-hidden="true">Next &rarr; Goal 3 · Shared spaces</li>
         </ol>
       </section>
 
@@ -712,6 +774,13 @@
             <span class="signature-badge">&#9733; Signature goal 3 of 3</span>
             <h2 id="g4-title" class="goal-stage__title">Turn empty car parks into <mark class="hl hl--green">places for people</mark>.</h2>
             <p class="goal-stage__sub">The store stays. The dead asphalt doesn't.</p>
+            <details class="field-note">
+              <summary class="field-note__toggle">
+                <svg class="field-note__ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+                <span>Field Note &middot; Car park near home</span>
+              </summary>
+              <blockquote class="field-note__quote">“Near my home there’s a hypermarket with a car park the size of a neighbourhood. Most of it sits empty, and nobody goes there unless they’re shopping.”</blockquote>
+            </details>
           </div>
           <div class="goal-pins" aria-hidden="true"></div>
           <button type="button" class="goal-hold" data-goal="shared" aria-pressed="false">
@@ -721,10 +790,10 @@
         </div>
       </section>
 
-      <!-- FIX 5 · SIGNATURE GOAL 3 · SHARED SPACES -->
+      <!-- GOAL 3 · SHARED SPACES -->
       <section class="blog-section blog-section--left blog-section--signature animate-on-scroll" data-spotlight id="shared-spaces" aria-labelledby="p5-title">
         <div class="section-meta">
-          <span class="eyebrow eyebrow--green">Fix 5 · Shared spaces</span>
+          <span class="eyebrow eyebrow--green">Goal 3 · Shared spaces</span>
           <span class="signature-badge">★ Signature goal 3 of 3</span>
         </div>
         <h2 id="p5-title" data-split-reveal>Turn empty car parks into <mark class="hl hl--green">places for people</mark>.</h2>
@@ -751,7 +820,7 @@
             <strong>Space to just be together</strong>
             <span>Parks, futsal courts, playgrounds, a wakaf and room for a pasar malam, on land that used to sit waiting for cars.</span>
           </li>
-          <li class="milestone-next" aria-hidden="true">All fixes meet &rarr; 2036</li>
+          <li class="milestone-next" aria-hidden="true">All goals meet &rarr; 2036</li>
         </ol>
       </section>
 
@@ -767,7 +836,7 @@
           <button type="button" class="goal-hold" data-goal="connect" aria-pressed="false">
             <span class="goal-hold__label">Hold to see 2026</span>
           </button>
-          <p class="goal-stage__foot">Illustrative times</p>
+          <button type="button" class="goal-stage__foot goal-stage__foot--btn" data-evidence-open="door-to-door">Illustrative 26 min &middot; Sources &amp; math</button>
           <p class="goal-stage__year" aria-live="off"><b>2026</b> &rarr; <b>2036</b></p>
         </div>
       </section>
@@ -787,35 +856,35 @@
         <p>
           You walk out of your door and cycle the protected lane to the Bike &amp; Ride, then park the bike. The bus slides
           past the traffic in its own lane, motorbikes in theirs, and you step off at the station's foot, walk the shaded
-          walkway and arrive: <strong>no car, no gaps</strong>. To Mid Valley it takes <strong>22 minutes</strong>. Or you take the Komuter: the station is now the middle of
+          walkway and arrive: <strong>no car, no gaps</strong>. To Mid Valley it takes <strong>about 22 minutes</strong> on an express corridor*. Or you take the Komuter: the station is now the middle of
           a neighbourhood, not the edge of a highway. On Saturday, your younger cousin takes the bus to the mall with friends and cycles home on a bike track. In the evening, the old hypermarket car park is a park: futsal under the lights and a pasar malam under the canopy. At the zebra, the cars actually stop, and your mother crosses without hurrying.
         </p>
 
-        <div class="charter-grid" id="charter-grid" role="group" aria-label="Seven-point people's mobility and civic manifesto">
+        <div class="charter-grid charter-grid--compact" id="charter-grid" role="group" aria-label="Seven-point people's mobility and civic checklist">
           <div class="charter-card animate-on-scroll charter-card--signature" data-spotlight data-pillar="0" role="button" tabindex="0" aria-pressed="false" style="--card-accent: #0047ab;">
-            <div class="charter-num">★ SIGNATURE GOAL 1</div>
-            <h3>Own lanes for buses and motorbikes</h3>
-            <p>A bus lane and a wide motorbike lane, both out of car traffic, on roads we already have.</p>
+            <div class="charter-num">★ GOAL 1</div>
+            <h3>Own lanes for buses &amp; motorbikes</h3>
+            <p>Defended bus &amp; motorbike lanes, behind a green noise wall.</p>
           </div>
           <div class="charter-card animate-on-scroll charter-card--signature" data-spotlight data-pillar="1" role="button" tabindex="0" aria-pressed="false" style="--card-accent: #d92332;">
-            <div class="charter-num">★ SIGNATURE GOAL 2</div>
+            <div class="charter-num">★ GOAL 2</div>
             <h3>A city around every station</h3>
-            <p>Good bus stops, and homes and shops within a 10-minute walk of the platform.</p>
+            <p>Safe stops, homes &amp; shops within a 10-minute shaded walk.</p>
           </div>
-          <div class="charter-card animate-on-scroll" data-spotlight data-pillar="2" role="button" tabindex="0" aria-pressed="false" style="--card-accent: #0f6e6a;">
+          <div class="charter-card animate-on-scroll charter-card--signature" data-spotlight data-pillar="2" role="button" tabindex="0" aria-pressed="false" style="--card-accent: #0e7c59;">
+            <div class="charter-num">★ GOAL 3</div>
+            <h3>Car parks into places for people</h3>
+            <p>Tax breaks to stack parking and build parks &amp; pasar malam plazas.</p>
+          </div>
+          <div class="charter-card animate-on-scroll" data-spotlight data-pillar="3" role="button" tabindex="0" aria-pressed="false" style="--card-accent: #0f6e6a;">
             <div class="charter-num">RAIL</div>
             <h3>Trains often enough to stop checking</h3>
-            <p>Frequent LRT, MRT and Komuter, with ETS between towns. Underground where it's dense, open to the sky where it can be.</p>
-          </div>
-          <div class="charter-card animate-on-scroll charter-card--signature" data-spotlight data-pillar="3" role="button" tabindex="0" aria-pressed="false" style="--card-accent: #0e7c59;">
-            <div class="charter-num">★ SIGNATURE GOAL 3</div>
-            <h3>Car parks into places for people</h3>
-            <p>Tax breaks for sharing land, parking stacked up or under.</p>
+            <p>Frequent LRT, MRT &amp; Komuter; daylit &amp; underground where dense.</p>
           </div>
           <div class="charter-card animate-on-scroll" data-spotlight data-pillar="4" role="button" tabindex="0" aria-pressed="false" style="--card-accent: #d98218;">
             <div class="charter-num">STREETS</div>
-            <h3>Safe crossings &amp; protected bike lanes</h3>
-            <p>Cross the road and feel safe, not lucky.</p>
+            <h3>Safe crossings &amp; 30 km/h home streets</h3>
+            <p>Raised zebras, lifts on bridges, driving-school priority module.</p>
           </div>
           <div class="charter-card animate-on-scroll" data-spotlight data-pillar="5" role="button" tabindex="0" aria-pressed="false" style="--card-accent: #0e7c59;">
             <div class="charter-num">INTEGRITY</div>
@@ -825,7 +894,7 @@
           <div class="charter-card charter-card--principle animate-on-scroll" data-spotlight data-pillar="6" role="button" tabindex="0" aria-pressed="false" style="--card-accent: #0047ab;">
             <div class="charter-num">PRINCIPLE</div>
             <h3>End to end, door to door</h3>
-            <p>Not everything needs rail. Buses, bike lanes and footpaths, joined with no gaps.</p>
+            <p>Walk, bike, bus and rail joined with zero gaps.</p>
           </div>
         </div>
 
@@ -873,6 +942,7 @@
 
         <div class="proof-links">
           <a class="btn btn--primary" href="https://kakilima-iota.vercel.app" target="_blank" rel="noopener">Explore KakiLima</a>
+          <button type="button" class="btn" data-evidence-open="noise">Sources &amp; math</button>
           <a class="btn" href="https://7ymera.github.io" target="_blank" rel="noopener">3D Portfolio</a>
           <a class="btn" href="https://www.linkedin.com/in/muhammad-alif-najmi-md-hisamudin" target="_blank" rel="noopener">LinkedIn</a>
         </div>
@@ -883,7 +953,12 @@
             <span>Tour the plan</span>
           </button>
         </div>
-        <p class="attrib">Building footprints and heights: &copy; OpenStreetMap contributors (ODbL). Landmark models and city data from the 7YMERA portfolio.</p>
+        <footer class="manifesto-footer" aria-label="Attribution and sources">
+          <p class="attrib">
+            Procedural Klang Valley corridor built in Three.js. Skies CC0 (Poly Haven), surface textures CC0 (ambientCG). Landmark geometry from the 7YMERA portfolio.
+            <button type="button" class="evidence-inline-link" data-evidence-open="audit">Show the working &rarr;</button>
+          </p>
+        </footer>
       </section>
     </article>
 
