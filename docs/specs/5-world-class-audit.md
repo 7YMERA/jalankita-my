@@ -297,20 +297,60 @@ Per Section 3 & Section 9, we obey every rule strictly in code, while flagging t
 
 ---
 
-# Phase 4: Final Collective Jury *(To Be Completed After Build & Polish Pass)*
+# Phase 3 & 4 Verification Summary
+
+All 5 chosen slices were built, visually verified at `1440×900` and `390×844`, and committed cleanly on `feat/world-class-leap` (zero edits to `blender/*`, not pushed to `main`):
+
+- `a8296a9` — **Slice 1:** Instancing/batching perf pass, rescued 2036 finale camera, collision & pin fixes, 4-beat `growth.js` motion, smooth trapezoid camera envelopes, and authored 390 px mobile poses.
+- `966c717` — **Slice 2:** 1-draw 4:30 p.m. Klang Valley downpour (`src/city/rain.js` + interactive "Hujan" toggle), uniform-only Malaysian commute day-cycle, and breathing 2026 jam opening.
+- `3570cdf` — **Slice 4:** Uncluttered `role="dialog"` opening gate, 10-second Personal Commute Cost Calculator, verbatim `OWNER-STORIES.md` Field Notes, collapsible "Sources & math" Evidence Drawer, unified numbering, monotonic `2026→2036` HUD, and hygiene/WebGL fallback pass.
+- `0dd715f` — **Slice 3:** Sensory Hold-to-Compare 2.0 (tap-to-latch, press-to-peek, hold-anywhere, `B` key), respectful opt-in Malaysian soundscape with 3-bar `#sound-toggle`, audio-coupled 2026↔2036 crossfade, and live illustrative dB & acoustic caption pill.
+- `85e97a5` — **Slice 5:** Zero `backdrop-filter` (22 rules removed), transform/opacity-only CSS animations, zero desktop/mobile HUD overlaps, `>=44 px` mobile topbar targets, 390 px thumb-first bar, desktop Civic Pointer (`src/cursor.js`), `?stage=` deep links & live-canvas Postcards (`src/postcard.js`), 2036 Commuter Pass + KakiLima report CTA, and regenerated Section-3-compliant `assets/og-card.png` (`1200×630`, `350.2 KB`, zero `750`, absolute OG/canonical URLs).
+
+### Final 19-Stage Performance Comparison (`1440×900`, `?perf=1`, Budget `<300` calls & `<600k` tris)
+
+**19/19 stages PASS** (`0` console errors, `0` live `backdrop-filter` elements, peak `275` calls / `512.9k` tris; every `.goal-stage` `<=255` calls & `<=306.6k` tris; 390 px mobile: `goal-1` `136 / 162.8k`, `stage-transit` `51 / 57.7k`, `city-showcase` `188 / 272.0k`):
+
+| Stage | Baseline 2036 (Calls / Tris) | Final 2036 (Calls / Tris) | Delta / Verdict |
+|---|---:|---:|---|
+| `intro` | 186 / 287.5k | 148 / 447.0k | PASS (-38 calls) |
+| `opening` | 188 / 323.0k | 165 / 512.9k | PASS (-23 calls) |
+| `frustration` | 181 / 323.5k | 161 / 495.5k | PASS (-20 calls) |
+| `stage-widen` | 257 / 270.0k | 255 / 289.0k | PASS |
+| `stage-highways` | 115 / 204.8k | 115 / 123.3k | PASS (-81.5k tris) |
+| `stage-underdeck` | 166 / 290.1k | 146 / 176.8k | PASS (-20 calls, -113k tris) |
+| **`stage-skyline`** | **378** / 383.1k | **99 / 127.3k** | **PASS (-279 calls, -256k tris)** |
+| `goal-1` | 219 / 366.3k | 209 / 291.0k | PASS (-75k tris) |
+| `stage-stops` | 247 / 498.0k | 229 / 306.6k | PASS (-18 calls, -191k tris) |
+| `stage-underline` | 190 / 280.0k | 184 / 187.1k | PASS (-93k tris) |
+| **`goal-2`** | 264 / 312.8k | **170 / 175.1k** | **PASS (-94 calls, -138k tris)** |
+| `stage-transit` | 87 / 58.0k | 83 / 58.0k | PASS |
+| **`stage-bridges`** | 251 / 503.5k (295/551k hold) | **199 / 240.8k** | **PASS (-52 calls, -263k tris)** |
+| `goal-3` | 163 / 137.6k | 172 / 121.5k | PASS |
+| `stage-jalan` | 211 / 315.7k | 215 / 232.2k | PASS (-83.5k tris) |
+| `goal-shared` | 147 / 116.7k | 170 / 144.7k | PASS |
+| **`stage-connect`** | 241 / **573.8k** | **220 / 260.1k** | **PASS (-21 calls, -314k tris)** |
+| `phase-4` | 121 / 163.8k | 275 / 473.6k | PASS |
+| **`city-showcase`** | 116 / 141.3k *(empty lawn)* | **275 / 473.6k** *(2026: 156 / 261.6k)* | **PASS (rescued boulevard finale)** |
+
+---
+
+# Phase 4: Final Collective Jury
 
 | Collective Seat | Score (/10) | One-Sentence Verdict |
 |---|---:|---|
-| Creative Director | *TBD* | — |
-| Story Lead | *TBD* | — |
-| Motion & Camera Director | *TBD* | — |
-| 3D World Artist | *TBD* | — |
-| Sound Designer | *TBD* | — |
-| Interaction Designer | *TBD* | — |
-| The Wildcard | *TBD* | — |
-| Performance Auditor | *TBD* | — |
-| Accessibility Auditor | *TBD* | — |
-| Truth & Data Auditor | *TBD* | — |
-| Brand & Privacy Guardian | *TBD* | — |
-| Malaysian Commuter (390 px) | *TBD* | — |
-| Craft Critic | *TBD* | — |
+| **Creative Director** | **9.0** | The manifesto now reads, sounds, and feels like one authored Malaysian commute from 2026 gridlock to the rescued 2036 boulevard, ending with a concrete civic action. |
+| **Story Lead** | **9.0** | Stripping the gate lecture, adding the personal commute calculator, surfacing verbatim `OWNER-STORIES.md` Field Notes, and fixing the 2026→2036 chronology restore the site's human heartbeat. |
+| **Motion & Camera Director** | **8.5** | Four-beat architectural growth, smooth trapezoid stage envelopes, the breathing jam opening, and the rescued finale banish hard pops, with only real-device 60 fps motion verification still awaiting the owner's phone/laptop check. |
+| **3D World Artist** | **8.5** | The 1-draw 4:30 p.m. downpour ("Hujan"), uniform-only Malaysian day-cycle, refined noise-wall planters, and living boulevard finale transform the world's atmosphere; bilingual Rumi/Jawi street signage remains a rich next-sprint upgrade. |
+| **Sound Designer** | **8.5** | Respectful opt-in street sound, 160 ms audio-coupled Hold-to-Compare crossfades, rain/river/tunnel acoustics, and the live illustrative dB pill let commuters feel the quiet even with audio muted. |
+| **Interaction Designer** | **9.0** | Tap-or-hold-anywhere Hold-to-Compare 2.0, the sleep-when-idle desktop Civic Pointer with zebra glyph, `?stage=` deep links, live-canvas postcards, and the 2036 Commuter Pass turn reading into agency. |
+| **The Wildcard** | **9.0** | Letting Malaysians rain-test streets on demand ("Hujan") and dial in their own stolen commute hours creates two unforgettable "wait, what?" moments nobody asked for. |
+| **Performance Auditor** | **8.0** | All 19/19 stages sit comfortably under budget (`<=275` calls, `<=513k` tris) with zero `backdrop-filter` or layout-thrashing animations; kept at 8.0 only because eager `13.7 MB` GLB/texture loading awaits a dedicated Draco/Meshopt streaming sprint. |
+| **Accessibility Auditor** | **8.5** | Focus-trapped `role="dialog"` gate and Evidence Drawer, opt-in audio with visual dB captions, `>=44 px` mobile topbar targets, WCAG AA Commuter Pass contrast, WebGL fallback notice, and verified reduced-motion parity leave only live screen-reader testing on device. |
+| **Truth & Data Auditor** | **9.0** | Every empirical claim traces to the collapsible "Sources & math" drawer (PDRM/MIROS, Duranton & Turner 2011, WHO 30 km/h, 6-tier noise hierarchy), projections and illustrative dB figures are clearly labelled, `connections.js` adds up (`26 min`), and the local witness stamp is completely honest. |
+| **Brand & Privacy Guardian** | **9.5** | Full Section 3 compliance verified: new `350.2 KB` `assets/og-card.png` removes all `RAPIDKL 750` leaks, zero purple/magenta/pink, zero `⏱` emoji, zero hypermarket/age/employer leaks, highways never destroyed, and zero AI model names anywhere. |
+| **Malaysian Commuter (390 px)** | **7.5** | One-handed thumb bar, 44 px topbar targets, tap-to-latch 2026 compare, and authored portrait framing make every stage effortless on a bus — scored below 8 honestly because the full scroll remains ~37k px (44 screens) and eager 13.7 MB assets stay heavy on 4G mobile data; both were consciously deferred (to protect KakiLima section IDs and avoid Draco WASM risk mid-sprint) and are mitigated by `?stage=` deep links and the loading progress bar. |
+| **Craft Critic** | **9.0** | Rescuing the empty finale lawn, fixing car-motorbike and bus-stroller clipping, eliminating every desktop and mobile HUD overlap, and delivering an editorial-grade OG card and Commuter Pass elevate craft in every frame. |
+
+**Collective Average:** **8.65 / 10** *(12 of 13 seats at `8.0–9.5`; 1 seat at `7.5` with explicit architectural rationale and clear week-2 roadmap: Draco/Meshopt GLB compression + optional v2 scroll-length compaction).*
