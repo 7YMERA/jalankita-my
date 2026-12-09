@@ -2,6 +2,11 @@
 
 > Read this first alongside `7YMERA/skills/project-skills/alif-manifesto/SKILL.md`. Update it in the same commit as any change. Keep under ~200 lines.
 
+## 2026-12-09 · Slice R2-4: Living Explorable Klang Valley Map Mode UI
+
+- **Map Mode controller & editorial UI (`src/mapMode.js`, `src/mapMode.css`):** Free-roam drag/pinch/wheel/keyboard (`WASD`/Arrows/`+`/`-`/`Q`/`E`/`B`/`R`/`Esc`) navigation with Street ↔ Valley 2.5D phone toggle, filterable search & Place Cards across all 12 districts (with *"See this in the story →"* and `[data-evidence-open]`), 9 live proposal layer toggles, 10 Fairness Personas lighting up 3D routes with honest trade-offs, Subuh→Night scrubber + Hujan toggle, 3 ground heatmaps, Ride-Along launcher (`bus`/`moto`/`cycle`/`walk`), anonymous *"Leave a Mark"* 3D civic pin dropper linked to KakiLima, reusable draggable Live 3D Split-Screen Wipe (`mountSplitWipe`), full `?mode=map&...` URL deep-link sync, and live 3D postcard export.
+- Zero `backdrop-filter`, `transform`/`opacity` only, strict Section 5 palette, collapsible mobile dock leaving >=65% unobstructed 3D map on 390px phones.
+
 ## 2026-12-09 · Slice R2-3: 3D Map Engine, Live Split-Wipe, Ride-Along, night cycle, dusk finale & Goal 1 fix
 
 - **3D Malaysian World & Fixes (`src/scene.js`, `src/city/streetLife.js`, `src/city/malaysianSigns.js`, `src/city/surfaces.js`, `src/city/mergeModel.js`, `src/city/simplify.js`):**
