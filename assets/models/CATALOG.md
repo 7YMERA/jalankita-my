@@ -35,6 +35,18 @@ Master Blender source: [`blender/alif_mirage_assets.blend`](../../blender/alif_m
 
 ---
 
+## Round 2 Malaysian Street Life & Nature Assets
+
+Master Blender 5.3.0 source: [`blender/round2_malaysian_world.blend`](../../blender/round2_malaysian_world.blend) (3 organized collections: `01_Shophouse_Row`, `02_Street_Life`, `03_Rain_Tree_Nature`). Every exported sub-object has its own local origin at `(0, 0, 0)` with base grounded strictly at `y = 0` (`+Y` up, front facing `+Z`) so Three.js can extract and instance any sub-object cleanly via `scene.getObjectByName(...)` with zero pivot offset.
+
+| File | Size | Total Tris | Sub-Objects (`W × H × D`, tris) | Orientation / Notes | Key Material Slots |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| `malaysian_shophouse_row.glb` | `158.3 KB` | `2,892` | `Malaysian_Shophouse_Row` (`18.08m × 10.50m × 8.56m`, `2,892` tris) | `y=0`, front kaki lima arcade facing `+Z`; 3 adjoining 6m heritage Malaysian shophouses (cream, ochre, teal) with twin five-foot covered arches per bay, recessed half-open ribbed roller shutters, warm lit shop interiors, upper louvred timber/emerald shutters, AC condenser boxes, potted plants, pitched terracotta roofs, party-wall fire gables, and clean unbranded fascia signboard plaques | `Stucco_Cream`, `Stucco_Sandstone`, `Stucco_Ochre`, `Stucco_Teal`, `Cobalt_Blue`, `Emerald`, `Brass`, `Terracotta`, `Paving_Tile`, `Timber_Warm`, `Metal_Steel`, `Metal_Dark`, `Glass_Dark`, `Emissive_Warm` |
+| `malaysian_street_life.glb` | `246.4 KB` | `4,562` | `Mamak_Corner` (`6.30m × 3.12m × 5.10m`, `1,388` tris); `Pasar_Malam_Stall` (`3.16m × 2.86m × 3.20m`, `652` tris); `Wakaf_Pavilion` (`4.04m × 3.60m × 3.40m`, `384` tris); `Surau_Landmark` (`10.36m × 8.95m × 9.90m`, `1,494` tris); `Blue_Mosque_Silhouette` (`25.54m × 38.00m × 25.44m`, `644` tris) | All 5 roots at `(0,0,0)`, `y=0`, facing `+Z`. Striped awning mamak with stainless teh tarik/roti canai counter + warm under-lip glow + 4 tables & 12 plastic chairs; emerald/amber pasar malam canopy with glowing string bulbs, kuih trays & satay grill; traditional two-tier timber wakaf; respectful arched-veranda neighbourhood surau with teal-and-brass onion dome; low-poly Shah Alam Blue Mosque horizon landmark with cobalt ribbed dome + 4 slender minarets | `Stucco_Cream`, `Stucco_Sandstone`, `Stucco_Teal`, `Cobalt_Blue`, `Signal_Red`, `Emerald`, `Foliage_Bright`, `Golden_Amber`, `Brass`, `Terracotta`, `Paving_Tile`, `Timber_Warm`, `Timber_Dark`, `Metal_Steel`, `Metal_Dark`, `Concrete_Grey`, `Glass_Dark`, `Emissive_Warm`, `Emissive_Ember` |
+| `malaysian_rain_tree.glb` | `104.6 KB` | `2,044` | `Rain_Tree` (`14.79m × 10.63m × 15.04m`, `1,004` tris); `Banana_Cluster` (`3.78m × 3.21m × 3.59m`, `832` tris); `Monitor_Lizard` (`0.46m × 0.16m × 1.25m`, `208` tris) | All 3 roots at `(0,0,0)`, `y=0`. Wide-spreading Malaysian Pokok Hujan-Hujan umbrella canopy with buttress roots & arching branching limbs over 3-tone emerald foliage pillows; 3-stem banana cluster with broad arching paddle leaves & fruit bunch; low-poly Malaysian biawak (`facing +Z`, olive-charcoal & ochre bands) for Klang River monsoon-drain Easter egg | `Bark_Warm`, `Foliage_Deep`, `Foliage_Mid`, `Foliage_Bright`, `Banana_Leaf`, `Banana_Stem`, `Golden_Amber`, `Biawak_Dark`, `Biawak_Spot`, `Metal_Dark` |
+
+---
+
 ## Real-World Kuala Lumpur OSM Map & Routing Data (Standalone Reference Package)
 Built from real OpenStreetMap Kuala Lumpur geometry in the exact `+Y`-up scene coordinate frame (`origin: 3.1500°N, 101.7090°E`, `scale: 0.065937`, `rot: -3.56°`, aligned to `klcc`, `menara_kl`, `merdeka118`, and `exchange106`) so external agents (e.g. Claude) can inspect or build directly on real KL roads:
 

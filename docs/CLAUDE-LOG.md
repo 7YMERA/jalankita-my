@@ -2,6 +2,13 @@
 
 > Read this first alongside `7YMERA/skills/project-skills/alif-manifesto/SKILL.md`. Update it in the same commit as any change. Keep under ~200 lines.
 
+## 2026-12-09 · Slice R2-2: Blender 5.3 Malaysian shophouse, street life & rain tree GLBs
+
+- **New hero Malaysian GLBs (`blender/round2_malaysian_world.blend`, cataloged in `assets/models/CATALOG.md`):**
+  - `assets/models/malaysian_shophouse_row.glb` (`158 KB`, `2,892` tris): 3-bay heritage row with twin kaki lima five-foot arches, half-open roller shutters, warm interior glow, louvred windows, AC units, potted plants, terracotta roofs, and unbranded signage plaques.
+  - `assets/models/malaysian_street_life.glb` (`246 KB`, `4,562` tris): `Mamak_Corner` (striped awning, teh tarik/roti canai counter, plastic tables & chairs), `Pasar_Malam_Stall` (canopy, string bulbs, kuih trays, satay grill), `Wakaf_Pavilion` (bumbung bertingkat + warm lantern), `Surau_Landmark` (pointed-arch serambi + teal dome), and `Blue_Mosque_Silhouette` (644 tris, far south Shah Alam horizon).
+  - `assets/models/malaysian_rain_tree.glb` (`105 KB`, `2,044` tris): wide-spreading `Rain_Tree` (Pokok Hujan-Hujan), `Banana_Cluster`, and `Monitor_Lizard` (208 tris, Klang River Easter egg).
+
 ## 2026-12-09 · Slice R2-1: WebP textures, optimized GLBs & Klang Valley map data
 
 - **Sub-5 MB asset compression:** Re-encoded all 18 tiling surface textures (`assets/textures/*/*.webp`, 512px Lanczos WebP: `2,654 KB → 482 KB`, -81.8%) and `assets/city/sky_2036.webp` (`142 KB → 48 KB`, -66.1%). Optimized existing active `assets/models/*.glb` via `gltf-transform` (`dedup` + `weld` + `prune` + `simplify 0.50` + WebP texture compression, Float32-safe for Three.js 0.128 with zero extra decoder: `8.27 MB → 5.87 MB`, -29%).
