@@ -30,6 +30,10 @@ import { mergeStaticGroup, bakePlain } from './city/mergeStatic.js';
 import { addBusPassengers } from './city/busPassengers.js';
 import { easeOutCubic, wave, stageEnvelope, crossFadeY } from './city/growth.js';
 import { createRain } from './city/rain.js';
+import { createMalaysianSigns } from './city/malaysianSigns.js';
+import { createHeatmaps } from './city/heatmaps.js';
+import { createMapEngine } from './city/mapEngine.js';
+import { createStreetLife } from './city/streetLife.js';
 
 export function createManifestoScene({ mode = 'story' } = {}) {
   const playMode = mode === 'play';
@@ -157,15 +161,21 @@ export function createManifestoScene({ mode = 'story' } = {}) {
     uNight: { value: 0.0 }
   };
   skyUniforms.uSky.value.needsUpdate = true;
-  // 2036 sky: Poly Haven kloofendal_48d_partly_cloudy_puresky (CC0), see assets/city/SKY_CREDITS.md. Loaded lazily.
-  new THREE.TextureLoader().load('./assets/city/sky_2036.jpg', (t) => {
-    t.generateMipmaps = false;          // no mip seam where the equirect wraps
-    t.minFilter = THREE.LinearFilter;
-    t.magFilter = THREE.LinearFilter;
-    t.wrapS = THREE.RepeatWrapping;
-    skyUniforms.uSky.value = t;
-    skyPhotoReady = true;
-  }, undefined, () => {});
+  // 2036 sky: Poly Haven kloofendal_48d_partly_cloudy_puresky (CC0), WebP preferred with JPG fallback.
+  {
+    const onSky = (t) => {
+      t.generateMipmaps = false;          // no mip seam where the equirect wraps
+      t.minFilter = THREE.LinearFilter;
+      t.magFilter = THREE.LinearFilter;
+      t.wrapS = THREE.RepeatWrapping;
+      skyUniforms.uSky.value = t;
+      skyPhotoReady = true;
+    };
+    const skyLoader = new THREE.TextureLoader();
+    skyLoader.load('./assets/city/sky_2036.webp', onSky, undefined, () => {
+      skyLoader.load('./assets/city/sky_2036.jpg', onSky, undefined, () => {});
+    });
+  }
 
   let skyPhotoReady = false;
   const skyMat = new THREE.ShaderMaterial({
@@ -289,6 +299,15 @@ export function createManifestoScene({ mode = 'story' } = {}) {
   const farAsphaltMat = surfaces.trackWet(applyHorizonFade(asphaltMat.clone(), 560, 625), { dryRough: 0.88, wetRough: 0.24, darken: 0.24 }); // boulevard and cross streets melt into the haze
   const rain = createRain({ phone: isPhone });
   scene.add(rain.mesh);
+  const malaysianSigns = createMalaysianSigns();
+  world.add(malaysianSigns.g36, malaysianSigns.gShop);
+  const heatmaps = createHeatmaps();
+  world.add(heatmaps.mesh);
+  const streetLife = createStreetLife();
+  world.add(streetLife.group);
+  const mapEngine = createMapEngine(world);
+  let phoneLightMode = isPhone;
+  if (phoneLightMode) streetLife.setPhoneLight(true);
   surfaces.use('asphalt', farAsphaltMat, 3.2, (m) => { m.color.setHex(0xb4bac4); });   // the texture carries the dark; the tint keeps it blue-grey
   // (the KLCC ring road and its arterials were removed: the boulevard runs straight to the horizon, see src/city/network.js)
 
@@ -334,11 +353,13 @@ export function createManifestoScene({ mode = 'story' } = {}) {
   const zebraMat = new THREE.MeshBasicMaterial({ color: 0xf7f5ef, transparent: true, opacity: 0, depthWrite: false });
   const dashMat = new THREE.MeshBasicMaterial({ color: 0xe3dfd5, transparent: true, opacity: 0.82, depthWrite: false });
 
+  const busLaneMeshes = [];
   [-X.busC, X.busC].forEach((bx) => {
     const bl = new THREE.Mesh(new THREE.PlaneGeometry(CROSS.busLane, 326), busLaneMat);
     bl.rotation.x = -Math.PI / 2;
     bl.position.set(bx, 0.13, -90);
     world.add(bl);
+    busLaneMeshes.push(bl);
   });
 
   // The street itself, from the cross-section constants (src/city/street.js): road strips, 2026 and 2036 verges, floating bus stop
@@ -931,9 +952,11 @@ export function createManifestoScene({ mode = 'story' } = {}) {
       klGroup.add(mesh);
     }).catch(() => {});
   }
-  loadFarTower('./assets/city/merdeka118.json', -95, 0, -640, Math.PI / 2, 0xb4c3cf, 0x7ea3b8, 8, 2.5);
-  loadFarTower('./assets/city/exchange106.json', 170, 0, -560, 0.22, 0xc9ced2, 0x6f91a8, 30, 3.2);
-  loadFarTower('./assets/city/menara_kl.json', -190, 11, -430, 0.3, 0xece8df, 0xb9a070, 0, 2.5);
+  function loadSkylineTowers() {
+    loadFarTower('./assets/city/merdeka118.json', -95, 0, -640, Math.PI / 2, 0xb4c3cf, 0x7ea3b8, 8, 2.5);
+    loadFarTower('./assets/city/exchange106.json', 170, 0, -560, 0.22, 0xc9ced2, 0x6f91a8, 30, 3.2);
+    loadFarTower('./assets/city/menara_kl.json', -190, 11, -430, 0.3, 0xece8df, 0xb9a070, 0, 2.5);
+  }
   {   // the low hill Menara KL stands on (one mesh)
     const hill = new THREE.Mesh(new THREE.CylinderGeometry(15, 54, 12, 16), new THREE.MeshStandardMaterial({ color: 0x5d8a3c, roughness: 1, flatShading: true }));
     hill.position.set(-190, 5.4, -430);
@@ -1346,14 +1369,28 @@ export function createManifestoScene({ mode = 'story' } = {}) {
     return root;
   }
 
-  // Cars: the full 8.6k-triangle sedan near the camera; beyond CAR_LOD_NEAR metres a two-box stand-in takes over.
-  // Widened on desktop (52 m) so the opening jam beside the hero bus stays crisp GLB sedans instead of dropping to 2-box bricks.
+  // Cars: the full 8.6k-triangle sedan near the camera; beyond CAR_LOD_NEAR metres a grounded body+cabin+wheels stand-in takes over.
+  // Widened on desktop (52 m) so the opening jam beside the hero bus stays crisp GLB sedans instead of dropping to box bricks.
   const CAR_LOD_NEAR = isPhone ? 32 : 52;
   const carSphere = new THREE.Sphere(new THREE.Vector3(), 3.4);
-  const lodBodyGeo = new THREE.BoxGeometry(1.85, 0.7, 4.2); lodBodyGeo.translate(0, 0.62, 0);
-  const lodCabinGeo = new THREE.BoxGeometry(1.5, 0.55, 2.1); lodCabinGeo.translate(0, 1.2, -0.25);
+  const lodBodyGeo = new THREE.BoxGeometry(1.85, 0.66, 4.2); lodBodyGeo.translate(0, 0.48, 0);
+  const lodCabinGeo = new THREE.BoxGeometry(1.5, 0.52, 2.1); lodCabinGeo.translate(0, 1.02, -0.25);
+  const lodWheelsGeo = (() => {
+    const parts = [
+      [-0.86, 0.18, 1.32], [0.86, 0.18, 1.32],
+      [-0.86, 0.18, -1.32], [0.86, 0.18, -1.32]
+    ].map(([wx, wy, wz]) => {
+      const g = new THREE.BoxGeometry(0.26, 0.36, 0.68);
+      g.translate(wx, wy, wz);
+      return g;
+    });
+    const merged = BufferGeometryUtils.mergeBufferGeometries(parts, false);
+    parts.forEach((g) => g.dispose());
+    return merged;
+  })();
   const lodGlassMat = new THREE.MeshStandardMaterial({ color: 0x6a7782, roughness: 0.35 });
   const lodBodyMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.5, metalness: 0.2 });   // tinted per instance
+  const lodWheelMat = new THREE.MeshStandardMaterial({ color: 0x1b1f24, roughness: 0.9 });
   let lodTemplate = null;
   let hiTemplate = null;
   const brakeMats = [];   // red tail/brake lamp materials pulsed subtly during the gated 2026 morning jam
@@ -1393,7 +1430,11 @@ export function createManifestoScene({ mode = 'story' } = {}) {
     car.userData.hex = colHex;
     if (!lodTemplate) {
       lodTemplate = new THREE.Group();
-      lodTemplate.add(new THREE.Mesh(lodBodyGeo, lodBodyMat), new THREE.Mesh(lodCabinGeo, lodGlassMat));
+      lodTemplate.add(
+        new THREE.Mesh(lodBodyGeo, lodBodyMat),
+        new THREE.Mesh(lodCabinGeo, lodGlassMat),
+        new THREE.Mesh(lodWheelsGeo, lodWheelMat)
+      );
     }
     return car;
   }
@@ -1409,27 +1450,21 @@ export function createManifestoScene({ mode = 'story' } = {}) {
     });
   }
 
-  // The base street loads first; everything for the later stories (Goal 1 fleet, Goal 2, Goal 3, people) is fetched after
-  // the first frame has rendered, in story order, and each step is optional (a failed load just leaves that scene out).
+  // Round 2 Malaysian cultural & foliage handles (populated lazily in Tier 2 when bespoke GLBs arrive)
+  const r2RainTrees = [];
+  const r2Mamak = [];
+  const r2Pasar = [];
+  const r2Wakaf = [];
+  const r2Banana = [];
+  let r2Lizard = null;
+
+  // Tier-1 essential opening GLBs (<1.3 MB total) load first so the 2026 jam & hero bus render under <5 MB total initial weight.
+  // Everything for 2036 stages, fleet, districts, and Round 2 Malaysian street-life streams lazily after the first frame.
   const loadBase = Promise.all([
     loadGLB('./assets/models/rapidkl_750_bus.glb'),
-    loadGLB('./assets/models/lrt_train.glb'),
     loadGLB('./assets/models/kl_sedan.glb'),
-    loadGLB('./assets/models/kl_bus_shelter.glb', null, true),
-    loadGLB('./assets/models/green_viaduct_module.glb', null, true),
-    loadGLB('./assets/models/tropical_tree_cluster.glb', null, true),
-    loadGLB('./assets/models/shared_space_plaza.glb', null, true),
-    loadGLB('./assets/models/kl_shoplot_row.glb'),
-    loadGLB('./assets/models/kl_covered_walkway.glb', null, true),
-    loadGLB('./assets/models/kl_jejantas_bridge.glb', (m) => (/Crown|Vine|Bloom/.test(m.name) ? 'hanger' : ''))
-    , loadGLB('./assets/models/roadside_flower_planter.glb', null, true)
-  ]).then(([
-    busScene, lrtScene, sedanScene, shelterScene, viaductScene,
-    treeScene, plazaScene, shoplotScene, walkwayScene, jejantasScene, planterScene
-  ]) => {
-    if (lrtScene) {
-      instSets.push(new InstancedSet({ template: prepGLB(lrtScene, 11.6, Math.PI), proxies: trainCoaches, parent: world, chunkSize: 0, cull: 8 }));
-    }
+    loadGLB('./assets/models/kl_shoplot_row.glb')
+  ]).then(([busScene, sedanScene, shoplotScene]) => {
 
     if (busScene) {
       const busModel = prepGLB(busScene, 11.8, 0, true);
@@ -1526,29 +1561,6 @@ export function createManifestoScene({ mode = 'story' } = {}) {
       }
     }
 
-    if (viaductScene) {
-      const vTpl = prepGLB(viaductScene, 0, Math.PI / 2);
-      for (let vz = 36; vz >= -216; vz -= 28) {   // one greened module per pier (the deck's piers stand every 28 m)
-        const mod = makeProxy();
-        mod.position.set(DECK_X, 0.7, vz);
-        mod.visible = false;
-        highwayGroup.add(mod);
-        viaductModules.push(mod);
-      }
-      // clone the vine/flower materials once so the 'what if' ghost never touches anything else
-      const swapped = new Map();
-      [vTpl].forEach((mod) => mod.traverse((o) => {
-        if (!o.isMesh) return;
-        const sw = (m) => {
-          if (!m || !m.isMeshStandardMaterial) return m;
-          if (!swapped.has(m)) { const c = m.clone(); c.userData.wasTransparent = c.transparent; swapped.set(m, c); viaductGhost.push(c); }
-          return swapped.get(m);
-        };
-        o.material = Array.isArray(o.material) ? o.material.map(sw) : sw(o.material);
-      }));
-      instSets.push(new InstancedSet({ template: vTpl, proxies: viaductModules, parent: highwayGroup, chunkSize: 0, extent: 12, cull: 12, lod: { dist: 34, cell: 0.55 } }));   // one chunk + far LOD for distant corridor shots
-    }
-
     if (shoplotScene) {
       // remember each shopfront material so the simulator can drain the life out of them
       const seen = new Set();
@@ -1587,11 +1599,76 @@ export function createManifestoScene({ mode = 'story' } = {}) {
       instSets.push(new InstancedSet({ template: shopTpl, proxies: shopRowMeshes, parent: world, chunkSize: 2, extent: 20, cull: 20 }));
     }
 
+    buildTrafficLists();
+    return { busScene };
+  });
+
+  function afterFirstFrame(fn) {
+    requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(() => { Promise.resolve().then(fn).catch(() => {}); }, 0)));
+  }
+  // Hold Tier-2 streaming (2036 GLBs + far skyline JSONs + Round 2 districts) until the visitor leaves the opening gate,
+  // enters Map Mode/Tour, or loads a deep-linked stage, keeping initial pre-interactive transfer < 5 MB (~2.7 MB).
+  let tier2Requested = playMode;
+  let tier2Ran = false;
+  let tier2Base = null;
+  function startTier2() {
+    tier2Requested = true;
+    if (tier2Ran || !tier2Base) return;
+    tier2Ran = true;
+    loadSkylineTowers();
+    const base = tier2Base;
+    afterFirstFrame(async () => {
+    const { busScene } = base;
+    // Tier 2a: 2036 street architecture + Goal 1 fleet & people (loaded after first frame renders)
+    const [
+      lrtScene, shelterScene, viaductScene, treeScene, plazaScene, walkwayScene, jejantasScene, planterScene,
+      bikeScene, hubScene, cycleScene, pedScene
+    ] = await Promise.all([
+      loadGLB('./assets/models/lrt_train.glb'),
+      loadGLB('./assets/models/kl_bus_shelter.glb', null, true),
+      loadGLB('./assets/models/green_viaduct_module.glb', null, true),
+      loadGLB('./assets/models/tropical_tree_cluster.glb', null, true),
+      loadGLB('./assets/models/shared_space_plaza.glb', null, true),
+      loadGLB('./assets/models/kl_covered_walkway.glb', null, true),
+      loadGLB('./assets/models/kl_jejantas_bridge.glb', (m) => (/Crown|Vine|Bloom/.test(m.name) ? 'hanger' : '')),
+      loadGLB('./assets/models/roadside_flower_planter.glb', null, true),
+      loadGLB('./assets/models/kl_motorbike_rider.glb'),
+      loadGLB('./assets/models/kl_bike_ride_hub.glb'),
+      loadGLB('./assets/models/kl_bicycle_rider.glb'),
+      loadGLB('./assets/models/kl_pedestrians.glb', null, true)
+    ]);
+
+    if (lrtScene) {
+      instSets.push(new InstancedSet({ template: prepGLB(lrtScene, 11.6, Math.PI), proxies: trainCoaches, parent: world, chunkSize: 0, cull: 8 }));
+    }
+
+    if (viaductScene) {
+      const vTpl = prepGLB(viaductScene, 0, Math.PI / 2);
+      for (let vz = 36; vz >= -216; vz -= 28) {   // one greened module per pier (the deck's piers stand every 28 m)
+        const mod = makeProxy();
+        mod.position.set(DECK_X, 0.7, vz);
+        mod.visible = false;
+        highwayGroup.add(mod);
+        viaductModules.push(mod);
+      }
+      const swapped = new Map();
+      [vTpl].forEach((mod) => mod.traverse((o) => {
+        if (!o.isMesh) return;
+        const sw = (m) => {
+          if (!m || !m.isMeshStandardMaterial) return m;
+          if (!swapped.has(m)) { const c = m.clone(); c.userData.wasTransparent = c.transparent; swapped.set(m, c); viaductGhost.push(c); }
+          return swapped.get(m);
+        };
+        o.material = Array.isArray(o.material) ? o.material.map(sw) : sw(o.material);
+      }));
+      instSets.push(new InstancedSet({ template: vTpl, proxies: viaductModules, parent: highwayGroup, chunkSize: 0, extent: 12, cull: 12, lod: { dist: 34, cell: 0.55 } }));
+    }
+
     if (walkwayScene) {
       const wkTpl = prepGLB(walkwayScene, 0, 0);
       for (let wz = 48; wz >= -172; wz -= 12) {
         if (Math.abs(wz + 12) < 8 || Math.abs(wz + 96) < 8 || Math.abs(wz + 182) < 8) continue;
-        if (inStopZone(wz)) continue;      // the verge steps out behind a bay here
+        if (inStopZone(wz)) continue;
         [-(X.walkOut - 1.4), X.walkOut - 1.4].forEach((wx) => {
           const wk = makeProxy(wx < 0 ? Math.PI : 0);
           wk.position.set(wx, 0.24, wz);
@@ -1605,20 +1682,19 @@ export function createManifestoScene({ mode = 'story' } = {}) {
     }
 
     if (jejantasScene) {
-      [-60, -132, BRIDGE_Z0].forEach((jz) => {   // clear of the stops and the z -96 cross street; the third (z 100) carries the connector's cyclists and walkers over the boulevard
+      [-60, -132, BRIDGE_Z0].forEach((jz) => {
         const jBridge = prepGLB(jejantasScene, 31.0, 0, false);
         jBridge.position.set(0, 0.0, jz);
-        jBridge.scale.x = 1.45;                 // the stairs land in the walking zone of the promenade (about x +-22)
-        world.add(jBridge);                     // stands (tall, grimy) in 2026; refurbished as the street transforms
+        jBridge.scale.x = 1.45;
+        world.add(jBridge);
         jejantasBridges.push(jBridge);
       });
-      // materials are cloned once so the refurbishment tint never touches anything else
       const seen = new Map();
       const simplified = new Map();
       jejantasBridges.forEach((jb) => jb.traverse((o) => {
         if (!o.isMesh) return;
-        if (/foliage/.test(o.name || '')) o.geometry = simplified.get(o.geometry) || (simplified.set(o.geometry, clusterSimplify(o.geometry, 0.55)), simplified.get(o.geometry));   // the greenery is a mass of leaves: a coarser mesh reads the same
-        if (o.userData.tag === 'hanger') bridgeHangers.push(o);   // the dangling greenery hides while the what-if street is shown
+        if (/foliage/.test(o.name || '')) o.geometry = simplified.get(o.geometry) || (simplified.set(o.geometry, clusterSimplify(o.geometry, 0.55)), simplified.get(o.geometry));
+        if (o.userData.tag === 'hanger') bridgeHangers.push(o);
         const swap = (m) => {
           if (!m || !m.isMeshStandardMaterial) return m;
           if (!seen.has(m)) {
@@ -1646,7 +1722,7 @@ export function createManifestoScene({ mode = 'story' } = {}) {
         if (Math.abs(pz + 12) < 7 || Math.abs(pz + 96) < 7 || Math.abs(pz + 182) < 7) continue;
         if (inStopZone(pz)) continue;
         [-(X.walkOut + 0.9), X.walkOut + 0.9].forEach((px) => {
-          if (px > 0 && pz < -97 && pz > -153) return;     // the dedicated bike track runs here
+          if (px > 0 && pz < -97 && pz > -153) return;
           const pl = makeProxy();
           pl.position.set(px, 0.16, pz);
           pl.scale.setScalar(0.001);
@@ -1684,14 +1760,12 @@ export function createManifestoScene({ mode = 'story' } = {}) {
           treeClusters.push(tr);
         });
       }
-      // street trees: the promenade (in grates every 20 m, both sides) and the residential street; they grow in with the 2036 street
       const addLaneTree = (x, z, ry) => { const tr = makeProxy(ry); tr.position.set(x, 0.26, z); tr.scale.setScalar(0.001); tr.visible = false; world.add(tr); laneTrees.push(tr); };
       promenadeTrees().forEach((t, i) => [-1, 1].forEach((sd) => addLaneTree(sd * t.x, t.z, (i + sd) * 0.9)));
       residentialTrees().forEach((t, i) => addLaneTree(t.x, t.z, i * 1.3));
       const baseTreeTpl = prepGLB(treeScene, 0, 0);
       const tb = new THREE.Box3().setFromObject(baseTreeTpl);
       treeNaturalH = Math.max(1, tb.max.y - tb.min.y);
-      // Unified tree InstancedSet (treeClusters + laneTrees) with crisp far LOD to keep all corridor/finale shots well under 520k tris
       instSets.push(new InstancedSet({ template: baseTreeTpl, proxies: treeClusters.concat(laneTrees), parent: world, chunkSize: 0, extent: 9, cull: 9, lod: { dist: 14, cell: 1.25 } }));
     }
 
@@ -1703,23 +1777,6 @@ export function createManifestoScene({ mode = 'story' } = {}) {
       world.add(plaza);
       sharedPlaza = plaza;
     }
-
-    buildTrafficLists();
-    return { busScene, lrtScene, treeScene };
-  });
-
-  function afterFirstFrame(fn) {
-    requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(() => { Promise.resolve().then(fn).catch(() => {}); }, 0)));
-  }
-  loadBase.then((base) => afterFirstFrame(async () => {
-    const { busScene, lrtScene, treeScene } = base;
-    // 1. Goal 1 fleet and the street people (hub, motorbikes, cyclists, pedestrians)
-    const [bikeScene, hubScene, cycleScene, pedScene] = await Promise.all([
-      loadGLB('./assets/models/kl_motorbike_rider.glb'),
-      loadGLB('./assets/models/kl_bike_ride_hub.glb'),
-      loadGLB('./assets/models/kl_bicycle_rider.glb'),
-      loadGLB('./assets/models/kl_pedestrians.glb', null, true)
-    ]);
     if (hubScene) {
       // Bike & Ride hubs under the LRT viaduct (piers every 24 m: -44, -68, -92, -116), centred between piers.
       // Nudged to x 17.0 so the 9.27 m footprint stays clear of the shophouse row starting at x 22.
@@ -1894,7 +1951,156 @@ export function createManifestoScene({ mode = 'story' } = {}) {
       // Promenade + Station plaza trees share 1 InstancedSet with far LOD
       instSets.push(new InstancedSet({ template: prepGLB(treeScene, 0, 0), proxies: extraTrees, parent: world, chunkSize: 0, extent: 7, cull: 8, lod: { dist: 14, cell: 1.25 } }));
     }
-  }));
+
+    // Tier 2c: Round 2 bespoke Malaysian cultural & flora GLBs (load multi-object packs raw so every named object survives, then bake per extracted asset)
+    const loadRawGLB = (url) => new Promise((resolve) => {
+      gltfLoader.load(url, (gltf) => resolve(gltf.scene), undefined, () => resolve(null));
+    });
+    const [myShopScene, myLifeScene, myTreeScene] = await Promise.all([
+      loadGLB('./assets/models/malaysian_shophouse_row.glb', null, true),
+      loadRawGLB('./assets/models/malaysian_street_life.glb'),
+      loadRawGLB('./assets/models/malaysian_rain_tree.glb')
+    ]);
+
+    if (myShopScene) {
+      // Heritage five-foot-way Malaysian shophouse accents framing the central corridor
+      const myShopTpl = prepGLB(myShopScene, 22.0, 0);
+      const myShops = [];
+      [[-SHOP_X, -18, 0], [SHOP_X, -18, Math.PI]].forEach(([sx, sz, ry]) => {
+        const p = makeProxy(ry);
+        p.position.set(sx, 0, sz);
+        world.add(p);
+        myShops.push(p);
+        shopRowMeshes.push(p);
+      });
+      instSets.push(new InstancedSet({ template: myShopTpl, proxies: myShops, parent: world, chunkSize: 0, extent: 20, cull: 20 }));
+    }
+
+    const extractAndBake = (pack, name, targetLen, rotY = 0) => {
+      if (!pack) return null;
+      let src = pack.getObjectByName(name);
+      if (!src) {
+        pack.traverse((o) => { if (!src && o.name && o.name.toLowerCase().includes(name.toLowerCase())) src = o; });
+      }
+      if (!src) return null;
+      const g = new THREE.Group();
+      const clone = src.clone(true);
+      clone.position.set(0, 0, 0);
+      g.add(clone);
+      try { bakeVertexColors(g); } catch { /* keep raw meshes */ }
+      return prepGLB(g, targetLen, rotY, false);
+    };
+
+    if (myLifeScene) {
+      // Far south Section 13 horizon landmark: Shah Alam Blue Mosque silhouette
+      const mosqueTpl = extractAndBake(myLifeScene, 'Blue_Mosque_Silhouette', 0, 0);
+      if (mosqueTpl) {
+        mosqueTpl.scale.setScalar(1.4);
+        mosqueTpl.position.set(-48, 0, 410);
+        world.add(mosqueTpl);
+      }
+
+      // Neighbourhood surau landmark in the residential east quarter
+      const surauTpl = extractAndBake(myLifeScene, 'Surau_Landmark', 14.5, -Math.PI / 2);
+      if (surauTpl) {
+        surauTpl.position.set(92, 0, 48);
+        world.add(surauTpl);
+      }
+
+      // Mamak corner seating along Malaysian kaki lima frontages
+      const mamakTpl = extractAndBake(myLifeScene, 'Mamak_Corner', 6.8, 0);
+      if (mamakTpl) {
+        [[X.walkOut + 2.8, 34, -Math.PI / 2], [X.walkOut + 2.8, -36, -Math.PI / 2], [-(X.walkOut + 2.8), 18, Math.PI / 2]].forEach(([x, z, ry]) => {
+          const p = makeProxy(ry);
+          p.position.set(x, 0.22, z);
+          p.scale.setScalar(0.001);
+          p.visible = false;
+          world.add(p);
+          r2Mamak.push(p);
+        });
+        instSets.push(new InstancedSet({ template: mamakTpl, proxies: r2Mamak, parent: world, chunkSize: 0, cull: 6 }));
+      }
+
+      // Pasar malam colourful stalls in Shared Park & Jalan-Jalan evening corridor
+      const pasarTpl = extractAndBake(myLifeScene, 'Pasar_Malam_Stall', 4.4, 0);
+      if (pasarTpl) {
+        [
+          [-104, 24, 0], [-104, 32, 0], [-104, 40, 0],
+          [X.walkOut + 2.5, -112, -Math.PI / 2], [X.walkOut + 2.5, -124, -Math.PI / 2], [X.walkOut + 2.5, -136, -Math.PI / 2]
+        ].forEach(([x, z, ry]) => {
+          const p = makeProxy(ry);
+          p.position.set(x, 0.16, z);
+          p.scale.setScalar(0.001);
+          p.visible = false;
+          world.add(p);
+          r2Pasar.push(p);
+        });
+        instSets.push(new InstancedSet({ template: pasarTpl, proxies: r2Pasar, parent: world, chunkSize: 0, cull: 5 }));
+      }
+
+      // Timber wakaf shade pavilions in Klang River park & Shared Park
+      const wakafTpl = extractAndBake(myLifeScene, 'Wakaf_Pavilion', 5.2, 0);
+      if (wakafTpl) {
+        [[-62, -74, 0.4], [-64, -118, -0.3], [-96, 18, 0.8]].forEach(([x, z, ry]) => {
+          const p = makeProxy(ry);
+          p.position.set(x, 0.14, z);
+          p.scale.setScalar(0.001);
+          p.visible = false;
+          world.add(p);
+          r2Wakaf.push(p);
+        });
+        instSets.push(new InstancedSet({ template: wakafTpl, proxies: r2Wakaf, parent: world, chunkSize: 0, cull: 6 }));
+      }
+    }
+
+    if (myTreeScene) {
+      // Wide-canopy Malaysian Rain Trees / Angsana along 2036 promenade, river park & residential green spine
+      const rainTreeTpl = extractAndBake(myTreeScene, 'Rain_Tree', 14.0, 0);
+      if (rainTreeTpl) {
+        [
+          [-26, 26], [26, 26], [-26, -34], [26, -34], [-26, -108],
+          [-56, -54], [-58, -94], [-56, -134], [RES.x - 10, 56], [RES.x + 10, 82]
+        ].forEach(([x, z], idx) => {
+          const p = makeProxy(idx * 1.15);
+          p.position.set(x, 0.22, z);
+          p.scale.setScalar(0.001);
+          p.visible = false;
+          world.add(p);
+          r2RainTrees.push(p);
+        });
+        instSets.push(new InstancedSet({ template: rainTreeTpl, proxies: r2RainTrees, parent: world, chunkSize: 0, extent: 11, cull: 11, lod: { dist: 24, cell: 1.1 } }));
+      }
+
+      // Tropical banana clusters in residential yards & Klang River bank
+      const bananaTpl = extractAndBake(myTreeScene, 'Banana_Cluster', 4.2, 0);
+      if (bananaTpl) {
+        [
+          [RES.x + 12, 34], [RES.x + 13, 66], [RES.x - 12, 86], [RES.x + 14, 98],
+          [-72, -52], [-74, -84], [-72, -112], [-76, -138]
+        ].forEach(([x, z], idx) => {
+          const p = makeProxy(idx * 0.9);
+          p.position.set(x, 0.14, z);
+          p.scale.setScalar(0.95);
+          world.add(p);
+          r2Banana.push(p);
+        });
+        instSets.push(new InstancedSet({ template: bananaTpl, proxies: r2Banana, parent: world, chunkSize: 0, cull: 5 }));
+      }
+
+      // Klang River Monitor Lizard Easter egg basking beside the concrete monsoon drain
+      const lizTpl = extractAndBake(myTreeScene, 'Monitor_Lizard', 2.0, -0.6);
+      if (lizTpl) {
+        lizTpl.position.set(-83.5, -2.28, -68);
+        world.add(lizTpl);
+        r2Lizard = lizTpl;
+      }
+    }
+    });
+  }
+  loadBase.then((base) => {
+    tier2Base = base;
+    if (tier2Requested) startTier2();
+  });
 
   // =========================================================================
   // 7. Calm Straight-Axis Camera Choreography & Press-to-Go Opening
@@ -1975,9 +2181,21 @@ export function createManifestoScene({ mode = 'story' } = {}) {
   let nightFactor = 0;
   let rainFactor = 0;
   let rainOverride = null;   // null = auto by stage, true = force 4:30 p.m. downpour, false = clear
+  let timeOfDayOverride = null; // null = auto by stage, or 5.5..23.5 hours (Subuh -> Midnight)
+  let subuhFactor = 0;
+  let splitWipeRatio = null;    // null = off, or 0.05..0.95 live 3D 2026|2036 scissor wipe
+  let rideAlongMode = null;     // null | 'bus' | 'moto' | 'cycle' | 'walk'
+  let rideAlongClock = 0;
   let lastAtmoEmit = 0, lastAtmoRain = -1, lastAtmo2026 = null, lastAtmoStage = '';
   let neverBuiltFactor = 0;
   let ghostWasOn = false;
+  // Subuh 5:45 a.m. pre-dawn cobalt-navy + warm amber horizon (strictly zero purple/pink)
+  const SUBUH_TOP = new THREE.Color(0x122744);
+  const SUBUH_MID = new THREE.Color(0x2a4c6e);
+  const SUBUH_FOG = new THREE.Color(0xb89672);
+  const SUBUH_SUN = new THREE.Color(0xffc98a);
+  const SUBUH_HEMI = new THREE.Color(0x6e8fb0);
+  const SUN_OFFSET_SUBUH = new THREE.Vector3(-92, 26, 48);
   const EVE_FOG = new THREE.Color(0xf0b07a);
   const EVE_SUN = new THREE.Color(0xff9a4a);
   const EVE_HEMI = new THREE.Color(0xffc690);
@@ -1988,10 +2206,10 @@ export function createManifestoScene({ mode = 'story' } = {}) {
   const RAIN_FOG = new THREE.Color(0x6c7f93);
   const RAIN_SUN = new THREE.Color(0xcfdce6);
   const RAIN_HEMI = new THREE.Color(0x8ea4b8);
-  // 8:30 p.m. shared-spaces pasar malam / futsal warm-tungsten evening (deep cobalt-navy #0B1A30 + #FFB259 amber, zero purple/pink)
-  const NIGHT_TOP = new THREE.Color(0x0b1a30);
-  const NIGHT_MID = new THREE.Color(0x162e4d);
-  const NIGHT_FOG = new THREE.Color(0x203a56);
+  // 8:30 p.m. -> Midnight warm-tungsten Malaysian evening (deep cobalt-navy #0A1628 + #FFB259 amber, zero purple/pink)
+  const NIGHT_TOP = new THREE.Color(0x0a1628);
+  const NIGHT_MID = new THREE.Color(0x142a46);
+  const NIGHT_FOG = new THREE.Color(0x1b334f);
   const NIGHT_SUN = new THREE.Color(0xffb259);
   const NIGHT_HEMI = new THREE.Color(0x3b5d85);
   const NIGHT_GND = new THREE.Color(0x664824);
@@ -2248,6 +2466,7 @@ export function createManifestoScene({ mode = 'story' } = {}) {
   const introCamLook = new THREE.Vector3(-X.busC, 1.72, 48.5);
 
   function triggerBusDeparture() {
+    startTier2();
     if (introState !== 'waiting') return;
     introState = 'departing';
     canvas.style.cursor = 'default';
@@ -2334,11 +2553,12 @@ export function createManifestoScene({ mode = 'story' } = {}) {
   const LEG_MODE = { walk: 'walk', bike: 'bike', bus: 'bus' };
   function updateConnect(dt, speedMult, lockedIntro, damp) {
     const tourNet = tour.on && (tour.overlay || TOUR_SITES[tour.i].net);
+    const mapOverviewNet = mapEngine.state.active && mapEngine.state.cur.dist > 110 && mapEngine.state.year > 0.25 && (mapEngine.state.layers.busLane || mapEngine.state.layers.stationCity);
     const stageOn = !lockedIntro && ((goalT[12] > 0.005 && goalT[12] < 0.995) || goalHold[12]);
-    const want = stageOn || tourNet ? 1 : 0;
+    const want = stageOn || tourNet || mapOverviewNet ? 1 : 0;
     connAmt.v = lerp(connAmt.v, want, reducedMotion ? 1 : 1 - Math.exp(-3 * Math.max(dt, 0.001)));
     const is36 = connectFactor > 0.5;
-    const netKey = stageOn || tour.on ? connectFactor : Math.max(laneFactor, connectFactor);   // in the stage and the tour the 2026 / 2036 switch decides
+    const netKey = stageOn || tour.on || mapOverviewNet ? connectFactor : Math.max(laneFactor, connectFactor);   // in the stage and the tour the 2026 / 2036 switch decides
     conn.links.visible = netKey > 0.5;
     // the traveller (only in the stage, or the tour's Door to door orbit)
     const tt = goalT[12];
@@ -2559,14 +2779,19 @@ export function createManifestoScene({ mode = 'story' } = {}) {
   const api = {
     setScrollProgress(p) {
       scrollProgress = clamp(p, 0, 1);
+      if (scrollProgress > 0.01) startTier2();
     },
     setCompareRatio(val) {
       compareRatio = val === null ? null : clamp(val, 0, 1);
+      if (val !== null) startTier2();
     },
     /** Progress 0..1 through a goal stage ('lane' | 'station' | 'crossing'), from src/app.js. */
     setGoalProgress(key, t) {
       const i = GOAL_KEYS.indexOf(key);
-      if (i >= 0) goalT[i] = clamp(t, 0, 1);
+      if (i >= 0) {
+        goalT[i] = clamp(t, 0, 1);
+        if (goalT[i] > 0.01) startTier2();
+      }
     },
     /** "Hold to see 2026": forces that goal back to its 2026 state while held. */
     setGoalHold(key, on) {
@@ -2578,6 +2803,7 @@ export function createManifestoScene({ mode = 'story' } = {}) {
     /** The Showcase tour. setTour(true, i) starts orbiting site i; tourGo(i) glides to another site; setTour(false) glides back to the scroll pose. */
     setTour(on, i = 0) {
       if (on) {
+        startTier2();
         const site = TOUR_SITES[i];
         if (!tour.on) {   // starting: the orbit begins at the site (the camera glides from the scroll pose through the blend)
           tour.cx = site.at[0]; tour.cy = site.at[1]; tour.cz = site.at[2]; tour.r = site.r; tour.h = site.h;
@@ -2612,6 +2838,7 @@ export function createManifestoScene({ mode = 'story' } = {}) {
     },
     setSimScenario(key) {
       simKey = key || (playMode ? 'base' : null);
+      if (simKey) startTier2();
     },
     /** Control the 4:30 p.m. monsoon downpour: true = force rain, false = clear, null = auto by stage. */
     setRainOverride(mode) {
@@ -2620,6 +2847,56 @@ export function createManifestoScene({ mode = 'story' } = {}) {
     /** Current rain intensity (0..1) and override state, for UI pills & audio sync. */
     getRainState() {
       return { intensity: Number(rainFactor.toFixed(2)), override: rainOverride };
+    },
+    // ── Round 2 Living Map Mode, Split-Wipe, Time-of-Day, Heatmaps, Ride-Along API ──
+    enterMapMode(opts = {}) {
+      startTier2();
+      if (introState !== 'active') { introState = 'active'; introT = 1; }
+      tour.on = false;
+      simKey = null;
+      mapEngine.enter(opts);
+    },
+    exitMapMode() {
+      mapEngine.exit();
+      rideAlongMode = null;
+      splitWipeRatio = null;
+      heatmaps.setMode('none');
+      mapEngine.setPersonaRoute(null);
+    },
+    setMapCamera(opts, immediate) {
+      mapEngine.setCamera(immediate !== undefined ? { ...(opts || {}), instant: Boolean(immediate) } : opts);
+    },
+    getMapCamera() { return mapEngine.getCamera(); },
+    flyToMapPoint(target) { mapEngine.flyTo(target); },
+    setLayerState(layersObj) { mapEngine.setLayers(layersObj); },
+    getLayerState() { return { ...mapEngine.state.layers }; },
+    setMapYear(t) { mapEngine.setYear(t); },
+    setSplitWipe(ratio) {
+      splitWipeRatio = (ratio === null || ratio === undefined) ? null : clamp(Number(ratio), 0.05, 0.95);
+    },
+    setTimeOfDay(hour) {
+      timeOfDayOverride = (hour === null || hour === undefined || Number.isNaN(Number(hour))) ? null : clamp(Number(hour), 5.5, 23.5);
+    },
+    setHeatmap(type) {
+      heatmaps.setMode(type || 'none');
+    },
+    setPersonaRoute(points, color) {
+      mapEngine.setPersonaRoute(points, color);
+    },
+    setRideAlong(mode) {
+      const valid = mode === 'bus' || mode === 'moto' || mode === 'cycle' || mode === 'walk';
+      if (valid && mode !== rideAlongMode) rideAlongClock = 0;
+      rideAlongMode = valid ? mode : null;
+    },
+    setCommunityPins(pins) {
+      mapEngine.setCommunityPins(pins);
+    },
+    raycastMapGround(ndcX, ndcY) {
+      return mapEngine.raycastMapGround(camera, ndcX, ndcY);
+    },
+    setPhoneLightMode(on) {
+      phoneLightMode = !!on;
+      streetLife.setPhoneLight(phoneLightMode);
     },
     triggerBusDeparture
   };
@@ -2677,20 +2954,21 @@ export function createManifestoScene({ mode = 'story' } = {}) {
     const speedMult = reducedMotion ? 0 : 1;
 
     const lockedIntro = introState !== 'active';
-    const simOn = simKey !== null && !lockedIntro;
+    const mapOn = mapEngine.state.active && !lockedIntro;
+    const mapLy = mapEngine.state.layers;
+    const mapYr = mapEngine.state.year;
+    const simOn = !mapOn && simKey !== null && !lockedIntro;
     const simRail = simOn && simKey === 'rail';
     // On the story page the 'mass rail instead' step only clears the jam (traffic flows, shops stay alive, a lighter sky);
     // the 2036 lanes, stations and parks wait for their own chapters. play.html's sandbox still shows the full 2036 city.
     const railTease = simRail && !playMode;
-    const ratio = simOn ? (simRail ? (railTease ? null : 1) : 0) : compareRatio;
-    // Pacing against the page: the jam and the stuck bus run to ~30%; the street then transforms;
-    // the highway only turns green once its own chapter (47-52%) arrives.
-    const targetGreen = lockedIntro || goalHold[5] ? 0 : (ratio !== null ? ratio : smoothstep(0.12, 0.60, goalT[5]));   // the #stage-highways stage greens the highway
-    const targetMorph = lockedIntro ? 0 : (ratio !== null ? ratio : smoothstep(0.30, 0.80, s));
-    // stage-local lift for the 'what if' stage and every 2036 goal stage (banishes gloomy 2026 grey haze from 2036 stages; Hold snaps sky straight back to 2026)
-    const skyPretty = (lockedIntro || ratio !== null || goalHold[9]) ? 0 : 0.85 * smoothstep(0.1, 0.6, goalT[9]) * (1 - smoothstep(0.97, 1.0, goalT[9]));
+    const ratio = mapOn ? null : (simOn ? (simRail ? (railTease ? null : 1) : 0) : compareRatio);
+    const finaleNow = !lockedIntro && !simOn && !tour.on && !mapOn && !rideAlongMode && (compareRatio !== null || s > 0.86);
+
+    // Stage-local active detection (computed BEFORE targetMorph so Hold-to-see-2026 truly restores the packed 2026 jam!)
+    const skyPretty = (lockedIntro || mapOn || ratio !== null || goalHold[9]) ? 0 : 0.85 * smoothstep(0.1, 0.6, goalT[9]) * (1 - smoothstep(0.97, 1.0, goalT[9]));
     let activeStageKey = null, activeStageWeight = 0, activeStageHeld = false, activeStage2036 = 0;
-    if (!lockedIntro && !simOn && !tour.on) {
+    if (!lockedIntro && !simOn && !tour.on && !mapOn) {
       for (let gi = 0; gi < GOAL_KEYS.length; gi++) {
         const w = stageEnvelope(goalT[gi], 0.08);
         if (w > activeStageWeight) {
@@ -2708,11 +2986,18 @@ export function createManifestoScene({ mode = 'story' } = {}) {
         activeStage2036 = activeStageHeld ? 0 : (fMap[activeStageKey] || 0);
       }
     }
+
+    // Pacing against the page: the jam and the stuck bus run to ~30%; the street then transforms;
+    // holding "See 2026" on any stage now drops targetMorph cleanly to 0 so 2026 Hold views show a packed 2026 street.
+    const targetGreen = mapOn ? (mapLy.greenHighway ? mapYr : 0)
+      : (lockedIntro || goalHold[5] ? 0 : (ratio !== null ? ratio : smoothstep(0.12, 0.60, goalT[5])));
+    const targetMorph = mapOn ? mapYr
+      : ((lockedIntro || activeStageHeld) ? 0 : (ratio !== null ? ratio : smoothstep(0.30, 0.80, s)));
     const basePretty = Math.max(smoothstep(0.30, 0.82, s), skyPretty, railTease ? 0.45 : 0);
     const stagePretty = activeStageWeight > 0.05 && activeStageKey !== 'widen' && activeStageKey !== 'skyline'
       ? lerp(basePretty, activeStageHeld ? 0 : Math.max(0.25, activeStage2036), activeStageWeight)
       : (activeStageHeld ? 0 : basePretty);
-    const targetPretty = lockedIntro ? 0 : (ratio !== null ? ratio : stagePretty);
+    const targetPretty = mapOn ? mapYr : (lockedIntro ? 0 : (ratio !== null ? ratio : stagePretty));
 
     // Induced-demand stack: each bypass rises, opens, then floods with traffic.
     const jamMode = simOn && !simRail;
@@ -2768,13 +3053,14 @@ export function createManifestoScene({ mode = 'story' } = {}) {
     const deathRate = reducedMotion ? 1 : 1 - Math.exp(-0.9 * wallDt);
     deadGround = lerp(deadGround, wantDeadGround, deathRate);
     shopDead = lerp(shopDead, wantShopDead, deathRate);
-    if (shopMats.length && (Math.abs(shopDead - shopDeadApplied) > 0.003 || Math.abs(eveningFactor - shopEveApplied) > 0.003 || Math.abs(prettyFactor - shopPrettyApplied) > 0.004)) {
+    const shopGlow = Math.max(eveningFactor, nightFactor * 1.25);
+    if (shopMats.length && (Math.abs(shopDead - shopDeadApplied) > 0.003 || Math.abs(shopGlow - shopEveApplied) > 0.003 || Math.abs(prettyFactor - shopPrettyApplied) > 0.004)) {
       shopDeadApplied = shopDead;
       shopPrettyApplied = prettyFactor;
-      shopEveApplied = eveningFactor;
+      shopEveApplied = shopGlow;
       shopMats.forEach((s) => {
         s.m.color.copy(s.col).lerp(SHOP_DEAD, shopDead * 0.78).multiplyScalar(lerp(0.78, 1, prettyFactor));   // stained in 2026, clean in 2036
-        if (s.m.emissive) s.m.emissiveIntensity = s.em * (1 - shopDead) * (1 + eveningFactor * 1.8);
+        if (s.m.emissive) s.m.emissiveIntensity = s.em * (1 - shopDead) * (1 + shopGlow * 2.1);
       });
     }
     // Elevated highway: bumper-to-bumper and still while the street is ugly (and in the jam scenarios),
@@ -2788,8 +3074,9 @@ export function createManifestoScene({ mode = 'story' } = {}) {
     greenFactor = lerp(greenFactor, targetGreen, damp);
     morphFactor = lerp(morphFactor, targetMorph, damp);
     prettyFactor = lerp(prettyFactor, targetPretty, damp);
-    // Goal stages (src/app.js): each goal builds as its full-screen stage scrolls by; "Hold to see 2026" forces it back.
-    const targetLane = lockedIntro || goalHold[0] ? 0 : (ratio !== null ? ratio : smoothstep(0.12, 0.55, goalT[0]));
+    // Goal stages (src/app.js) OR independent Map Mode layer toggles:
+    const targetLane = mapOn ? ((mapLy.busLane || mapLy.motoLane) ? mapYr : 0)
+      : (lockedIntro || goalHold[0] ? 0 : (ratio !== null ? ratio : smoothstep(0.12, 0.55, goalT[0])));
     laneFactor = lerp(laneFactor, targetLane, damp);
     busMotoLane.setFactor(laneFactor);
     const is36 = crossFadeY(street.g26, street.g36, laneFactor, { mid: 0.44, overlap: 0.14, dip: 0.35, instant: reducedMotion });
@@ -2797,34 +3084,42 @@ export function createManifestoScene({ mode = 'story' } = {}) {
     homes.setStreet(is36);   // the residential street (road, lanes, paint, doors) is part of g36; its homes are the last instances of the homes set
     motoLaneMat.opacity = Math.min(1, laneFactor * 1.1);
     hubFactor = smoothstep(0.30, 0.75, laneFactor);   // Bike & Ride follows the lane
-    // Door to door shows the whole 2036 network, so the shared-spaces site follows its 2026 / 2036 switch while it plays (it used to fall
-    // back to the 2026 car park there). The station district does not: its 2036 blocks cost ~40 more draws than the old station.
-    const connectLive = !lockedIntro && ratio === null && goalT[12] > 0.005 && goalT[12] < 0.995;
+    const connectLive = !lockedIntro && !mapOn && ratio === null && goalT[12] > 0.005 && goalT[12] < 0.995;
     const connectWant = connectLive && !goalHold[12] ? smoothstep(0.0, 0.1, goalT[12]) : 0;
-    const targetStation = lockedIntro || goalHold[1] ? 0 : (ratio !== null ? ratio : smoothstep(0.12, 0.60, goalT[1]));
+    const targetStation = mapOn ? (mapLy.stationCity ? mapYr : 0)
+      : (lockedIntro || goalHold[1] ? 0 : (ratio !== null ? ratio : smoothstep(0.12, 0.60, goalT[1])));
     stationFactor = lerp(stationFactor, targetStation, damp);
-    const targetCross = lockedIntro || goalHold[2] ? 0 : (ratio !== null ? ratio : smoothstep(0.12, 0.55, goalT[2]));
+    const targetCross = mapOn ? (mapLy.safeCrossing ? mapYr : 0)
+      : (lockedIntro || goalHold[2] ? 0 : (ratio !== null ? ratio : smoothstep(0.12, 0.55, goalT[2])));
     crossFactor = lerp(crossFactor, targetCross, damp);
-    const targetShared = lockedIntro || goalHold[3] ? 0 : (ratio !== null ? ratio : Math.max(connectWant, smoothstep(0.12, 0.60, goalT[3])));
+    const targetShared = mapOn ? (mapLy.sharedParks ? mapYr : 0)
+      : (lockedIntro || goalHold[3] ? 0 : (ratio !== null ? ratio : Math.max(connectWant, smoothstep(0.12, 0.60, goalT[3]))));
     sharedFactor = lerp(sharedFactor, targetShared, damp);
-    const targetStops = lockedIntro || goalHold[6] ? 0 : (ratio !== null ? ratio : smoothstep(0.12, 0.55, goalT[6]));
+    const targetStops = mapOn ? (mapLy.stops ? mapYr : 0)
+      : (lockedIntro || goalHold[6] ? 0 : (ratio !== null ? ratio : smoothstep(0.12, 0.55, goalT[6])));
     stopsFactor = lerp(stopsFactor, targetStops, damp);
-    const targetBridge = lockedIntro || goalHold[7] ? 0 : (ratio !== null ? ratio : smoothstep(0.12, 0.55, goalT[7]));
+    const targetBridge = mapOn ? (mapLy.bridges ? mapYr : 0)
+      : (lockedIntro || goalHold[7] ? 0 : (ratio !== null ? ratio : smoothstep(0.12, 0.55, goalT[7])));
     bridgeFactor = lerp(bridgeFactor, targetBridge, damp);
-    const targetJalan = lockedIntro || goalHold[8] ? 0 : (ratio !== null ? ratio : smoothstep(0.12, 0.55, goalT[8]));
+    const targetJalan = mapOn ? ((mapLy.stops || mapLy.busLane) ? mapYr : 0)
+      : (lockedIntro || goalHold[8] ? 0 : (ratio !== null ? ratio : smoothstep(0.12, 0.55, goalT[8])));
     jalanFactor = lerp(jalanFactor, targetJalan, damp);
-    const targetUnder = lockedIntro || goalHold[10] ? 0 : (ratio !== null ? ratio : smoothstep(0.12, 0.6, goalT[10]));
+    const targetUnder = mapOn ? ((mapLy.stationCity || mapLy.stops) ? mapYr : 0)
+      : (lockedIntro || goalHold[10] ? 0 : (ratio !== null ? ratio : smoothstep(0.12, 0.6, goalT[10])));
     underFactor = lerp(underFactor, targetUnder, damp);
     updateUnderLine(dt, speedMult);
-    const targetDeck = lockedIntro || goalHold[11] ? 0 : (ratio !== null ? ratio : smoothstep(0.12, 0.6, goalT[11]));
+    const targetDeck = mapOn ? (mapLy.greenHighway ? mapYr : 0)
+      : (lockedIntro || goalHold[11] ? 0 : (ratio !== null ? ratio : smoothstep(0.12, 0.6, goalT[11])));
     deckFactor = lerp(deckFactor, targetDeck, damp);
     updateUnderDeck(dt, speedMult);
-    const targetConnect = lockedIntro || goalHold[12] ? 0 : (ratio !== null ? ratio : smoothstep(0.0, 0.1, goalT[12]));
+    const targetConnect = mapOn ? ((mapLy.busLane || mapLy.stationCity) ? mapYr : 0)
+      : (lockedIntro || goalHold[12] ? 0 : (ratio !== null ? ratio : smoothstep(0.0, 0.1, goalT[12])));
     connectFactor = lerp(connectFactor, targetConnect, damp);
-    const targetTransit = lockedIntro || goalHold[13] ? 0 : (ratio !== null ? ratio : smoothstep(0.0, 0.1, goalT[13]));
+    const targetTransit = mapOn ? (mapLy.dreamTransit ? mapYr : 0)
+      : (lockedIntro || goalHold[13] ? 0 : (ratio !== null ? ratio : smoothstep(0.0, 0.1, goalT[13])));
     transitFactor = lerp(transitFactor, targetTransit, damp);
-    {   // the diorama (or, in the 2026 hold, the plot as it is today) shows only while the stage or its tour site plays
-      const tOn = !lockedIntro && ((goalT[13] > 0.005 && goalT[13] < 0.995) || goalHold[13]);
+    {   // the diorama (or, in the 2026 hold, the plot as it is today) shows while the stage/tour plays OR when Dream Transit layer is on in Map Mode
+      const tOn = !lockedIntro && ((goalT[13] > 0.005 && goalT[13] < 0.995) || goalHold[13] || (mapOn && mapLy.dreamTransit && transitFactor > 0.05));
       if (tOn) {
         crossFadeY(transitToday.group, transit.group, transitFactor, { mid: 0.48, overlap: 0.14, dip: 1.6, instant: reducedMotion, baseY26: 0, baseY36: DT.lift });
       } else {
@@ -2834,27 +3129,98 @@ export function createManifestoScene({ mode = 'story' } = {}) {
       if (transit.group.visible) transit.update(dt * speedMult, reducedMotion);
     }
     updateConnect(dt, speedMult, lockedIntro, damp);
-    // golden-hour evening: rises while the jalan-jalan stage plays and ramps back to day after it (no sim/slider evenings)
-    const targetNever = (lockedIntro || ratio !== null || goalHold[9] || !(goalT[9] > 0.003 && goalT[9] < 0.997)) ? 0
+    const targetNever = (lockedIntro || mapOn || ratio !== null || goalHold[9] || !(goalT[9] > 0.003 && goalT[9] < 0.997)) ? 0
       : smoothstep(0.14, 0.48, goalT[9]) * (1 - smoothstep(0.96, 1.0, goalT[9]));
     neverBuiltFactor = lerp(neverBuiltFactor, targetNever, damp);
-    const targetEve = lockedIntro || goalHold[8] || ratio !== null || rainOverride === true ? 0 : smoothstep(0.05, 0.3, goalT[8]) * (1 - smoothstep(0.9, 1.0, goalT[8]));
-    eveningFactor = lerp(eveningFactor, targetEve, damp);
-    // 4:30 p.m. Klang Valley downpour: auto on #stage-stops & #stage-underdeck (heavy exposed discomfort in 2026 -> clearing sheltered shower in 2036), or forced by "Hujan (Rain)" toggle
-    const stopsRainOn = (!lockedIntro && !simOn && !tour.on && goalT[6] > 0.04 && goalT[6] < 0.96) || (tour.on && TOUR_SITES[tour.i].id === 'stops');
-    const deckRainOn = (!lockedIntro && !simOn && !tour.on && goalT[11] > 0.04 && goalT[11] < 0.96) || (tour.on && TOUR_SITES[tour.i].id === 'deck');
+
+    // Subuh-to-Midnight Malaysian Day-Cycle + 4:30 p.m. Downpour + Cinematic Dusk-to-Night Finale
+    let targetSubuh = 0;
+    let targetEve = 0;
+    let targetNight = 0;
     let targetRain = 0;
-    if (rainOverride === true) targetRain = 0.92;
-    else if (rainOverride === false || lockedIntro || simOn) targetRain = 0;
-    else if (stopsRainOn) targetRain = lerp(0.94, 0.24, goalHold[6] ? 0 : (ratio !== null ? ratio : stopsFactor));
-    else if (deckRainOn) targetRain = lerp(0.88, 0.18, goalHold[11] ? 0 : (ratio !== null ? ratio : deckFactor));
+    if (timeOfDayOverride !== null) {
+      const h = timeOfDayOverride;
+      targetSubuh = 1 - smoothstep(5.8, 7.6, h);
+      targetEve = smoothstep(17.5, 19.0, h) * (1 - smoothstep(19.3, 20.6, h));
+      targetNight = smoothstep(19.1, 20.8, h);
+      if (rainOverride === true) targetRain = 0.92;
+      else if (rainOverride === false) targetRain = 0;
+      else targetRain = Math.max(0, 1 - Math.abs(h - 16.5) / 1.15) * 0.78;
+    } else {
+      const stopsRainOn = (!lockedIntro && !simOn && !tour.on && !mapOn && goalT[6] > 0.04 && goalT[6] < 0.96) || (tour.on && TOUR_SITES[tour.i].id === 'stops');
+      const deckRainOn = (!lockedIntro && !simOn && !tour.on && !mapOn && goalT[11] > 0.04 && goalT[11] < 0.96) || (tour.on && TOUR_SITES[tour.i].id === 'deck');
+      if (rainOverride === true) targetRain = 0.92;
+      else if (rainOverride === false || lockedIntro || simOn) targetRain = 0;
+      else if (stopsRainOn) targetRain = lerp(0.94, 0.24, goalHold[6] ? 0 : (ratio !== null ? ratio : stopsFactor));
+      else if (deckRainOn) targetRain = lerp(0.88, 0.18, goalHold[11] ? 0 : (ratio !== null ? ratio : deckFactor));
+
+      if (finaleNow && rainOverride !== true && (compareRatio === null || compareRatio > 0.5)) {
+        // Cinematic Dusk-to-Night Finale along the illuminated 2036 boulevard
+        const fd = reducedMotion ? 0.28 : (0.5 - 0.5 * Math.cos(elapsed * 0.165));
+        targetEve = lerp(0.84, 0.22, fd);
+        targetNight = lerp(0.18, 0.76, fd);
+      } else {
+        targetEve = (lockedIntro || mapOn || goalHold[8] || ratio !== null || rainOverride === true) ? 0
+          : smoothstep(0.05, 0.3, goalT[8]) * (1 - smoothstep(0.9, 1.0, goalT[8]));
+        const sharedActive = (!lockedIntro && !simOn && !tour.on && !mapOn && goalT[3] > 0.04 && goalT[3] < 0.96) || (tour.on && TOUR_SITES[tour.i].id === 'shared');
+        targetNight = (sharedActive && !goalHold[3] && rainOverride !== true)
+          ? smoothstep(0.32, 0.78, ratio !== null ? ratio : sharedFactor) * (1 - rainFactor * 0.75)
+          : 0;
+      }
+    }
+    subuhFactor = lerp(subuhFactor, targetSubuh, damp);
+    eveningFactor = lerp(eveningFactor, targetEve, damp);
     rainFactor = lerp(rainFactor, targetRain, damp);
-    // 8:30 p.m. warm-tungsten futsal & pasar malam glow on #goal-shared (2036 state only; deep cobalt-navy sky + #FFB259 amber, zero purple/pink)
-    const sharedActive = (!lockedIntro && !simOn && !tour.on && goalT[3] > 0.04 && goalT[3] < 0.96) || (tour.on && TOUR_SITES[tour.i].id === 'shared');
-    const targetNight = (sharedActive && !goalHold[3] && rainOverride !== true)
-      ? smoothstep(0.32, 0.78, ratio !== null ? ratio : sharedFactor) * (1 - rainFactor * 0.75)
-      : 0;
     nightFactor = lerp(nightFactor, targetNight, damp);
+
+    // Update Round 2 Malaysian Signage, Heatmaps, Street Life & Bespoke GLB Props
+    const signFactor = Math.max(morphFactor, laneFactor);
+    const nightGlowK = Math.max(eveningFactor * 0.5, nightFactor);
+    malaysianSigns.setFactor(signFactor);
+    malaysianSigns.setGlow(nightGlowK);
+    heatmaps.update(dt, mapOn ? mapYr : morphFactor, mapOn ? mapLy : {
+      busLane: laneFactor > 0.4,
+      greenHighway: greenFactor > 0.4,
+      sharedParks: sharedFactor > 0.4,
+      safeCrossing: crossFactor > 0.4
+    }, reducedMotion);
+    streetLife.update(dt, { yearT: mapOn ? mapYr : signFactor, rainFactor, nightK: nightGlowK, reducedMotion });
+    if (r2RainTrees.length) {
+      const rtK = Math.max(morphFactor, laneFactor, deckFactor);
+      for (let i = 0; i < r2RainTrees.length; i++) {
+        const p = r2RainTrees[i];
+        const gr = reducedMotion ? (rtK > 0.35 ? 1 : 0) : smoothstep(0.18, 0.72, rtK);
+        p.visible = gr > 0.02;
+        if (p.visible) p.scale.setScalar(Math.max(0.001, gr));
+      }
+    }
+    if (r2Mamak.length) {
+      const mk = Math.max(morphFactor, laneFactor, jalanFactor);
+      const vis = mk > 0.15;
+      for (let i = 0; i < r2Mamak.length; i++) {
+        r2Mamak[i].visible = vis;
+        if (vis) r2Mamak[i].scale.setScalar(smoothstep(0.15, 0.65, mk));
+      }
+    }
+    if (r2Pasar.length) {
+      const pk = Math.max(sharedFactor, jalanFactor, neverBuiltFactor);
+      const vis = pk > 0.15;
+      for (let i = 0; i < r2Pasar.length; i++) {
+        r2Pasar[i].visible = vis;
+        if (vis) r2Pasar[i].scale.setScalar(smoothstep(0.15, 0.65, pk));
+      }
+    }
+    if (r2Wakaf.length) {
+      const wk = Math.max(deckFactor, sharedFactor);
+      const vis = wk > 0.15;
+      for (let i = 0; i < r2Wakaf.length; i++) {
+        r2Wakaf[i].visible = vis;
+        if (vis) r2Wakaf[i].scale.setScalar(smoothstep(0.15, 0.65, wk));
+      }
+    }
+    if (r2Lizard && !reducedMotion) {
+      r2Lizard.rotation.y = -0.6 + Math.sin(elapsed * 0.7) * 0.06;
+    }
     if (sharedSpaces) sharedSpaces.update(sharedFactor, dt, speedMult, elapsed, Math.hypot(camera.position.x - SHARED_SITE.x, camera.position.z - SHARED_SITE.z) > 160);
     // the raised zebra: traffic stops for people (crossFactor), with a respace once so the queue never overlaps
     const stopMode = false;   // Fix D: the boulevard's traffic no longer stops at a zebra (the zebra is on the residential street)
@@ -2871,10 +3237,15 @@ export function createManifestoScene({ mode = 'story' } = {}) {
     backdrop.mat.color.copy(backdropUgly).lerp(tmpColor.set(0xffffff), prettyFactor);
 
     busLaneMat.opacity = Math.max(smoothstep(0.16, 0.56, morphFactor) * 0.92, laneFactor * 0.97);
+    busLaneMat.visible = busLaneMat.opacity > 0.01;
+    for (let bi = 0; bi < busLaneMeshes.length; bi++) busLaneMeshes[bi].visible = busLaneMat.visible;
     busLaneMat.color.setHex(0x0047ab).multiplyScalar(lerp(1, 0.55, laneFactor));   // deeper cobalt once the lane is walled
     busLaneMat.roughness = lerp(0.52, 0.85, laneFactor);
     bikeLaneMat.opacity = smoothstep(0.30, 0.72, morphFactor) * 0.90;
+    bikeLaneMat.visible = bikeLaneMat.opacity > 0.01;
+    motoLaneMat.visible = motoLaneMat.opacity > 0.01;
     zebraMat.opacity = smoothstep(0.24, 0.66, morphFactor);
+    zebraMat.visible = zebraMat.opacity > 0.01;
     dashMat.opacity = lerp(0.82, 0.20, morphFactor);
 
     highwayCars.forEach((hc) => {
@@ -2992,9 +3363,9 @@ export function createManifestoScene({ mode = 'story' } = {}) {
     // outer car lanes crawl while the walled lane flows; they free up once the street has transformed
     const crawl = Math.max(ratio !== null ? lerp(0.12, 1, ratio) : lerp(0.12, 1, smoothstep(0.55, 0.75, s)), lerp(0.12, 1, railFlow));
     const laneVanish = 1 - smoothstep(0.1, 0.5, laneFactor);
-    // Dynamic car LOD distance: keep sedans detailed in the close #opening jam (48 m desktop), tighter on high aerial / mid-corridor shots to stay well under 520k tris
-    const finaleNow = !lockedIntro && !simOn && !tour.on && (compareRatio !== null || s > 0.86);
-    const carLodDist = (s < 0.12 && !tour.on) ? CAR_LOD_NEAR : (finaleNow || connectLive ? 14 : (isPhone ? 18 : 24));
+    // Dynamic car LOD distance: keep sedans detailed in close #opening jam (48 m desktop), tighter on aerial / Map Mode / Split-Wipe / Finale to stay under <600k tris
+    const carLodDist = (s < 0.12 && !tour.on && !mapOn && splitWipeRatio === null) ? CAR_LOD_NEAR
+      : (finaleNow || connectLive || mapOn || splitWipeRatio !== null ? 14 : (isPhone ? 18 : 24));
     const carLodSq = carLodDist * carLodDist;
     for (let ci = 0; ci < jamCars.length; ci++) {
       const car = jamCars[ci];
@@ -3348,12 +3719,23 @@ export function createManifestoScene({ mode = 'story' } = {}) {
     const portraitBoost = portrait ? clamp((0.85 - camera.aspect) * 26, 0, 10) : 0;
     const pathFov = cameraPose(s, tmpPos, tmpLook) + portraitBoost;
     if (Math.abs(camera.fov - pathFov) > 0.02) { camera.fov = pathFov; camera.updateProjectionMatrix(); }
-    // Finale rescue (#city-showcase): smoothly glide to a commanding vantage over the living 2036 boulevard + KL skyline
-    if (!lockedIntro && !simOn && !tour.on) {
+    // Cinematic Dusk-to-Night Corridor Finale (#city-showcase): slow, stately drone flight down the illuminated 2036 boulevard toward KLCC/Merdeka 118/TRX
+    if (!lockedIntro && !simOn && !tour.on && !mapOn) {
       const finaleBlend = compareRatio !== null ? 1 : smoothstep(0.84, 0.96, s);
       if (finaleBlend > 0.002) {
-        tmpPos.lerp(portrait ? FINALE_POS_MOBILE : FINALE_POS, finaleBlend);
-        tmpLook.lerp(portrait ? FINALE_LOOK_MOBILE : FINALE_LOOK, finaleBlend);
+        if (reducedMotion) {
+          tmpPos.lerp(portrait ? FINALE_POS_MOBILE : FINALE_POS, finaleBlend);
+          tmpLook.lerp(portrait ? FINALE_LOOK_MOBILE : FINALE_LOOK, finaleBlend);
+        } else {
+          const flightU = 0.5 - 0.5 * Math.cos(elapsed * 0.165); // calm 38 s ping-pong flight
+          const fx = lerp(portrait ? -2 : -6, portrait ? -1 : -3, flightU);
+          const fy = lerp(portrait ? 26 : 17, portrait ? 32 : 27, flightU);
+          const fz = lerp(portrait ? 78 : 74, portrait ? -48 : -64, flightU);
+          tmpGoalPos.set(fx, fy, fz);
+          tmpGoalLook.set(lerp(4, 8, flightU), lerp(11, 14, flightU), lerp(-155, -230, flightU));
+          tmpPos.lerp(tmpGoalPos, finaleBlend);
+          tmpLook.lerp(tmpGoalLook, finaleBlend);
+        }
       }
     }
     simBlend = lerp(simBlend, simOn ? 1 : 0, reducedMotion ? 1 : 1 - Math.exp(-4.0 * wallDt));
@@ -3433,6 +3815,34 @@ export function createManifestoScene({ mode = 'story' } = {}) {
       tmpLook.lerp(tmpTourLook, tk);
     }
 
+    // Living Klang Valley Map Mode camera blend (damped pan/zoom/orbit + Persona Route beacon)
+    mapEngine.update(dt, wallDt, reducedMotion, tmpPos, tmpLook);
+
+    // Calm Ride-Along Camera ('bus' | 'moto' | 'cycle' | 'walk') — steady eye/window height, zero shake
+    if (rideAlongMode && !lockedIntro) {
+      rideAlongClock = reducedMotion ? 0.35 : (rideAlongClock + dt * 0.032) % 1;
+      const u = rideAlongClock;
+      if (rideAlongMode === 'bus') {
+        const z = lerp(48, -188, u);
+        tmpPos.set(-X.busRide, 2.45, z);
+        tmpLook.set(-X.busRide + 0.5, 1.85, z - 36);
+      } else if (rideAlongMode === 'moto') {
+        const z = lerp(44, -184, u);
+        const zAhead = z - 22;
+        tmpPos.set(-motoCentre(z), motoY(z) + 1.48, z);
+        tmpLook.set(-motoCentre(zAhead), motoY(zAhead) + 1.22, zAhead);
+      } else if (rideAlongMode === 'cycle') {
+        const z = lerp(42, -180, u);
+        const zAhead = z - 20;
+        tmpPos.set(-(bikeCentre(z) + BIKE_OFF), 1.58, z);
+        tmpLook.set(-(bikeCentre(zAhead) + BIKE_OFF), 1.42, zAhead);
+      } else if (rideAlongMode === 'walk') {
+        const z = lerp(-36, -150, u);
+        tmpPos.set(X.walkC, 1.68, z);
+        tmpLook.set(X.walkC - 0.3, 1.58, z - 18);
+      }
+    }
+
     if (introState === 'waiting') {
       camera.position.copy(introCamPos);
       camera.lookAt(introCamLook);
@@ -3451,30 +3861,33 @@ export function createManifestoScene({ mode = 'story' } = {}) {
 
     const atmoDamp = reducedMotion ? 1 : 0.09;
     tmpColor.copy(uglySkyTop).lerp(GOLDEN_PALETTE.skyTop, prettyFactor);
+    if (subuhFactor > 0.001) tmpColor.lerp(SUBUH_TOP, subuhFactor);
     if (nightFactor > 0.001) tmpColor.lerp(NIGHT_TOP, nightFactor);
     if (rainFactor > 0.001) tmpColor.lerp(RAIN_TOP, rainFactor * 0.88);
     skyUniforms.uTop.value.lerp(tmpColor, atmoDamp);
 
     tmpColor.copy(uglySkyMid).lerp(GOLDEN_PALETTE.skyMid, prettyFactor);
+    if (subuhFactor > 0.001) tmpColor.lerp(SUBUH_MID, subuhFactor);
     if (nightFactor > 0.001) tmpColor.lerp(NIGHT_MID, nightFactor);
     if (rainFactor > 0.001) tmpColor.lerp(RAIN_MID, rainFactor * 0.88);
     skyUniforms.uMid.value.lerp(tmpColor, atmoDamp);
 
     tmpColor.copy(uglyFogCol).lerp(GOLDEN_PALETTE.fog, prettyFactor);
+    if (subuhFactor > 0.001) tmpColor.lerp(SUBUH_FOG, subuhFactor * 0.88);
     if (eveningFactor > 0.001) tmpColor.lerp(EVE_FOG, eveningFactor * 0.65);
     if (nightFactor > 0.001) tmpColor.lerp(NIGHT_FOG, nightFactor * 0.92);
     if (rainFactor > 0.001) tmpColor.lerp(RAIN_FOG, rainFactor * 0.88);
-    skyUniforms.uEve.value = eveningFactor;
+    skyUniforms.uEve.value = Math.max(eveningFactor, subuhFactor * 0.55);
     skyUniforms.uRain.value = rainFactor;
-    skyUniforms.uNight.value = nightFactor;
+    skyUniforms.uNight.value = Math.max(nightFactor, subuhFactor * 0.45);
     skyUniforms.uHorizon.value.lerp(tmpColor, atmoDamp);
     scene.background.lerp(tmpColor, atmoDamp);
     scene.fog.color.lerp(tmpColor, atmoDamp);
-    const targetFogD = lerp(0.0038, 0.0011, prettyFactor) + rainFactor * 0.0022 + nightFactor * 0.0005;
+    const targetFogD = lerp(0.0038, 0.0011, prettyFactor) + rainFactor * 0.0022 + nightFactor * 0.0005 + subuhFactor * 0.0007;
     scene.fog.density = lerp(scene.fog.density, targetFogD, atmoDamp);
 
-    // Sun breaks through 2026 exhaust haze into radiant 2036 sunlight (softened by monsoon storm or evening futsal twilight)
-    const clearAtmo = (1 - rainFactor * 0.85) * (1 - nightFactor * 0.85);
+    // Sun breaks through 2026 exhaust haze into radiant 2036 sunlight (softened by monsoon storm, Subuh dawn, or evening twilight)
+    const clearAtmo = (1 - rainFactor * 0.85) * (1 - nightFactor * 0.85) * (1 - subuhFactor * 0.55);
     const sunAppear = smoothstep(0.16, 0.86, prettyFactor) * clearAtmo;
     skyUniforms.uSunGlow.value = lerp(skyUniforms.uSunGlow.value, sunAppear, atmoDamp);
     skyUniforms.uPhoto.value = lerp(skyUniforms.uPhoto.value, skyPhotoReady ? smoothstep(0.15, 0.60, prettyFactor) * clearAtmo : 0, atmoDamp);
@@ -3484,22 +3897,22 @@ export function createManifestoScene({ mode = 'story' } = {}) {
       const pulse = reducedMotion ? 1 : 1 + Math.sin(elapsed * 0.9) * 0.04;
       sunHaloSprite.scale.set(300 * pulse, 300 * pulse, 1);
     }
-    const baseSunInt = lerp(0.92, GOLDEN_PALETTE.sunInt, prettyFactor) * (1 - 0.28 * eveningFactor);
+    const baseSunInt = lerp(0.92, GOLDEN_PALETTE.sunInt, prettyFactor) * (1 - 0.28 * eveningFactor) * (1 - 0.35 * subuhFactor);
     const targetSunInt = lerp(lerp(baseSunInt, 1.18, nightFactor), 0.72, rainFactor * 0.75);
-    const baseHemiInt = lerp(0.68, GOLDEN_PALETTE.hemiInt, prettyFactor) * (1 - 0.12 * eveningFactor) * (1 - 0.3 * (spagStage ? 1 - neverBuiltFactor : 0));
+    const baseHemiInt = lerp(0.68, GOLDEN_PALETTE.hemiInt, prettyFactor) * (1 - 0.12 * eveningFactor) * (1 - 0.22 * subuhFactor) * (1 - 0.3 * (spagStage ? 1 - neverBuiltFactor : 0));
     const targetHemiInt = lerp(lerp(baseHemiInt, 0.74, nightFactor), 0.84, rainFactor * 0.6);
     sunLight.intensity = lerp(sunLight.intensity, targetSunInt, atmoDamp);
     hemiLight.intensity = lerp(hemiLight.intensity, targetHemiInt, atmoDamp);
-    sunLight.color.copy(GOLDEN_PALETTE.sun).lerp(EVE_SUN, eveningFactor).lerp(NIGHT_SUN, nightFactor).lerp(RAIN_SUN, rainFactor * 0.85);
-    hemiLight.color.copy(GOLDEN_PALETTE.hemiSky).lerp(EVE_HEMI, eveningFactor).lerp(NIGHT_HEMI, nightFactor).lerp(RAIN_HEMI, rainFactor * 0.85);
-    hemiLight.groundColor.copy(GOLDEN_PALETTE.hemiGround).lerp(NIGHT_GND, nightFactor);
+    sunLight.color.copy(GOLDEN_PALETTE.sun).lerp(SUBUH_SUN, subuhFactor).lerp(EVE_SUN, eveningFactor).lerp(NIGHT_SUN, nightFactor).lerp(RAIN_SUN, rainFactor * 0.85);
+    hemiLight.color.copy(GOLDEN_PALETTE.hemiSky).lerp(SUBUH_HEMI, subuhFactor).lerp(EVE_HEMI, eveningFactor).lerp(NIGHT_HEMI, nightFactor).lerp(RAIN_HEMI, rainFactor * 0.85);
+    hemiLight.groundColor.copy(GOLDEN_PALETTE.hemiGround).lerp(NIGHT_GND, Math.max(nightFactor, subuhFactor * 0.4));
     surfaces.setWetness(rainFactor);
     rain.update(camera.position, dt, rainFactor, reducedMotion);
     if (post && post.setMood) post.setMood(prettyFactor * (1 - rainFactor * 0.55));
 
     // Throttled atmosphere event so audio/HUD layers stay in sync without per-frame DOM churn
-    const curIs2026 = lockedIntro || activeStageHeld || (ratio !== null ? ratio < 0.5 : prettyFactor < 0.45);
-    const curStage = tour.on ? TOUR_SITES[tour.i].id : (activeStageKey || (s > 0.84 ? 'showcase' : 'corridor'));
+    const curIs2026 = lockedIntro || activeStageHeld || (mapOn ? mapYr < 0.5 : (ratio !== null ? ratio < 0.5 : prettyFactor < 0.45));
+    const curStage = mapOn ? 'map' : (tour.on ? TOUR_SITES[tour.i].id : (activeStageKey || (s > 0.84 ? 'showcase' : 'corridor')));
     if (now - lastAtmoEmit > 120 && (Math.abs(rainFactor - lastAtmoRain) > 0.04 || curIs2026 !== lastAtmo2026 || curStage !== lastAtmoStage)) {
       lastAtmoEmit = now; lastAtmoRain = rainFactor; lastAtmo2026 = curIs2026; lastAtmoStage = curStage;
       window.dispatchEvent(new CustomEvent('scene:atmosphere', { detail: { rain: Number(rainFactor.toFixed(2)), is2026: curIs2026, stageKey: curStage } }));
@@ -3507,9 +3920,9 @@ export function createManifestoScene({ mode = 'story' } = {}) {
 
     const sunZ = Math.round((camera.position.z - 45) / 6) * 6;
     sunLight.target.position.set(0, 0, sunZ);
-    sunOffsetNow.copy(SUN_OFFSET).lerp(SUN_OFFSET_EVE, eveningFactor).lerp(SUN_OFFSET_NIGHT, nightFactor);
+    sunOffsetNow.copy(SUN_OFFSET).lerp(SUN_OFFSET_SUBUH, subuhFactor).lerp(SUN_OFFSET_EVE, eveningFactor).lerp(SUN_OFFSET_NIGHT, nightFactor);
     sunLight.position.copy(sunLight.target.position).add(sunOffsetNow);
-    if ((eveningFactor > 0.001 && eveningFactor < 0.999) || (nightFactor > 0.001 && nightFactor < 0.999)) sunLight.shadow.needsUpdate = true;
+    if ((eveningFactor > 0.001 && eveningFactor < 0.999) || (nightFactor > 0.001 && nightFactor < 0.999) || (subuhFactor > 0.001 && subuhFactor < 0.999)) sunLight.shadow.needsUpdate = true;
 
     // Skip shadow-map update when camera is barely moving (saves ~4 ms/frame at idle)
     const camMoved = Math.abs(camera.position.z - _lastCamZ) > 0.4;
@@ -3522,32 +3935,58 @@ export function createManifestoScene({ mode = 'story' } = {}) {
       if (debugCam[6]) { camera.fov = debugCam[6]; camera.updateProjectionMatrix(); }
     }
 
-    // the Showcase tour hides the stage details that sit far outside this site's orbit, and gives them back when it moves on or ends
-    // (groups the stage code manages set `visible` themselves every frame; the others only get back what the tour took)
+    // Distance culling for Showcase tour AND Map Mode street/mid views: hides sub-districts far from the look focus and restores them when panning closer
+    const mapOverviewCull = mapOn && mapEngine.state.cur.dist > 130;
     {
-      const cull = tour.on && TOUR_SITES[tour.i].r < 130;
-      const reach = tour.r + 60;
+      const tourCull = tour.on && TOUR_SITES[tour.i].r < 130;
+      const mapStreetCull = mapOn && !mapOverviewCull;
+      const cull = tourCull || mapStreetCull;
+      const cx = tourCull ? tour.cx : mapEngine.state.cur.x;
+      const cz = tourCull ? tour.cz : mapEngine.state.cur.z;
+      const reach = tourCull ? (tour.r + 60) : Math.max(38, mapEngine.state.cur.dist * 0.9);
       for (let ti = 0; ti < tourFar.length; ti++) {
         const f = tourFar[ti];
-        const far = cull && Math.hypot(tour.cx - f.x, tour.cz - f.z) - f.r > reach;
+        const far = cull && Math.hypot(cx - f.x, cz - f.z) - f.r > reach;
         if (far && f.o.visible) { f.o.visible = false; f.hid = true; }
         else if (!far && f.hid) { if (!f.m) f.o.visible = true; f.hid = false; }
       }
     }
-    // Door to door, Finale, Bridges & Skyline: hide off-axis / occluded under-deck, under-line & distant districts so every stage stays well under <250 calls & <520k tris
-    const skipHiddenDetails = !tour.on && (finaleNow || bridgeStage || spagStage);
+    // Door to door, Finale, Phase-4, Bridges, Skyline, Map Overview & Ride-Along: hide off-axis / sub-pixel micro-details to keep EVERY view < 280 draw calls
+    const phase4Cull = !tour.on && !mapOn && !activeStageKey && s > 0.70;
+    const skipHiddenDetails = !tour.on && (finaleNow || phase4Cull || bridgeStage || spagStage || mapOverviewCull);
+    streetLife.group.visible = !mapOverviewCull;
     if (skipHiddenDetails) {
       underLine.g36.visible = false; underLine.g26.visible = false;
       underDeck.g36.visible = false; underDeck.g26.visible = false;
-      if (finaleNow && sharedSpaces) { sharedSpaces.group.visible = false; sharedSpaces.world.visible = false; }
-      if (finaleNow) resCrossing.group.visible = false;
-    } else if (!tour.on && sharedSpaces) {
-      sharedSpaces.group.visible = true;
+      if (finaleNow || phase4Cull || mapOverviewCull) resCrossing.group.visible = false;
+      if ((finaleNow || phase4Cull) && sharedSpaces) { sharedSpaces.group.visible = false; sharedSpaces.world.visible = false; }
+      if (mapOverviewCull) {
+        promenade.visible = false;
+        malaysianSigns.g36.visible = false;
+        malaysianSigns.gShop.visible = false;
+        if (sharedSpaces) sharedSpaces.world.visible = false;
+        for (let i = 0; i < arrivalBoards.length; i++) arrivalBoards[i].visible = false;
+        for (let i = 0; i < stopPoles.length; i++) stopPoles[i].visible = false;
+        if (mapEngine.state.cur.dist > 165) {
+          for (let i = 0; i < jejantasBridges.length; i++) jejantasBridges[i].visible = false;
+        }
+      }
+    } else if (!tour.on) {
+      malaysianSigns.gShop.visible = true;
+      if (!mapOn && sharedSpaces) sharedSpaces.group.visible = true;
+    }
+    if (rideAlongMode) {
+      resCrossing.group.visible = false;
+      if (sharedSpaces) { sharedSpaces.group.visible = false; sharedSpaces.world.visible = false; }
+      if (rideAlongMode === 'bus' || rideAlongMode === 'moto') {
+        underDeck.g36.visible = false; underDeck.g26.visible = false;
+        underLine.g36.visible = false; underLine.g26.visible = false;
+      }
     }
     if (stationDistrict) {
       const f = connectFarStation;
-      const farConnect = !tour.on && goalT[12] > 0.005 && goalT[12] < 0.995 && Math.hypot(camera.position.x - 66, camera.position.z + 118) - 85 > 150;
-      const far = farConnect || (!tour.on && (spagStage || bridgeStage));
+      const farConnect = !tour.on && !mapOn && goalT[12] > 0.005 && goalT[12] < 0.995 && Math.hypot(camera.position.x - 66, camera.position.z + 118) - 85 > 150;
+      const far = farConnect || (!tour.on && !mapOn && (spagStage || bridgeStage || phase4Cull)) || (rideAlongMode && camera.position.z > -35);
       if (far && stationDistrict.group.visible) { stationDistrict.group.visible = false; f.hid = true; }
       else if (!far && f.hid) { stationDistrict.group.visible = true; f.hid = false; }
     }
@@ -3557,6 +3996,101 @@ export function createManifestoScene({ mode = 'story' } = {}) {
     camera.matrixWorldInverse.copy(camera.matrixWorld).invert();
     camProj.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse);
     camFrustum.setFromProjectionMatrix(camProj);
+
+    // Live 3D Split-Screen Wipe (dual-pass scissor render from identical camera: 2026 left | 2036 right)
+    if (splitWipeRatio !== null) {
+      const w = window.innerWidth, h = window.innerHeight;
+      const splitPx = Math.max(1, Math.min(w - 1, Math.round(w * splitWipeRatio)));
+      const prevSunInt = sunLight.intensity;
+      const prevHemiInt = hemiLight.intensity;
+      const prevShadowAuto = renderer.shadowMap.autoUpdate;
+      const applySplitYear = (yv) => {
+        const on36 = yv > 0.5;
+        street.g26.visible = !on36; street.g26.scale.y = 1;
+        street.g36.visible = on36; street.g36.scale.y = 1;
+        street.stopRails0.visible = on36;
+        busMotoLane.setFactor(yv);
+        malaysianSigns.setFactor(yv);
+        streetLife.update(0, { yearT: yv, rainFactor, nightK: nightGlowK, reducedMotion: true });
+        busLaneMat.opacity = on36 ? 0.97 : 0;
+        busLaneMat.visible = on36;
+        for (let bi = 0; bi < busLaneMeshes.length; bi++) busLaneMeshes[bi].visible = on36;
+        bikeLaneMat.opacity = on36 ? 0.90 : 0;
+        bikeLaneMat.visible = on36;
+        zebraMat.opacity = on36 ? 1 : 0;
+        zebraMat.visible = on36;
+        dashMat.opacity = on36 ? 0.20 : 0.82;
+        motoLaneMat.opacity = on36 ? 1 : 0;
+        motoLaneMat.visible = on36;
+        tunnel.visible = on36;
+        conn.links.visible = on36;
+        railGroup.visible = on36;
+        if (on36) railGroup.position.y = 0;
+        promenade.visible = false;
+        homes.setStreet(on36);
+        underLine.g26.visible = !on36 && !mapOverviewCull;
+        underLine.g36.visible = on36 && !mapOverviewCull;
+        underDeck.g26.visible = !on36 && !mapOverviewCull;
+        underDeck.g36.visible = on36 && !mapOverviewCull;
+        for (let ci = 0; ci < jamCars.length; ci++) {
+          const car = jamCars[ci];
+          const show = on36 ? (car.userData.keepIn2036 && !car.userData.inLane) : true;
+          car.visible = show;
+          if (show) { car.scale.setScalar(1); car.userData.hi.visible = false; car.userData.lo.visible = true; car.userData.far = 1; }
+        }
+        for (let i = 0; i < corridorBuses.length; i++) { corridorBuses[i].visible = on36; if (on36) corridorBuses[i].scale.setScalar(1); }
+        for (let i = 0; i < laneBikes.length; i++) { laneBikes[i].visible = on36; if (on36) laneBikes[i].scale.setScalar(1); }
+        for (let i = 0; i < cyclists.length; i++) { cyclists[i].visible = on36; if (on36) cyclists[i].scale.setScalar(1); }
+        for (let i = 0; i < busShelters.length; i++) { busShelters[i].visible = on36; if (on36) busShelters[i].scale.setScalar(1); }
+        for (let i = 0; i < arrivalBoards.length; i++) { arrivalBoards[i].visible = on36; if (on36) arrivalBoards[i].scale.y = 1; }
+        for (let i = 0; i < stopPoles.length; i++) { stopPoles[i].visible = !on36; if (!on36) stopPoles[i].scale.y = 1; }
+        for (let i = 0; i < bikeHubs.length; i++) { bikeHubs[i].visible = on36; if (on36) bikeHubs[i].scale.set(1, 1, 1); }
+        for (let i = 0; i < treeClusters.length; i++) { treeClusters[i].visible = on36; if (on36) treeClusters[i].scale.setScalar(1); }
+        for (let i = 0; i < laneTrees.length; i++) { laneTrees[i].visible = on36; if (on36) laneTrees[i].scale.setScalar(1); }
+        for (let i = 0; i < coveredWalkways.length; i++) { coveredWalkways[i].visible = on36; if (on36) coveredWalkways[i].scale.setScalar(1); }
+        for (let i = 0; i < flowerPlanters.length; i++) { flowerPlanters[i].visible = on36; if (on36) flowerPlanters[i].scale.setScalar(1); }
+        for (let i = 0; i < viaductModules.length; i++) { viaductModules[i].visible = on36 && (!mapOn || mapLy.greenHighway); if (viaductModules[i].visible) viaductModules[i].scale.setScalar(1); }
+        for (let i = 0; i < r2RainTrees.length; i++) { r2RainTrees[i].visible = on36; if (on36) r2RainTrees[i].scale.setScalar(1); }
+        for (let i = 0; i < r2Mamak.length; i++) { r2Mamak[i].visible = on36; if (on36) r2Mamak[i].scale.setScalar(1); }
+        for (let i = 0; i < r2Pasar.length; i++) { r2Pasar[i].visible = on36; if (on36) r2Pasar[i].scale.setScalar(1); }
+        for (let i = 0; i < r2Wakaf.length; i++) { r2Wakaf[i].visible = on36; if (on36) r2Wakaf[i].scale.setScalar(1); }
+        if (stationDistrict) stationDistrict.update(yv);
+        if (sharedSpaces) sharedSpaces.update(yv, 0, 0, elapsed, false);
+        skyUniforms.uTop.value.copy(on36 ? GOLDEN_PALETTE.skyTop : uglySkyTop);
+        skyUniforms.uMid.value.copy(on36 ? GOLDEN_PALETTE.skyMid : uglySkyMid);
+        skyUniforms.uHorizon.value.copy(on36 ? GOLDEN_PALETTE.fog : uglyFogCol);
+        skyUniforms.uPhoto.value = on36 && skyPhotoReady ? 1 : 0;
+        scene.background.copy(on36 ? GOLDEN_PALETTE.fog : uglyFogCol);
+        scene.fog.color.copy(on36 ? GOLDEN_PALETTE.fog : uglyFogCol);
+        scene.fog.density = on36 ? 0.0011 : 0.0034;
+        // Balanced lighting when rendering direct without post-composer grade
+        const gain = (post && post.enabled) ? 0.72 : 1.0;
+        sunLight.intensity = (on36 ? GOLDEN_PALETTE.sunInt : 0.88) * gain;
+        hemiLight.intensity = (on36 ? GOLDEN_PALETTE.hemiInt : 0.65) * gain;
+        for (let si = 0; si < instSets.length; si++) instSets[si].sync(camFrustum, camera.position);
+      };
+
+      renderer.setScissorTest(true);
+      if (perfBox) { renderer.info.reset(); perfFrame(); }
+      // Left pass: 2026 Today
+      applySplitYear(0);
+      renderer.setViewport(0, 0, w, h);
+      renderer.setScissor(0, 0, splitPx, h);
+      renderer.render(scene, camera);
+      // Right pass: 2036 Jalan Kita (reuse shadow map to avoid doubling shadow pass cost)
+      renderer.shadowMap.autoUpdate = false;
+      applySplitYear(1);
+      renderer.setScissor(splitPx, 0, w - splitPx, h);
+      renderer.render(scene, camera);
+
+      sunLight.intensity = prevSunInt;
+      hemiLight.intensity = prevHemiInt;
+      renderer.shadowMap.autoUpdate = prevShadowAuto;
+      renderer.setScissorTest(false);
+      renderer.setViewport(0, 0, w, h);
+      return;
+    }
+
     for (let si = 0; si < instSets.length; si++) instSets[si].sync(camFrustum, camera.position);
     if (perfBox) { renderer.info.reset(); perfFrame(); }
     if (!(post && post.render(frameMs))) {

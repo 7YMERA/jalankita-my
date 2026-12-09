@@ -2,6 +2,16 @@
 
 > Read this first alongside `7YMERA/skills/project-skills/alif-manifesto/SKILL.md`. Update it in the same commit as any change. Keep under ~200 lines.
 
+## 2026-12-09 · Slice R2-3: 3D Map Engine, Live Split-Wipe, Ride-Along, night cycle, dusk finale & Goal 1 fix
+
+- **3D Malaysian World & Fixes (`src/scene.js`, `src/city/streetLife.js`, `src/city/malaysianSigns.js`, `src/city/surfaces.js`, `src/city/mergeModel.js`, `src/city/simplify.js`):**
+  - Grounded car LOD template (`lodTemplate` wheels + lowered body) to fix Goal 1 floating blue car, fixed 2026 Hold views to show dense packed traffic, and fixed deinterleaved GLB merging (`mergeModel.js` / `simplify.js`) so every compressed GLB renders solid.
+  - Switched `surfaces.js` and `sky_2036` to `.webp` with Tier-1 / Tier-2 lazy streaming (pre-interactive transfer cut from `13.74 MB → 3.03 MB`, -78%).
+  - Integrated all Round 2 Malaysian GLBs via `InstancedSet` (`Malaysian_Shophouse_Row`, `Mamak_Corner`, `Pasar_Malam_Stall`, `Wakaf_Pavilion`, `Surau_Landmark`, `Blue_Mosque_Silhouette`, `Rain_Tree`, `Banana_Cluster`, Klang River `Monitor_Lizard`), added 1-atlas multilingual signage (`malaysianSigns.js`: Rumi/Jawi/Chinese/Tamil, zero brands/logos), rain-sheltering motorbike riders, 2026 asphalt shimmer, and warm 2036 streetlamps (`streetLife.js`).
+- **Living Map 3D Engine & Modes (`src/city/mapEngine.js`, `src/city/heatmaps.js`, `src/scene.js`):**
+  - Free-roam damped Map Mode camera (`enterMapMode`/`exitMapMode`/`flyToMapPoint`), 9 independently toggleable proposal layers, 1-draw ground heatmaps (`noise`/`heat`/`danger`), 3D Persona Route ribbon + beacon, instanced Community Pins + ground raycast, and distance-aware overview/street culling.
+  - Real dual-pass `renderer.setScissorTest` Live 3D Split-Screen Wipe (`setSplitWipe`), calm Ride-Along camera (`bus`/`moto`/`cycle`/`walk`), full Subuh-to-Midnight day-cycle (`setTimeOfDay`, zero purple/pink), and continuous dusk-to-night 2036 boulevard Finale.
+
 ## 2026-12-09 · Slice R2-2: Blender 5.3 Malaysian shophouse, street life & rain tree GLBs
 
 - **New hero Malaysian GLBs (`blender/round2_malaysian_world.blend`, cataloged in `assets/models/CATALOG.md`):**

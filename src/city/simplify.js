@@ -28,7 +28,17 @@ export function clusterSimplify(src, cell) {
       if (id === undefined) { id = nOf.length; map.set(k, id); nOf.push(0); names.forEach((n, ni) => { const sz = src.attributes[n].itemSize; for (let q = 0; q < sz; q++) sums[ni].push(0); }); }
       remap[i] = id;
       nOf[id]++;
-      names.forEach((n, ni) => { const at = src.attributes[n], sz = at.itemSize; for (let q = 0; q < sz; q++) sums[ni][id * sz + q] += at.array[i * sz + q]; });
+      names.forEach((n, ni) => {
+        const at = src.attributes[n], sz = at.itemSize;
+        if (at.isInterleavedBufferAttribute) {
+          sums[ni][id * sz] += at.getX(i);
+          if (sz > 1) sums[ni][id * sz + 1] += at.getY(i);
+          if (sz > 2) sums[ni][id * sz + 2] += at.getZ(i);
+          if (sz > 3) sums[ni][id * sz + 3] += at.getW(i);
+        } else {
+          for (let q = 0; q < sz; q++) sums[ni][id * sz + q] += at.array[i * sz + q];
+        }
+      });
       return id;
     });
     if (ids[0] !== ids[1] && ids[1] !== ids[2] && ids[0] !== ids[2]) out.push(ids[0], ids[1], ids[2]);

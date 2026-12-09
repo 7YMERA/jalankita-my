@@ -15,8 +15,22 @@ export function createSurfaces({ phone, maxAnisotropy = 4 }) {
   const pending = {};       // name -> [{ mat, done }]
   const started = {};
 
-  function tex(url) {
-    const t = loader.load(url, () => flush(), undefined, () => {});
+  function tex(base, kind) {
+    let triedFallback = false;
+    const t = loader.load(
+      base + kind + '.webp',
+      () => flush(),
+      undefined,
+      () => {
+        if (triedFallback) return;
+        triedFallback = true;
+        loader.load(base + kind + '.jpg', (fb) => {
+          t.image = fb.image;
+          t.needsUpdate = true;
+          flush();
+        }, undefined, () => {});
+      }
+    );
     t.wrapS = t.wrapT = THREE.RepeatWrapping;
     t.anisotropy = phone ? 2 : Math.min(8, maxAnisotropy);
     return t;
@@ -30,9 +44,9 @@ export function createSurfaces({ phone, maxAnisotropy = 4 }) {
     const base = `./assets/textures/${name}/`;
     const has = MAPS[name] || ['color', 'normal', 'rough'];
     state[name] = {
-      map: tex(base + 'color.jpg'),
-      normalMap: phone || !has.includes('normal') ? null : tex(base + 'normal.jpg'),
-      roughnessMap: phone || !has.includes('rough') ? null : tex(base + 'rough.jpg')
+      map: tex(base, 'color'),
+      normalMap: phone || !has.includes('normal') ? null : tex(base, 'normal'),
+      roughnessMap: phone || !has.includes('rough') ? null : tex(base, 'rough')
     };
   }
   const ready = (t) => !t || (t.image && t.image.width > 0);
