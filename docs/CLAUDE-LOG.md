@@ -2,6 +2,11 @@
 
 > Read this first alongside `7YMERA/skills/project-skills/alif-manifesto/SKILL.md`. Update it in the same commit as any change. Keep under ~200 lines.
 
+## 2026-12-09 · Slice R2-1: WebP textures, optimized GLBs & Klang Valley map data
+
+- **Sub-5 MB asset compression:** Re-encoded all 18 tiling surface textures (`assets/textures/*/*.webp`, 512px Lanczos WebP: `2,654 KB → 482 KB`, -81.8%) and `assets/city/sky_2036.webp` (`142 KB → 48 KB`, -66.1%). Optimized existing active `assets/models/*.glb` via `gltf-transform` (`dedup` + `weld` + `prune` + `simplify 0.50` + WebP texture compression, Float32-safe for Three.js 0.128 with zero extra decoder: `8.27 MB → 5.87 MB`, -29%).
+- **Living Map data (`src/mapData.js`):** Pure-data ES module anchored to `src/city/layout.js` exporting 12 Klang Valley `MAP_PLACES` (with sourced metrics, verbatim `OWNER-STORIES.md` Field Notes, Easter eggs, and `storyId` deep links), 9 toggleable `MAP_LAYERS`, 10 honest `MAP_PERSONAS` (explicit gains and trade-offs incl. Car Driver & Kaki Lima Shopkeeper), `MAP_HEATMAPS`, `MAP_TIMEOFDAY_STOPS`, and `MAP_PIN_CATEGORIES`.
+
 ## 2026-12-09 · Slice 5: zero-backdrop-filter, 390px thumb bar, Civic Pointer, sharing, Commuter Pass & compliant OG card
 
 - **Zero `backdrop-filter` & transform-only CSS (`styles.css`, `src/whimsy.css`):** Stripped all 22 `backdrop-filter` / `-webkit-backdrop-filter` rules (0 in CSS & computed DOM) in favour of opaque warm-ivory / deep-navy surfaces; converted CTA sheens (`translate3d`), `.deck-dot` (`scaleX`), and simulator sheet (`translateY`) to `transform`/`opacity` with full `prefers-reduced-motion` parity.
