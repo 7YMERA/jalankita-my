@@ -706,15 +706,18 @@ mark.hl--green { background: var(--green-soft); color: var(--green); }
 
 @media (max-width: 720px) {
   .topbar-inner { padding: 0 8px; gap: 5px; }
-  .brand { gap: 6px; min-height: 44px; min-width: 44px; }
-  .brand-avatar { width: 30px; height: 30px; }
-  .brand-name { font-size: 0.88rem; white-space: nowrap; }
+  .brand { gap: 0; min-height: 44px; min-width: 44px; justify-content: center; }
+  .brand-avatar { width: 32px; height: 32px; }
+  .brand-name { display: none; }
   .brand-sub { display: none; }
   .ctrl-btn > span:not(.sound-bars) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   .topbar-nav { gap: 4px; }
   .top-link { min-width: 44px; min-height: 44px; padding: 0 8px; font-size: 0.8rem; gap: 4px; justify-content: center; }
+  .top-link--portfolio { display: none; }
   .ctrl-btn { padding: 0 10px; min-height: 44px; min-width: 44px; justify-content: center; }
-  .blog-section { padding: 22px 18px 24px; width: 100%; margin-bottom: 12vh; }
+  .hero-spacer { height: 34vh; height: 34svh; }
+  .blog-section { padding: 14px 14px 16px; width: 100%; margin-bottom: 14px; }
+  .rail-link, .rail-link--fan { display: none; }
   .charter-grid, .audit-compare { grid-template-columns: 1fr; }
   .corner-copy { display: none; }
   .compare-dock { width: calc(100% - 24px); justify-content: center; flex-wrap: wrap; bottom: max(14px, env(safe-area-inset-bottom, 0px)); }
@@ -1979,7 +1982,7 @@ mark.hl.hl--green.is-lit {
 .goal-pins .sim-tag__box b { font-size: 0.86rem; }
 
 @media (max-width: 720px) {
-  .goal-stage { height: 200vh; }
+  .goal-stage { height: 90vh; height: 90svh; }
   .goal-stage__head {
     top: 0;
     bottom: auto;
@@ -2013,11 +2016,11 @@ body.play-page .jam-sim__sticky { position: relative; top: 0; }
 .top-link--play svg { width: 18px; height: 18px; }
 @media (max-width: 720px) { .top-link--play span { display: none; } .top-link--play { padding: 0 10px; min-width: 44px; min-height: 44px; } }
 
-/* ── Story stages: shorter scenes, the widening walkthrough, route drawer play link ─────────── */
-.goal-stage--short { height: 170vh; }
-.goal-stage--transit { height: 420vh; }
-@media (max-width: 720px) { .goal-stage--transit { height: 360vh; } }
-@media (max-width: 720px) { .goal-stage--short { height: 160vh; } }
+/* ── Story stages: crisp desktop & compact thumb-first mobile pacing ───────── */
+.goal-stage--short { height: 160vh; }
+.goal-stage--transit { height: 300vh; }
+@media (max-width: 720px) { .goal-stage--transit { height: 106vh; height: 106svh; } }
+@media (max-width: 720px) { .goal-stage--short { height: 82vh; height: 82svh; } }
 /* the stops stage ends with a slow pan to the residential street: give it room to scroll */
 #stage-stops { height: 240vh; }
 @media (max-width: 720px) { #stage-stops { height: 220vh; } }
@@ -2074,7 +2077,7 @@ body.play-page .jam-sim__sticky { position: relative; top: 0; }
 }
 #stage-widen .goal-stage__year { display: none; }
 
-@media (max-width: 560px) { .top-link:not(.top-link--play) span { display: none; } .top-link:not(.top-link--play) { padding: 0 8px; min-width: 44px; min-height: 44px; } }
+@media (max-width: 560px) { .top-link:not(.top-link--play):not(.top-link--map) span { display: none; } .top-link:not(.top-link--play):not(.top-link--map) { padding: 0 8px; min-width: 44px; min-height: 44px; } }
 
 /* play page on phones: a compact bottom sheet (40% of the screen at most, collapsible); the city stays visible above it */
 .sim-sheet-toggle { display: none; }
@@ -2117,8 +2120,8 @@ body.play-page .jam-sim__sticky { position: relative; top: 0; }
 }
 
 /* ── End to end: the door-to-door stage, the gate's second line ───────────────────────────────────────────────────────── */
-.goal-stage--connect { height: 360vh; }
-@media (max-width: 720px) { .goal-stage--connect { height: 320vh; } }
+.goal-stage--connect { height: 260vh; }
+@media (max-width: 720px) { .goal-stage--connect { height: 104vh; height: 104svh; } }
 .goal-stage__foot {
   position: absolute; left: 50%; transform: translateX(-50%); bottom: 20px; margin: 0; padding: 5px 12px; border-radius: 999px;
   background: rgba(16, 25, 38, 0.9); border: 1px solid rgba(255, 255, 255, 0.24); color: #fff; font-family: var(--f-mono); font-size: 0.7rem; letter-spacing: 0.08em; text-transform: uppercase;
@@ -3405,6 +3408,222 @@ body.is-gated .acoustic-pill {
   .pass-priorities { gap: 6px; }
   .pass-priority { font-size: 0.8rem; padding: 6px 12px; }
   .showcase-actions { top: 28vh; }
+}
+
+/* ==========================================================================
+   SLICE R2-5 — Living Map Mode Entries, Story Split/Ride & Dusk Finale
+   Zero backdrop-filter · Transform & opacity only · Strictly Section 5 palette
+   ========================================================================== */
+
+.top-link--map {
+  background: #0f6e6a;
+  color: #ffffff !important;
+  border: 0;
+  border-radius: 999px;
+  padding: 6px 14px 6px 11px;
+  font-family: inherit;
+  cursor: pointer;
+}
+.top-link--map svg { width: 16px; height: 16px; flex: 0 0 auto; }
+.top-link--map:hover { background: #0a5451; color: #ffffff; }
+@media (max-width: 720px) {
+  .top-link--map {
+    min-width: 68px;
+    min-height: 44px;
+    padding: 0 12px;
+    font-size: 0.82rem;
+    font-weight: 800;
+  }
+}
+
+.bus-intro-map {
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 52px;
+  padding: 0 22px;
+  border-radius: 999px;
+  border: 1.5px solid var(--gold);
+  background: #0e7c59;
+  color: #ffffff;
+  font-family: var(--f-display);
+  font-size: 0.96rem;
+  font-weight: 800;
+  cursor: pointer;
+  box-shadow: var(--shadow-card);
+  transition: transform 0.2s var(--ease), background-color 0.2s ease;
+}
+.bus-intro-map svg { width: 17px; height: 17px; flex: 0 0 auto; }
+.bus-intro-map:hover { transform: translateY(-2px); background: #0a6347; }
+
+.route-drawer__actions {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 8px;
+}
+.route-drawer__map {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 42px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 10px;
+  background: #0e7c59;
+  color: #ffffff;
+  font-family: var(--f-body);
+  font-size: 0.84rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+.route-drawer__map:hover { background: #0a6347; }
+
+.stage-share-btn--accent {
+  background: #0047ab;
+  border-color: var(--gold);
+  color: #ffffff;
+}
+.stage-share-btn--accent:hover,
+.stage-share-btn--accent[aria-pressed="true"] {
+  background: var(--red);
+  border-color: #ffffff;
+}
+.stage-share-btn--emerald {
+  background: #0e7c59;
+  border-color: rgba(255, 255, 255, 0.72);
+  color: #ffffff;
+}
+.stage-share-btn--emerald:hover,
+.stage-share-btn--emerald[aria-pressed="true"] {
+  background: #0a5e43;
+  border-color: var(--gold);
+}
+
+/* Hide 3D pins cleanly while dragging the Story Split-Screen Wipe or Riding */
+body.is-story-splitting .goal-pins,
+body.is-story-riding .goal-pins,
+body.is-story-riding .goal-stage__head,
+body.is-story-riding .goal-hold,
+body.is-story-riding .goal-stage__actions,
+body.is-story-riding .finale-overlay {
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+
+.story-ride-banner {
+  position: fixed;
+  top: 78px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 66;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 14px;
+  border-radius: 999px;
+  border: 1.5px solid var(--gold);
+  background: #101926;
+  color: #fcf9f3;
+  font-size: 0.82rem;
+  font-weight: 700;
+  box-shadow: 0 12px 30px rgba(16, 25, 38, 0.34);
+  max-width: calc(100vw - 24px);
+}
+.story-ride-banner[hidden] { display: none; }
+.story-ride-banner button {
+  min-height: 34px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--gold);
+  color: #101926;
+  font-family: inherit;
+  font-size: 0.76rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+/* Cinematic Dusk-to-Night Corridor Finale Overlay (zero static slider!) */
+.city-showcase {
+  min-height: 100vh;
+  min-height: 100svh;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 28px 18px 42px;
+  pointer-events: none;
+}
+.finale-overlay {
+  pointer-events: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 12px;
+  width: min(680px, calc(100vw - 24px));
+  padding: 20px 22px 22px;
+  border-radius: 22px;
+  border: 1.5px solid rgba(255, 178, 89, 0.55);
+  background: rgba(16, 25, 38, 0.9);
+  color: #fcf9f3;
+  box-shadow: 0 22px 54px rgba(10, 18, 32, 0.48);
+  transition: opacity 0.25s ease;
+}
+.finale-overlay__eyebrow {
+  font-family: var(--f-mono);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--gold);
+}
+.finale-overlay__title {
+  margin: 0;
+  font-family: var(--f-display);
+  font-size: clamp(1.4rem, 3vw, 2.05rem);
+  font-weight: 800;
+  line-height: 1.12;
+  color: #ffffff;
+}
+.finale-overlay__actions {
+  display: flex;
+  justify-content: center;
+}
+.tour-cta--map {
+  min-height: 56px;
+  padding: 0 28px;
+  font-size: 1.06rem;
+  background: #0e7c59;
+  color: #ffffff;
+}
+.tour-cta--map:hover {
+  background: #0a6347;
+}
+
+@media (max-width: 720px) {
+  .city-showcase {
+    min-height: 74svh;
+    padding: 16px 12px calc(max(14px, env(safe-area-inset-bottom, 0px)) + 74px);
+  }
+  .finale-overlay {
+    padding: 16px 14px;
+    gap: 10px;
+  }
+  .tour-cta--map {
+    min-height: 48px;
+    padding: 0 20px;
+    font-size: 0.94rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bus-intro-map,
+  .finale-overlay {
+    transition: none !important;
+    transform: none !important;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

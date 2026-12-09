@@ -2,6 +2,12 @@
 
 > Read this first alongside `7YMERA/skills/project-skills/alif-manifesto/SKILL.md`. Update it in the same commit as any change. Keep under ~200 lines.
 
+## 2026-12-09 · Slice R2-5: integrate Map Mode, Split-Wipe, Ride-Along, Night Finale & shorter 390px flow
+
+- **Story ↔ Map Mode integration (`index.html`, `src/app.js`, `styles.css`):** Wired topbar `"Map"` button, opening gate `"Explore the Map"` quick path, `?mode=map&...` direct deep-link boot past gate, Story-mode Split-Wipe (`mountSplitWipe`) & Ride-Along (`Bus`/`Moto`/`Cycle`/`Walk`) triggers on key stages, and replaced the static finale slider dock with a cinematic Dusk-to-Night finale leading directly into `"Explore the Klang Valley Map →"`.
+- **Tighter Story & shorter 390px mobile flow:** Cut stage/blog/charter repetition while preserving every legacy section `#id` anchor; shortened 390px mobile scroll height by -43% (`37.5k → 21,421 px`) with clean `>=44 px` touch targets and zero Story UI bleed in Map Mode.
+- **Verified (`npm run check`, `npm run build` 2.03s, 0 console errors, 0 Section 5 issues):** Pre-interactive load `13.74 MB → 3.03 MB` (-78%); all 19/19 Story stages `<260 calls / <329k tris`; Map Mode Overview (`294 / 428k`), Heatmaps (`290 / 394k`), Persona (`235 / 256k`), Night (`237 / 257k`), Ride-Along (`193 / 251k`), Mobile Story (`97 / 160k`), Mobile Map (`201 / 248k`).
+
 ## 2026-12-09 · Slice R2-4: Living Explorable Klang Valley Map Mode UI
 
 - **Map Mode controller & editorial UI (`src/mapMode.js`, `src/mapMode.css`):** Free-roam drag/pinch/wheel/keyboard (`WASD`/Arrows/`+`/`-`/`Q`/`E`/`B`/`R`/`Esc`) navigation with Street ↔ Valley 2.5D phone toggle, filterable search & Place Cards across all 12 districts (with *"See this in the story →"* and `[data-evidence-open]`), 9 live proposal layer toggles, 10 Fairness Personas lighting up 3D routes with honest trade-offs, Subuh→Night scrubber + Hujan toggle, 3 ground heatmaps, Ride-Along launcher (`bus`/`moto`/`cycle`/`walk`), anonymous *"Leave a Mark"* 3D civic pin dropper linked to KakiLima, reusable draggable Live 3D Split-Screen Wipe (`mountSplitWipe`), full `?mode=map&...` URL deep-link sync, and live 3D postcard export.

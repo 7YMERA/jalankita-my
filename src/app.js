@@ -9,6 +9,7 @@ import { initTour } from './tour.js';
 import { initCommuteCalculator, initEvidenceDrawer, getCommuteState } from './evidence.js';
 import { initCivicCursor } from './cursor.js';
 import { exportStagePostcard, exportCommuterPass } from './postcard.js';
+import { initMapMode, openMapMode, closeMapMode, parseMapUrlParams, mountSplitWipe } from './mapMode.js';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -58,7 +59,10 @@ export function initApp(ManifestoScene) {
   // ── Lenis Smooth Scroll + GSAP ScrollTrigger sync ──────────────────────
   let lenis = null;
   let tourOn = false;   // the Showcase tour owns the page: no scrolling, no stage updates
+  let mapOn = false;    // Living Map Mode owns the viewport
   let evidenceOpen = false;
+  let storySplitStageKey = null;
+  let storyRideMode = null;
   let lenisRaf = 0;
 
   const stopLenisRaf = () => {
@@ -99,7 +103,7 @@ export function initApp(ManifestoScene) {
         if (typeof queueUpdate === 'function') queueUpdate();
       });
     }
-    if (document.body.classList.contains('is-gated') || tourOn || evidenceOpen) {
+    if (document.body.classList.contains('is-gated') || tourOn || mapOn || evidenceOpen) {
       lenis.stop();
       stopLenisRaf();
     } else if (!document.hidden) {
@@ -662,7 +666,7 @@ export function initApp(ManifestoScene) {
     if (!acousticPill) return;
     const gated = document.body.classList.contains('is-gated');
     const anyStageActive = goalStages.some((g) => g.active);
-    const show = !gated && !evidenceOpen && (anyStageActive || tourOn || document.body.classList.contains('is-compare'));
+    const show = !gated && !evidenceOpen && !mapOn && (anyStageActive || tourOn || document.body.classList.contains('is-compare'));
     const st = ManifestoAudio.getAcousticState();
     const sig = `${show ? 1 : 0}|${st.db}|${st.label}|${st.mode}|${st.rain ? 1 : 0}|${ManifestoAudio.isEnabled() ? 1 : 0}`;
     if (sig === lastAcousticSig) return;
@@ -787,7 +791,10 @@ export function initApp(ManifestoScene) {
       }
     }
     document.body.classList.toggle('has-active-stage', Boolean(activeStage));
-    if (!tourOn) {
+    if (storySplitStageKey && (!activeStage || activeStage.key !== storySplitStageKey) && storySplitStageKey !== 'finale') {
+      stopStorySplitWipe();
+    }
+    if (!tourOn && !mapOn) {
       if (activeStage) {
         if (activeStage.key === 'widen') {
           ManifestoAudio.setStage('stage-widen', 0);
@@ -819,6 +826,7 @@ export function initApp(ManifestoScene) {
   }
   function pinLoop() {
     pinRaf = 0;
+    if (mapOn || tourOn) return;
     const w = window.innerWidth, h = window.innerHeight;
     const phone = phoneQuery.matches;
     let any = false;
@@ -1068,7 +1076,7 @@ export function initApp(ManifestoScene) {
 
   document.addEventListener('pointerdown', (e) => {
     if (e.button !== undefined && e.button !== 0 && e.pointerType === 'mouse') return;
-    if (tourOn || evidenceOpen || document.body.classList.contains('is-gated')) return;
+    if (tourOn || mapOn || evidenceOpen || document.body.classList.contains('is-gated') || storySplitStageKey || storyRideMode) return;
     if (e.target instanceof Element && e.target.closest(HOLD_BLOCKED)) return;
     const g = findActiveHoldableGoal();
     if (!g || g.latched) return;
@@ -1096,7 +1104,7 @@ export function initApp(ManifestoScene) {
   window.addEventListener('keydown', (e) => {
     if (e.key !== 'b' && e.key !== 'B') return;
     if (e.metaKey || e.ctrlKey || e.altKey || e.repeat) return;
-    if (tourOn || evidenceOpen || document.body.classList.contains('is-gated')) return;
+    if (tourOn || mapOn || evidenceOpen || document.body.classList.contains('is-gated')) return;
     if (e.target instanceof Element && e.target.closest('input, textarea, select, [contenteditable]')) return;
     const g = findActiveHoldableGoal();
     if (!g) return;
@@ -1153,7 +1161,7 @@ export function initApp(ManifestoScene) {
   });
 
   function updateScroll() {
-    if (tourOn) return;
+    if (tourOn || mapOn) return;
     const gated = document.body.classList.contains('is-gated');
     if (gated) {
       if (ManifestoScene) {
@@ -1203,26 +1211,13 @@ export function initApp(ManifestoScene) {
       }
     }
 
-    if (compareDock) {
-      // Only show .compare-dock once #city-showcase enters cleanly and #phase-4 is clear of the bottom dock
-      let atEnd = progress >= endAt;
-      if (showcaseEl && endCard) {
-        const scTop = showcaseEl.getBoundingClientRect().top;
-        const p4Bot = endCard.getBoundingClientRect().bottom;
-        atEnd = scTop <= window.innerHeight * 0.56 && p4Bot <= window.innerHeight * 0.72;
-      }
-      compareDock.classList.toggle('is-shown', atEnd);
+    if (showcaseEl && endCard) {
+      const scTop = showcaseEl.getBoundingClientRect().top;
+      const p4Bot = endCard.getBoundingClientRect().bottom;
+      const atEnd = scTop <= window.innerHeight * 0.56 && p4Bot <= window.innerHeight * 0.72;
       document.body.classList.toggle('is-compare', atEnd);
-      if (!atEnd) {
-        stopTimelapse();
-        if (compareSlider && compareSlider.value !== '100') {
-          compareSlider.value = '100';
-          if (compareBefore) compareBefore.classList.remove('is-active');
-          if (compareAfter) compareAfter.classList.add('is-active');
-        }
-      } else if (!timelapsePlaying && compareSlider) {
-        updateYearHud(progress, Number(compareSlider.value) / 100);
-      }
+      if (!atEnd && storySplitStageKey === 'finale') stopStorySplitWipe();
+      if (compareDock) compareDock.classList.toggle('is-shown', atEnd);
     }
   }
 
@@ -1241,9 +1236,189 @@ export function initApp(ManifestoScene) {
   updateScroll();
   syncLenis();
 
+  // ── Story Mode Live 3D Split-Screen Wipe & Calm Ride-Along Bus ──────────
+  const storyRideBanner = document.getElementById('story-ride-banner');
+  const storyRideText = document.getElementById('story-ride-text');
+  const storyRideExitBtn = document.getElementById('story-ride-exit');
+
+  const storySplitWipe = mountSplitWipe({
+    container: document.body,
+    initialRatio: 0.5,
+    onChange(ratio) {
+      if (ManifestoScene && ManifestoScene.setSplitWipe) ManifestoScene.setSplitWipe(ratio);
+    },
+    onClose() {
+      stopStorySplitWipe();
+    },
+  });
+
+  function stopStorySplitWipe() {
+    if (!storySplitStageKey) return;
+    storySplitStageKey = null;
+    storySplitWipe.hide();
+    document.body.classList.remove('is-story-splitting');
+    if (ManifestoScene && ManifestoScene.setSplitWipe) ManifestoScene.setSplitWipe(null);
+    document.querySelectorAll('[data-story-split]').forEach((b) => b.setAttribute('aria-pressed', 'false'));
+  }
+
+  function startStorySplitWipe(stageKey) {
+    if (storyRideMode) stopStoryRideAlong();
+    if (storySplitStageKey === stageKey) {
+      stopStorySplitWipe();
+      return;
+    }
+    storySplitStageKey = stageKey;
+    document.body.classList.add('is-story-splitting');
+    storySplitWipe.show(0.5);
+    if (ManifestoScene && ManifestoScene.setSplitWipe) ManifestoScene.setSplitWipe(0.5);
+    document.querySelectorAll('[data-story-split]').forEach((b) => {
+      b.setAttribute('aria-pressed', String(b.getAttribute('data-story-split') === stageKey));
+    });
+  }
+
+  function stopStoryRideAlong() {
+    if (!storyRideMode) return;
+    storyRideMode = null;
+    document.body.classList.remove('is-story-riding');
+    if (storyRideBanner) storyRideBanner.hidden = true;
+    if (ManifestoScene && ManifestoScene.setRideAlong) ManifestoScene.setRideAlong(null);
+    document.querySelectorAll('[data-story-ride]').forEach((b) => b.setAttribute('aria-pressed', 'false'));
+  }
+
+  function startStoryRideAlong(mode) {
+    if (storySplitStageKey) stopStorySplitWipe();
+    if (storyRideMode === mode) {
+      stopStoryRideAlong();
+      return;
+    }
+    storyRideMode = mode;
+    document.body.classList.add('is-story-riding');
+    if (storyRideText) {
+      storyRideText.textContent = mode === 'bus'
+        ? 'Riding the 2036 RapidKL bus past the jam'
+        : `Riding along (${mode})`;
+    }
+    if (storyRideBanner) storyRideBanner.hidden = false;
+    if (ManifestoScene && ManifestoScene.setRideAlong) ManifestoScene.setRideAlong(mode);
+    document.querySelectorAll('[data-story-ride]').forEach((b) => {
+      b.setAttribute('aria-pressed', String(b.getAttribute('data-story-ride') === mode));
+    });
+  }
+
+  document.querySelectorAll('[data-story-split]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      startStorySplitWipe(btn.getAttribute('data-story-split') || 'lane');
+    });
+  });
+
+  document.querySelectorAll('[data-story-ride]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      startStoryRideAlong(btn.getAttribute('data-story-ride') || 'bus');
+    });
+  });
+
+  if (storyRideExitBtn) {
+    storyRideExitBtn.addEventListener('click', stopStoryRideAlong);
+  }
+
+  window.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape' || mapOn || tourOn) return;
+    if (storyRideMode) { e.preventDefault(); stopStoryRideAlong(); }
+    else if (storySplitStageKey) { e.preventDefault(); stopStorySplitWipe(); }
+  });
+  window.addEventListener('wheel', () => { if (storyRideMode && !mapOn) stopStoryRideAlong(); }, { passive: true });
+
+  // ── Living Explorable Klang Valley Map Mode (src/mapMode.js) ────────────
+  function dismissGateSilently() {
+    if (gateClockTimer) {
+      window.clearInterval(gateClockTimer);
+      gateClockTimer = 0;
+    }
+    if (busOverlay) {
+      busOverlay.classList.add('is-hidden');
+      busOverlay.setAttribute('aria-hidden', 'true');
+    }
+    document.body.classList.remove('is-gated');
+    syncGatedTopbar(false);
+    startTimeHere();
+  }
+
+  function jumpToStoryId(storyId) {
+    if (!storyId) return;
+    const targetEl = document.getElementById(storyId);
+    if (!targetEl) return;
+    requestAnimationFrame(() => {
+      measureStages();
+      const sy = window.scrollY || window.pageYOffset || 0;
+      const rect = targetEl.getBoundingClientRect();
+      const absTop = rect.top + sy;
+      const isStage = targetEl.classList.contains('goal-stage');
+      const destY = isStage
+        ? Math.round(absTop + Math.max(0, targetEl.offsetHeight - window.innerHeight) * 0.52)
+        : Math.max(0, Math.round(absTop - 72));
+      window.scrollTo({ top: destY, behavior: 'auto' });
+      updateScroll();
+      ScrollTrigger.refresh();
+    });
+  }
+
+  const mapController = initMapMode({
+    scene: ManifestoScene,
+    onEnter() {
+      mapOn = true;
+      stopStorySplitWipe();
+      stopStoryRideAlong();
+      closeRouteDrawer({ restoreFocus: false });
+      civicCursor.setStageHint(null);
+      if (ManifestoScene && ManifestoScene.setPhoneLightMode) {
+        ManifestoScene.setPhoneLightMode(window.innerWidth <= 780);
+      }
+      syncLenis();
+      syncAcousticPill();
+    },
+    onExit() {
+      mapOn = false;
+      syncLenis();
+      updateScroll();
+      syncAcousticPill();
+    },
+    onJumpToStory(storyId) {
+      jumpToStoryId(storyId);
+    },
+  });
+
+  document.querySelectorAll('[data-open-map]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      if (document.body.classList.contains('is-gated')) {
+        dismissGateSilently();
+      }
+      closeRouteDrawer({ restoreFocus: false });
+      mapController.open();
+    });
+  });
+
+  if (ManifestoScene && ManifestoScene.setPhoneLightMode) {
+    const syncPhoneLight = () => ManifestoScene.setPhoneLightMode(window.innerWidth <= 780);
+    syncPhoneLight();
+    window.addEventListener('resize', syncPhoneLight, { passive: true });
+  }
+
+  const mapUrlOpts = parseMapUrlParams();
+  if (mapUrlOpts) {
+    dismissGateSilently();
+    requestAnimationFrame(() => mapController.open(mapUrlOpts));
+  }
+
+  // Expose convenient global hooks for Tour / debugging
+  window.openMapMode = openMapMode;
+  window.closeMapMode = closeMapMode;
+
   // ── The Showcase tour (src/tour.js): the page stops scrolling while it runs, then resumes where it was ──────────────
   window.addEventListener('tour:start', () => {
     tourOn = true;
+    stopStorySplitWipe();
+    stopStoryRideAlong();
+    if (mapOn) mapController.close();
     closeRouteDrawer({ restoreFocus: false });
     stopTimelapse();
     syncLenis();

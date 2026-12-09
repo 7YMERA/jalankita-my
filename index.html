@@ -59,6 +59,10 @@
           <span>Start the commute</span>
           <span aria-hidden="true">&rarr;</span>
         </button>
+        <button class="bus-intro-map" id="gate-map-btn" type="button" data-open-map>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"/><line x1="8" y1="2" x2="8" y2="18"/><line x1="16" y1="6" x2="16" y2="22"/></svg>
+          <span>Explore the Map</span>
+        </button>
         <button class="bus-intro-sound" id="gate-sound-optin" type="button" aria-pressed="false" aria-label="Turn on street sound">
           <span class="sound-bars" aria-hidden="true"><i></i><i></i><i></i></span>
           <span class="bus-intro-sound__label">Street sound: off</span>
@@ -81,7 +85,11 @@
         </span>
       </a>
 
-      <nav class="topbar-nav" aria-label="Projects">
+      <nav class="topbar-nav" aria-label="Explore and projects">
+        <button type="button" class="top-link top-link--map" id="topbar-map-btn" data-open-map aria-label="Explore living Klang Valley 3D map">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"/><line x1="8" y1="2" x2="8" y2="18"/><line x1="16" y1="6" x2="16" y2="22"/></svg>
+          <span>Map</span>
+        </button>
         <a class="top-link top-link--play" href="./play.html" aria-label="Play the congestion game">
           <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
           <span>Play</span>
@@ -90,7 +98,7 @@
           <img class="nav-logo" src="./assets/icons/kakilima-logo.svg" alt="" width="20" height="20">
           <span>KakiLima</span>
         </a>
-        <a class="top-link" href="https://7ymera.github.io" target="_blank" rel="noopener" aria-label="7YMERA 3D Portfolio" title="7YMERA 3D Portfolio">
+        <a class="top-link top-link--portfolio" href="https://7ymera.github.io" target="_blank" rel="noopener" aria-label="7YMERA 3D Portfolio" title="7YMERA 3D Portfolio">
           <img class="nav-logo" src="./assets/icons/7ymera-glass-logo-256.png" alt="7YMERA logo" width="20" height="20">
           <span>Portfolio</span>
         </a>
@@ -302,7 +310,10 @@
           </button>
         </li>
       </ol>
-      <a class="route-drawer__play" href="./play.html">&#9654; Play the congestion game</a>
+      <div class="route-drawer__actions">
+        <button type="button" class="route-drawer__map" data-open-map>Open Living Map &rarr;</button>
+        <a class="route-drawer__play" href="./play.html">Play congestion game</a>
+      </div>
     </nav>
 
     <button
@@ -328,18 +339,10 @@
   <div class="corner-copy">&copy; 2026 Jalan Kita · Muhammad Alif Najmi</div>
   <button class="back-to-top" id="back-to-top" type="button" aria-label="Back to top">&uarr; Top</button>
 
-  <!-- End-of-Scroll Interactive Timelapse Transformation Bar -->
-  <div class="compare-dock" id="compare-dock" role="region" aria-label="2026 to 2036 city timelapse transformation">
-    <button class="timelapse-play" id="timelapse-play" type="button">
-      <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-        <polygon points="6 4 20 12 6 20 6 4"></polygon>
-      </svg>
-      <span>Play Timelapse</span>
-    </button>
-    <span class="compare-divider" aria-hidden="true"></span>
-    <button class="compare-pill" id="compare-before" type="button">Before &middot; 2026</button>
-    <input class="compare-slider" id="compare-slider" type="range" min="0" max="100" value="100" aria-label="Scrub city transformation from 2026 to 2036">
-    <button class="compare-pill is-active" id="compare-after" type="button">After &middot; 2036</button>
+  <!-- Active Story Ride-Along Banner -->
+  <div class="story-ride-banner" id="story-ride-banner" role="status" aria-live="polite" hidden>
+    <span id="story-ride-text">Riding the 2036 RapidKL bus past the jam</span>
+    <button type="button" id="story-ride-exit">Exit ride</button>
   </div>
 
   <!-- Main Editorial Blog Story -->
@@ -520,6 +523,14 @@
             <h2 id="g1-title" class="goal-stage__title">Their own lanes: <mark class="hl">buses</mark>, and <mark class="hl">motorbikes</mark>.</h2>
             <p class="goal-stage__sub">Buses in one. Motorbikes on the far left, like the Federal Highway. Bicycles and people get a wide, tree-lined promenade.</p>
             <div class="stage-share-group">
+              <button type="button" class="stage-share-btn stage-share-btn--accent" data-story-split="lane" aria-pressed="false" aria-label="Toggle live 2026 vs 2036 split wipe">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="3" x2="12" y2="21"/><polyline points="8 8 4 12 8 16"/><polyline points="16 8 20 12 16 16"/></svg>
+                <span>Split</span>
+              </button>
+              <button type="button" class="stage-share-btn stage-share-btn--emerald" data-story-ride="bus" aria-pressed="false" aria-label="Ride inside the 2036 bus past the jam">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="16" height="14" rx="2"/><path d="M4 11h16M8 20v-3M16 20v-3"/></svg>
+                <span>Ride Bus</span>
+              </button>
               <button type="button" class="stage-share-btn" data-stage-share="lane" aria-label="Share Goal 1 link">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
                 <span>Share</span>
@@ -538,47 +549,31 @@
         </div>
       </section>
 
-      <!-- GOAL 1 · BUSES & MOTORBIKES -->
+      <!-- GOAL 1 · BUSES & MOTORBIKES (Tightened zero-fluff policy brief) -->
       <section class="blog-section blog-section--left blog-section--signature animate-on-scroll" data-spotlight id="phase-1" aria-labelledby="p1-title">
         <div class="section-meta">
-          <span class="eyebrow">Goal 1 · Own lanes for buses &amp; motorbikes</span>
+          <span class="eyebrow">Goal 1 · How it works</span>
           <span class="signature-badge">★ Signature goal 1 of 3</span>
         </div>
-        <h2 id="p1-title" data-split-reveal>Their own lanes: <mark class="hl">buses</mark>, and <mark class="hl">motorbikes</mark>.</h2>
-        <p>Buses get a lane of their own. Motorbikes keep the far-left lane, like on the Federal Highway, but wider, slower and with proper tunnels: wide, lit and dry. Bicycles no longer share with motorbikes. On the highway they get their own track inside a wide, tree-lined sidewalk. In residential streets the motorbike lane disappears: just protected bike lanes and a 30 km/h limit. The aim isn't more motorbikes. It's that nobody is <em>forced</em> to ride one. A green noise wall, quiet asphalt and noise cameras for illegal exhausts, so waiting for the bus isn't standing beside a roar. The bus lane is the spine; feeder buses, bike lanes and covered walkways join every neighbourhood to it.</p>
+        <h2 id="p1-title" data-split-reveal>Defended lanes, <mark class="hl">not painted lines</mark>.</h2>
+        <p>Car lanes stay open. Buses get a kerbed cobalt lane with signal priority; motorbikes get a wider, lit, dry far-left lane (50 km/h cap, 30 km/h at stops) so nobody is forced to weave or ride in storms.</p>
 
         <ol class="milestone-list">
           <li>
-            <span class="milestone-code">Why it works</span>
-            <strong>Two problems, two lanes</strong>
-            <span>Buses stop crawling with cars, and riders stop weaving between them. Car lanes stay as they are.</span>
-          </li>
-          <li>
             <span class="milestone-code">Safety</span>
-            <strong>Fewer people forced to ride</strong>
-            <span>Motorcyclists are over 60% of Malaysia's road deaths (PDRM &amp; MIROS). The surest fix is a bus fast enough that people don't need a motorbike at all. For those who still ride, a wide lane of their own with a 50 km/h cap, 30 km/h at stops. <button type="button" class="evidence-inline-link" data-evidence-open="safety">Source &rarr;</button></span>
+            <strong>Over 60% of Malaysia's road deaths are motorcyclists (PDRM &amp; MIROS)</strong>
+            <span>A bus fast enough to trust — plus a separated motorbike lane &amp; protected bike track — cuts daily exposure directly. <button type="button" class="evidence-inline-link" data-evidence-open="safety">Source &rarr;</button></span>
           </li>
           <li>
-            <span class="milestone-code">Enforcement</span>
-            <strong>Defended, not just painted</strong>
-            <span>Kerbs, cameras and bus priority at traffic lights, so cars stay out and the lane keeps moving.</span>
+            <span class="milestone-code">Noise &amp; stops</span>
+            <strong>1.2 m green noise wall &amp; set-back island stops</strong>
+            <span>Quiet asphalt, exhaust cameras, and stops set 1.5 m behind railings with Bike &amp; Ride lockers — never one misstep from traffic.</span>
           </li>
           <li>
-            <span class="milestone-code">Bike &amp; Ride</span>
-            <strong>Park your bike, take the bus</strong>
-            <span>Covered, secure bicycle parking at every major stop, Dutch style, with repair stands, lockers and a separate motorbike bay. Ride the short bit on a bike track, bus the long bit.</span>
+            <span class="milestone-code">Feeders</span>
+            <strong>Joined under the LRT line</strong>
+            <span>Shaded walkways, bike tracks and feeder buses link every neighbourhood straight to the spine.</span>
           </li>
-          <li>
-            <span class="milestone-code">Safe stops</span>
-            <strong>Never one step from the traffic</strong>
-            <span>Every stop set back behind a barrier, because waiting for a bus on Old Klang Road shouldn't mean standing one misstep from the cars.</span>
-          </li>
-          <li>
-            <span class="milestone-code">Under the line</span>
-            <strong>Use the space under the LRT</strong>
-            <span>Like the covered walk under LRT Hang Tuah: a shaded path, a bike track and the bus stop right at the station's foot.</span>
-          </li>
-          <li class="milestone-next" aria-hidden="true">Next &rarr; Goal 2 · Station cities</li>
         </ol>
       </section>
 
@@ -644,6 +639,10 @@
             <h2 id="g2-title" class="goal-stage__title">A <mark class="hl hl--red">city</mark> around every station.</h2>
             <p class="goal-stage__sub">Not a shed behind a highway. Scroll and watch it grow.</p>
             <div class="stage-share-group">
+              <button type="button" class="stage-share-btn stage-share-btn--accent" data-story-split="station" aria-pressed="false" aria-label="Toggle live 2026 vs 2036 split wipe">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="3" x2="12" y2="21"/><polyline points="8 8 4 12 8 16"/><polyline points="16 8 20 12 16 16"/></svg>
+                <span>Split</span>
+              </button>
               <button type="button" class="stage-share-btn" data-stage-share="station" aria-label="Share Goal 2 link">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
                 <span>Share</span>
@@ -662,37 +661,25 @@
         </div>
       </section>
 
-      <!-- GOAL 2 · STATION CITIES -->
+      <!-- GOAL 2 · STATION CITIES (Tightened policy brief) -->
       <section class="blog-section blog-section--left blog-section--signature animate-on-scroll" data-spotlight id="phase-2" aria-labelledby="p2-title">
         <div class="section-meta">
           <span class="eyebrow eyebrow--red">Goal 2 · Station cities</span>
           <span class="signature-badge">★ Signature goal 2 of 3</span>
         </div>
-        <h2 id="p2-title" data-split-reveal>Put a <mark class="hl hl--red">city</mark> beside the station, not a highway.</h2>
-        <p>The Federal Highway corridor already has homes, offices and malls. What it lacks is a decent way to reach them. KTM stations hide behind traffic noise and car parks, and the bus stops are a pole and a puddle. People ride what they can walk to and wait at comfortably. So build the neighbourhood around the station, and give every stop some dignity.</p>
-
+        <h2 id="p2-title" data-split-reveal>Build the <mark class="hl hl--red">neighbourhood</mark> right at the platform.</h2>
+        <p>People ride what they can walk to comfortably. Turn highway-edge car parks around KTM, LRT and MRT stops into shaded 10-minute neighbourhoods with homes, clinics, kaki lima shops and frequent trains.</p>
         <ol class="milestone-list milestone-list--red">
           <li>
-            <span class="milestone-code">Bus stops</span>
-            <strong>Stops you'd actually wait at</strong>
-            <span>Shade, seats, lights, live arrival times, and a safe crossing to the other side.</span>
+            <span class="milestone-code">10-min walk</span>
+            <strong>Homes, shops &amp; clinics around every platform</strong>
+            <span>Covered kaki lima walkways and feeder bays replace baking tarmac lots.</span>
           </li>
           <li>
-            <span class="milestone-code">Homes &amp; shops</span>
-            <strong>A 10-minute walk to everything</strong>
-            <span>Homes, shops, clinics and schools around the platform, with trees shielding the highway side. The station car park becomes a neighbourhood.</span>
+            <span class="milestone-code">Frequency</span>
+            <strong>Trains often enough to stop checking timetables</strong>
+            <span>Reliable KTM Komuter, frequent LRT/MRT, and ETS between towns.</span>
           </li>
-          <li>
-            <span class="milestone-code">The walk</span>
-            <strong>Shaded all the way</strong>
-            <span>Covered kaki lima and feeder buses from the platform to your door, so nobody needs a car for the first or last kilometre.</span>
-          </li>
-          <li>
-            <span class="milestone-code">The trains</span>
-            <strong>Often enough to stop checking</strong>
-            <span>Frequent LRT and MRT, a KTM Komuter you can rely on, and ETS between towns.</span>
-          </li>
-          <li class="milestone-next" aria-hidden="true">Next &rarr; Supporting fix · Safe streets &amp; bikes</li>
         </ol>
       </section>
 
@@ -749,42 +736,25 @@
         </div>
       </section>
 
-      <!-- SUPPORTING FIX · STREETS -->
+      <!-- SUPPORTING FIX · STREETS (Tightened policy brief) -->
       <section class="blog-section blog-section--right animate-on-scroll" data-spotlight id="phase-3" aria-labelledby="p3-title">
         <div class="section-meta">
           <span class="eyebrow eyebrow--green">Supporting fix · Streets &amp; bikes</span>
           <span class="meta-tag">Safe, not lucky</span>
         </div>
-        <h2 id="p3-title" data-split-reveal>Cross the road and feel <mark class="hl hl--green">safe</mark>, not <mark class="hl hl--red">lucky</mark>.</h2>
-        <p>Today, crossing a road in Selangor is a gamble you win by luck. Fewer cars, slower speeds and proper crossings make it a walk again. And once the street is safe, young people can finally go out without a car.</p>
-
+        <h2 id="p3-title" data-split-reveal>30 km/h home streets, <mark class="hl hl--green">unbroken kaki lima</mark>.</h2>
+        <p>Today, crossing a road in Selangor is a gamble. Slower home streets, raised zebras, low lift-equipped highway bridges, and driving-school priority training make walking and cycling ordinary again.</p>
         <ol class="milestone-list milestone-list--green">
           <li>
-            <span class="milestone-code">Kaki lima</span>
-            <strong>Continuous shaded sidewalks</strong>
-            <span>Unbroken, tree-shaded walkways across Selangor, with no drains to jump.</span>
-          </li>
-          <li>
-            <span class="milestone-code">Crossings</span>
-            <strong>Easy to cross, not exhausting</strong>
-            <span>On home streets (30 km/h): raised zebras, kerb build-outs and longer green lights. Across a highway: a low jejantas with a lift, joined to the kaki lima and kept clean, never a zebra over fast lanes, so nobody hauls their shopping up a tower of stairs.</span>
-          </li>
-          <li>
             <span class="milestone-code">Driving school</span>
-            <strong>Pedestrians have the road. Always stop.</strong>
-            <span>Right now, almost nobody stops at a zebra crossing. Fines alone won't fix that. A new module in every driving course, for new drivers and anyone retaking their test: who has priority, what the law says, and what the penalty is. Teach it first, then enforce it.</span>
+            <strong>Pedestrians have priority — teach it first, then enforce it</strong>
+            <span>A mandatory pedestrian-priority module for every new driver and retake, backed by raised 30 km/h crossings.</span>
           </li>
           <li>
-            <span class="milestone-code">Bike lanes</span>
-            <strong>Protected and connected</strong>
-            <span>Bike lanes walled off from cars and linked to stations and stops, so a student can ride to class or the mall safely.</span>
+            <span class="milestone-code">Protected bikes</span>
+            <strong>Walled off from cars &amp; linked to schools and malls</strong>
+            <span>So students can jalan-jalan with friends on bikes and evening buses without waiting for a parent's car.</span>
           </li>
-          <li>
-            <span class="milestone-code">Jalan-jalan</span>
-            <strong>A bus that's fun to take</strong>
-            <span>Frequent evening and weekend buses, so students head out with friends, explore and join in, without waiting for someone with a car.</span>
-          </li>
-          <li class="milestone-next" aria-hidden="true">Next &rarr; Goal 3 · Shared spaces</li>
         </ol>
       </section>
 
@@ -821,6 +791,10 @@
               <blockquote class="field-note__quote">“Near my home there’s a hypermarket with a car park the size of a neighbourhood. Most of it sits empty, and nobody goes there unless they’re shopping.”</blockquote>
             </details>
             <div class="stage-share-group">
+              <button type="button" class="stage-share-btn stage-share-btn--accent" data-story-split="shared" aria-pressed="false" aria-label="Toggle live 2026 vs 2036 split wipe">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="3" x2="12" y2="21"/><polyline points="8 8 4 12 8 16"/><polyline points="16 8 20 12 16 16"/></svg>
+                <span>Split</span>
+              </button>
               <button type="button" class="stage-share-btn" data-stage-share="shared" aria-label="Share Goal 3 link">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
                 <span>Share</span>
@@ -839,38 +813,14 @@
         </div>
       </section>
 
-      <!-- GOAL 3 · SHARED SPACES -->
+      <!-- GOAL 3 · SHARED SPACES (Tightened policy brief) -->
       <section class="blog-section blog-section--left blog-section--signature animate-on-scroll" data-spotlight id="shared-spaces" aria-labelledby="p5-title">
         <div class="section-meta">
           <span class="eyebrow eyebrow--green">Goal 3 · Shared spaces</span>
           <span class="signature-badge">★ Signature goal 3 of 3</span>
         </div>
-        <h2 id="p5-title" data-split-reveal>Turn empty car parks into <mark class="hl hl--green">places for people</mark>.</h2>
-        <p>Near my home there's a hypermarket with a car park the size of a neighbourhood. Most of it sits empty, and nobody goes there unless they have to buy something. That's land we gave to parked cars instead of to each other. Buildings are good for work and living, but a community needs somewhere to meet.</p>
-
-        <ol class="milestone-list milestone-list--green">
-          <li>
-            <span class="milestone-code">Tax breaks</span>
-            <strong>Reward landowners who share</strong>
-            <span>Owners who turn underused parking into parks, shop lots or community space pay less tax.</span>
-          </li>
-          <li>
-            <span class="milestone-code">Stack it</span>
-            <strong>Park up, or park under</strong>
-            <span>A parking building or an underground car park holds the same cars on a fraction of the land, as cities across Asia already do.</span>
-          </li>
-          <li>
-            <span class="milestone-code">Ground floor</span>
-            <strong>Shops, food and a bus stop underneath</strong>
-            <span>Mini shop lots, food stalls and a bus stop at street level, so the parking building doubles as a park &amp; ride, not just mall parking.</span>
-          </li>
-          <li>
-            <span class="milestone-code">Community</span>
-            <strong>Space to just be together</strong>
-            <span>Parks, futsal courts, playgrounds, a wakaf and room for a pasar malam, on land that used to sit waiting for cars.</span>
-          </li>
-          <li class="milestone-next" aria-hidden="true">All goals meet &rarr; 2036</li>
-        </ol>
+        <h2 id="p5-title" data-split-reveal>Stack the cars. Give the <mark class="hl hl--green">ground back</mark>.</h2>
+        <p>Tax breaks reward landowners who stack underused hypermarket parking into one compact building with ground-floor stalls and a bus stop — freeing the rest for parks, futsal, a wakaf and an evening pasar malam.</p>
       </section>
 
       <!-- STAGE: end to end, door to door (the synthesis of the fixes) -->
@@ -1031,17 +981,29 @@
       </section>
     </article>
 
-    <!-- Full-Bleed 100vh Unobstructed 3D Kuala Lumpur Finale Showcase -->
-    <section class="city-showcase" id="city-showcase" aria-label="Full 3D Kuala Lumpur City Showcase">
-      <div class="showcase-actions">
-        <button type="button" class="tour-cta tour-cta--big js-tour-open" data-site="0">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-3.2-6.9"/><path d="M21 3v6h-6"/></svg>
-          <span>Tour the plan</span>
-        </button>
+    <!-- Cinematic Dusk-to-Night Corridor Finale -> Living Map Mode Zoom-Out -->
+    <section class="city-showcase" id="city-showcase" aria-label="2036 Dusk-to-Night Kuala Lumpur Corridor Finale">
+      <div class="finale-overlay">
+        <span class="finale-overlay__eyebrow">Klang Valley &middot; 2036 Dusk</span>
+        <h2 class="finale-overlay__title">One corridor, lit for people. Now roam the whole map.</h2>
+        <div class="finale-overlay__actions">
+          <button type="button" class="tour-cta tour-cta--map" id="finale-map-btn" data-open-map>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"/><line x1="8" y1="2" x2="8" y2="18"/><line x1="16" y1="6" x2="16" y2="22"/></svg>
+            <span>Explore the Klang Valley Map &rarr;</span>
+          </button>
+        </div>
         <div class="showcase-share-row">
-          <button type="button" class="stage-share-btn stage-share-btn--solid" data-stage-share="finale" aria-label="Share 2036 finale link">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
-            <span>Share 2036 view</span>
+          <button type="button" class="stage-share-btn stage-share-btn--solid" data-story-split="finale" aria-pressed="false" aria-label="Toggle live 2026 vs 2036 split wipe">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="3" x2="12" y2="21"/><polyline points="8 8 4 12 8 16"/><polyline points="16 8 20 12 16 16"/></svg>
+            <span>Split 2026 | 2036</span>
+          </button>
+          <button type="button" class="stage-share-btn stage-share-btn--solid" data-story-ride="bus" aria-pressed="false" aria-label="Ride the 2036 bus">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="16" height="14" rx="2"/><path d="M4 11h16M8 20v-3M16 20v-3"/></svg>
+            <span>Ride 2036 Bus</span>
+          </button>
+          <button type="button" class="stage-share-btn stage-share-btn--solid js-tour-open" data-site="0">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-3.2-6.9"/><path d="M21 3v6h-6"/></svg>
+            <span>Guided Tour</span>
           </button>
           <button type="button" class="stage-share-btn stage-share-btn--solid" data-stage-postcard="finale" data-postcard-title="Jalan Kita · Klang Valley 2036" data-postcard-sub="Own lanes for buses & motorbikes, a city around every station, and empty car parks turned into places for people." data-postcard-stat="40 min → 22 min · Selamat, bukan nasib" aria-label="Save 2036 finale postcard image">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9.5" r="1.5"/><path d="M21 15l-5-5L5 20"/></svg>
