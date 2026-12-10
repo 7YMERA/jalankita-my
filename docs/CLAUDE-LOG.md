@@ -2,6 +2,11 @@
 
 > Read this first alongside `7YMERA/skills/project-skills/alif-manifesto/SKILL.md`. Update it in the same commit as any change. Keep under ~200 lines.
 
+## 2026-12-11 · Slice R3-2: Blender 5.3 Round 3 living-details pack
+
+- **New Tier-2 asset pack (`blender/round3_living_details.blend` → `assets/models/malaysian_living_details.glb`, `220.3 KB`, `3,554` tris, cataloged in `assets/models/CATALOG.md`):**
+  - 6 grounded, origin-centered, Section-5-compliant Malaysian sub-objects (zero purple/magenta/pink, zero real brands): `Construction_Crane` (`772` tris, slewing yellow lattice tower crane), `Delivery_Rider_Moto` (`516` tris, unbranded insulated delivery box), `School_Padang_Gate` (`590` tris, covered waiting bench + padang goalpost), `Temple_Lantern_Arch` (`816` tris, traditional vermilion/terracotta *paifang* with glowing red-and-gold lanterns), `Bougainvillea_Pergola` (`676` tris, scarlet-red & golden-amber blossoms), and `River_Kingfisher` (`184` tris, riverbank Discovery #2).
+
 ## 2026-12-11 · Slice R3-1: reborn 3D 36 m Malaysian Street Designer studio (`play.html`)
 
 - **Live 3D 36.0 m right-of-way engine (`src/play3d.js`):** Self-contained Three.js 0.128 corridor designer with per-material merged static geometry and instanced vehicles/pedestrians (`14–33` draw calls, `3.3k–8.8k` tris across all presets & Hujan rain), dynamic car/bus/moto/bike/noise-wall/kaki-lima widths, 1-draw 4:30 p.m. Hujan rain + wet sheen/puddles, 3 camera presets (*Elevated 3/4*, *Eye-Level*, *Top-Down*) + damped drag orbit/zoom, and `prefers-reduced-motion` parity.

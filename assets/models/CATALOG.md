@@ -47,6 +47,16 @@ Master Blender 5.3.0 source: [`blender/round2_malaysian_world.blend`](../../blen
 
 ---
 
+## Round 3 Malaysian Living Details & Decade Time-Lapse Assets
+
+Master Blender 5.3.0 source: [`blender/round3_living_details.blend`](../../blender/round3_living_details.blend) (collection `Round3_Living_Details`). All 6 exported sub-objects sit at local origin `(0, 0, 0)`, grounded strictly at `y = 0` (`+Y` up, front facing `+Z`, zero purple/magenta/pink, zero real brands/logos). `Construction_Crane` keeps its vertical mast tower centered strictly at `(0, 0)` so Y-axis slewing rotates the jib cleanly around the mast.
+
+| File | Size | Total Tris | Sub-Objects (`W × H × D`, tris) | Orientation / Notes | Key Material Slots |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| `malaysian_living_details.glb` | `220.3 KB` | `3,554` | `Construction_Crane` (`3.67m × 24.26m × 18.86m`, `772` tris); `Delivery_Rider_Moto` (`0.68m × 1.58m × 1.89m`, `516` tris); `School_Padang_Gate` (`8.24m × 4.28m × 1.92m`, `590` tris); `Temple_Lantern_Arch` (`7.55m × 5.97m × 2.16m`, `816` tris); `Bougainvillea_Pergola` (`3.12m × 3.50m × 5.75m`, `676` tris); `River_Kingfisher` (`0.30m × 1.06m × 0.71m`, `184` tris) | All 6 roots at `(0,0,0)`, `y=0`, facing `+Z`. Open-lattice yellow tower crane (mast at `X=0, Z=0`, jib along `+Z`, concrete counterweights, cab, red trolley & suspended hook) for 2028–2033 Decade Time-Lapse; unbranded emerald/amber delivery kapcai rider; neighbourhood school entrance arch + external covered student waiting bench + padang goalpost; respectful traditional Malaysian Chinese temple archway with concave terracotta upturned eaves & 4 glowing red-and-gold lanterns; 5.75m timber promenade pergola with climbing vines & scarlet-red/golden-amber bougainvillea blossoms (zero pink); stylized cobalt/teal/cream Malaysian kingfisher perched on riverbank post | `Crane_Yellow`, `Cobalt_Blue`, `Signal_Red`, `Emerald`, `Foliage_Deep`, `Foliage_Bright`, `Transit_Teal`, `Sandstone`, `Stucco_Cream`, `Golden_Amber`, `Brass`, `Terracotta`, `Timber_Warm`, `Timber_Dark`, `Concrete_Grey`, `Metal_Steel`, `Metal_Dark`, `Glass_Dark`, `Emissive_Warm`, `Rider_Skin` |
+
+---
+
 ## Real-World Kuala Lumpur OSM Map & Routing Data (Standalone Reference Package)
 Built from real OpenStreetMap Kuala Lumpur geometry in the exact `+Y`-up scene coordinate frame (`origin: 3.1500°N, 101.7090°E`, `scale: 0.065937`, `rot: -3.56°`, aligned to `klcc`, `menara_kl`, `merdeka118`, and `exchange106`) so external agents (e.g. Claude) can inspect or build directly on real KL roads:
 
