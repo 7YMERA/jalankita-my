@@ -2,6 +2,11 @@
 
 > Read this first alongside `7YMERA/skills/project-skills/alif-manifesto/SKILL.md`. Update it in the same commit as any change. Keep under ~200 lines.
 
+## 2026-12-11 · Slice R3-4: upgraded Malaysian soundscape, Map Build/Race drawers & Discovery tracker
+
+- **Upgraded procedural Malaysian audio (`src/audio.js`):** Added train rail-joint clack, zinc-roof rain body (sheltered 2036 canopy vs exposed 2026 kerb spray), warm evening *pasar malam* / *mamak* ambient murmur, plus `setTimeOfDay`, `setSplitWipeAudio`, `setTimelapsePhase`, and muted-compatible `getAcousticState()`.
+- **Map Mode Build, Race & Discoveries (`src/mapData.js`, `src/mapMode.js`, `src/mapMode.css`):** Added `MAP_TIMELAPSE_MILESTONES`, `MAP_DISCOVERIES` (4 Malaysian hidden gems), and `COMMUTE_RACE_PRESETS`; upgraded dock to 6 tabs (`Layers`, `Build`, `Race`, `People`, `World`, `Pins`) with 30 s Decade Rollout scrubber, live Red vs Cobalt Commute Race with honest My50 vs car-cost framing, `0/4` Discovery Tracker popover (clear of right camera rail), `?mode=map&tab=...&build=...` deep links, and single-row 390px mobile topbar (`>=44 px` targets, zero `backdrop-filter`).
+
 ## 2026-12-11 · Slice R3-3: Decade Time-Lapse, Live 3D Commute Race, real puddles & <280-call perf cure
 
 - **Live 3D Decade Construction Time-Lapse (`src/city/timelapse.js`, `src/scene.js`):** 4-phase rollout (`2026.0..2036.0`) with shoulder hi-vis cones & barriers (`2026–28`), island shelters & lifts (`2028–30`), rotating yellow Blender tower cranes (`2029.6–2033.4`, static under `prefers-reduced-motion`), and sapling-to-canopy maturity through 2036 (`setTimelapseYear`).

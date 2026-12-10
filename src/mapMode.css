@@ -335,7 +335,7 @@ html.is-map-mode .sim-tag {
 
 .map-dock__tabs {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(3, 1fr);
   gap: 4px;
   padding: 8px;
   background: #f6f1e7;
@@ -344,18 +344,17 @@ html.is-map-mode .sim-tag {
 }
 .map-dock__tab {
   display: flex;
-  flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 3px;
-  min-height: 46px;
-  padding: 4px 4px;
+  gap: 5px;
+  min-height: 40px;
+  padding: 4px 6px;
   border: 1.5px solid transparent;
   border-radius: 10px;
   background: transparent;
   color: #2c3a4c;
   font-family: var(--f-mono, ui-monospace, monospace);
-  font-size: 0.65rem;
+  font-size: 0.66rem;
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.04em;
@@ -1100,8 +1099,26 @@ html.is-map-mode .sim-tag {
     right: 8px;
   }
   .map-top__bar {
-    gap: 6px;
+    gap: 4px;
     flex-wrap: wrap;
+  }
+  .map-top__spacer {
+    display: none;
+  }
+  .map-top__bar .map-btn {
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0 7px;
+    gap: 4px;
+    font-size: 0.72rem;
+  }
+  .map-top__bar .map-btn svg {
+    width: 15px;
+    height: 15px;
+  }
+  .map-top__dock-toggle svg,
+  .map-btn--disc svg {
+    display: none;
   }
   .map-btn {
     padding: 0 10px;
@@ -1141,7 +1158,7 @@ html.is-map-mode .sim-tag {
     transform: translateY(115%);
   }
   .map-compass {
-    top: 106px;
+    top: 108px;
     right: 8px;
     gap: 5px;
   }
@@ -1193,7 +1210,318 @@ html.is-map-mode .sim-tag {
   .map-layer-btn,
   .map-layer-btn__swatch,
   .map-persona-chip,
-  .map-place-card {
+  .map-place-card,
+  .map-race-bar__fill,
+  .map-disc-panel {
     transition: none !important;
+  }
+}
+
+/* ==========================================================================
+   SLICE R3-4 — Decade Time-Lapse (26->36), Live 3D Commute Race, Discoveries
+   Zero backdrop-filter · Transform & opacity only · Strict Section 5 palette
+   ========================================================================== */
+
+.map-btn--studio {
+  background: #0f6e6a;
+  border-color: #0f6e6a;
+  color: #ffffff;
+  text-decoration: none;
+}
+.map-btn--studio:hover {
+  background: #0b5350;
+  border-color: #ffb259;
+  color: #ffffff;
+}
+
+.map-btn--disc {
+  background: #101926;
+  border-color: #ffb259;
+  color: #fcf9f3;
+}
+.map-btn--disc:hover {
+  background: #1b2a3e;
+  border-color: #ffb259;
+  color: #ffb259;
+}
+.map-disc-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: #ffb259;
+  color: #101926;
+  font-family: var(--f-mono, ui-monospace, monospace);
+  font-size: 0.68rem;
+  font-weight: 700;
+}
+
+/* Discovery Popover Panel */
+.map-disc-panel {
+  position: absolute;
+  top: 106px;
+  right: 94px;
+  z-index: 15;
+  width: 340px;
+  max-width: calc(100vw - 24px);
+  max-height: calc(100vh - 200px);
+  overflow-y: auto;
+  padding: 14px;
+  border-radius: 16px;
+  border: 1.5px solid #ffb259;
+  background: #fcf9f3;
+  color: #101926;
+  box-shadow: 0 20px 48px rgba(16, 25, 38, 0.28);
+  pointer-events: auto;
+  opacity: 0;
+  transform: translateY(-6px);
+  transition: opacity 0.2s ease, transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.map-disc-panel[hidden] { display: none; }
+.map-disc-panel.is-open { opacity: 1; transform: none; }
+.map-disc-panel__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+.map-disc-panel__title {
+  margin: 0;
+  font-family: var(--f-display, 'Bricolage Grotesque', system-ui, sans-serif);
+  font-size: 1rem;
+  font-weight: 800;
+}
+.map-disc-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.map-disc-card {
+  padding: 10px 11px;
+  border-radius: 12px;
+  border: 1.5px solid #d6cbb8;
+  background: #f6f1e7;
+}
+.map-disc-card.is-found {
+  border-color: #0e7c59;
+  background: #ffffff;
+}
+.map-disc-card__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+.map-disc-card__name {
+  font-size: 0.86rem;
+  font-weight: 800;
+  color: #101926;
+}
+.map-disc-card__badge {
+  padding: 2px 7px;
+  border-radius: 999px;
+  font-family: var(--f-mono, ui-monospace, monospace);
+  font-size: 0.62rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  background: rgba(16, 25, 38, 0.1);
+  color: #526275;
+}
+.map-disc-card.is-found .map-disc-card__badge {
+  background: #0e7c59;
+  color: #ffffff;
+}
+.map-disc-card__malay {
+  margin: 2px 0 5px;
+  font-size: 0.72rem;
+  font-style: italic;
+  color: #0f6e6a;
+}
+.map-disc-card__body {
+  margin: 0 0 8px;
+  font-size: 0.75rem;
+  line-height: 1.4;
+  color: #2c3a4c;
+}
+.map-disc-card__fly {
+  min-height: 36px;
+  padding: 0 11px;
+  border-radius: 9px;
+  border: 1.5px solid #0047ab;
+  background: #0047ab;
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 0.74rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.map-disc-card__fly:hover {
+  background: #0c5dd1;
+}
+
+/* Build Tab: Decade Construction Time-Lapse (2026 -> 2036) */
+.map-tl-year-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+.map-tl-year {
+  font-family: var(--f-display, 'Bricolage Grotesque', system-ui, sans-serif);
+  font-size: 1.55rem;
+  font-weight: 800;
+  line-height: 1;
+  color: #101926;
+  font-variant-numeric: tabular-nums;
+}
+.map-tl-card {
+  margin-top: 10px;
+  padding: 11px 12px;
+  border-radius: 12px;
+  border: 1.5px solid #d6cbb8;
+  border-left: 4px solid var(--tl-accent, #0047ab);
+  background: #ffffff;
+}
+.map-tl-card__span {
+  font-family: var(--f-mono, ui-monospace, monospace);
+  font-size: 0.66rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--tl-accent, #0047ab);
+}
+.map-tl-card__title {
+  margin: 3px 0 5px;
+  font-family: var(--f-display, 'Bricolage Grotesque', system-ui, sans-serif);
+  font-size: 0.94rem;
+  font-weight: 800;
+  line-height: 1.2;
+}
+.map-tl-card__desc {
+  margin: 0;
+  font-size: 0.76rem;
+  line-height: 1.42;
+  color: #2c3a4c;
+}
+
+/* Race Tab: Live 3D "My Commute" Head-to-Head */
+.map-race-presets {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  margin-bottom: 10px;
+}
+.map-race-preset-btn {
+  width: 100%;
+  min-height: 36px;
+  padding: 5px 10px;
+  border-radius: 9px;
+  border: 1.5px solid #d6cbb8;
+  background: #f6f1e7;
+  color: #101926;
+  text-align: left;
+  font-family: inherit;
+  font-size: 0.76rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.map-race-preset-btn:hover,
+.map-race-preset-btn.is-active {
+  border-color: #0047ab;
+  background: #ffffff;
+  color: #0047ab;
+}
+.map-race-selects {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 7px;
+  margin-bottom: 10px;
+}
+.map-race-field label {
+  display: block;
+  margin-bottom: 3px;
+  font-family: var(--f-mono, ui-monospace, monospace);
+  font-size: 0.64rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: #526275;
+}
+.map-race-field select {
+  width: 100%;
+  min-height: 40px;
+  padding: 0 10px;
+  border-radius: 10px;
+  border: 1.5px solid #d6cbb8;
+  background: #ffffff;
+  color: #101926;
+  font-family: inherit;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+.map-race-board {
+  margin-top: 10px;
+  padding: 11px 12px;
+  border-radius: 13px;
+  border: 1.5px solid #d6cbb8;
+  background: #ffffff;
+}
+.map-race-row {
+  margin-bottom: 9px;
+}
+.map-race-row__meta {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.76rem;
+  font-weight: 700;
+  margin-bottom: 4px;
+}
+.map-race-row__meta--2026 { color: #b91c2b; }
+.map-race-row__meta--2036 { color: #0047ab; }
+.map-race-bar {
+  height: 10px;
+  border-radius: 999px;
+  background: #f0e8da;
+  overflow: hidden;
+}
+.map-race-bar__fill {
+  display: block;
+  width: 100%;
+  height: 100%;
+  transform-origin: left center;
+  transform: scaleX(0);
+  will-change: transform;
+  transition: transform 0.14s linear;
+}
+.map-race-bar__fill--2026 { background: #d92332; }
+.map-race-bar__fill--2036 { background: #0047ab; }
+.map-race-result {
+  padding: 7px 10px;
+  border-radius: 9px;
+  background: rgba(14, 124, 89, 0.1);
+  border-left: 3px solid #0e7c59;
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: #0b4c36;
+  margin-bottom: 8px;
+}
+.map-race-cost {
+  margin: 0;
+  font-size: 0.71rem;
+  line-height: 1.4;
+  color: #526275;
+}
+
+@media (max-width: 780px) {
+  .map-disc-panel {
+    top: 106px;
+    left: 8px;
+    right: 8px;
+    width: auto;
+    max-width: none;
+    max-height: 52vh;
+    max-height: 52svh;
   }
 }

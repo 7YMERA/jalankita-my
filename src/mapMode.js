@@ -11,6 +11,7 @@ import { ManifestoAudio } from './audio.js';
 import { exportStagePostcard } from './postcard.js';
 
 const PINS_STORAGE_KEY = 'jalan-kita-map-pins-v1';
+const DISCOVERIES_STORAGE_KEY = 'jalan-kita-discoveries-v1';
 
 const FALLBACK_LAYERS = [
   { id: 'busLane', label: 'Dedicated bus lanes', color: '#0047AB', desc: 'Defended RapidKL bus spine past the jam', spec: '3.3 m kerb-defended lane' },
@@ -60,6 +61,10 @@ const ICONS = {
   split: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="3" x2="12" y2="21"/><polyline points="8 8 4 12 8 16"/><polyline points="16 8 20 12 16 16"/></svg>',
   bus: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="16" height="14" rx="2"/><path d="M4 11h16M8 20v-3M16 20v-3"/><circle cx="8" cy="14" r="1"/><circle cx="16" cy="14" r="1"/></svg>',
   sliders: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/><circle cx="9" cy="6" r="2"/><circle cx="15" cy="12" r="2"/><circle cx="11" cy="18" r="2"/></svg>',
+  crane: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 21h16M8 21V4l12 4H3"/><path d="M17 8v5"/><circle cx="17" cy="15" r="1.5"/></svg>',
+  flag: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 22V4"/><path d="M4 4h13l-2.5 5L17 14H4"/></svg>',
+  compass: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>',
+  studio: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="9" y1="4" x2="9" y2="20"/><line x1="15" y1="4" x2="15" y2="20"/></svg>',
 };
 
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
@@ -111,6 +116,34 @@ function getPinCategories() {
   return Array.isArray(MapData.MAP_PIN_CATEGORIES) && MapData.MAP_PIN_CATEGORIES.length
     ? MapData.MAP_PIN_CATEGORIES
     : PIN_CATEGORIES;
+}
+
+function getTimelapseMilestones() {
+  return Array.isArray(MapData.MAP_TIMELAPSE_MILESTONES) ? MapData.MAP_TIMELAPSE_MILESTONES : [];
+}
+
+function getDiscoveries() {
+  return Array.isArray(MapData.MAP_DISCOVERIES) ? MapData.MAP_DISCOVERIES : [];
+}
+
+function getRacePresets() {
+  return Array.isArray(MapData.COMMUTE_RACE_PRESETS) ? MapData.COMMUTE_RACE_PRESETS : [];
+}
+
+function loadDiscoveries() {
+  try {
+    const raw = localStorage.getItem(DISCOVERIES_STORAGE_KEY);
+    const parsed = raw ? JSON.parse(raw) : [];
+    return new Set(Array.isArray(parsed) ? parsed : []);
+  } catch (_) {
+    return new Set();
+  }
+}
+
+function saveDiscoveries(set) {
+  try {
+    localStorage.setItem(DISCOVERIES_STORAGE_KEY, JSON.stringify(Array.from(set)));
+  } catch (_) {}
 }
 
 function emitToast(message) {
@@ -198,6 +231,9 @@ export function mountSplitWipe({
     const clamped = clamp(next, 0.06, 0.94);
     ratio = clamped;
     paint();
+    if (ManifestoAudio && ManifestoAudio.setSplitWipeAudio) {
+      ManifestoAudio.setSplitWipeAudio(ratio);
+    }
     onChange(ratio);
   }
 
@@ -249,6 +285,9 @@ export function mountSplitWipe({
     visible = false;
     dragging = false;
     wrap.hidden = true;
+    if (ManifestoAudio && ManifestoAudio.setSplitWipeAudio) {
+      ManifestoAudio.setSplitWipeAudio(null);
+    }
   }
 
   function destroy() {
@@ -311,6 +350,17 @@ export function initMapMode({
     pendingPinCat: 'crossing',
     layers: { ...initialLayers },
     pins: loadSavedPins(),
+    discoveries: loadDiscoveries(),
+    discoveriesOpen: false,
+    timelapseOn: false,
+    timelapsePlaying: false,
+    timelapseYear: 2026.0,
+    timelapseRaf: 0,
+    timelapseTimer: 0,
+    raceRunning: false,
+    raceFromId: 'section-13',
+    raceToId: 'mid-valley-gateway',
+    raceFallbackRaf: 0,
     cam: { x: 0, z: -20, dist: 195, yaw: 0.35, pitch: 0.72 },
   };
 
@@ -340,6 +390,12 @@ export function initMapMode({
           ${ICONS.sliders}<span>Controls</span>
         </button>
         <span class="map-top__spacer"></span>
+        <button type="button" class="map-btn map-btn--disc" id="map-disc-btn" aria-expanded="false" aria-controls="map-disc-panel" aria-label="Malaysian Map Discoveries">
+          ${ICONS.compass}<span class="map-btn__hide-sm">Discoveries</span><span class="map-disc-count" id="map-disc-count">0/4</span>
+        </button>
+        <a class="map-btn map-btn--studio" href="./play.html" aria-label="Open 3D Build Your Own Street Studio">
+          ${ICONS.studio}<span class="map-btn__hide-sm">Design Street &rarr;</span>
+        </a>
         <button type="button" class="map-btn" id="map-share-btn" aria-label="Share this map view">
           ${ICONS.share}<span class="map-btn__hide-sm">Share place</span>
         </button>
@@ -350,14 +406,24 @@ export function initMapMode({
       <div class="map-districts" id="map-districts" role="navigation" aria-label="Klang Valley districts"></div>
     </div>
 
+    <aside class="map-disc-panel" id="map-disc-panel" aria-label="Malaysian corridor discoveries" hidden>
+      <div class="map-disc-panel__head">
+        <h2 class="map-disc-panel__title">Klang Valley Discoveries</h2>
+        <button type="button" class="map-place-card__close" id="map-disc-close" aria-label="Close discoveries">&times;</button>
+      </div>
+      <div class="map-disc-list" id="map-disc-list"></div>
+    </aside>
+
     <div class="map-banner" id="map-banner" hidden>
       <span id="map-banner-text"></span>
       <button type="button" id="map-banner-exit">Done</button>
     </div>
 
-    <aside class="map-dock" id="map-dock" aria-label="Map layers, personas, weather and civic pins">
+    <aside class="map-dock" id="map-dock" aria-label="Map layers, decade rollout, commute race, personas, weather and civic pins">
       <div class="map-dock__tabs" role="tablist">
         <button type="button" class="map-dock__tab" role="tab" data-tab="layers" aria-selected="true">${ICONS.layers}<span>Layers</span></button>
+        <button type="button" class="map-dock__tab" role="tab" data-tab="build" aria-selected="false">${ICONS.crane}<span>Build</span></button>
+        <button type="button" class="map-dock__tab" role="tab" data-tab="race" aria-selected="false">${ICONS.flag}<span>Race</span></button>
         <button type="button" class="map-dock__tab" role="tab" data-tab="people" aria-selected="false">${ICONS.people}<span>People</span></button>
         <button type="button" class="map-dock__tab" role="tab" data-tab="world" aria-selected="false">${ICONS.sun}<span>World</span></button>
         <button type="button" class="map-dock__tab" role="tab" data-tab="pins" aria-selected="false">${ICONS.pin}<span>Pins</span></button>
@@ -372,6 +438,64 @@ export function initMapMode({
             </div>
           </div>
           <div class="map-layer-list" id="map-layer-list"></div>
+        </section>
+
+        <section class="map-panel" data-panel="build" hidden>
+          <div class="map-panel__head">
+            <h2 class="map-panel__title">Decade Rollout (26&rarr;36)</h2>
+            <button type="button" class="map-mini-btn" id="map-tl-reset">Reset</button>
+          </div>
+          <div class="map-tl-year-row">
+            <strong class="map-tl-year" id="map-tl-year">2026</strong>
+            <button type="button" class="map-btn map-btn--primary" id="map-tl-play" aria-pressed="false" style="min-height:38px;padding:0 14px;box-shadow:none;">Play 10-yr build</button>
+          </div>
+          <input type="range" class="map-range" id="map-tl-range" min="2026" max="2036" step="0.1" value="2026" aria-label="Scrub decade construction from 2026 to 2036">
+          <div class="map-preset-grid" style="grid-template-columns:repeat(4,1fr);">
+            <button type="button" class="map-mini-btn" data-tl-jump="2027">2027</button>
+            <button type="button" class="map-mini-btn" data-tl-jump="2029">2029</button>
+            <button type="button" class="map-mini-btn" data-tl-jump="2031.5">2031</button>
+            <button type="button" class="map-mini-btn" data-tl-jump="2036">2036</button>
+          </div>
+          <div class="map-tl-card" id="map-tl-card"></div>
+        </section>
+
+        <section class="map-panel" data-panel="race" hidden>
+          <div class="map-panel__head">
+            <h2 class="map-panel__title">My Commute Race</h2>
+            <button type="button" class="map-mini-btn" id="map-race-stop" hidden>Stop</button>
+          </div>
+          <div class="map-race-presets" id="map-race-presets"></div>
+          <div class="map-race-selects">
+            <div class="map-race-field">
+              <label for="map-race-from">Home (Start)</label>
+              <select id="map-race-from"></select>
+            </div>
+            <div class="map-race-field">
+              <label for="map-race-to">Destination (Finish)</label>
+              <select id="map-race-to"></select>
+            </div>
+          </div>
+          <button type="button" class="map-btn map-btn--emerald" id="map-race-start" style="width:100%;min-height:42px;box-shadow:none;">
+            ${ICONS.flag}<span>Race 2026 vs 2036</span>
+          </button>
+          <div class="map-race-board" id="map-race-board" aria-live="polite">
+            <div class="map-race-row">
+              <div class="map-race-row__meta map-race-row__meta--2026">
+                <span>2026 · Mixed traffic</span>
+                <span id="map-race-min26">0 min</span>
+              </div>
+              <div class="map-race-bar"><i class="map-race-bar__fill map-race-bar__fill--2026" id="map-race-bar26"></i></div>
+            </div>
+            <div class="map-race-row">
+              <div class="map-race-row__meta map-race-row__meta--2036">
+                <span>2036 · Dedicated lane</span>
+                <span id="map-race-min36">0 min</span>
+              </div>
+              <div class="map-race-bar"><i class="map-race-bar__fill map-race-bar__fill--2036" id="map-race-bar36"></i></div>
+            </div>
+            <div class="map-race-result" id="map-race-result">Pick a start and destination above, then race both commutes live in 3D.</div>
+            <p class="map-race-cost" id="map-race-cost">Illustrative corridor model: My50 pass (RM 50/mo) vs ~RM 320–550/mo fuel, tolls &amp; city parking.</p>
+          </div>
         </section>
 
         <section class="map-panel" data-panel="people" hidden>
@@ -498,6 +622,27 @@ export function initMapMode({
   const quickRideBtn = $('#map-quick-ride');
   const viewToggleBtn = $('#map-view-toggle');
   const yearSegBtns = Array.from(rootEl.querySelectorAll('.map-year-seg button'));
+  const discBtn = $('#map-disc-btn');
+  const discCountEl = $('#map-disc-count');
+  const discPanelEl = $('#map-disc-panel');
+  const discListEl = $('#map-disc-list');
+  const discCloseBtn = $('#map-disc-close');
+  const tlYearEl = $('#map-tl-year');
+  const tlPlayBtn = $('#map-tl-play');
+  const tlRange = $('#map-tl-range');
+  const tlCardEl = $('#map-tl-card');
+  const tlResetBtn = $('#map-tl-reset');
+  const racePresetsEl = $('#map-race-presets');
+  const raceFromSel = $('#map-race-from');
+  const raceToSel = $('#map-race-to');
+  const raceStartBtn = $('#map-race-start');
+  const raceStopBtn = $('#map-race-stop');
+  const raceMin26El = $('#map-race-min26');
+  const raceMin36El = $('#map-race-min36');
+  const raceBar26El = $('#map-race-bar26');
+  const raceBar36El = $('#map-race-bar36');
+  const raceResultEl = $('#map-race-result');
+  const raceCostEl = $('#map-race-cost');
 
   const splitWipe = mountSplitWipe({
     container: rootEl,
@@ -528,6 +673,7 @@ export function initMapMode({
     if (sc && sc.setMapCamera) {
       sc.setMapCamera({ ...state.cam, instant: instant || reducedMq.matches });
     }
+    checkNearbyDiscoveries();
   }
 
   function flyTo(target) {
@@ -649,6 +795,7 @@ export function initMapMode({
     });
     const sc = getScene();
     if (sc && sc.setTimeOfDay) sc.setTimeOfDay(state.tod);
+    if (ManifestoAudio && ManifestoAudio.setTimeOfDay) ManifestoAudio.setTimeOfDay(state.tod);
     syncUrl();
   }
 
@@ -838,6 +985,284 @@ export function initMapMode({
     syncUrl();
   }
 
+  // ── Round 3: Decade Construction Time-Lapse (2026 -> 2036) ────────────────
+  function renderTimelapseMilestone(year) {
+    const list = getTimelapseMilestones();
+    const m = list.find((item) => year >= item.fromYear && year <= item.toYear) || list[list.length - 1];
+    if (!m || !tlCardEl) return;
+    tlCardEl.style.setProperty('--tl-accent', m.accent || '#0047AB');
+    tlCardEl.innerHTML = `
+      <span class="map-tl-card__span">${m.spanLabel}</span>
+      <h3 class="map-tl-card__title">${m.title}</h3>
+      <p class="map-tl-card__desc">${m.summary}</p>
+    `;
+  }
+
+  function stopTimelapsePlayback() {
+    state.timelapsePlaying = false;
+    if (state.timelapseRaf) { cancelAnimationFrame(state.timelapseRaf); state.timelapseRaf = 0; }
+    if (state.timelapseTimer) { clearInterval(state.timelapseTimer); state.timelapseTimer = 0; }
+    if (tlPlayBtn) {
+      tlPlayBtn.setAttribute('aria-pressed', 'false');
+      tlPlayBtn.textContent = 'Play 10-yr build';
+    }
+  }
+
+  function clearTimelapse() {
+    stopTimelapsePlayback();
+    if (!state.timelapseOn) return;
+    state.timelapseOn = false;
+    const sc = getScene();
+    if (sc && sc.setTimelapseYear) sc.setTimelapseYear(null);
+    if (ManifestoAudio && ManifestoAudio.setTimelapsePhase) ManifestoAudio.setTimelapsePhase(null);
+  }
+
+  function setTimelapseYear(year) {
+    const clamped = clamp(Number(year) || 2026, 2026, 2036);
+    state.timelapseOn = true;
+    state.timelapseYear = clamped;
+    if (tlYearEl) tlYearEl.textContent = clamped.toFixed(1).replace(/\.0$/, '');
+    if (tlRange) tlRange.value = clamped.toFixed(1);
+    renderTimelapseMilestone(clamped);
+    const sc = getScene();
+    if (sc && sc.setTimelapseYear) sc.setTimelapseYear(clamped);
+    if (ManifestoAudio && ManifestoAudio.setTimelapsePhase) ManifestoAudio.setTimelapsePhase(clamped);
+  }
+
+  function toggleTimelapsePlay() {
+    if (state.timelapsePlaying) {
+      stopTimelapsePlayback();
+      return;
+    }
+    if (state.wipeOn) setWipe(false);
+    if (state.timelapseYear >= 2035.9) setTimelapseYear(2026);
+    state.timelapsePlaying = true;
+    if (tlPlayBtn) {
+      tlPlayBtn.setAttribute('aria-pressed', 'true');
+      tlPlayBtn.textContent = 'Pause build';
+    }
+
+    if (reducedMq.matches) {
+      // Static year steps under prefers-reduced-motion
+      state.timelapseTimer = window.setInterval(() => {
+        if (!state.timelapsePlaying) return;
+        const next = Math.min(2036, Math.floor(state.timelapseYear) + 1);
+        setTimelapseYear(next);
+        if (next >= 2036) stopTimelapsePlayback();
+      }, 1100);
+      return;
+    }
+
+    const totalMs = 30000;
+    let lastT = performance.now();
+    const step = (now) => {
+      state.timelapseRaf = 0;
+      if (!state.timelapsePlaying || !state.open) return;
+      const dt = Math.min(120, now - lastT);
+      lastT = now;
+      const next = Math.min(2036, state.timelapseYear + (dt / totalMs) * 10);
+      setTimelapseYear(next);
+      if (next >= 2036) {
+        stopTimelapsePlayback();
+      } else {
+        state.timelapseRaf = requestAnimationFrame(step);
+      }
+    };
+    state.timelapseRaf = requestAnimationFrame(step);
+  }
+
+  // ── Round 3: Live 3D "My Commute" Head-to-Head Race ───────────────────────
+  function updateRaceBoard({ progress2026 = 0, progress2036 = 0, min2026 = 0, min2036 = 0, savedMin = 0, done = false } = {}) {
+    if (raceBar26El) raceBar26El.style.transform = `scaleX(${clamp(progress2026, 0, 1).toFixed(3)})`;
+    if (raceBar36El) raceBar36El.style.transform = `scaleX(${clamp(progress2036, 0, 1).toFixed(3)})`;
+    if (raceMin26El) raceMin26El.textContent = `${Math.round(min2026)} min`;
+    if (raceMin36El) raceMin36El.textContent = `${Math.round(min2036)} min`;
+    if (raceResultEl) {
+      if (done) {
+        const saved = Math.max(1, Math.round(savedMin || (min2026 - min2036)));
+        raceResultEl.textContent = `2036 arrived ${saved} min earlier (~${Math.round((saved * 2 * 230) / 60)} hrs/yr back*)`;
+      } else {
+        raceResultEl.textContent = 'Racing live across the Klang Valley corridor...';
+      }
+    }
+  }
+
+  function stopCommuteRace() {
+    state.raceRunning = false;
+    if (state.raceFallbackRaf) { cancelAnimationFrame(state.raceFallbackRaf); state.raceFallbackRaf = 0; }
+    const sc = getScene();
+    if (sc && sc.stopCommuteRace) sc.stopCommuteRace();
+    if (raceStopBtn) raceStopBtn.hidden = true;
+    if (raceStartBtn) raceStartBtn.querySelector('span').textContent = 'Race 2026 vs 2036';
+  }
+
+  function startCommuteRace() {
+    const places = getPlaces();
+    const fromP = places.find((p) => p.id === state.raceFromId) || places[0];
+    const toP = places.find((p) => p.id === state.raceToId) || places[places.length - 1];
+    if (!fromP || !toP || fromP.id === toP.id) {
+      emitToast('Pick two different stops to race 2026 vs 2036.');
+      return;
+    }
+    stopCommuteRace();
+    clearTimelapse();
+    if (state.ride) setRideAlong(null);
+
+    const fromPos = { x: fromP.camera ? fromP.camera.x : 0, z: fromP.camera ? fromP.camera.z : 100 };
+    const toPos = { x: toP.camera ? toP.camera.x : 0, z: toP.camera ? toP.camera.z : -180 };
+    const preset = getRacePresets().find((pr) => pr.fromId === fromP.id && pr.toId === toP.id);
+    if (raceCostEl) {
+      raceCostEl.textContent = preset
+        ? preset.costNote
+        : 'Illustrative corridor model: My50 pass (RM 50/mo) vs ~RM 320–550/mo fuel, tolls & city parking.';
+    }
+
+    // Pull camera smoothly to frame the full race corridor
+    flyTo({
+      x: (fromPos.x + toPos.x) * 0.5,
+      z: (fromPos.z + toPos.z) * 0.5,
+      dist: clamp(Math.hypot(toPos.x - fromPos.x, toPos.z - fromPos.z) * 0.85, 110, 245),
+      yaw: 0.35,
+      pitch: 0.78,
+    });
+
+    state.raceRunning = true;
+    if (raceStopBtn) raceStopBtn.hidden = false;
+    if (raceStartBtn) raceStartBtn.querySelector('span').textContent = 'Restart Race';
+    updateRaceBoard({ progress2026: 0, progress2036: 0, min2026: 0, min2036: 0, done: false });
+
+    const sc = getScene();
+    if (sc && sc.startCommuteRace) {
+      sc.startCommuteRace({
+        fromId: fromP.id,
+        toId: toP.id,
+        fromPos,
+        toPos,
+        onUpdate(info) {
+          if (!info) return;
+          updateRaceBoard(info);
+          if (info.done) state.raceRunning = false;
+        },
+      });
+      return;
+    }
+
+    // Graceful fallback simulation if 3D race hook is unavailable
+    const target26 = preset ? preset.est2026Min : 36;
+    const target36 = preset ? preset.est2036Min : 20;
+    if (reducedMq.matches) {
+      updateRaceBoard({ progress2026: 1, progress2036: 1, min2026: target26, min2036: target36, savedMin: target26 - target36, done: true });
+      state.raceRunning = false;
+      return;
+    }
+    const t0 = performance.now();
+    const durMs = 9000;
+    const tick = (now) => {
+      state.raceFallbackRaf = 0;
+      if (!state.raceRunning) return;
+      const elapsed = (now - t0) / durMs;
+      const p36 = Math.min(1, elapsed / 0.56);
+      const p26 = Math.min(1, elapsed);
+      updateRaceBoard({
+        progress2026: p26,
+        progress2036: p36,
+        min2026: p26 * target26,
+        min2036: p36 * target36,
+        savedMin: target26 - target36,
+        done: p26 >= 1,
+      });
+      if (p26 < 1) state.raceFallbackRaf = requestAnimationFrame(tick);
+      else state.raceRunning = false;
+    };
+    state.raceFallbackRaf = requestAnimationFrame(tick);
+  }
+
+  // ── Round 3: Malaysian Discovery Tracker (0/4) ────────────────────────────
+  function getMergedDiscoveries() {
+    const base = getDiscoveries();
+    const sc = getScene();
+    const livePts = sc && sc.getDiscoveryPoints ? sc.getDiscoveryPoints() : null;
+    if (!Array.isArray(livePts) || !livePts.length) return base;
+    return base.map((d) => {
+      const match = livePts.find((pt) => pt.id === d.id);
+      if (!match) return d;
+      const pos = Array.isArray(match.pos) ? match.pos : (match.x !== undefined ? [match.x, match.y || 0, match.z] : d.worldPos);
+      return { ...d, worldPos: pos };
+    });
+  }
+
+  function renderDiscoveriesUI() {
+    const list = getMergedDiscoveries();
+    const foundCount = list.filter((d) => state.discoveries.has(d.id)).length;
+    if (discCountEl) discCountEl.textContent = `${foundCount}/${list.length || 4}`;
+    if (!discListEl) return;
+    discListEl.innerHTML = '';
+    list.forEach((d) => {
+      const found = state.discoveries.has(d.id);
+      const card = document.createElement('div');
+      card.className = `map-disc-card${found ? ' is-found' : ''}`;
+      card.innerHTML = `
+        <div class="map-disc-card__top">
+          <span class="map-disc-card__name">${d.title}</span>
+          <span class="map-disc-card__badge">${found ? 'Found' : 'Hidden'}</span>
+        </div>
+        <p class="map-disc-card__malay">${d.malayTag || ''}</p>
+        <p class="map-disc-card__body">${found ? d.story : d.hint}</p>
+        <button type="button" class="map-disc-card__fly">Fly near &rarr;</button>
+      `;
+      card.querySelector('.map-disc-card__fly').addEventListener('click', () => {
+        setDiscoveriesOpen(false);
+        clearTimelapse();
+        if (d.requiresRain) setRain(true);
+        if (d.requiresYear !== undefined) setYear(d.requiresYear);
+        if (d.camera) flyTo(d.camera);
+        unlockDiscovery(d.id, d.title);
+      });
+      discListEl.appendChild(card);
+    });
+  }
+
+  function unlockDiscovery(id, titleOverride = null) {
+    if (!id || state.discoveries.has(id)) return;
+    state.discoveries.add(id);
+    saveDiscoveries(state.discoveries);
+    renderDiscoveriesUI();
+    const list = getDiscoveries();
+    const item = list.find((d) => d.id === id);
+    const label = titleOverride || (item ? item.title : id);
+    emitToast(`Discovery unlocked (${state.discoveries.size}/${list.length || 4}): ${label}`);
+  }
+
+  function checkNearbyDiscoveries() {
+    if (!state.open) return;
+    getMergedDiscoveries().forEach((d) => {
+      if (state.discoveries.has(d.id) || !d.worldPos) return;
+      if (d.requiresRain && !state.rain) return;
+      // Far-horizon landmark (Blue Mosque at z ~ 410) unlocks when panning south toward Shah Alam
+      if (d.id === 'blue-mosque') {
+        if (state.cam.z >= 135) unlockDiscovery(d.id, d.title);
+        return;
+      }
+      if (state.cam.dist > 115) return;
+      const dist = Math.hypot((d.worldPos[0] || 0) - state.cam.x, (d.worldPos[2] || 0) - state.cam.z);
+      if (dist <= 48) unlockDiscovery(d.id, d.title);
+    });
+  }
+
+  function setDiscoveriesOpen(open) {
+    state.discoveriesOpen = Boolean(open);
+    if (discBtn) discBtn.setAttribute('aria-expanded', String(state.discoveriesOpen));
+    if (discPanelEl) {
+      discPanelEl.hidden = !state.discoveriesOpen;
+      if (state.discoveriesOpen) {
+        renderDiscoveriesUI();
+        requestAnimationFrame(() => discPanelEl.classList.add('is-open'));
+      } else {
+        discPanelEl.classList.remove('is-open');
+      }
+    }
+  }
+
   // ── Community Civic Pins ──────────────────────────────────────────────────
   function syncPinsToScene() {
     const sc = getScene();
@@ -1000,6 +1425,44 @@ export function initMapMode({
     });
 
     renderPinList();
+    renderTimelapseMilestone(state.timelapseYear);
+    renderDiscoveriesUI();
+
+    // Populate Race presets + From/To selects
+    if (racePresetsEl) {
+      racePresetsEl.innerHTML = '';
+      getRacePresets().forEach((pr, idx) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = `map-race-preset-btn${idx === 0 ? ' is-active' : ''}`;
+        b.textContent = pr.label;
+        b.addEventListener('click', () => {
+          state.raceFromId = pr.fromId;
+          state.raceToId = pr.toId;
+          if (raceFromSel) raceFromSel.value = pr.fromId;
+          if (raceToSel) raceToSel.value = pr.toId;
+          racePresetsEl.querySelectorAll('button').forEach((x) => x.classList.toggle('is-active', x === b));
+          startCommuteRace();
+        });
+        racePresetsEl.appendChild(b);
+      });
+    }
+    if (raceFromSel && raceToSel) {
+      raceFromSel.innerHTML = '';
+      raceToSel.innerHTML = '';
+      places.forEach((p) => {
+        const o1 = document.createElement('option');
+        o1.value = p.id;
+        o1.textContent = p.name;
+        raceFromSel.appendChild(o1);
+        const o2 = document.createElement('option');
+        o2.value = p.id;
+        o2.textContent = p.name;
+        raceToSel.appendChild(o2);
+      });
+      raceFromSel.value = state.raceFromId;
+      raceToSel.value = state.raceToId;
+    }
   }
 
   // ── Search & Filter ───────────────────────────────────────────────────────
@@ -1233,10 +1696,41 @@ export function initMapMode({
 
   yearSegBtns.forEach((b) => {
     b.addEventListener('click', () => {
+      clearTimelapse();
       if (state.wipeOn) setWipe(false);
       setYear(Number(b.dataset.year));
     });
   });
+
+  if (discBtn) discBtn.addEventListener('click', () => setDiscoveriesOpen(!state.discoveriesOpen));
+  if (discCloseBtn) discCloseBtn.addEventListener('click', () => setDiscoveriesOpen(false));
+
+  if (tlPlayBtn) tlPlayBtn.addEventListener('click', toggleTimelapsePlay);
+  if (tlRange) {
+    tlRange.addEventListener('input', () => {
+      stopTimelapsePlayback();
+      setTimelapseYear(Number(tlRange.value));
+    });
+  }
+  if (tlResetBtn) {
+    tlResetBtn.addEventListener('click', () => {
+      clearTimelapse();
+      if (tlYearEl) tlYearEl.textContent = '2026';
+      if (tlRange) tlRange.value = '2026';
+      renderTimelapseMilestone(2026);
+    });
+  }
+  rootEl.querySelectorAll('[data-tl-jump]').forEach((b) => {
+    b.addEventListener('click', () => {
+      stopTimelapsePlayback();
+      setTimelapseYear(Number(b.dataset.tlJump));
+    });
+  });
+
+  if (raceFromSel) raceFromSel.addEventListener('change', () => { state.raceFromId = raceFromSel.value; });
+  if (raceToSel) raceToSel.addEventListener('change', () => { state.raceToId = raceToSel.value; });
+  if (raceStartBtn) raceStartBtn.addEventListener('click', startCommuteRace);
+  if (raceStopBtn) raceStopBtn.addEventListener('click', stopCommuteRace);
 
   viewToggleBtn.addEventListener('click', () => {
     if (state.ride) setRideAlong(null);
@@ -1320,7 +1814,9 @@ export function initMapMode({
 
     if (e.key === 'Escape') {
       e.preventDefault();
-      if (state.pinningMode) setPinningMode(false);
+      if (state.discoveriesOpen) setDiscoveriesOpen(false);
+      else if (state.pinningMode) setPinningMode(false);
+      else if (state.raceRunning) stopCommuteRace();
       else if (state.ride) setRideAlong(null);
       else if (state.wipeOn) setWipe(false);
       else if (!placeCardEl.hidden) closePlaceCard();
@@ -1400,6 +1896,30 @@ export function initMapMode({
       setWipe(true, typeof opts.wipe === 'number' ? opts.wipe : 0.5);
     }
     if (opts.ride) setRideAlong(opts.ride);
+    if (opts.tab) { setTab(opts.tab); setDockOpen(true); }
+    if (opts.preset) {
+      const pr = getRacePresets().find((item) => item.id === opts.preset);
+      if (pr) {
+        state.raceFromId = pr.fromId;
+        state.raceToId = pr.toId;
+        if (raceFromSel) raceFromSel.value = pr.fromId;
+        if (raceToSel) raceToSel.value = pr.toId;
+        if (racePresetsEl) {
+          const allPresets = getRacePresets();
+          racePresetsEl.querySelectorAll('button').forEach((btn, idx) => {
+            btn.classList.toggle('is-active', allPresets[idx] && allPresets[idx].id === pr.id);
+          });
+        }
+        startCommuteRace();
+      }
+    }
+    if (opts.build !== undefined) { setTab('build'); setDockOpen(true); setTimelapseYear(Number(opts.build)); }
+    if (opts.buildAutoplay) {
+      setTab('build');
+      setDockOpen(true);
+      setTimelapseYear(2026);
+      if (!state.timelapsePlaying) toggleTimelapsePlay();
+    }
     if (opts.place) {
       const p = getPlaces().find((item) => item.id === opts.place);
       if (p) openPlaceCard(p, true);
@@ -1437,6 +1957,9 @@ export function initMapMode({
   function close() {
     if (!state.open) return;
     state.open = false;
+    setDiscoveriesOpen(false);
+    clearTimelapse();
+    stopCommuteRace();
     setPinningMode(false);
     setRideAlong(null);
     setWipe(false);
@@ -1451,6 +1974,9 @@ export function initMapMode({
 
     ManifestoAudio.setCompareOverride(false);
     ManifestoAudio.setRain(0);
+    if (ManifestoAudio.setTimeOfDay) ManifestoAudio.setTimeOfDay(null);
+    if (ManifestoAudio.setSplitWipeAudio) ManifestoAudio.setSplitWipeAudio(null);
+    if (ManifestoAudio.setTimelapsePhase) ManifestoAudio.setTimelapsePhase(null);
 
     document.documentElement.classList.remove('is-map-mode');
     rootEl.hidden = true;
@@ -1515,5 +2041,9 @@ export function parseMapUrlParams(search = typeof window !== 'undefined' ? windo
   const heatmap = params.get('heatmap');
   if (heatmap) opts.heatmap = heatmap;
   if (params.get('rain') === '1') opts.rain = true;
+  const tab = params.get('tab');
+  if (tab) opts.tab = tab;
+  const build = params.get('build');
+  if (build !== null && !Number.isNaN(Number(build))) opts.build = Number(build);
   return opts;
 }

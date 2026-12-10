@@ -692,3 +692,129 @@ export const MAP_PIN_CATEGORIES = [
   { id: 'walkway', label: 'Blocked kaki lima', color: '#D98218' },
   { id: 'drain', label: 'Flooded drain', color: '#0f6e6a' }
 ];
+
+/** Phased 10-year construction rollout (2026 -> 2036) answering "how without shutting KL down?" */
+export const MAP_TIMELAPSE_MILESTONES = [
+  {
+    id: 'phase-paint',
+    fromYear: 2026,
+    toYear: 2027.99,
+    spanLabel: '2026–2027',
+    title: 'Paint, kerbs & enforcement — zero highway closures',
+    summary: 'Night-shift shoulder cones and kerb separators roll out the cobalt bus lane, 50 km/h motorbike separation, and 30 km/h home zebras while car lanes stay open.',
+    accent: '#D92332',
+    layersActive: ['busLane', 'motoLane', 'safeCrossing']
+  },
+  {
+    id: 'phase-shelters',
+    fromYear: 2028,
+    toYear: 2029.99,
+    spanLabel: '2028–2029',
+    title: 'Safe island stops, 1.2 m noise walls & lift bridges',
+    summary: 'Bare kerb poles become dry, barrier-protected island stops; 1.2 m green noise barriers go up alongside step-free jejantas lifts and covered LRT walkways.',
+    accent: '#0047AB',
+    layersActive: ['busLane', 'motoLane', 'safeCrossing', 'stops', 'bridges', 'greenHighway']
+  },
+  {
+    id: 'phase-cranes',
+    fromYear: 2030,
+    toYear: 2032.99,
+    spanLabel: '2030–2032',
+    title: 'Station cities, cranes & rain-tree saplings',
+    summary: 'Tower cranes rise over former surface car parks to build mixed-use station blocks and stacked parking; Klang River banks are terraced and Pokok Hujan-Hujan saplings take root.',
+    accent: '#D98218',
+    layersActive: ['busLane', 'motoLane', 'safeCrossing', 'stops', 'bridges', 'greenHighway', 'stationCity', 'sharedParks']
+  },
+  {
+    id: 'phase-mature',
+    fromYear: 2033,
+    toYear: 2036.01,
+    spanLabel: '2033–2036',
+    title: 'Full canopies, pasar malam & dream transit',
+    summary: 'Cranes clear away as wide umbrella rain trees close overhead, evening pasar malam and mamak corners come alive, and daylit underground transit links the valley end to end.',
+    accent: '#0E7C59',
+    layersActive: ['busLane', 'motoLane', 'safeCrossing', 'stops', 'bridges', 'greenHighway', 'stationCity', 'sharedParks', 'dreamTransit']
+  }
+];
+
+/** 4 Malaysian hidden gems around the 3D Klang Valley map (Discovery Tracker 0/4). */
+export const MAP_DISCOVERIES = [
+  {
+    id: 'biawak',
+    title: 'Klang River Biawak',
+    malayTag: 'Biawak di tebing sungai',
+    hint: 'Check the greened concrete monsoon drain beside the under-highway Klang River park.',
+    story: 'Even in the middle of Klang Valley, monitor lizards thrive wherever urban riverbanks are given living wetlands instead of dumped gravel.',
+    camera: { x: -83.5, z: -68, dist: 28, yaw: 0.55, pitch: 0.44 },
+    worldPos: [-83.5, -2.28, -68],
+    requiresRain: false,
+    requiresYear: 1
+  },
+  {
+    id: 'kingfisher',
+    title: 'Riverbank Kingfisher',
+    malayTag: 'Burung pekaka di tebing',
+    hint: 'Spot a bright cobalt wing perched on a timber river post along the restored Klang River.',
+    story: 'Cleaner urban runoff and terraced riverbanks bring white-throated kingfishers back into daily sightlines of commuters walking under the deck.',
+    camera: { x: -76, z: -112, dist: 26, yaw: 0.48, pitch: 0.42 },
+    worldPos: [-76, -1.6, -112],
+    requiresRain: false,
+    requiresYear: 1
+  },
+  {
+    id: 'flyover-riders',
+    title: '4:30 p.m. Flyover Riders',
+    malayTag: 'Berteduh di bawah jejambat',
+    hint: 'Switch to 2026 during a 4:30 p.m. Hujan downpour beneath the highway flyover.',
+    story: 'Every Klang Valley rider knows the sudden rush to huddle beneath concrete piers in a storm — solved by dry lit moto tunnels and a bus fast enough to trust.',
+    camera: { x: -24, z: -96, dist: 42, yaw: 0.36, pitch: 0.42 },
+    worldPos: [-24, 0, -96],
+    requiresRain: true,
+    requiresYear: 0
+  },
+  {
+    id: 'blue-mosque',
+    title: 'Shah Alam Blue Mosque Horizon',
+    malayTag: 'Masjid Sultan Salahuddin Abdul Aziz',
+    hint: 'Look south from Section 13 along the Shah Alam skyline.',
+    story: 'Anchoring the southern end of the corridor, the cobalt dome and four minarets ground the 18 km commute in real Malaysian geography.',
+    camera: { x: -4, z: 162, dist: 96, yaw: 3.14, pitch: 0.28 },
+    worldPos: [0, 12, 410],
+    requiresRain: false,
+    requiresYear: 1
+  }
+];
+
+/** Quick head-to-head "My Commute" 3D race presets (illustrative corridor model). */
+export const COMMUTE_RACE_PRESETS = [
+  {
+    id: 'shah-alam-kl',
+    label: 'Section 13 → Mid Valley (18 km)',
+    fromId: 'section-13',
+    toId: 'mid-valley-gateway',
+    distanceKm: 18,
+    est2026Min: 40,
+    est2036Min: 22,
+    costNote: 'Illustrative corridor model: My50 unlimited transit pass (RM 50/mo) vs ~RM 320–550/mo fuel, highway tolls & city parking.'
+  },
+  {
+    id: 'okroad-station',
+    label: 'Old Klang Road → Station City (9 km)',
+    fromId: 'old-klang-stop',
+    toId: 'station-city',
+    distanceKm: 9,
+    est2026Min: 24,
+    est2036Min: 12,
+    costNote: 'Illustrative corridor model: Covered island stop + defended cobalt lane halves feeder delay while keeping riders dry.'
+  },
+  {
+    id: 'crossing-jalan',
+    label: 'Safe Crossing → Jalan-Jalan (5 km)',
+    fromId: 'safe-crossing',
+    toId: 'jalan-promenade',
+    distanceKm: 5,
+    est2026Min: 18,
+    est2036Min: 9,
+    costNote: 'Illustrative corridor model: Protected 30 km/h bike track & shaded promenade — RM 0 parking and zero parent chauffeur needed.'
+  }
+];
