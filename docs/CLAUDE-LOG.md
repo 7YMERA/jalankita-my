@@ -2,6 +2,13 @@
 
 > Read this first alongside `7YMERA/skills/project-skills/alif-manifesto/SKILL.md`. Update it in the same commit as any change. Keep under ~200 lines.
 
+## 2026-12-11 · Slice R3-3: Decade Time-Lapse, Live 3D Commute Race, real puddles & <280-call perf cure
+
+- **Live 3D Decade Construction Time-Lapse (`src/city/timelapse.js`, `src/scene.js`):** 4-phase rollout (`2026.0..2036.0`) with shoulder hi-vis cones & barriers (`2026–28`), island shelters & lifts (`2028–30`), rotating yellow Blender tower cranes (`2029.6–2033.4`, static under `prefers-reduced-motion`), and sapling-to-canopy maturity through 2036 (`setTimelapseYear`).
+- **Live 3D Head-to-Head Commute Race (`src/city/commuteRace.js`, `src/scene.js`):** Animated Signal Red (2026 jam bottlenecks) vs RapidKL Cobalt/Emerald (2036 dedicated corridor) beacons & ribbons (`startCommuteRace` / `stopCommuteRace`), plus `getDiscoveryPoints()` (`biawak`, `kingfisher`, `flyover-riders`, `blue-mosque`).
+- **Real rain puddles, rising monsoon drain & Round 3 living details (`src/city/streetLife.js`, `src/scene.js`):** Instanced rippling 2026 rain puddles (`LW-3`), physically rising Klang River monsoon drain runoff water (`W4`), and Tier-2 streaming of all 6 `malaysian_living_details.glb` sub-objects (keeping Tier-1 pre-interactive load at `3.08 MB < 5 MB`).
+- **100% `<280`-call perf cure (`src/scene.js`):** Shared shadow map + per-pass culling on dual-pass Split-Wipe (`383→272` Story, `393→258` Map) and tightened altitude/street distance culling across Map Overview (`275`), Map Street (`226`), Decade Build (`244`), and Commute Race (`279`).
+
 ## 2026-12-11 · Slice R3-2: Blender 5.3 Round 3 living-details pack
 
 - **New Tier-2 asset pack (`blender/round3_living_details.blend` → `assets/models/malaysian_living_details.glb`, `220.3 KB`, `3,554` tris, cataloged in `assets/models/CATALOG.md`):**
