@@ -4,9 +4,9 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Jalan Kita · Alif Najmi’s plan for 2026–2036</title>
-  <meta name="description" content="Muhammad Alif Najmi's interactive 3D Malaysian civic manifesto (2026–2036): three signature goals: own lanes for buses and motorbikes, a city built around every station, and empty car parks turned into places for people, all joined end to end.">
+  <meta name="description" content="Muhammad Alif Najmi's interactive 3D Malaysian civic manifesto (2026–2036): explore the sunlit Floating Diamond Klang Valley, inspect live Underground X-Ray Dream Transit, design your own 36 m street, and compare 2026 vs 2036.">
   <meta property="og:title" content="Jalan Kita · Selamat, bukan nasib">
-  <meta property="og:description" content="Three signature goals for 2036: own lanes for buses and motorbikes, a city around every station, and car parks turned into places for people, all joined end to end, door to door. Explore it in 3D.">
+  <meta property="og:description" content="Three signature goals for 2036: own lanes for buses and motorbikes, a city around every station, and car parks turned into places for people, all joined end to end, door to door. Explore Klang Valley in 3D.">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://jalankita-my.vercel.app/">
   <meta property="og:locale" content="en_MY">
@@ -25,1017 +25,414 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Albert+Sans:wght@400;500;600;700&family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600&display=swap">
+  <link rel="stylesheet" href="./src/v2/v2.css">
 </head>
-<body class="is-gated">
-  <noscript><p class="noscript-note">This manifesto is an interactive 3D experience and needs JavaScript. The story: enforce RapidKL bus lanes, run rail more often, keep and green existing highways, and build continuous shaded sidewalks by 2036.</p></noscript>
-  <a class="skip-link" href="#main-content">Skip to manifesto</a>
+<body class="v2-body" data-active-tab="map">
+  <noscript>
+    <p class="v2-noscript">Jalan Kita is an interactive 3D Malaysian civic plan for 2026–2036: own lanes for buses and motorbikes, a city around every station, and empty car parks turned into places for people. Please enable JavaScript to explore the Floating Diamond Klang Valley.</p>
+  </noscript>
+  <a class="v2-skip" href="#main-content">Skip to controls</a>
 
-  <!-- Top Scene Asset Loader (transform: scaleX only) -->
-  <div class="scene-loader" id="scene-loader" role="status" aria-live="polite">
-    <div class="scene-loader__bar" id="scene-loader-bar"></div>
-    <span class="sr-only" id="scene-loader-status">Loading 3D Klang Valley corridor</span>
-  </div>
-
-  <!-- Calm WebGL Fallback / Context-Loss Notice -->
-  <div class="webgl-notice" id="webgl-notice" role="alert" hidden>
-    <p><strong>3D view paused.</strong> Your browser paused or could not start WebGL. The full story below is still readable, or you can reload the 3D scene.</p>
-    <button type="button" class="webgl-notice__btn" id="webgl-reload-btn">Reload 3D view</button>
-  </div>
-
-  <!-- Opening Gate: Click the 3D RapidKL Bus or Press to Go -->
-  <div class="bus-intro-overlay" id="bus-intro-overlay" role="dialog" aria-modal="true" aria-labelledby="bus-intro-title" aria-describedby="bus-intro-clock">
-    <div class="bus-intro-top">
-      <span class="bus-intro-eyebrow">Jalan Kita · Selamat, bukan nasib · Alif Najmi’s 2026–2036 plan</span>
-    </div>
-
-    <div class="bus-intro-bottom">
-      <p class="bus-intro-headline" id="bus-intro-title">18 km. 40 minutes. Every morning.</p>
-      <p class="bus-intro-clock" id="bus-intro-clock" aria-live="off">
-        <svg class="bus-intro-clock__ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15.5 14"/></svg>
-        <span>Stuck here <b id="gate-stuck-clock">0:00</b> &middot; a 2036 bus is already <b id="gate-2036-dist">0 m</b> ahead</span>
-      </p>
-      <div class="bus-intro-actions">
-        <button class="bus-intro-pill" id="bus-intro-trigger" type="button">
-          <span>Start the commute</span>
-          <span aria-hidden="true">&rarr;</span>
-        </button>
-        <button class="bus-intro-map" id="gate-map-btn" type="button" data-open-map>
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"/><line x1="8" y1="2" x2="8" y2="18"/><line x1="16" y1="6" x2="16" y2="22"/></svg>
-          <span>Explore the Map</span>
-        </button>
-        <button class="bus-intro-sound" id="gate-sound-optin" type="button" aria-pressed="false" aria-label="Turn on street sound">
-          <span class="sound-bars" aria-hidden="true"><i></i><i></i><i></i></span>
-          <span class="bus-intro-sound__label">Street sound: off</span>
-        </button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Fixed Full-Viewport 3D Kuala Lumpur Corridor Canvas -->
-  <canvas id="scene-canvas" aria-hidden="true"></canvas>
-
-  <!-- Minimal Top Navigation Bar -->
-  <header class="topbar">
-    <div class="topbar-inner">
-      <a class="brand" href="#opening" aria-label="Jalan Kita home">
-        <img class="brand-avatar" src="./assets/icons/github-avatar.png" alt="Muhammad Alif Najmi logo" width="36" height="36">
-        <span class="brand-text">
-          <span class="brand-name">Jalan Kita</span>
-          <span class="brand-sub">Selamat, bukan nasib · Alif Najmi</span>
+  <!-- Top Architectural Navigation Bar (54px) -->
+  <header class="v2-topbar" id="v2-topbar">
+    <div class="v2-topbar__inner">
+      <button type="button" class="v2-brand" id="v2-brand-home" aria-label="Jalan Kita home — reset Floating Diamond view">
+        <img class="v2-brand__avatar" src="./assets/icons/github-avatar.png" alt="" width="32" height="32">
+        <span class="v2-brand__text">
+          <span class="v2-brand__name">Jalan Kita</span>
+          <span class="v2-brand__sub">Selamat, bukan nasib</span>
         </span>
-      </a>
+      </button>
 
-      <nav class="topbar-nav" aria-label="Explore and projects">
-        <button type="button" class="top-link top-link--map" id="topbar-map-btn" data-open-map aria-label="Explore living Klang Valley 3D map">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"/><line x1="8" y1="2" x2="8" y2="18"/><line x1="16" y1="6" x2="16" y2="22"/></svg>
-          <span>Map</span>
+      <nav class="v2-tabs" role="tablist" aria-label="Primary sections">
+        <button type="button" class="v2-tab is-active" role="tab" id="tab-btn-map" data-main-tab="map" aria-selected="true" aria-controls="v2-drawer">
+          <span class="v2-tab__full">Klang Valley</span>
+          <span class="v2-tab__short" aria-hidden="true">Map</span>
         </button>
-        <a class="top-link top-link--play" href="./play.html" aria-label="Design your own 36 m Malaysian street in 3D" title="Design Street · 36 m 3D Studio">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="9" y1="4" x2="9" y2="20"/><line x1="15" y1="4" x2="15" y2="20"/></svg>
-          <span class="top-link__full">Design Street</span>
-          <span class="top-link__short" aria-hidden="true">Street</span>
-        </a>
-        <a class="top-link" href="https://kakilima-iota.vercel.app" target="_blank" rel="noopener" aria-label="KakiLima: report broken walkways" title="KakiLima: report broken walkways">
-          <img class="nav-logo" src="./assets/icons/kakilima-logo.svg" alt="" width="20" height="20">
-          <span>KakiLima</span>
-        </a>
-        <a class="top-link top-link--portfolio" href="https://7ymera.github.io" target="_blank" rel="noopener" aria-label="7YMERA 3D Portfolio" title="7YMERA 3D Portfolio">
-          <img class="nav-logo" src="./assets/icons/7ymera-glass-logo-256.png" alt="7YMERA logo" width="20" height="20">
-          <span>Portfolio</span>
-        </a>
+        <button type="button" class="v2-tab" role="tab" id="tab-btn-plan" data-main-tab="plan" aria-selected="false" aria-controls="v2-plan-panel">
+          <span class="v2-tab__full">The Plan</span>
+          <span class="v2-tab__short" aria-hidden="true">Plan</span>
+        </button>
+        <button type="button" class="v2-tab" role="tab" id="tab-btn-studio" data-main-tab="studio" aria-selected="false" aria-controls="v2-studio-panel">
+          <span class="v2-tab__full">Build Street</span>
+          <span class="v2-tab__short" aria-hidden="true">Build</span>
+        </button>
+        <button type="button" class="v2-tab" role="tab" id="tab-btn-action" data-main-tab="action" aria-selected="false" aria-controls="v2-action-panel">
+          <span class="v2-tab__full">Take Action</span>
+          <span class="v2-tab__short" aria-hidden="true">Act</span>
+        </button>
       </nav>
 
-      <div class="topbar-controls">
-        <button class="ctrl-btn" id="sound-toggle" type="button" aria-pressed="false" aria-label="Turn on street sound">
-          <span class="sound-bars" aria-hidden="true"><i></i><i></i><i></i></span>
-          <span class="ctrl-btn__label">Sound</span>
+      <div class="v2-top-right">
+        <div class="v2-music-pill" role="group" aria-label="Original Malaysian music player">
+          <button type="button" class="v2-music-pill__play" id="v2-music-toggle" aria-pressed="false" aria-label="Play original Klang Valley music">
+            <span class="v2-viz" id="v2-viz" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+            <span class="v2-music-pill__label" id="v2-music-label">Music</span>
+          </button>
+          <button type="button" class="v2-music-pill__menu" id="v2-music-menu-btn" aria-expanded="false" aria-controls="v2-music-popover" aria-label="Choose music track and volume">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+          </button>
+        </div>
+
+        <button type="button" class="v2-top-btn" id="v2-sources-btn" data-evidence-open="audit" aria-label="Sources and math" title="Sources & math">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+          <span class="v2-top-btn__label">Sources</span>
         </button>
+
+        <a class="v2-top-btn v2-top-btn--kakilima" href="https://kakilima-iota.vercel.app" target="_blank" rel="noopener" aria-label="KakiLima: report broken walkways" title="Report broken walkways on KakiLima">
+          <img src="./assets/icons/kakilima-logo.svg" alt="" width="18" height="18">
+          <span class="v2-top-btn__label">KakiLima</span>
+        </a>
       </div>
     </div>
   </header>
 
-  <!-- Slim Top Hairline Scroll Progress Bar -->
-  <div class="scroll-progress" aria-hidden="true">
-    <div class="scroll-progress-bar" id="scroll-progress-bar"></div>
-  </div>
-
-  <!-- Accessible Live Announcements for Hold-to-Compare & Rain -->
-  <div class="sr-only" id="compare-live-status" role="status" aria-live="polite" aria-atomic="true"></div>
-
-  <!-- Live Illustrative Street Decibel & Acoustic Caption Pill (works muted or unmuted) -->
-  <aside class="acoustic-pill" id="acoustic-pill" data-mode="2036" aria-label="Illustrative street sound level" hidden>
-    <div class="acoustic-pill__top">
-      <span class="acoustic-pill__meter" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
-      <strong class="acoustic-pill__db" id="acoustic-pill-db">~61 dB</strong>
-      <span class="acoustic-pill__tag">illustrative dB</span>
+  <!-- Music Track & Atmosphere Popover -->
+  <aside class="v2-popover v2-music-pop" id="v2-music-popover" aria-label="Music tracks and atmosphere" hidden>
+    <div class="v2-popover__head">
+      <div>
+        <span class="v2-eyebrow">Generative Malaysian Score</span>
+        <h2 class="v2-popover__title" id="v2-music-pop-title">Dawn Over Klang Valley</h2>
+      </div>
+      <button type="button" class="v2-icon-x" id="v2-music-pop-close" aria-label="Close music menu">&times;</button>
     </div>
-    <p class="acoustic-pill__caption" id="acoustic-pill-caption">Behind green noise wall · 2036</p>
+    <p class="v2-music-pop__caption" id="v2-music-caption">Reflective 2026 harmony blooming into sunlit 2036 Nusantara bells</p>
+    <p class="v2-music-pop__db" id="v2-music-db">~61 dB* · Calm 2036 corridor</p>
+    <div class="v2-track-list" id="v2-track-list" role="radiogroup" aria-label="Select music track"></div>
+    <label class="v2-vol-row" for="v2-music-vol">
+      <span>Volume</span>
+      <input type="range" id="v2-music-vol" min="0" max="100" value="72" aria-label="Music volume">
+    </label>
   </aside>
 
-  <!-- Gentle Downward Scroll Cue (appears right after gate opens, fades on scroll) -->
-  <a class="scroll-cue" id="scroll-cue" href="#opening" aria-label="Scroll down to read the manifesto">
-    <span class="scroll-cue-label">Scroll to explore</span>
-    <svg class="scroll-cue-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-      <polyline points="6 9 12 15 18 9"></polyline>
-    </svg>
-  </a>
+  <!-- Share & 3D Postcard Popover -->
+  <aside class="v2-popover v2-share-pop" id="v2-share-popover" aria-label="Share view or save 3D postcard" hidden>
+    <div class="v2-popover__head">
+      <h2 class="v2-popover__title">Share This View</h2>
+      <button type="button" class="v2-icon-x" id="v2-share-pop-close" aria-label="Close share menu">&times;</button>
+    </div>
+    <p class="v2-share-pop__hint">Copies the exact district, year, X-Ray, weather, and split state.</p>
+    <div class="v2-share-pop__actions">
+      <button type="button" class="v2-btn v2-btn--primary" id="v2-copy-link-btn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+        <span>Copy View Link</span>
+      </button>
+      <button type="button" class="v2-btn v2-btn--emerald" id="v2-save-postcard-btn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9.5" r="1.5"/><path d="M21 15l-5-5L5 20"/></svg>
+        <span>Save 3D Postcard (PNG)</span>
+      </button>
+    </div>
+  </aside>
 
-  <!-- Floating Kinetic Year & Transit Line HUD + Klang Valley Route Map Drawer -->
-  <div class="year-hud-wrap" id="year-hud-wrap">
-    <nav class="route-drawer" id="route-drawer" aria-label="Klang Valley transit route chapters" data-lenis-prevent hidden>
-      <div class="route-drawer__header">
-        <span class="route-drawer__title">Klang Valley Route Map</span>
-        <span class="route-drawer__range">2026 &rarr; 2036</span>
+  <!-- Locked 100svh Interactive Stage -->
+  <main class="v2-stage" id="main-content">
+    <h1 class="v2-sr-only">Jalan Kita · Interactive 3D Floating Diamond Klang Valley (2026–2036)</h1>
+
+    <!-- Full-Viewport Live 3D Floating Diamond Canvas -->
+    <canvas id="v2-canvas" class="v2-canvas" aria-label="Interactive 3D Floating Diamond Klang Valley. Drag to pan, shift-drag or right-drag to orbit, scroll to zoom."></canvas>
+
+    <!-- WebGL Fallback Notice -->
+    <div class="v2-webgl-notice" id="v2-webgl-notice" role="alert" hidden>
+      <p><strong>3D view paused.</strong> WebGL is unavailable or paused in this browser. You can still read The Plan and Take Action tabs.</p>
+      <button type="button" class="v2-btn v2-btn--primary" id="v2-webgl-reload">Reload 3D</button>
+    </div>
+
+    <!-- Optional ?perf=1 Live Performance HUD -->
+    <div class="v2-perf-hud" id="v2-perf-hud" aria-live="off" hidden></div>
+
+    <!-- Contextual Active Mode Banner (Ride Bus / X-Ray / Pinning) -->
+    <div class="v2-mode-banner" id="v2-mode-banner" hidden>
+      <span class="v2-mode-banner__dot" aria-hidden="true"></span>
+      <span class="v2-mode-banner__text" id="v2-mode-banner-text"></span>
+      <button type="button" class="v2-mode-banner__exit" id="v2-mode-banner-exit">Done</button>
+    </div>
+
+    <!-- Draggable Live 3D Split-Screen Wipe Curtain -->
+    <div class="v2-split" id="v2-split-curtain" hidden>
+      <div class="v2-split__line" id="v2-split-line">
+        <span class="v2-split__badge v2-split__badge--left">2026 · Today</span>
+        <span class="v2-split__badge v2-split__badge--right">2036 · Jalan Kita</span>
+        <button type="button" class="v2-split__handle" id="v2-split-handle" role="slider" aria-label="Drag to compare 2026 and 2036 live in 3D" aria-valuemin="6" aria-valuemax="94" aria-valuenow="50" data-cursor="zebra">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 6 3 12 9 18"/><polyline points="15 6 21 12 15 18"/></svg>
+        </button>
       </div>
-      <ol class="route-drawer__list">
-        <li>
-          <button type="button" class="route-stop" data-target="#opening" data-line="red" aria-current="location">
-            <span class="route-stop__dot" aria-hidden="true"></span>
-            <span class="route-stop__code">00</span>
-            <span class="route-stop__sep" aria-hidden="true">&middot;</span>
-            <span class="route-stop__label">The reality</span>
-            <span class="route-stop__badge" aria-hidden="true">Now</span>
-          </button>
-        </li>
-        <li>
-          <button type="button" class="route-stop" data-target="#frustration" data-line="red">
-            <span class="route-stop__dot" aria-hidden="true"></span>
-            <span class="route-stop__code">01</span>
-            <span class="route-stop__sep" aria-hidden="true">&middot;</span>
-            <span class="route-stop__label">The bus</span>
-            <span class="route-stop__badge" aria-hidden="true">Now</span>
-          </button>
-        </li>
-        <li>
-          <button type="button" class="route-stop" data-target="#stage-widen" data-line="red">
-            <span class="route-stop__dot" aria-hidden="true"></span>
-            <span class="route-stop__code">02</span>
-            <span class="route-stop__sep" aria-hidden="true">&middot;</span>
-            <span class="route-stop__label">Why widening fails</span>
-            <span class="route-stop__badge" aria-hidden="true">Now</span>
-          </button>
-        </li>
-        <li>
-          <button type="button" class="route-stop" data-target="#highways-reimagined" data-line="green">
-            <span class="route-stop__dot" aria-hidden="true"></span>
-            <span class="route-stop__code">Support</span>
-            <span class="route-stop__sep" aria-hidden="true">&middot;</span>
-            <span class="route-stop__label">Green highways</span>
-            <span class="route-stop__badge" aria-hidden="true">Now</span>
-          </button>
-        </li>
-        <li>
-          <button type="button" class="route-stop" data-target="#stage-underdeck" data-line="green">
-            <span class="route-stop__dot" aria-hidden="true"></span>
-            <span class="route-stop__code">Deck</span>
-            <span class="route-stop__sep" aria-hidden="true">&middot;</span>
-            <span class="route-stop__label">Under the highway</span>
-            <span class="route-stop__badge" aria-hidden="true">Now</span>
-          </button>
-        </li>
-        <li>
-          <button type="button" class="route-stop" data-target="#stage-skyline" data-line="green">
-            <span class="route-stop__dot" aria-hidden="true"></span>
-            <span class="route-stop__code">What if</span>
-            <span class="route-stop__sep" aria-hidden="true">&middot;</span>
-            <span class="route-stop__label">What if: no flyovers</span>
-            <span class="route-stop__badge" aria-hidden="true">Now</span>
-          </button>
-        </li>
-        <li>
-          <button type="button" class="route-stop" data-target="#phase-1" data-line="blue">
-            <span class="route-stop__dot" aria-hidden="true"></span>
-            <span class="route-stop__code">★ Goal 1</span>
-            <span class="route-stop__sep" aria-hidden="true">&middot;</span>
-            <span class="route-stop__label">Own lanes: buses, motorbikes</span>
-            <span class="route-stop__badge" aria-hidden="true">Now</span>
-          </button>
-        </li>
-        <li>
-          <button type="button" class="route-stop" data-target="#stage-stops" data-line="blue">
-            <span class="route-stop__dot" aria-hidden="true"></span>
-            <span class="route-stop__code">Stops</span>
-            <span class="route-stop__sep" aria-hidden="true">&middot;</span>
-            <span class="route-stop__label">Safe bus stops</span>
-            <span class="route-stop__badge" aria-hidden="true">Now</span>
-          </button>
-        </li>
-        <li>
-          <button type="button" class="route-stop" data-target="#stage-underline" data-line="green">
-            <span class="route-stop__dot" aria-hidden="true"></span>
-            <span class="route-stop__code">Line</span>
-            <span class="route-stop__sep" aria-hidden="true">&middot;</span>
-            <span class="route-stop__label">Under the line</span>
-            <span class="route-stop__badge" aria-hidden="true">Now</span>
-          </button>
-        </li>
-        <li>
-          <button type="button" class="route-stop" data-target="#phase-2" data-line="red">
-            <span class="route-stop__dot" aria-hidden="true"></span>
-            <span class="route-stop__code">★ Goal 2</span>
-            <span class="route-stop__sep" aria-hidden="true">&middot;</span>
-            <span class="route-stop__label">Station cities</span>
-            <span class="route-stop__badge" aria-hidden="true">Now</span>
-          </button>
-        </li>
-        <li>
-          <button type="button" class="route-stop" data-target="#stage-transit" data-line="blue">
-            <span class="route-stop__dot" aria-hidden="true"></span>
-            <span class="route-stop__code">Transit</span>
-            <span class="route-stop__sep" aria-hidden="true">&middot;</span>
-            <span class="route-stop__label">Dream transit</span>
-            <span class="route-stop__badge" aria-hidden="true">Now</span>
-          </button>
-        </li>
-        <li>
-          <button type="button" class="route-stop" data-target="#stage-bridges" data-line="green">
-            <span class="route-stop__dot" aria-hidden="true"></span>
-            <span class="route-stop__code">Bridges</span>
-            <span class="route-stop__sep" aria-hidden="true">&middot;</span>
-            <span class="route-stop__label">Footbridges</span>
-            <span class="route-stop__badge" aria-hidden="true">Now</span>
-          </button>
-        </li>
-        <li>
-          <button type="button" class="route-stop" data-target="#phase-3" data-line="green">
-            <span class="route-stop__dot" aria-hidden="true"></span>
-            <span class="route-stop__code">Support</span>
-            <span class="route-stop__sep" aria-hidden="true">&middot;</span>
-            <span class="route-stop__label">Safe, not lucky</span>
-            <span class="route-stop__badge" aria-hidden="true">Now</span>
-          </button>
-        </li>
-        <li>
-          <button type="button" class="route-stop" data-target="#stage-jalan" data-line="green">
-            <span class="route-stop__dot" aria-hidden="true"></span>
-            <span class="route-stop__code">Jalan</span>
-            <span class="route-stop__sep" aria-hidden="true">&middot;</span>
-            <span class="route-stop__label">Jalan-jalan</span>
-            <span class="route-stop__badge" aria-hidden="true">Now</span>
-          </button>
-        </li>
-        <li>
-          <button type="button" class="route-stop" data-target="#shared-spaces" data-line="green">
-            <span class="route-stop__dot" aria-hidden="true"></span>
-            <span class="route-stop__code">★ Goal 3</span>
-            <span class="route-stop__sep" aria-hidden="true">&middot;</span>
-            <span class="route-stop__label">Shared spaces</span>
-            <span class="route-stop__badge" aria-hidden="true">Now</span>
-          </button>
-        </li>
-        <li>
-          <button type="button" class="route-stop" data-target="#stage-connect" data-line="green">
-            <span class="route-stop__dot" aria-hidden="true"></span>
-            <span class="route-stop__code">E2E</span>
-            <span class="route-stop__sep" aria-hidden="true">&middot;</span>
-            <span class="route-stop__label">Door to door</span>
-            <span class="route-stop__badge" aria-hidden="true">Now</span>
-          </button>
-        </li>
-        <li>
-          <button type="button" class="route-stop" data-target="#phase-4" data-line="blue">
-            <span class="route-stop__dot" aria-hidden="true"></span>
-            <span class="route-stop__code">2036</span>
-            <span class="route-stop__sep" aria-hidden="true">&middot;</span>
-            <span class="route-stop__label">One morning</span>
-            <span class="route-stop__badge" aria-hidden="true">Now</span>
-          </button>
-        </li>
-        <li>
-          <button type="button" class="route-stop" data-target="#city-showcase" data-line="gold">
-            <span class="route-stop__dot" aria-hidden="true"></span>
-            <span class="route-stop__code">Finale</span>
-            <span class="route-stop__sep" aria-hidden="true">&middot;</span>
-            <span class="route-stop__label">Before / After</span>
-            <span class="route-stop__badge" aria-hidden="true">Now</span>
-          </button>
-        </li>
-      </ol>
-      <div class="route-drawer__actions">
-        <button type="button" class="route-drawer__map" data-open-map>Open Living Map &rarr;</button>
-        <a class="route-drawer__play" href="./play.html">Design your own 36 m street (3D)</a>
+      <button type="button" class="v2-split__exit" id="v2-split-exit" aria-label="Exit live split compare">Exit Split &times;</button>
+    </div>
+
+    <!-- TAB 1: Collapsible Left Sliding Proposal Panel (Single Collapsed Sheet on 390px Mobile) -->
+    <aside class="v2-drawer" id="v2-drawer" role="tabpanel" aria-labelledby="tab-btn-map">
+      <button type="button" class="v2-drawer__handle" id="v2-drawer-toggle" aria-expanded="true" aria-controls="v2-drawer-inner">
+        <span class="v2-drawer__grip" aria-hidden="true"></span>
+        <span class="v2-drawer__handle-text" id="v2-drawer-handle-text">Explore Klang Valley</span>
+        <svg class="v2-drawer__chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>
+      </button>
+
+      <div class="v2-drawer__inner" id="v2-drawer-inner">
+        <div class="v2-subtabs" role="tablist" aria-label="Klang Valley explorer tools">
+          <button type="button" class="v2-subtab is-active" role="tab" data-subtab="districts" aria-selected="true">Districts</button>
+          <button type="button" class="v2-subtab" role="tab" data-subtab="proposals" aria-selected="false">Proposals</button>
+          <button type="button" class="v2-subtab" role="tab" data-subtab="people" aria-selected="false">People</button>
+          <button type="button" class="v2-subtab" role="tab" data-subtab="build" aria-selected="false">26&rarr;36</button>
+          <button type="button" class="v2-subtab" role="tab" data-subtab="race" aria-selected="false">Race</button>
+          <button type="button" class="v2-subtab" role="tab" data-subtab="pins" aria-selected="false">Pins</button>
+        </div>
+
+        <div class="v2-drawer__scroll">
+          <!-- Sub-tab 1: 5 Real Malaysian Districts -->
+          <section class="v2-subpanel" data-subpanel="districts">
+            <div class="v2-subpanel__head">
+              <div>
+                <span class="v2-eyebrow">West &rarr; East Klang Valley</span>
+                <h2 class="v2-subpanel__title">5 Real Districts</h2>
+              </div>
+              <button type="button" class="v2-mini-btn" id="v2-dist-reset">Overview</button>
+            </div>
+            <div class="v2-district-pills" id="v2-district-pills"></div>
+            <div class="v2-district-card" id="v2-district-card"></div>
+          </section>
+
+          <!-- Sub-tab 2: 9 Live Toggleable Proposals -->
+          <section class="v2-subpanel" data-subpanel="proposals" hidden>
+            <div class="v2-subpanel__head">
+              <div>
+                <span class="v2-eyebrow">Live 3D Switches</span>
+                <h2 class="v2-subpanel__title">9 Proposals</h2>
+              </div>
+              <div class="v2-mini-row">
+                <button type="button" class="v2-mini-btn" id="v2-prop-all-on">All 2036</button>
+                <button type="button" class="v2-mini-btn" id="v2-prop-all-off">2026 Today</button>
+              </div>
+            </div>
+            <p class="v2-subpanel__note">Toggle any fix live on the Floating Diamond. Existing highways always stay open and greened.</p>
+            <div class="v2-prop-group-label">3 Signature Goals</div>
+            <div class="v2-prop-list" id="v2-prop-signature"></div>
+            <div class="v2-prop-group-label">Supporting Fixes</div>
+            <div class="v2-prop-list" id="v2-prop-supporting"></div>
+          </section>
+
+          <!-- Sub-tab 3: 10 Malaysian Fairness Personas -->
+          <section class="v2-subpanel" data-subpanel="people" hidden>
+            <div class="v2-subpanel__head">
+              <div>
+                <span class="v2-eyebrow">Honest Gains &amp; Trade-Offs</span>
+                <h2 class="v2-subpanel__title">Who&rsquo;s Affected</h2>
+              </div>
+              <button type="button" class="v2-mini-btn" id="v2-persona-clear" hidden>Clear</button>
+            </div>
+            <div class="v2-persona-grid" id="v2-persona-grid"></div>
+            <div class="v2-persona-card" id="v2-persona-card"></div>
+          </section>
+
+          <!-- Sub-tab 4: Decade Build (2026 -> 2036) -->
+          <section class="v2-subpanel" data-subpanel="build" hidden>
+            <div class="v2-subpanel__head">
+              <div>
+                <span class="v2-eyebrow">Zero Highway Closures</span>
+                <h2 class="v2-subpanel__title">Decade Rollout</h2>
+              </div>
+              <button type="button" class="v2-mini-btn" id="v2-tl-reset">Reset</button>
+            </div>
+            <div class="v2-tl-top">
+              <strong class="v2-tl-year" id="v2-tl-year">2026</strong>
+              <button type="button" class="v2-btn v2-btn--primary v2-btn--sm" id="v2-tl-play" aria-pressed="false">Play 10-yr build</button>
+            </div>
+            <input type="range" class="v2-range" id="v2-tl-range" min="2026" max="2036" step="0.1" value="2026" aria-label="Scrub decade build year from 2026 to 2036">
+            <div class="v2-tl-jumps">
+              <button type="button" class="v2-mini-btn" data-tl-jump="2027">2027</button>
+              <button type="button" class="v2-mini-btn" data-tl-jump="2029">2029</button>
+              <button type="button" class="v2-mini-btn" data-tl-jump="2031">2031</button>
+              <button type="button" class="v2-mini-btn" data-tl-jump="2036">2036</button>
+            </div>
+            <div class="v2-tl-card" id="v2-tl-card"></div>
+          </section>
+
+          <!-- Sub-tab 5: Live 3D Commute Race -->
+          <section class="v2-subpanel" data-subpanel="race" hidden>
+            <div class="v2-subpanel__head">
+              <div>
+                <span class="v2-eyebrow">2026 Red vs 2036 Cobalt</span>
+                <h2 class="v2-subpanel__title">My Commute Race</h2>
+              </div>
+              <button type="button" class="v2-mini-btn" id="v2-race-stop" hidden>Stop</button>
+            </div>
+            <div class="v2-race-presets" id="v2-race-presets"></div>
+            <div class="v2-race-selects">
+              <label class="v2-field">
+                <span>Start District</span>
+                <select id="v2-race-from"></select>
+              </label>
+              <label class="v2-field">
+                <span>Destination</span>
+                <select id="v2-race-to"></select>
+              </label>
+            </div>
+            <button type="button" class="v2-btn v2-btn--emerald v2-btn--full" id="v2-race-start">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 22V4"/><path d="M4 4h13l-2.5 5L17 14H4"/></svg>
+              <span>Race 2026 vs 2036</span>
+            </button>
+            <div class="v2-race-board" aria-live="polite">
+              <div class="v2-race-row">
+                <div class="v2-race-row__meta v2-race-row__meta--2026">
+                  <span>2026 · Mixed traffic</span>
+                  <span id="v2-race-min26">0 min</span>
+                </div>
+                <div class="v2-race-bar"><i class="v2-race-bar__fill v2-race-bar__fill--2026" id="v2-race-bar26"></i></div>
+              </div>
+              <div class="v2-race-row">
+                <div class="v2-race-row__meta v2-race-row__meta--2036">
+                  <span>2036 · Defended lane</span>
+                  <span id="v2-race-min36">0 min</span>
+                </div>
+                <div class="v2-race-bar"><i class="v2-race-bar__fill v2-race-bar__fill--2036" id="v2-race-bar36"></i></div>
+              </div>
+              <div class="v2-race-result" id="v2-race-result">Pick two districts and race both commutes live across Federal Highway.</div>
+              <p class="v2-race-cost" id="v2-race-cost">Illustrative corridor model: My50 pass (RM 50/mo) vs ~RM 320–550/mo fuel, tolls &amp; city parking.</p>
+            </div>
+          </section>
+
+          <!-- Sub-tab 6: Leave a Mark Anonymous Civic Pins -->
+          <section class="v2-subpanel" data-subpanel="pins" hidden>
+            <div class="v2-subpanel__head">
+              <div>
+                <span class="v2-eyebrow">Anonymous · Device Only</span>
+                <h2 class="v2-subpanel__title">Leave a Mark</h2>
+              </div>
+              <span class="v2-badge" id="v2-pin-count">0 pins</span>
+            </div>
+            <p class="v2-subpanel__note">Tap below, then click anywhere on the 3D Klang Valley island to flag a missing shelter, broken crossing, or flooded drain. Zero PII stored.</p>
+            <div class="v2-pin-cats" id="v2-pin-cats"></div>
+            <button type="button" class="v2-btn v2-btn--primary v2-btn--full" id="v2-pin-mode-btn" aria-pressed="false">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+              <span>Drop a Pin on the 3D Map</span>
+            </button>
+            <form class="v2-pin-form" id="v2-pin-form" hidden>
+              <label class="v2-field">
+                <span>Short note (optional, stays on this device)</span>
+                <input type="text" id="v2-pin-note" maxlength="90" placeholder="e.g. No roof beside highway kerb">
+              </label>
+              <div class="v2-mini-row">
+                <button type="submit" class="v2-btn v2-btn--emerald v2-btn--sm">Save Pin</button>
+                <button type="button" class="v2-mini-btn" id="v2-pin-cancel">Cancel</button>
+              </div>
+            </form>
+            <div class="v2-pin-list" id="v2-pin-list"></div>
+            <a class="v2-btn v2-btn--emerald v2-btn--full v2-mt-sm" href="https://kakilima-iota.vercel.app" target="_blank" rel="noopener">
+              <span>Report real street issues on KakiLima &rarr;</span>
+            </a>
+          </section>
+        </div>
       </div>
-    </nav>
+    </aside>
 
-    <button
-      type="button"
-      class="year-hud"
-      id="year-hud"
-      aria-expanded="false"
-      aria-controls="route-drawer"
-      aria-label="Toggle Klang Valley route map"
-    >
-      <span class="year-hud__dot" id="year-hud-dot" aria-hidden="true"></span>
-      <span class="year-hud__year" id="year-hud-year">2026</span>
-      <span class="year-hud__sep" aria-hidden="true"></span>
-      <span class="year-hud__stage" id="year-hud-stage" data-real-stage="Shah Alam gridlock">Shah Alam gridlock</span>
-      <svg class="year-hud__chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-        <polyline points="18 15 12 9 6 15"></polyline>
-      </svg>
-      <span class="year-hud__track" aria-hidden="true"><span class="year-hud__fill" id="year-hud-fill"></span></span>
-    </button>
-  </div>
+    <!-- TAB 1 Floating Bottom Quick-Action Dock (1-Click Access From Second 1) -->
+    <div class="v2-dock" id="v2-dock" role="toolbar" aria-label="Floating Diamond quick controls">
+      <div class="v2-year-seg" role="group" aria-label="Switch between 2026 and 2036">
+        <button type="button" class="v2-year-seg__btn" data-year="0" aria-pressed="false">2026</button>
+        <button type="button" class="v2-year-seg__btn is-active" data-year="1" aria-pressed="true">2036</button>
+      </div>
 
-  <!-- Subtle Floating Copyright & Back-to-Top Button (No White Footer Bar) -->
-  <div class="corner-copy">&copy; 2026 Jalan Kita · Muhammad Alif Najmi</div>
-  <button class="back-to-top" id="back-to-top" type="button" aria-label="Back to top">&uarr; Top</button>
+      <button type="button" class="v2-dock-btn" id="v2-dock-split" aria-pressed="false" title="Live 3D 2026 vs 2036 Split-Wipe">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="3" x2="12" y2="21"/><polyline points="8 8 4 12 8 16"/><polyline points="16 8 20 12 16 16"/></svg>
+        <span>Split</span>
+      </button>
 
-  <!-- Active Story Ride-Along Banner -->
-  <div class="story-ride-banner" id="story-ride-banner" role="status" aria-live="polite" hidden>
-    <span id="story-ride-text">Riding the 2036 RapidKL bus past the jam</span>
-    <button type="button" id="story-ride-exit">Exit ride</button>
-  </div>
+      <button type="button" class="v2-dock-btn v2-dock-btn--xray" id="v2-dock-xray" aria-pressed="false" title="X-Ray Underground Dream Transit (Key: X)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 12 12 17 22 12"/><polyline points="2 17 12 22 22 17"/></svg>
+        <span>X-Ray</span>
+      </button>
 
-  <!-- Main Editorial Blog Story -->
-  <main id="main-content" tabindex="-1">
-    <!-- Hero Spacer so user sees the 2026 gridlock & scroll cue first -->
-    <div class="hero-spacer" aria-hidden="true"></div>
+      <button type="button" class="v2-dock-btn" id="v2-dock-ride" aria-pressed="false" title="Ride the 2036 RapidKL bus">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="16" height="14" rx="2"/><path d="M4 11h16M8 20v-3M16 20v-3"/></svg>
+        <span>Ride Bus</span>
+      </button>
 
-    <article class="blog-column">
-      <!-- ACT 1 · 00 · THE REALITY -->
-      <section class="blog-section blog-section--left animate-on-scroll" data-spotlight id="opening" aria-labelledby="hero-title">
-        <div class="section-meta">
-          <span class="eyebrow eyebrow--red">00 · 2026 · The reality</span>
-          <span class="meta-tag">Shah Alam &rarr; KL</span>
-        </div>
-        <h1 id="hero-title" data-split-reveal>You know <mark class="hl hl--red">this morning</mark>.</h1>
-        <p>
-          Tail lights from Shah Alam to Kuala Lumpur. A sidewalk that ends in a drain. A crossing timed for cars,
-          not for your grandmother. Nobody takes the bus to jalan-jalan. None of this is bad luck. It was designed, which means it can be redesigned.
-        </p>
-        <p class="live-clock"><svg class="live-clock__ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15.5 14"/></svg><span>You've been here <b id="time-here">0:00</b>. Someone on a bus just lost the same.</span></p>
-      </section>
+      <button type="button" class="v2-dock-btn" id="v2-dock-tod" title="Cycle time of day">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+        <span id="v2-dock-tod-label">Morning</span>
+      </button>
 
-      <!-- ACT 1 · 01 · THE BUS -->
-      <section class="blog-section blog-section--right animate-on-scroll" data-spotlight id="frustration" aria-labelledby="frustration-title">
-        <div class="section-meta">
-          <span class="eyebrow eyebrow--red">01 · The bus</span>
-          <span class="meta-tag">Measured · 18 km</span>
-        </div>
-        <h2 id="frustration-title" data-split-reveal>Even <mark class="hl hl--red">the bus</mark> is stuck in it.</h2>
-        <p>
-          I timed my RapidKL bus from Section 13, Shah Alam to Mid Valley: <strong>18 km in 40 minutes</strong>.
-          The bus isn't the problem. It's sharing a lane with cars.
-        </p>
-        <blockquote class="audit-quote">"You can add a bus every second, but if it still shares congestion with cars, what's the point?"</blockquote>
+      <button type="button" class="v2-dock-btn" id="v2-dock-rain" aria-pressed="false" title="Toggle 4:30 p.m. Hujan rain">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 13a4 4 0 0 0 0-8 5.5 5.5 0 0 0-10.7 1.5A3.5 3.5 0 0 0 6.5 13H16z"/><line x1="8" y1="16" x2="7" y2="20"/><line x1="12" y1="16" x2="11" y2="20"/><line x1="16" y1="16" x2="15" y2="20"/></svg>
+        <span>Hujan</span>
+      </button>
 
-        <div class="audit-compare" role="group" aria-label="RapidKL bus commute comparison">
-          <div class="audit-col audit-col--jam">
-            <div class="audit-tag">Today · shared lane</div>
-            <div class="audit-big" data-count-to="40" data-suffix=" min">40 min</div>
-            <div class="audit-sub">2.22 min/km · 27 km/h</div>
+      <button type="button" class="v2-dock-btn" id="v2-dock-diamond" title="Reset Floating Diamond view (Key: R)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 22 12 12 22 2 12 12 2"/></svg>
+        <span>Diamond</span>
+      </button>
+
+      <button type="button" class="v2-dock-btn" id="v2-dock-share" aria-expanded="false" aria-controls="v2-share-popover" title="Share link or save 3D postcard">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+        <span>Share</span>
+      </button>
+    </div>
+
+    <!-- TAB 2: The Plan — Zero-Scroll 6-Chapter Sliding Deck -->
+    <section class="v2-plan" id="v2-plan-panel" role="tabpanel" aria-labelledby="tab-btn-plan" hidden>
+      <div class="v2-plan__head">
+        <div class="v2-plan__pills" id="v2-plan-pills" role="tablist" aria-label="Plan chapters"></div>
+        <button type="button" class="v2-mini-btn" id="v2-plan-to-map">Explore Map</button>
+      </div>
+      <div class="v2-plan__body" id="v2-plan-body"></div>
+      <div class="v2-plan__foot">
+        <button type="button" class="v2-btn v2-btn--ghost" id="v2-plan-prev">&larr; Previous</button>
+        <span class="v2-plan__counter" id="v2-plan-counter">1 / 6</span>
+        <button type="button" class="v2-btn v2-btn--primary" id="v2-plan-next">Next &rarr;</button>
+      </div>
+    </section>
+
+    <!-- TAB 3: Build Street — Embedded Reborn 36.0 m 3D Street Studio -->
+    <section class="v2-studio" id="v2-studio-panel" role="tabpanel" aria-labelledby="tab-btn-studio" hidden>
+      <div class="v2-studio__bar">
+        <span class="v2-studio__title">36.0 m Malaysian Street Designer (Live 3D)</span>
+        <a class="v2-mini-btn" href="./play.html" target="_blank" rel="noopener">Open Full Page &nearr;</a>
+      </div>
+      <iframe class="v2-studio__frame" id="v2-studio-iframe" title="Build Your Own 36 m Malaysian Street 3D Studio" loading="lazy"></iframe>
+    </section>
+
+    <!-- TAB 4: Take Action — 2036 Commuter Pass, Local Witness & KakiLima -->
+    <section class="v2-action" id="v2-action-panel" role="tabpanel" aria-labelledby="tab-btn-action" hidden>
+      <div class="v2-action__scroll">
+        <span class="v2-eyebrow">Jalan Kita · Selamat, bukan nasib</span>
+        <h2 class="v2-action__title">Take Action for 2036</h2>
+        <p class="v2-action__lead">No account, no mailing list, no personal data collected. Stamp a local witness card on your device, save a 3D postcard, or report a real broken crossing today.</p>
+
+        <div class="v2-pass-box">
+          <div class="v2-pass-box__head">
+            <h3>Your 2036 Commuter Pass</h3>
+            <span class="v2-pass-box__stat" id="v2-pass-stat">Illustrative: ~138 hrs/yr back (18 min/trip)</span>
           </div>
-          <div class="audit-col audit-col--vision">
-            <div class="audit-tag">Own lane · projection*</div>
-            <div class="audit-big" data-count-to="22" data-suffix=" min">22 min</div>
-            <div class="audit-sub">1.22 min/km · 49 km/h</div>
-          </div>
-        </div>
-        <p class="audit-gain"><strong>≈140 hours a year back</strong> for one daily rider.*</p>
-        <p class="footnote">
-          *Express-corridor projection, not measured (49 km/h average in a defended highway bus lane; 18 min &times; 2 trips &times; 230 workdays).
-          <button type="button" class="evidence-inline-link" data-evidence-open="audit">Show the working &rarr;</button>
-        </p>
+          <p class="v2-pass-box__prompt">Pick your #1 street priority for Klang Valley:</p>
+          <div class="v2-pass-priorities" id="v2-pass-priorities" role="radiogroup" aria-label="Choose your number one street priority"></div>
 
-        <div id="commute-calc-mount"></div>
-
-        <div class="frustration-race-bridge">
-          <button type="button" class="race-bridge-btn" id="frustration-race-btn" data-open-map data-map-tab="race" data-map-preset="section13-midvalley">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 22V4"/><path d="M4 4h13l-2.5 5L17 14H4"/></svg>
-            <span>Race 2026 vs 2036 on the 3D Map &rarr;</span>
-          </button>
-        </div>
-
-        <div class="thesis-strip" aria-label="Three signature goals">
-          <span class="thesis-strip__eyebrow">The 2036 plan &middot; 3 signature goals, joined end to end</span>
-          <ol class="thesis-strip__list">
-            <li><b>Own lanes</b> for buses &amp; motorbikes</li>
-            <li><b>A city</b> around every station</li>
-            <li><b>Car parks</b> turned into places for people</li>
-          </ol>
-        </div>
-      </section>
-
-
-    </article>
-
-
-    <article class="blog-column blog-column--after">
-
-      <!-- STAGE: widen -->
-      <section class="goal-stage goal-stage--short" id="stage-widen" aria-labelledby="sw-title" data-goal="widen">
-        <div class="goal-stage__sticky">
-          <div class="goal-stage__head">
-            <span class="eyebrow eyebrow--red">Act 2 · Why widening fails</span>
-            <h2 id="sw-title" class="goal-stage__title">Why <mark class="hl hl--red">another lane</mark> won't fix it</h2>
-            <p class="goal-stage__sub">People do not cause congestion. Cars do. Keep scrolling.</p>
-            <p class="goal-stage__caption" id="widen-caption" aria-live="polite"></p>
-            <div class="widen-steps" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
-            <div class="stage-action-row">
-              <a class="widen-play" href="./play.html">Test it in the 3D Street Studio &rarr;</a>
-              <button type="button" class="stage-source-btn" data-evidence-open="induced-demand">Sources &amp; math</button>
-            </div>
-          </div>
-          <div class="goal-pins" aria-hidden="true"></div>
-          <p class="goal-stage__year" aria-live="off"><b>2026</b> &rarr; <b>2036</b></p>
-        </div>
-      </section>
-
-      <!-- STAGE: highways -->
-      <section class="goal-stage goal-stage--short" id="stage-highways" aria-labelledby="sh-title" data-goal="highways" data-reality-2026="2026 today · Bare concrete walls radiating heat and highway roar into neighbouring homes.">
-        <div class="goal-stage__sticky">
-          <div class="goal-stage__head">
-            <span class="eyebrow eyebrow--green">Supporting fix · Highways</span>
-            <h2 id="sh-title" class="goal-stage__title">Keep the highways. Make them <mark class="hl hl--green">beautiful</mark>.</h2>
-            <p class="goal-stage__sub">Not one new mega-highway. The concrete we have, wrapped in green.</p>
-          </div>
-          <div class="goal-pins" aria-hidden="true"></div>
-          <button type="button" class="goal-hold" data-goal="highways" aria-pressed="false">
-            <span class="goal-hold__label">Hold or tap for 2026</span>
-          </button>
-          <p class="goal-stage__year" aria-live="off"><b>2026</b> &rarr; <b>2036</b></p>
-        </div>
-      </section>
-
-      <!-- STAGE: under the highway -->
-      <section class="goal-stage goal-stage--short" id="stage-underdeck" aria-labelledby="sd-title" data-goal="deck" data-reality-2026="2026 today · Empty gravel under the DASH, parked cars, and zero shade beside the river.">
-        <div class="goal-stage__sticky">
-          <div class="goal-stage__head">
-            <span class="eyebrow eyebrow--green">Under the highway</span>
-            <h2 id="sd-title" class="goal-stage__title">The land under the highway, <mark class="hl hl--green">given back</mark>.</h2>
-            <p class="goal-stage__sub">Today it's gravel and parked cars. It could be the best park in the neighbourhood, and it can hold the flood.</p>
-            <details class="field-note">
-              <summary class="field-note__toggle">
-                <svg class="field-note__ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
-                <span>Field Note &middot; Under the DASH, Klang River</span>
-              </summary>
-              <blockquote class="field-note__quote">“It’s empty, full of cars and just ugly gravel. Under built highways: gravel car parks, no areas of recreation, ugly.”</blockquote>
-            </details>
-          </div>
-          <div class="goal-pins" aria-hidden="true"></div>
-          <div class="goal-stage__actions">
-            <button type="button" class="stage-rain-btn" data-rain-toggle aria-pressed="false" aria-label="Toggle 4:30 p.m. monsoon downpour test">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 13v8M8 13v8M12 15v8M20 16.58A5 5 0 0 0 18 7h-1.26A8 8 0 1 0 4 15.25"/></svg>
-              <span>Hujan</span>
+          <div class="v2-action__btns">
+            <button type="button" class="v2-btn v2-btn--navy" id="v2-witness-btn">Witness this 2036 plan</button>
+            <button type="button" class="v2-btn v2-btn--primary" id="v2-pass-export-btn">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><line x1="3" y1="10" x2="21" y2="10"/><line x1="15" y1="10" x2="15" y2="19"/></svg>
+              <span>Save 2036 Commuter Pass</span>
             </button>
-            <button type="button" class="goal-hold" data-goal="deck" aria-pressed="false">
-              <span class="goal-hold__label">Hold or tap for 2026</span>
-            </button>
+            <button type="button" class="v2-btn v2-btn--ghost" id="v2-action-postcard-btn">Save Live Diamond Postcard</button>
           </div>
-          <p class="goal-stage__year" aria-live="off"><b>2026</b> &rarr; <b>2036</b></p>
-        </div>
-      </section>
-
-
-      <!-- SUPPORTING FIX · KEEP & GREEN HIGHWAYS -->
-      <section class="blog-section blog-section--right animate-on-scroll" data-spotlight id="highways-reimagined" aria-labelledby="highways-title">
-        <div class="section-meta">
-          <span class="eyebrow eyebrow--green">Supporting fix · Highways</span>
-          <span class="meta-tag">Keep &amp; green</span>
-        </div>
-        <h2 id="highways-title" data-split-reveal>Keep the highways. <mark class="hl hl--red">Stop building</mark> new ones. Make the old ones <mark class="hl hl--green">beautiful</mark>.</h2>
-        <p>
-          What's built stays busy, with cars and trucks on top. No new urban mega-highways. The grey concrete gets
-          wrapped in tropical vines, trees and flowers that cool the street and soften the noise.
-        </p>
-        <ol class="milestone-list">
-          <li>
-            <span class="milestone-code">Under the deck</span>
-            <strong>Give the land back</strong>
-            <span>Like the gravel car parks under the DASH by the Klang River in Shah Alam: courts, a riverside park and a bike track, with terraced banks and wetlands that hold the flood.</span>
-          </li>
-        </ol>
-      </section>
-
-      <!-- STAGE: skyline (a what-if, never a demolition) -->
-      <section class="goal-stage goal-stage--short" id="stage-skyline" aria-labelledby="sk-title" data-goal="skyline" data-reality-2026="2026 today · Stacked concrete flyovers slicing across the Klang Valley skyline.">
-        <div class="goal-stage__sticky">
-          <div class="goal-stage__head">
-            <span class="eyebrow eyebrow--green">What if</span>
-            <h2 id="sk-title" class="goal-stage__title">Built highways stay. But imagine the skyline <mark class="hl hl--green">without them</mark>.</h2>
-            <p class="goal-stage__sub">We won't tear them down. This is why we should stop building new ones.</p>
-          </div>
-          <div class="goal-pins" aria-hidden="true"></div>
-          <button type="button" class="goal-hold" data-goal="skyline" data-label-off="Hold or tap for flyovers" data-label-on="Showing flyovers · release for what-if" data-label-latched="Showing flyovers · tap for what-if" aria-pressed="false">
-            <span class="goal-hold__label">Hold or tap for flyovers</span>
-          </button>
-          <p class="goal-stage__year" aria-live="off"><b>2026</b> &rarr; <b>2036</b></p>
-        </div>
-      </section>
-
-      <!-- GOAL STAGE 1: full-screen 3D, no card -->
-      <section class="goal-stage goal-stage--signature" id="goal-1" aria-labelledby="g1-title" data-goal="lane" data-reality-2026="2026 today · Buses crawl at 27 km/h with cars while motorcyclists weave between mirrors.">
-        <div class="goal-stage__sticky">
-          <div class="goal-stage__head">
-            <span class="signature-badge">&#9733; Signature goal 1 of 3</span>
-            <h2 id="g1-title" class="goal-stage__title">Their own lanes: <mark class="hl">buses</mark>, and <mark class="hl">motorbikes</mark>.</h2>
-            <p class="goal-stage__sub">Buses in one. Motorbikes on the far left, like the Federal Highway. Bicycles and people get a wide, tree-lined promenade.</p>
-            <div class="stage-share-group">
-              <button type="button" class="stage-share-btn stage-share-btn--accent" data-story-split="lane" aria-pressed="false" aria-label="Toggle live 2026 vs 2036 split wipe">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="3" x2="12" y2="21"/><polyline points="8 8 4 12 8 16"/><polyline points="16 8 20 12 16 16"/></svg>
-                <span>Split</span>
-              </button>
-              <button type="button" class="stage-share-btn stage-share-btn--emerald" data-story-ride="bus" aria-pressed="false" aria-label="Ride inside the 2036 bus past the jam">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="16" height="14" rx="2"/><path d="M4 11h16M8 20v-3M16 20v-3"/></svg>
-                <span>Ride Bus</span>
-              </button>
-              <button type="button" class="stage-share-btn" data-stage-share="lane" aria-label="Share Goal 1 link">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
-                <span>Share</span>
-              </button>
-              <button type="button" class="stage-share-btn" data-stage-postcard="lane" data-postcard-stat="40 min → 22 min · express corridor*" aria-label="Save Goal 1 postcard image">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9.5" r="1.5"/><path d="M21 15l-5-5L5 20"/></svg>
-                <span>Postcard</span>
-              </button>
-            </div>
-          </div>
-          <div class="goal-pins" aria-hidden="true"></div>
-          <button type="button" class="goal-hold" data-goal="lane" data-cursor="zebra" aria-pressed="false">
-            <span class="goal-hold__label">Hold or tap for 2026</span>
-          </button>
-          <p class="goal-stage__year" aria-live="off"><b>2026</b> &rarr; <b>2036</b></p>
-        </div>
-      </section>
-
-      <!-- GOAL 1 · BUSES & MOTORBIKES (Tightened zero-fluff policy brief) -->
-      <section class="blog-section blog-section--left blog-section--signature animate-on-scroll" data-spotlight id="phase-1" aria-labelledby="p1-title">
-        <div class="section-meta">
-          <span class="eyebrow">Goal 1 · How it works</span>
-          <span class="signature-badge">★ Signature goal 1 of 3</span>
-        </div>
-        <h2 id="p1-title" data-split-reveal>Defended lanes, <mark class="hl">not painted lines</mark>.</h2>
-        <p>Car lanes stay open. Buses get a kerbed cobalt lane with signal priority; motorbikes get a wider, lit, dry far-left lane (50 km/h cap, 30 km/h at stops) so nobody is forced to weave or ride in storms.</p>
-
-        <ol class="milestone-list">
-          <li>
-            <span class="milestone-code">Safety</span>
-            <strong>Over 60% of Malaysia's road deaths are motorcyclists (PDRM &amp; MIROS)</strong>
-            <span>A bus fast enough to trust — plus a separated motorbike lane &amp; protected bike track — cuts daily exposure directly. <button type="button" class="evidence-inline-link" data-evidence-open="safety">Source &rarr;</button></span>
-          </li>
-          <li>
-            <span class="milestone-code">Noise &amp; stops</span>
-            <strong>1.2 m green noise wall &amp; set-back island stops</strong>
-            <span>Quiet asphalt, exhaust cameras, and stops set 1.5 m behind railings with Bike &amp; Ride lockers — never one misstep from traffic.</span>
-          </li>
-          <li>
-            <span class="milestone-code">Feeders</span>
-            <strong>Joined under the LRT line</strong>
-            <span>Shaded walkways, bike tracks and feeder buses link every neighbourhood straight to the spine.</span>
-          </li>
-        </ol>
-      </section>
-
-      <div class="rail-link" data-from="blue" aria-hidden="true"></div>
-
-      <!-- STAGE: stops -->
-      <section class="goal-stage goal-stage--short" id="stage-stops" aria-labelledby="ss-title" data-goal="stops" data-reality-2026="2026 today · A bare pole on Old Klang Road — one misstep from fast traffic in the rain.">
-        <div class="goal-stage__sticky">
-          <div class="goal-stage__head">
-            <span class="eyebrow ">Goal 1 · Safe bus stops</span>
-            <h2 id="ss-title" class="goal-stage__title">Bus stops you'd actually <mark class="hl">wait at</mark>.</h2>
-            <p class="goal-stage__sub">Today it's a pole and a puddle.</p>
-            <details class="field-note">
-              <summary class="field-note__toggle">
-                <svg class="field-note__ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
-                <span>Field Note &middot; Old Klang Road</span>
-              </summary>
-              <blockquote class="field-note__quote">“I’m waiting for buses beside a roaring highway full of cars and motorcycles, and a single misstep and I can literally fall onto the highway.”</blockquote>
-            </details>
-          </div>
-          <div class="goal-pins" aria-hidden="true"></div>
-          <div class="goal-stage__actions">
-            <button type="button" class="stage-rain-btn" data-rain-toggle aria-pressed="false" aria-label="Toggle 4:30 p.m. monsoon downpour test">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 13v8M8 13v8M12 15v8M20 16.58A5 5 0 0 0 18 7h-1.26A8 8 0 1 0 4 15.25"/></svg>
-              <span>Hujan</span>
-            </button>
-            <button type="button" class="goal-hold" data-goal="stops" aria-pressed="false">
-              <span class="goal-hold__label">Hold or tap for 2026</span>
-            </button>
-          </div>
-          <p class="goal-stage__year" aria-live="off"><b>2026</b> &rarr; <b>2036</b></p>
-        </div>
-      </section>
-
-      <!-- STAGE: under the line -->
-      <section class="goal-stage goal-stage--short" id="stage-underline" aria-labelledby="su-title" data-goal="under" data-reality-2026="2026 today · Dark parked bays under the LRT viaduct instead of a shaded walkway.">
-        <div class="goal-stage__sticky">
-          <div class="goal-stage__head">
-            <span class="eyebrow eyebrow--green">Goal 1 · Under the line</span>
-            <h2 id="su-title" class="goal-stage__title">Under the LRT: a <mark class="hl hl--green">street</mark>, not a car park.</h2>
-            <p class="goal-stage__sub">Walk, cycle and catch the bus, all in the shade of the line.</p>
-            <details class="field-note">
-              <summary class="field-note__toggle">
-                <svg class="field-note__ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
-                <span>Field Note &middot; Under LRT Hang Tuah</span>
-              </summary>
-              <blockquote class="field-note__quote">“Below the station there’s a Hong Kong-esque walk path under it. Not only a walk path, but also bike lanes and easy access to bus stops.”</blockquote>
-            </details>
-          </div>
-          <div class="goal-pins" aria-hidden="true"></div>
-          <button type="button" class="goal-hold" data-goal="under" aria-pressed="false">
-            <span class="goal-hold__label">Hold or tap for 2026</span>
-          </button>
-          <p class="goal-stage__year" aria-live="off"><b>2026</b> &rarr; <b>2036</b></p>
-        </div>
-      </section>
-
-      <!-- GOAL STAGE 2: full-screen 3D, no card -->
-      <section class="goal-stage goal-stage--signature" id="goal-2" aria-labelledby="g2-title" data-goal="station" data-reality-2026="2026 today · A station shed isolated behind highway ramps and a baking surface car park.">
-        <div class="goal-stage__sticky">
-          <div class="goal-stage__head">
-            <span class="signature-badge">&#9733; Signature goal 2 of 3</span>
-            <h2 id="g2-title" class="goal-stage__title">A <mark class="hl hl--red">city</mark> around every station.</h2>
-            <p class="goal-stage__sub">Not a shed behind a highway. Scroll and watch it grow.</p>
-            <div class="stage-share-group">
-              <button type="button" class="stage-share-btn stage-share-btn--accent" data-story-split="station" aria-pressed="false" aria-label="Toggle live 2026 vs 2036 split wipe">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="3" x2="12" y2="21"/><polyline points="8 8 4 12 8 16"/><polyline points="16 8 20 12 16 16"/></svg>
-                <span>Split</span>
-              </button>
-              <button type="button" class="stage-share-btn" data-stage-share="station" aria-label="Share Goal 2 link">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
-                <span>Share</span>
-              </button>
-              <button type="button" class="stage-share-btn" data-stage-postcard="station" data-postcard-stat="10-min shaded walk to homes, clinics & rail" aria-label="Save Goal 2 postcard image">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9.5" r="1.5"/><path d="M21 15l-5-5L5 20"/></svg>
-                <span>Postcard</span>
-              </button>
-            </div>
-          </div>
-          <div class="goal-pins" aria-hidden="true"></div>
-          <button type="button" class="goal-hold" data-goal="station" data-cursor="zebra" aria-pressed="false">
-            <span class="goal-hold__label">Hold or tap for 2026</span>
-          </button>
-          <p class="goal-stage__year" aria-live="off"><b>2026</b> &rarr; <b>2036</b></p>
-        </div>
-      </section>
-
-      <!-- GOAL 2 · STATION CITIES (Tightened policy brief) -->
-      <section class="blog-section blog-section--left blog-section--signature animate-on-scroll" data-spotlight id="phase-2" aria-labelledby="p2-title">
-        <div class="section-meta">
-          <span class="eyebrow eyebrow--red">Goal 2 · Station cities</span>
-          <span class="signature-badge">★ Signature goal 2 of 3</span>
-        </div>
-        <h2 id="p2-title" data-split-reveal>Build the <mark class="hl hl--red">neighbourhood</mark> right at the platform.</h2>
-        <p>People ride what they can walk to comfortably. Turn highway-edge car parks around KTM, LRT and MRT stops into shaded 10-minute neighbourhoods with homes, clinics, kaki lima shops and frequent trains.</p>
-        <ol class="milestone-list milestone-list--red">
-          <li>
-            <span class="milestone-code">10-min walk</span>
-            <strong>Homes, shops &amp; clinics around every platform</strong>
-            <span>Covered kaki lima walkways and feeder bays replace baking tarmac lots.</span>
-          </li>
-          <li>
-            <span class="milestone-code">Frequency</span>
-            <strong>Trains often enough to stop checking timetables</strong>
-            <span>Reliable KTM Komuter, frequent LRT/MRT, and ETS between towns.</span>
-          </li>
-        </ol>
-      </section>
-
-      <div class="rail-link" data-from="red" aria-hidden="true"></div>
-
-      <!-- STAGE: dream transit (Elizabeth-line style cutaway) -->
-      <section class="goal-stage goal-stage--transit" id="stage-transit" aria-labelledby="stt-title" data-goal="transit" data-reality-2026="2026 today · Surface arterials choked with idling cars and disconnected transfers.">
-        <div class="goal-stage__sticky">
-          <div class="goal-stage__head">
-            <span class="eyebrow eyebrow--blue">Dream transit</span>
-            <h2 id="stt-title" class="goal-stage__title">Build it like the <mark class="hl hl--blue">best</mark> lines.</h2>
-            <p class="goal-stage__sub">Underground where the city is dense, open to the sky where it can be, and up on a viaduct only where it must. Every station step-free, bright and joined to buses and bike lanes.</p>
-          </div>
-          <div class="goal-pins" aria-hidden="true"></div>
-          <button type="button" class="goal-hold" data-goal="transit" aria-pressed="false">
-            <span class="goal-hold__label">Hold or tap for 2026</span>
-          </button>
-          <p class="goal-stage__foot">Inspired by London&rsquo;s Elizabeth line</p>
-          <p class="goal-stage__year" aria-live="off"><b>2026</b> &rarr; <b>2036</b></p>
-        </div>
-      </section>
-
-      <div class="rail-link" data-from="blue" aria-hidden="true"></div>
-
-      <!-- STAGE: bridges -->
-      <section class="goal-stage goal-stage--short" id="stage-bridges" aria-labelledby="sb-title" data-goal="bridges" data-reality-2026="2026 today · Steep concrete stairs with no lift — exhausting with groceries or a stroller.">
-        <div class="goal-stage__sticky">
-          <div class="goal-stage__head">
-            <span class="eyebrow eyebrow--green">Footbridges</span>
-            <h2 id="sb-title" class="goal-stage__title">Footbridges you'd actually <mark class="hl hl--green">use</mark>.</h2>
-            <p class="goal-stage__sub">Not a tower of stairs you climb with your shopping.</p>
-          </div>
-          <div class="goal-pins" aria-hidden="true"></div>
-          <button type="button" class="goal-hold" data-goal="bridges" aria-pressed="false">
-            <span class="goal-hold__label">Hold or tap for 2026</span>
-          </button>
-          <p class="goal-stage__year" aria-live="off"><b>2026</b> &rarr; <b>2036</b></p>
-        </div>
-      </section>
-
-      <!-- GOAL STAGE 3: full-screen 3D, no card -->
-      <section class="goal-stage" id="goal-3" aria-labelledby="g3-title" data-goal="crossing" data-reality-2026="2026 today · 50 km/h cut-through traffic where almost nobody stops at the zebra.">
-        <div class="goal-stage__sticky">
-          <div class="goal-stage__head">
-            <span class="eyebrow eyebrow--green">Supporting fix &middot; Safe streets</span>
-            <h2 id="g3-title" class="goal-stage__title">Cross the road and feel <mark class="hl hl--green">safe</mark>, not <mark class="hl hl--red">lucky</mark>.</h2>
-            <p class="goal-stage__sub">On the streets people live on: a raised zebra at 30 km/h, and drivers who stop. Every time. A highway is crossed on a low bridge with a lift, never at street level.</p>
-          </div>
-          <div class="goal-pins" aria-hidden="true"></div>
-          <button type="button" class="goal-hold" data-goal="crossing" data-cursor="zebra" aria-pressed="false">
-            <span class="goal-hold__label">Hold or tap for 2026</span>
-          </button>
-          <p class="goal-stage__year" aria-live="off"><b>2026</b> &rarr; <b>2036</b></p>
-        </div>
-      </section>
-
-      <!-- SUPPORTING FIX · STREETS (Tightened policy brief) -->
-      <section class="blog-section blog-section--right animate-on-scroll" data-spotlight id="phase-3" aria-labelledby="p3-title">
-        <div class="section-meta">
-          <span class="eyebrow eyebrow--green">Supporting fix · Streets &amp; bikes</span>
-          <span class="meta-tag">Safe, not lucky</span>
-        </div>
-        <h2 id="p3-title" data-split-reveal>30 km/h home streets, <mark class="hl hl--green">unbroken kaki lima</mark>.</h2>
-        <p>Today, crossing a road in Selangor is a gamble. Slower home streets, raised zebras, low lift-equipped highway bridges, and driving-school priority training make walking and cycling ordinary again.</p>
-        <ol class="milestone-list milestone-list--green">
-          <li>
-            <span class="milestone-code">Driving school</span>
-            <strong>Pedestrians have priority — teach it first, then enforce it</strong>
-            <span>A mandatory pedestrian-priority module for every new driver and retake, backed by raised 30 km/h crossings.</span>
-          </li>
-          <li>
-            <span class="milestone-code">Protected bikes</span>
-            <strong>Walled off from cars &amp; linked to schools and malls</strong>
-            <span>So students can jalan-jalan with friends on bikes and evening buses without waiting for a parent's car.</span>
-          </li>
-        </ol>
-      </section>
-
-      <div class="rail-link" data-from="green" aria-hidden="true"></div>
-
-      <!-- STAGE: jalan -->
-      <section class="goal-stage goal-stage--short" id="stage-jalan" aria-labelledby="sj-title" data-goal="jalan" data-reality-2026="2026 today · Without a car or a lift from home, going out means risking broken kerbs.">
-        <div class="goal-stage__sticky">
-          <div class="goal-stage__head">
-            <span class="eyebrow eyebrow--green">Jalan-jalan</span>
-            <h2 id="sj-title" class="goal-stage__title"><mark class="hl hl--green">Jalan-jalan</mark> without a car.</h2>
-            <p class="goal-stage__sub">Students head out with friends, no parent's car needed.</p>
-          </div>
-          <div class="goal-pins" aria-hidden="true"></div>
-          <button type="button" class="goal-hold" data-goal="jalan" aria-pressed="false">
-            <span class="goal-hold__label">Hold or tap for 2026</span>
-          </button>
-          <p class="goal-stage__year" aria-live="off"><b>2026</b> &rarr; <b>2036</b></p>
-        </div>
-      </section>
-
-      <!-- GOAL STAGE 4: signature goal 3, empty car parks to places for people -->
-      <section class="goal-stage goal-stage--signature" id="goal-shared" aria-labelledby="g4-title" data-goal="shared" data-reality-2026="2026 today · A hypermarket car park the size of a neighbourhood, sitting mostly empty asphalt.">
-        <div class="goal-stage__sticky">
-          <div class="goal-stage__head">
-            <span class="signature-badge">&#9733; Signature goal 3 of 3</span>
-            <h2 id="g4-title" class="goal-stage__title">Turn empty car parks into <mark class="hl hl--green">places for people</mark>.</h2>
-            <p class="goal-stage__sub">The store stays. The dead asphalt doesn't.</p>
-            <details class="field-note">
-              <summary class="field-note__toggle">
-                <svg class="field-note__ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
-                <span>Field Note &middot; Car park near home</span>
-              </summary>
-              <blockquote class="field-note__quote">“Near my home there’s a hypermarket with a car park the size of a neighbourhood. Most of it sits empty, and nobody goes there unless they’re shopping.”</blockquote>
-            </details>
-            <div class="stage-share-group">
-              <button type="button" class="stage-share-btn stage-share-btn--accent" data-story-split="shared" aria-pressed="false" aria-label="Toggle live 2026 vs 2036 split wipe">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="3" x2="12" y2="21"/><polyline points="8 8 4 12 8 16"/><polyline points="16 8 20 12 16 16"/></svg>
-                <span>Split</span>
-              </button>
-              <button type="button" class="stage-share-btn" data-stage-share="shared" aria-label="Share Goal 3 link">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
-                <span>Share</span>
-              </button>
-              <button type="button" class="stage-share-btn" data-stage-postcard="shared" data-postcard-stat="Futsal, wakaf & pasar malam on reclaimed asphalt" aria-label="Save Goal 3 postcard image">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9.5" r="1.5"/><path d="M21 15l-5-5L5 20"/></svg>
-                <span>Postcard</span>
-              </button>
-            </div>
-          </div>
-          <div class="goal-pins" aria-hidden="true"></div>
-          <button type="button" class="goal-hold" data-goal="shared" data-cursor="zebra" aria-pressed="false">
-            <span class="goal-hold__label">Hold or tap for 2026</span>
-          </button>
-          <p class="goal-stage__year" aria-live="off"><b>2026</b> &rarr; <b>2036</b></p>
-        </div>
-      </section>
-
-      <!-- GOAL 3 · SHARED SPACES (Tightened policy brief) -->
-      <section class="blog-section blog-section--left blog-section--signature animate-on-scroll" data-spotlight id="shared-spaces" aria-labelledby="p5-title">
-        <div class="section-meta">
-          <span class="eyebrow eyebrow--green">Goal 3 · Shared spaces</span>
-          <span class="signature-badge">★ Signature goal 3 of 3</span>
-        </div>
-        <h2 id="p5-title" data-split-reveal>Stack the cars. Give the <mark class="hl hl--green">ground back</mark>.</h2>
-        <p>Tax breaks reward landowners who stack underused hypermarket parking into one compact building with ground-floor stalls and a bus stop — freeing the rest for parks, futsal, a wakaf and an evening pasar malam.</p>
-      </section>
-
-      <!-- STAGE: end to end, door to door (the synthesis of the fixes) -->
-      <section class="goal-stage goal-stage--connect" id="stage-connect" aria-labelledby="sc-title" data-goal="connect" data-reality-2026="2026 today · Broken gaps between every bus, kerb and crossing — forcing a car for short trips.">
-        <div class="goal-stage__sticky">
-          <div class="goal-stage__head">
-            <span class="eyebrow eyebrow--green">End to end</span>
-            <h2 id="sc-title" class="goal-stage__title">Door to door. <mark class="hl hl--green">No car</mark> needed.</h2>
-            <p class="goal-stage__sub">Not everything needs a train. Buses, bike lanes and footpaths, joined end to end, so every trip connects.</p>
-          </div>
-          <div class="goal-pins" aria-hidden="true"></div>
-          <button type="button" class="goal-hold" data-goal="connect" aria-pressed="false">
-            <span class="goal-hold__label">Hold or tap for 2026</span>
-          </button>
-          <button type="button" class="goal-stage__foot goal-stage__foot--btn" data-evidence-open="door-to-door">Illustrative 26 min &middot; Sources &amp; math</button>
-          <p class="goal-stage__year" aria-live="off"><b>2026</b> &rarr; <b>2036</b></p>
-        </div>
-      </section>
-
-      <div class="rail-link rail-link--fan" aria-hidden="true"></div>
-
-      <!-- ACTS 4 & 5 · 2036 ONE MORNING -->
-      <section class="blog-section blog-section--wide blog-section--last animate-on-scroll" data-spotlight id="phase-4" aria-labelledby="p4-title">
-        <div class="section-meta">
-          <span class="eyebrow">2036 · One morning</span>
-          <div class="charter-view-switch" role="group" aria-label="Charter layout view">
-            <button type="button" class="view-pill is-active" data-charter-view="grid" aria-pressed="true">Grid</button>
-            <button type="button" class="view-pill" data-charter-view="deck" aria-pressed="false">3D Deck</button>
-          </div>
-        </div>
-        <h2 id="p4-title" data-split-reveal>7:40 a.m., Section 13, <mark class="hl">2036</mark>.</h2>
-        <p>
-          You walk out of your door and cycle the protected lane to the Bike &amp; Ride, then park the bike. The bus slides
-          past the traffic in its own lane, motorbikes in theirs, and you step off at the station's foot, walk the shaded
-          walkway and arrive: <strong>no car, no gaps</strong>. To Mid Valley it takes <strong>about 22 minutes</strong> on an express corridor*. Or you take the Komuter: the station is now the middle of
-          a neighbourhood, not the edge of a highway. On Saturday, your younger cousin takes the bus to the mall with friends and cycles home on a bike track. In the evening, the old hypermarket car park is a park: futsal under the lights and a pasar malam under the canopy. At the zebra, the cars actually stop, and your mother crosses without hurrying.
-        </p>
-
-        <div class="charter-grid charter-grid--compact" id="charter-grid" role="group" aria-label="Seven-point people's mobility and civic checklist">
-          <div class="charter-card animate-on-scroll charter-card--signature" data-spotlight data-pillar="0" role="button" tabindex="0" aria-pressed="false" style="--card-accent: #0047ab;">
-            <div class="charter-num">★ GOAL 1</div>
-            <h3>Own lanes for buses &amp; motorbikes</h3>
-            <p>Defended bus &amp; motorbike lanes, behind a green noise wall.</p>
-          </div>
-          <div class="charter-card animate-on-scroll charter-card--signature" data-spotlight data-pillar="1" role="button" tabindex="0" aria-pressed="false" style="--card-accent: #d92332;">
-            <div class="charter-num">★ GOAL 2</div>
-            <h3>A city around every station</h3>
-            <p>Safe stops, homes &amp; shops within a 10-minute shaded walk.</p>
-          </div>
-          <div class="charter-card animate-on-scroll charter-card--signature" data-spotlight data-pillar="2" role="button" tabindex="0" aria-pressed="false" style="--card-accent: #0e7c59;">
-            <div class="charter-num">★ GOAL 3</div>
-            <h3>Car parks into places for people</h3>
-            <p>Tax breaks to stack parking and build parks &amp; pasar malam plazas.</p>
-          </div>
-          <div class="charter-card animate-on-scroll" data-spotlight data-pillar="3" role="button" tabindex="0" aria-pressed="false" style="--card-accent: #0f6e6a;">
-            <div class="charter-num">RAIL</div>
-            <h3>Trains often enough to stop checking</h3>
-            <p>Frequent LRT, MRT &amp; Komuter; daylit &amp; underground where dense.</p>
-          </div>
-          <div class="charter-card animate-on-scroll" data-spotlight data-pillar="4" role="button" tabindex="0" aria-pressed="false" style="--card-accent: #d98218;">
-            <div class="charter-num">STREETS</div>
-            <h3>Safe crossings &amp; 30 km/h home streets</h3>
-            <p>Raised zebras, lifts on bridges, driving-school priority module.</p>
-          </div>
-          <div class="charter-card animate-on-scroll" data-spotlight data-pillar="5" role="button" tabindex="0" aria-pressed="false" style="--card-accent: #0e7c59;">
-            <div class="charter-num">INTEGRITY</div>
-            <h3>Judged on your street</h3>
-            <p>Zero tolerance for stolen public money. Open project tracking.</p>
-          </div>
-          <div class="charter-card charter-card--principle animate-on-scroll" data-spotlight data-pillar="6" role="button" tabindex="0" aria-pressed="false" style="--card-accent: #0047ab;">
-            <div class="charter-num">PRINCIPLE</div>
-            <h3>End to end, door to door</h3>
-            <p>Walk, bike, bus and rail joined with zero gaps.</p>
-          </div>
+          <p class="v2-pass-box__note">Honest local witness stamp — stays on this device only. Zero personal data collected.</p>
         </div>
 
-        <div class="deck-nav" id="charter-deck-nav" hidden>
-          <button type="button" class="deck-nav__btn" id="deck-prev" aria-label="Previous pillar">&larr; Prev</button>
-          <div class="deck-nav__dots" id="deck-dots" role="tablist" aria-label="Select pillar"></div>
-          <span class="deck-nav__count" id="deck-count" aria-live="polite" aria-atomic="true">01 / 07</span>
-          <button type="button" class="deck-nav__btn" id="deck-next" aria-label="Next pillar">Next &rarr;</button>
-        </div>
+        <a class="v2-kakilima-cta" href="https://kakilima-iota.vercel.app" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+          <span>Spot a broken crossing or bus stop? Report it on KakiLima &rarr;</span>
+        </a>
 
-        <div class="promise-path animate-on-scroll">
-          <h3 class="promise-path__title">Who's making this promise</h3>
-          <p>I'm Alif, a commuter from Section 13, Shah Alam. I'm not a politician yet. Here's my honest path.</p>
-          <ol class="promise-path__list">
-            <li><b>2026–2027 · Learn the system.</b> Build an independent career in systems and data, so no donor ever owns my vote. Grow <a href="https://kakilima-iota.vercel.app" target="_blank" rel="noopener">KakiLima</a> to map broken walkways.</li>
-            <li><b>2028–2029 · Organise.</b> A Master's in transport policy, and working with transit coalitions on separate bus and motorbike lanes, and station cities.</li>
-            <li><b>2030–2031 · Go public.</b> Publish what car-first budgets really cost, then step into governance or political organising.</li>
-            <li><b>2036 · Judge me on your street.</b> Open project tracking, and a record measured by whether your morning got better.</li>
-          </ol>
-        </div>
-
-        <div class="creed-box animate-on-scroll">
-          <blockquote>
-            "In the end, when you die, you don't bring your wealth with you. People remember you for the good you built for others."
-          </blockquote>
-          <span class="creed-sign">— Muhammad Alif Najmi · Written Nov 2026</span>
-
-          <div class="commuter-pass-box" aria-labelledby="commuter-pass-title">
-            <div class="commuter-pass-box__head">
-              <h3 class="commuter-pass-box__title" id="commuter-pass-title">Your 2036 Commuter Pass</h3>
-              <span class="commuter-pass-box__calc" id="pass-commute-preview">Illustrative: ~138 hrs/yr back (18 min/trip)</span>
-            </div>
-            <p class="commuter-pass-box__prompt">Pick your #1 street priority for Klang Valley:</p>
-            <div class="pass-priorities" role="radiogroup" aria-label="Choose your number one street priority">
-              <button type="button" class="pass-priority is-selected" role="radio" aria-checked="true" data-priority="Own bus &amp; motorbike lanes">Own bus &amp; motorbike lanes</button>
-              <button type="button" class="pass-priority" role="radio" aria-checked="false" data-priority="City around every station">City around every station</button>
-              <button type="button" class="pass-priority" role="radio" aria-checked="false" data-priority="Car parks into places for people">Car parks into places for people</button>
-              <button type="button" class="pass-priority" role="radio" aria-checked="false" data-priority="Safe 30 km/h crossings">Safe 30 km/h crossings</button>
-            </div>
-            <div class="creed-actions">
-              <button class="pledge-btn" id="pledge-btn" type="button">
-                Witness this 2036 plan
-              </button>
-              <button class="pass-export-btn" id="commuter-pass-btn" type="button">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><line x1="3" y1="10" x2="21" y2="10"/><line x1="15" y1="10" x2="15" y2="19"/></svg>
-                <span>Save your 2036 Commuter Pass</span>
-              </button>
-              <button class="share-btn" id="share-btn" type="button">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <circle cx="18" cy="5" r="3"></circle>
-                  <circle cx="6" cy="12" r="3"></circle>
-                  <circle cx="18" cy="19" r="3"></circle>
-                  <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line>
-                  <line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line>
-                </svg>
-                <span>Share Manifesto</span>
-              </button>
-            </div>
-            <p class="commuter-pass-box__note">Honest local witness stamp — stays on this device only. Zero account, zero personal data collected.</p>
-          </div>
-        </div>
-
-        <div class="proof-links">
-          <a class="btn btn--primary btn--kakilima" href="https://kakilima-iota.vercel.app" target="_blank" rel="noopener">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
-            <span>Spot a broken crossing or bus stop? Report it on KakiLima &rarr;</span>
-          </a>
-          <a class="btn btn--studio" href="./play.html">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="9" y1="4" x2="9" y2="20"/><line x1="15" y1="4" x2="15" y2="20"/></svg>
-            <span>Design Your Own 36 m Street &rarr;</span>
-          </a>
-          <button type="button" class="btn" data-evidence-open="noise">Sources &amp; math</button>
-          <a class="btn" href="https://7ymera.github.io" target="_blank" rel="noopener">3D Portfolio</a>
-          <a class="btn" href="https://www.linkedin.com/in/muhammad-alif-najmi-md-hisamudin" target="_blank" rel="noopener">LinkedIn</a>
-        </div>
-        <div class="tour-end animate-on-scroll">
-          <p class="tour-end__line">See it all, one place at a time.</p>
-          <button type="button" class="tour-cta js-tour-open" data-site="0">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-3.2-6.9"/><path d="M21 3v6h-6"/></svg>
-            <span>Tour the plan</span>
-          </button>
-        </div>
-        <footer class="manifesto-footer" aria-label="Attribution and sources">
-          <p class="attrib">
-            Procedural Klang Valley corridor built in Three.js. Skies CC0 (Poly Haven), surface textures CC0 (ambientCG). Landmark geometry from the 7YMERA portfolio.
-            <button type="button" class="evidence-inline-link" data-evidence-open="audit">Show the working &rarr;</button>
-          </p>
-        </footer>
-      </section>
-    </article>
-
-    <!-- Cinematic Dusk-to-Night Corridor Finale -> Living Map Mode Zoom-Out -->
-    <section class="city-showcase" id="city-showcase" aria-label="2036 Dusk-to-Night Kuala Lumpur Corridor Finale">
-      <div class="finale-overlay">
-        <span class="finale-overlay__eyebrow">Klang Valley &middot; 2036 Dusk</span>
-        <h2 class="finale-overlay__title">One corridor, lit for people. Now roam the whole map.</h2>
-        <div class="finale-overlay__actions">
-          <button type="button" class="tour-cta tour-cta--map" id="finale-map-btn" data-open-map>
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"/><line x1="8" y1="2" x2="8" y2="18"/><line x1="16" y1="6" x2="16" y2="22"/></svg>
-            <span>Explore the Klang Valley Map &rarr;</span>
-          </button>
-          <button type="button" class="tour-cta tour-cta--build" id="finale-build-btn" data-open-map data-map-tab="build" data-map-build-autoplay="true">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 21h16M8 21V4l12 4H3"/><path d="M17 8v5"/><circle cx="17" cy="15" r="1.5"/></svg>
-            <span>Watch 2026&rarr;2036 Build</span>
-          </button>
-          <a class="tour-cta tour-cta--studio" id="finale-studio-link" href="./play.html">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="9" y1="4" x2="9" y2="20"/><line x1="15" y1="4" x2="15" y2="20"/></svg>
-            <span>Design Your Own Street (3D) &rarr;</span>
-          </a>
-        </div>
-        <div class="showcase-share-row">
-          <button type="button" class="stage-share-btn stage-share-btn--solid" data-story-split="finale" aria-pressed="false" aria-label="Toggle live 2026 vs 2036 split wipe">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="3" x2="12" y2="21"/><polyline points="8 8 4 12 8 16"/><polyline points="16 8 20 12 16 16"/></svg>
-            <span>Split 2026 | 2036</span>
-          </button>
-          <button type="button" class="stage-share-btn stage-share-btn--solid" data-story-ride="bus" aria-pressed="false" aria-label="Ride the 2036 bus">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="16" height="14" rx="2"/><path d="M4 11h16M8 20v-3M16 20v-3"/></svg>
-            <span>Ride 2036 Bus</span>
-          </button>
-          <button type="button" class="stage-share-btn stage-share-btn--solid js-tour-open" data-site="0">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-3.2-6.9"/><path d="M21 3v6h-6"/></svg>
-            <span>Guided Tour</span>
-          </button>
-          <button type="button" class="stage-share-btn stage-share-btn--solid" data-stage-postcard="finale" data-postcard-title="Jalan Kita · Klang Valley 2036" data-postcard-sub="Own lanes for buses & motorbikes, a city around every station, and empty car parks turned into places for people." data-postcard-stat="40 min → 22 min · Selamat, bukan nasib" aria-label="Save 2036 finale postcard image">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9.5" r="1.5"/><path d="M21 15l-5-5L5 20"/></svg>
-            <span>Save Postcard</span>
-          </button>
+        <div class="v2-action__links">
+          <button type="button" class="v2-mini-btn" data-evidence-open="audit">Sources &amp; math</button>
+          <button type="button" class="v2-mini-btn" id="v2-action-open-studio">Build 36 m Street &rarr;</button>
+          <a class="v2-mini-btn" href="https://7ymera.github.io" target="_blank" rel="noopener">3D Portfolio</a>
+          <a class="v2-mini-btn" href="https://www.linkedin.com/in/muhammad-alif-najmi-md-hisamudin" target="_blank" rel="noopener">LinkedIn</a>
         </div>
       </div>
     </section>
   </main>
 
-  <div class="share-toast" id="share-toast" role="status" aria-live="polite" hidden></div>
+  <div class="v2-toast" id="v2-toast" role="status" aria-live="polite" hidden></div>
 
-  <script type="module" src="/src/main.js"></script>
+  <script type="module" src="./src/v2/app.js"></script>
 </body>
 </html>
