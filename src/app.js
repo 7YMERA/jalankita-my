@@ -1246,6 +1246,8 @@ export function initApp(ManifestoScene) {
     initialRatio: 0.5,
     onChange(ratio) {
       if (ManifestoScene && ManifestoScene.setSplitWipe) ManifestoScene.setSplitWipe(ratio);
+      if (ManifestoAudio && ManifestoAudio.setSplitWipeAudio) ManifestoAudio.setSplitWipeAudio(ratio);
+      syncAcousticPill();
     },
     onClose() {
       stopStorySplitWipe();
@@ -1258,6 +1260,8 @@ export function initApp(ManifestoScene) {
     storySplitWipe.hide();
     document.body.classList.remove('is-story-splitting');
     if (ManifestoScene && ManifestoScene.setSplitWipe) ManifestoScene.setSplitWipe(null);
+    if (ManifestoAudio && ManifestoAudio.setSplitWipeAudio) ManifestoAudio.setSplitWipeAudio(null);
+    syncAcousticPill();
     document.querySelectorAll('[data-story-split]').forEach((b) => b.setAttribute('aria-pressed', 'false'));
   }
 
@@ -1271,6 +1275,8 @@ export function initApp(ManifestoScene) {
     document.body.classList.add('is-story-splitting');
     storySplitWipe.show(0.5);
     if (ManifestoScene && ManifestoScene.setSplitWipe) ManifestoScene.setSplitWipe(0.5);
+    if (ManifestoAudio && ManifestoAudio.setSplitWipeAudio) ManifestoAudio.setSplitWipeAudio(0.5);
+    syncAcousticPill();
     document.querySelectorAll('[data-story-split]').forEach((b) => {
       b.setAttribute('aria-pressed', String(b.getAttribute('data-story-split') === stageKey));
     });
@@ -1393,7 +1399,13 @@ export function initApp(ManifestoScene) {
         dismissGateSilently();
       }
       closeRouteDrawer({ restoreFocus: false });
-      mapController.open();
+      const opts = {};
+      const tab = btn.getAttribute('data-map-tab');
+      if (tab) opts.tab = tab;
+      const preset = btn.getAttribute('data-map-preset');
+      if (preset) opts.preset = preset;
+      if (btn.getAttribute('data-map-build-autoplay') === 'true') opts.buildAutoplay = true;
+      mapController.open(opts);
     });
   });
 

@@ -2012,9 +2012,14 @@ body.play-page main { pointer-events: none; }
 body.play-page .jam-sim { position: fixed; inset: 0; height: 100vh; height: 100svh; }
 body.play-page .jam-sim__sticky { position: relative; top: 0; }
 .play-intro { margin: 2px 0 0; font-size: 0.9rem; font-weight: 700; color: var(--blue); }
-.top-link--play { background: var(--blue); color: #fff !important; border-radius: 999px; padding: 6px 14px 6px 10px; }
-.top-link--play svg { width: 18px; height: 18px; }
-@media (max-width: 720px) { .top-link--play span { display: none; } .top-link--play { padding: 0 10px; min-width: 44px; min-height: 44px; } }
+.top-link--play { background: var(--blue); color: #fff !important; border-radius: 999px; padding: 6px 14px 6px 11px; }
+.top-link--play svg { width: 16px; height: 16px; flex: 0 0 auto; }
+.top-link__short { display: none; }
+@media (max-width: 720px) {
+  .top-link--play .top-link__full { display: none; }
+  .top-link--play .top-link__short { display: inline; }
+  .top-link--play { padding: 0 11px; min-width: 68px; min-height: 44px; font-size: 0.8rem; font-weight: 800; }
+}
 
 /* ── Story stages: crisp desktop & compact thumb-first mobile pacing ───────── */
 .goal-stage--short { height: 160vh; }
@@ -3589,17 +3594,98 @@ body.is-story-riding .finale-overlay {
 }
 .finale-overlay__actions {
   display: flex;
+  flex-wrap: wrap;
   justify-content: center;
+  gap: 10px;
 }
 .tour-cta--map {
-  min-height: 56px;
-  padding: 0 28px;
-  font-size: 1.06rem;
+  min-height: 54px;
+  padding: 0 24px;
+  font-size: 1rem;
   background: #0e7c59;
   color: #ffffff;
 }
 .tour-cta--map:hover {
   background: #0a6347;
+}
+.tour-cta--build {
+  min-height: 54px;
+  padding: 0 20px;
+  font-size: 0.94rem;
+  background: #0047ab;
+  color: #ffffff;
+}
+.tour-cta--build:hover {
+  background: #0c5dd1;
+}
+.tour-cta--studio {
+  min-height: 54px;
+  padding: 0 20px;
+  font-size: 0.94rem;
+  background: #fcf9f3;
+  color: #101926;
+  text-decoration: none;
+  border: 1.5px solid #ffb259;
+}
+.tour-cta--studio:hover {
+  background: #ffb259;
+  color: #101926;
+}
+
+/* Slice R3-5: Commute Calculator -> Live 3D Race & Phase-4 Street Studio Bridges */
+.frustration-race-bridge {
+  margin-top: 12px;
+  display: flex;
+}
+.race-bridge-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 46px;
+  padding: 10px 16px;
+  border-radius: 12px;
+  border: 1.5px solid #0047ab;
+  background: #f6f1e7;
+  color: #0047ab;
+  font-family: inherit;
+  font-size: 0.88rem;
+  font-weight: 800;
+  cursor: pointer;
+  transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.18s ease, color 0.18s ease;
+}
+.race-bridge-btn svg {
+  width: 16px;
+  height: 16px;
+  flex: 0 0 auto;
+}
+.race-bridge-btn:hover {
+  background: #0047ab;
+  color: #ffffff;
+  transform: translateY(-1px);
+}
+.race-bridge-btn:focus-visible {
+  outline: 3px solid #ffb259;
+  outline-offset: 2px;
+}
+.btn--studio {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  background: #0f6e6a;
+  border-color: #0f6e6a;
+  color: #ffffff;
+}
+.btn--studio svg {
+  width: 16px;
+  height: 16px;
+  flex: 0 0 auto;
+}
+.btn--studio:hover {
+  background: #0b5350;
+  border-color: #ffb259;
+  color: #ffffff;
 }
 
 @media (max-width: 720px) {
@@ -3611,16 +3697,25 @@ body.is-story-riding .finale-overlay {
     padding: 16px 14px;
     gap: 10px;
   }
-  .tour-cta--map {
-    min-height: 48px;
-    padding: 0 20px;
-    font-size: 0.94rem;
+  .finale-overlay__actions {
+    width: 100%;
+    gap: 8px;
+  }
+  .tour-cta--map,
+  .tour-cta--build,
+  .tour-cta--studio {
+    min-height: 46px;
+    padding: 0 16px;
+    font-size: 0.86rem;
+    width: 100%;
+    justify-content: center;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .bus-intro-map,
-  .finale-overlay {
+  .finale-overlay,
+  .race-bridge-btn {
     transition: none !important;
     transform: none !important;
   }

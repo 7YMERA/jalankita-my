@@ -2,6 +2,11 @@
 
 > Read this first alongside `7YMERA/skills/project-skills/alif-manifesto/SKILL.md`. Update it in the same commit as any change. Keep under ~200 lines.
 
+## 2026-12-11 · Slice R3-5: 3-pillar Story, Map & 3D Street Studio bridges
+
+- **3-Pillar Navigation & Story Bridges (`index.html`, `src/app.js`, `styles.css`):** Unified topbar as **Story · Map · Design Street** (compact `Street` on `<=720px`, `>=44×44 px` targets), added `#frustration` *"Race 2026 vs 2036 on the 3D Map →"* CTA, `#city-showcase` Dusk Finale *"Watch 2026→2036 Build"* & *"Design Your Own Street (3D) →"* CTAs, `#phase-4` Street Studio bridge, and Story Split-Wipe `ManifestoAudio.setSplitWipeAudio(ratio)` coupling.
+- **Verified Round 3 (`npm run check`, `npm run build` 2.28s, 0 console errors, 0 Section 5 issues):** Tier-1 pre-interactive load `3.08 MB` (`<5 MB`); 100% of views strictly `<280` draw calls & `<410k` tris (Story `122–240`, Story Split-Wipe `272`, Map Overview `275`, Map Street `226`, Map Split-Wipe `258`, Decade Build 2031 `244`, Commute Race `279`, Hujan `186`, Mobile Map `165`, `play.html` `14–33` calls / `3.3k–8.8k` tris).
+
 ## 2026-12-11 · Slice R3-4: upgraded Malaysian soundscape, Map Build/Race drawers & Discovery tracker
 
 - **Upgraded procedural Malaysian audio (`src/audio.js`):** Added train rail-joint clack, zinc-roof rain body (sheltered 2036 canopy vs exposed 2026 kerb spray), warm evening *pasar malam* / *mamak* ambient murmur, plus `setTimeOfDay`, `setSplitWipeAudio`, `setTimelapsePhase`, and muted-compatible `getAcousticState()`.
