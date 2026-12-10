@@ -68,12 +68,21 @@ export class InstancedSet {
     }
     this._m = new THREE.Matrix4();
     this._c = new THREE.Color();
+    this.hidden = false;
   }
 
   /** Call once per frame (after the scene code has moved / scaled / shown the proxies). `frustum` is the camera's view frustum:
    *  InstancedMesh cannot be frustum-culled per instance, so whole chunks outside the view are switched off here. */
   sync(frustum, camPos) {
     const ch = this.chunks, lod = this.lod;
+    if (this.hidden) {
+      for (let ci = 0; ci < ch.length; ci++) {
+        const c = ch[ci];
+        for (let k = 0; k < c.meshes.length; k++) c.meshes[k].visible = false;
+        for (let k = 0; k < c.far.length; k++) c.far[k].visible = false;
+      }
+      return;
+    }
     for (let ci = 0; ci < ch.length; ci++) {
       const c = ch[ci];
       const inRange = c.moving || frustum.intersectsSphere(c.sphere);

@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
-import { createGoldenHourPMREM } from './mirage/env.js';
+import { createGoldenHourPMREM, createNightPMREM } from './mirage/env.js';
 import { buildGroundRoads, buildHighwayRamps, applyHorizonFade, deckRibbonGeometry } from './city/roadMesh.js';
 import { RES_CROSS, riverOutline, BASIN, MODEL_SCALE, CROSS, X, STOPS, DECK_X, VIADUCT_X, SHOP_X, MOTO_OFF, BIKE_OFF, FRONT_SHIFT, RES, TUNNEL_Z, TUNNEL_Z0, TUNNEL_Z1, stopAt, inStopZone, stopZones, motoCentre, motoY, bikeCentre } from './city/layout.js';
 import { buildStreet } from './city/street.js';
@@ -79,7 +79,10 @@ export function createManifestoScene({ mode = 'story' } = {}) {
   let post = null;
 
   const scene = new THREE.Scene();
-  scene.environment = createGoldenHourPMREM(renderer);
+  const dayEnv = createGoldenHourPMREM(renderer);
+  const nightEnv = createNightPMREM(renderer);
+  let usingNightEnv = false;
+  scene.environment = dayEnv;
 
   const GOLDEN_PALETTE = {
     skyTop: new THREE.Color(0x1e5aa8),
@@ -1330,6 +1333,8 @@ export function createManifestoScene({ mode = 'story' } = {}) {
   // Repeated models are drawn by InstancedSet (src/city/instancedSet.js): the scene code keeps moving / scaling / hiding plain
   // proxy Object3Ds, and instSets.sync() mirrors them into a few instanced draw calls once per frame.
   const instSets = [];
+  const overviewCullSets = [];
+  const addOverviewSet = (set) => { instSets.push(set); overviewCullSets.push(set); return set; };
   instSets.push(new InstancedSet({ template: stopPoleTpl, proxies: stopPoles, parent: world, chunkSize: 0, cull: 4 }));
   instSets.push(new InstancedSet({ template: arrivalBoardTpl, proxies: arrivalBoards, parent: world, chunkSize: 0, cull: 4 }));
   const camFrustum = new THREE.Frustum();
@@ -1554,7 +1559,7 @@ export function createManifestoScene({ mode = 'story' } = {}) {
           SEDAN_COLORS[(h + 2) % SEDAN_COLORS.length],
           dir < 0 ? Math.PI : 0
         );
-        hCar.position.set(dir < 0 ? -18.4 : -14.6, 7.81, -230 + h * 13.5);
+        hCar.position.set(dir < 0 ? DECK_X - 1.9 : DECK_X + 1.9, 7.81, -230 + h * 13.5);
         hCar.userData = { dir, speed: 16 + (h % 3) * 3 };
         highwayGroup.add(hCar);
         highwayCars.push(hCar);
@@ -1678,7 +1683,7 @@ export function createManifestoScene({ mode = 'story' } = {}) {
           coveredWalkways.push(wk);
         });
       }
-      instSets.push(new InstancedSet({ template: wkTpl, proxies: coveredWalkways, parent: world, chunkSize: 40, extent: 9, cull: 8, lod: { dist: 36, cell: 0.45 } }));
+      addOverviewSet(new InstancedSet({ template: wkTpl, proxies: coveredWalkways, parent: world, chunkSize: 40, extent: 9, cull: 8, lod: { dist: 36, cell: 0.45 } }));
     }
 
     if (jejantasScene) {
@@ -1731,7 +1736,7 @@ export function createManifestoScene({ mode = 'story' } = {}) {
           flowerPlanters.push(pl);
         });
       }
-      instSets.push(new InstancedSet({ template: plTpl, proxies: flowerPlanters, parent: world, chunkSize: 40, extent: 9, cull: 8, lod: { dist: 24, cell: 0.45 } }));
+      addOverviewSet(new InstancedSet({ template: plTpl, proxies: flowerPlanters, parent: world, chunkSize: 40, extent: 9, cull: 8, lod: { dist: 24, cell: 0.45 } }));
     }
 
     if (shelterScene) {
@@ -1944,7 +1949,7 @@ export function createManifestoScene({ mode = 'story' } = {}) {
         const tpl = src.clone(true);
         tpl.position.set(0, 0, 0); tpl.rotation.set(0, 0, 0); tpl.scale.set(1, 1, 1);
         tpl.traverse((m) => { if (m.isMesh) { m.castShadow = false; m.receiveShadow = !isPhone; } });
-        instSets.push(new InstancedSet({ template: tpl, proxies: list, parent: world, chunkSize: 0, cast: false, receive: !isPhone, cull: 2.2 }));
+        addOverviewSet(new InstancedSet({ template: tpl, proxies: list, parent: world, chunkSize: 0, cast: false, receive: !isPhone, cull: 2.2 }));
       });
     }
     if (treeScene && extraTrees.length) {
@@ -2018,7 +2023,7 @@ export function createManifestoScene({ mode = 'story' } = {}) {
           world.add(p);
           r2Mamak.push(p);
         });
-        instSets.push(new InstancedSet({ template: mamakTpl, proxies: r2Mamak, parent: world, chunkSize: 0, cull: 6 }));
+        addOverviewSet(new InstancedSet({ template: mamakTpl, proxies: r2Mamak, parent: world, chunkSize: 0, cull: 6 }));
       }
 
       // Pasar malam colourful stalls in Shared Park & Jalan-Jalan evening corridor
@@ -2035,7 +2040,7 @@ export function createManifestoScene({ mode = 'story' } = {}) {
           world.add(p);
           r2Pasar.push(p);
         });
-        instSets.push(new InstancedSet({ template: pasarTpl, proxies: r2Pasar, parent: world, chunkSize: 0, cull: 5 }));
+        addOverviewSet(new InstancedSet({ template: pasarTpl, proxies: r2Pasar, parent: world, chunkSize: 0, cull: 5 }));
       }
 
       // Timber wakaf shade pavilions in Klang River park & Shared Park
@@ -2084,7 +2089,7 @@ export function createManifestoScene({ mode = 'story' } = {}) {
           world.add(p);
           r2Banana.push(p);
         });
-        instSets.push(new InstancedSet({ template: bananaTpl, proxies: r2Banana, parent: world, chunkSize: 0, cull: 5 }));
+        addOverviewSet(new InstancedSet({ template: bananaTpl, proxies: r2Banana, parent: world, chunkSize: 0, cull: 5 }));
       }
 
       // Klang River Monitor Lizard Easter egg basking beside the concrete monsoon drain
@@ -2333,12 +2338,23 @@ export function createManifestoScene({ mode = 'story' } = {}) {
   const BAY_APPROACH = 28, BAY_DWELL = 4;
   const smooth01 = (t) => t * t * (3 - 2 * t);
   /** Advances one lane bus by up to `step` metres at lane speed, running its bay state machine. Returns nothing; moves b in place. */
-  /** Fix C: the bus's heading follows its actual path (no sliding sideways): yaw towards the direction of the last move. */
-  function headFromMove(o, px, pz) {
+  /** Fix C: the bus's heading follows its actual path (no sliding sideways), clamped within +-14 deg of its lane heading so zero-dz frames never spin a bus 90 deg into car traffic. */
+  function headFromMove(o, px, pz, dir) {
+    const baseYaw = dir < 0 ? Math.PI : 0;
     const dx = o.position.x - px, dz = o.position.z - pz;
-    if (dx * dx + dz * dz < 4e-5 || dx * dx + dz * dz > 100) return;   // not moving, or wrapped round
-    let t = Math.atan2(dx, dz), c = o.rotation.y;
-    let d = t - c; while (d > Math.PI) d -= 2 * Math.PI; while (d < -Math.PI) d += 2 * Math.PI;
+    const dist2 = dx * dx + dz * dz;
+    if (dist2 > 100) { o.rotation.y = baseYaw; return; }
+    let targetYaw = baseYaw;
+    if (Math.abs(dz) > 0.05 && dist2 >= 4e-5) {
+      let raw = Math.atan2(dx, dz) - baseYaw;
+      while (raw > Math.PI) raw -= 2 * Math.PI;
+      while (raw < -Math.PI) raw += 2 * Math.PI;
+      targetYaw = baseYaw + clamp(raw, -0.24, 0.24);
+    }
+    let c = o.rotation.y;
+    let d = targetYaw - c;
+    while (d > Math.PI) d -= 2 * Math.PI;
+    while (d < -Math.PI) d += 2 * Math.PI;
     o.rotation.y = c + d * (reducedMotion ? 1 : 0.35);
   }
   function stepLaneBus(b, dir, step, dts, stopMode, instant) {
@@ -2394,7 +2410,7 @@ export function createManifestoScene({ mode = 'story' } = {}) {
       if (gap < adv) adv = gap > 0 ? gap : 0;
     }
     crossAdvance(b, dir, adv, dir < 0 ? laneL : laneR, stopMode, instant);
-    headFromMove(b, px0, pz0);
+    headFromMove(b, px0, pz0, dir);
   }
   function sortFrontFirst(a, b) { return b.userData.prog - a.userData.prog; }
   /** Once, when the stop begins: shuffle each lane's vehicles back so nothing overlaps in the queue. */
@@ -3898,9 +3914,17 @@ export function createManifestoScene({ mode = 'story' } = {}) {
       sunHaloSprite.scale.set(300 * pulse, 300 * pulse, 1);
     }
     const baseSunInt = lerp(0.92, GOLDEN_PALETTE.sunInt, prettyFactor) * (1 - 0.28 * eveningFactor) * (1 - 0.35 * subuhFactor);
-    const targetSunInt = lerp(lerp(baseSunInt, 1.18, nightFactor), 0.72, rainFactor * 0.75);
+    const targetSunInt = lerp(lerp(baseSunInt, 0.72, rainFactor * 0.75), 0.26, nightFactor);
     const baseHemiInt = lerp(0.68, GOLDEN_PALETTE.hemiInt, prettyFactor) * (1 - 0.12 * eveningFactor) * (1 - 0.22 * subuhFactor) * (1 - 0.3 * (spagStage ? 1 - neverBuiltFactor : 0));
-    const targetHemiInt = lerp(lerp(baseHemiInt, 0.74, nightFactor), 0.84, rainFactor * 0.6);
+    const targetHemiInt = lerp(lerp(baseHemiInt, 0.84, rainFactor * 0.6), 0.30, nightFactor);
+    const wantNightEnv = nightFactor > 0.42;
+    if (wantNightEnv !== usingNightEnv) {
+      usingNightEnv = wantNightEnv;
+      scene.environment = wantNightEnv ? nightEnv : dayEnv;
+    }
+    const targetExp = lerp(1.12, 0.84, nightFactor);
+    renderer.toneMappingExposure = lerp(renderer.toneMappingExposure, targetExp, atmoDamp);
+    if (post && post.setExposure) post.setExposure(lerp(0.95, 0.78, nightFactor));
     sunLight.intensity = lerp(sunLight.intensity, targetSunInt, atmoDamp);
     hemiLight.intensity = lerp(hemiLight.intensity, targetHemiInt, atmoDamp);
     sunLight.color.copy(GOLDEN_PALETTE.sun).lerp(SUBUH_SUN, subuhFactor).lerp(EVE_SUN, eveningFactor).lerp(NIGHT_SUN, nightFactor).lerp(RAIN_SUN, rainFactor * 0.85);
@@ -3937,6 +3961,7 @@ export function createManifestoScene({ mode = 'story' } = {}) {
 
     // Distance culling for Showcase tour AND Map Mode street/mid views: hides sub-districts far from the look focus and restores them when panning closer
     const mapOverviewCull = mapOn && mapEngine.state.cur.dist > 130;
+    for (let oi = 0; oi < overviewCullSets.length; oi++) overviewCullSets[oi].hidden = mapOverviewCull;
     {
       const tourCull = tour.on && TOUR_SITES[tour.i].r < 130;
       const mapStreetCull = mapOn && !mapOverviewCull;

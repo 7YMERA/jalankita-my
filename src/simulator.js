@@ -20,7 +20,7 @@ const SCENARIOS = {
       ['Shoplots', 'Open', 'ok'],
     ],
     tags: [
-      { label: 'Bypass 1 (existing)', state: 'Full', tone: 'bad', at: [DECK_X, 9, -40] },
+      { label: 'Bypass 1 (existing)', state: 'Full', tone: 'bad', at: [DECK_X, 9, -78] },
       { label: 'Ground road', state: 'Crawling', tone: 'bad', at: [0, 1, -70] },
       { label: 'Shophouses', state: 'Open', tone: 'ok', at: [-SHOP_X, 7, -40] },
     ],

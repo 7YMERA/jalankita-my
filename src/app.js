@@ -1195,6 +1195,8 @@ export function initApp(ManifestoScene) {
       const audioPretty = Math.max(0, Math.min(1, (progress - 0.25) / 0.50));
       ManifestoAudio.setProgress(audioPretty);
       updateYearHud(progress, null);
+    } else {
+      updateYearHud(progress, null);
     }
 
     if (progressBar) progressBar.style.transform = `scaleX(${progress.toFixed(4)})`;
@@ -1206,7 +1208,7 @@ export function initApp(ManifestoScene) {
     if (yearHud) {
       const showHud = progress > 0.02;
       yearHud.classList.toggle('is-shown', showHud);
-      if (!showHud || document.body.classList.contains('is-sim') || (progress > endAt && window.innerWidth <= 720)) {
+      if (!showHud || document.body.classList.contains('is-sim') || progress > endAt) {
         closeRouteDrawer({ restoreFocus: false });
       }
     }

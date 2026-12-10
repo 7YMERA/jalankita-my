@@ -803,7 +803,7 @@ export function initMapMode({
         <div class="map-place-card__metrics">
           ${metricEntries.map(([k, v]) => `<div class="map-metric-pill"><span>${k}</span><strong>${v}</strong></div>`).join('')}
         </div>` : ''}
-      ${place.fieldNote ? `<blockquote class="map-place-card__quote">&ldquo;${place.fieldNote}&rdquo;</blockquote>` : ''}
+      ${place.fieldNote ? `<blockquote class="map-place-card__quote">&ldquo;${place.fieldNote.replace(/^[\u201c\u201d"']+|[\u201c\u201d"']+$/g, '')}&rdquo;</blockquote>` : ''}
       ${place.easterEgg ? `<p class="map-place-card__egg"><strong>Look closely:</strong> ${place.easterEgg}</p>` : ''}
       <div class="map-place-card__actions">
         ${place.storyId ? `<button type="button" class="map-btn map-btn--primary" data-jump-story="${place.storyId}">See this in the story &rarr;</button>` : ''}
