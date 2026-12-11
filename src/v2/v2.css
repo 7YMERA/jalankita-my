@@ -1731,23 +1731,23 @@ body[data-active-tab="action"] .v2-mode-banner { display: none !important; }
   :root { --v2-topbar-h: 52px; }
 
   .v2-topbar__inner { padding: 0 6px; gap: 4px; }
-  .v2-brand { min-width: 44px; min-height: 44px; padding: 0; justify-content: center; }
-  .v2-brand__avatar { width: 28px; height: 28px; }
+  .v2-brand { min-width: 38px; min-height: 44px; padding: 0; justify-content: center; }
+  .v2-brand__avatar { width: 26px; height: 26px; }
 
-  .v2-tabs { gap: 2px; padding: 1px; }
+  .v2-tabs { gap: 1px; padding: 2px; }
   .v2-tab {
-    min-height: 44px;
-    min-width: 44px;
-    padding: 0 7px;
-    font-size: 0.72rem;
+    min-height: 40px;
+    min-width: 36px;
+    padding: 0 6px;
+    font-size: 0.7rem;
   }
   .v2-tab__full { display: none; }
   .v2-tab__short { display: inline; }
 
-  .v2-top-right { gap: 4px; }
-  .v2-music-pill__play { min-height: 44px; min-width: 44px; padding: 0 8px; justify-content: center; }
-  .v2-music-pill__menu { min-height: 44px; min-width: 44px; padding: 0; }
-  .v2-top-btn { min-height: 44px; min-width: 44px; padding: 0; }
+  .v2-top-right { gap: 3px; }
+  .v2-music-pill__play { min-height: 40px; min-width: 38px; padding: 0 7px; justify-content: center; }
+  .v2-music-pill__menu { min-height: 40px; min-width: 30px; padding: 0; }
+  .v2-top-btn { min-height: 40px; min-width: 38px; padding: 0; }
   .v2-top-btn--kakilima { display: none; }
 
   /* Single Collapsed Bottom Sheet on Mobile (>=72% live canvas unobstructed!) */
@@ -1836,7 +1836,540 @@ body[data-active-tab="action"] .v2-mode-banner { display: none !important; }
   .v2-toast { bottom: 112px; }
 }
 
+/* ==========================================================================
+   TAB 0: 18-Act Guided Scroll Story over Live Floating Diamond
+   Solid architectural editorial cards (ZERO backdrop-filter, ZERO purple)
+   ========================================================================== */
+.v2-story {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  pointer-events: none;
+}
+.v2-story[hidden] { display: none; }
+
+/* Top 3px Scroll Progress Hairline */
+.v2-story-progress {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  z-index: 32;
+  background: rgba(10, 22, 40, 0.08);
+  pointer-events: none;
+}
+.v2-story-progress__bar {
+  width: 100%;
+  height: 100%;
+  transform-origin: left center;
+  transform: scaleX(0);
+  background: linear-gradient(90deg, var(--v2-cobalt), var(--v2-emerald));
+  will-change: transform;
+}
+
+/* Kinetic Year & 18-Stop Route HUD Pill (Top Right) */
+.v2-story-hud {
+  position: absolute;
+  top: 14px;
+  right: 16px;
+  z-index: 31;
+  pointer-events: auto;
+}
+body.is-split-active .v2-story-hud { display: none; }
+@media (min-width: 781px) {
+  body[data-active-tab="story"] .v2-mode-banner {
+    left: 20px;
+    transform: none;
+  }
+}
+.v2-story-hud__btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 5px 12px 5px 6px;
+  border-radius: 13px;
+  border: 1.5px solid var(--v2-border-strong);
+  background: var(--v2-ivory);
+  color: var(--v2-ink);
+  box-shadow: var(--v2-shadow);
+  cursor: pointer;
+  font-family: inherit;
+  text-align: left;
+  transition: transform 0.16s ease;
+}
+.v2-story-hud__btn:hover { border-color: var(--v2-cobalt); }
+.v2-story-hud__btn:focus-visible { outline: 3px solid var(--v2-gold); outline-offset: 2px; }
+.v2-story-hud__year {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 32px;
+  padding: 0 10px;
+  border-radius: 9px;
+  background: var(--v2-emerald);
+  color: #ffffff;
+  font-family: var(--v2-f-mono);
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+.v2-story-hud__year.is-2026 { background: var(--v2-red); }
+.v2-story-hud__meta {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.15;
+}
+.v2-story-hud__count {
+  font-family: var(--v2-f-mono);
+  font-size: 0.64rem;
+  font-weight: 600;
+  color: var(--v2-muted);
+  text-transform: uppercase;
+}
+.v2-story-hud__label {
+  font-family: var(--v2-f-display);
+  font-size: 0.84rem;
+  font-weight: 800;
+  color: var(--v2-ink);
+}
+.v2-story-hud__ico {
+  width: 16px;
+  height: 16px;
+  color: var(--v2-cobalt);
+  flex: 0 0 auto;
+}
+
+/* 18-Stop Route Map Drawer */
+.v2-route-drawer {
+  position: absolute;
+  top: 66px;
+  right: 16px;
+  bottom: 80px;
+  width: 312px;
+  max-width: calc(100vw - 24px);
+  z-index: 34;
+  display: flex;
+  flex-direction: column;
+  background: var(--v2-ivory);
+  border: 1.5px solid var(--v2-border-strong);
+  border-radius: 16px;
+  box-shadow: var(--v2-shadow-lg);
+  overflow: hidden;
+  pointer-events: auto;
+}
+.v2-route-drawer[hidden] { display: none; }
+.v2-route-drawer__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 12px 14px;
+  background: var(--v2-sand);
+  border-bottom: 1px solid var(--v2-border);
+}
+.v2-route-drawer__title {
+  margin: 2px 0 0;
+  font-family: var(--v2-f-display);
+  font-size: 1rem;
+  font-weight: 800;
+}
+.v2-route-list {
+  flex: 1 1 auto;
+  overflow-y: auto;
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.v2-route-stop {
+  display: grid;
+  grid-template-columns: 24px 14px 1fr auto;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 40px;
+  padding: 6px 10px;
+  border-radius: 10px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--v2-ink-2);
+  font-family: inherit;
+  font-size: 0.8rem;
+  font-weight: 700;
+  text-align: left;
+  cursor: pointer;
+}
+.v2-route-stop:hover { background: var(--v2-sand); color: var(--v2-ink); }
+.v2-route-stop:focus-visible { outline: 3px solid var(--v2-gold); outline-offset: -2px; }
+.v2-route-stop__num {
+  font-family: var(--v2-f-mono);
+  font-size: 0.68rem;
+  font-weight: 600;
+  color: var(--v2-muted);
+}
+.v2-route-stop__dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 999px;
+  border: 2px solid var(--v2-cobalt);
+  background: var(--v2-ivory);
+}
+.v2-route-stop.is-signature .v2-route-stop__dot {
+  border-color: var(--v2-brass);
+  background: var(--v2-brass);
+}
+.v2-route-stop.is-current {
+  background: var(--v2-navy);
+  color: var(--v2-ivory);
+  border-color: var(--v2-navy);
+}
+.v2-route-stop.is-current .v2-route-stop__num { color: var(--v2-gold); }
+.v2-route-stop.is-current .v2-route-stop__dot {
+  border-color: var(--v2-gold);
+  background: var(--v2-gold);
+}
+.v2-route-stop__yr {
+  font-family: var(--v2-f-mono);
+  font-size: 0.64rem;
+  font-weight: 600;
+  opacity: 0.72;
+}
+
+/* Independent Scroll Container over Live 3D Canvas */
+.v2-story-scroller {
+  position: absolute;
+  inset: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  pointer-events: auto;
+  scroll-behavior: smooth;
+  cursor: grab;
+  outline: none;
+}
+.v2-story-scroller.is-dragging-canvas { cursor: grabbing; user-select: none; }
+
+.v2-story-spine {
+  position: relative;
+  width: 100%;
+  max-width: 1460px;
+  margin: 0 auto;
+  padding: 72px 20px 140px;
+  display: flex;
+  flex-direction: column;
+  gap: 28vh;
+}
+
+.v2-story-act {
+  min-height: 66svh;
+  display: flex;
+  align-items: center;
+  pointer-events: none;
+}
+.v2-story-act.is-opening {
+  min-height: 74svh;
+  align-items: flex-end;
+  padding-bottom: 58px;
+}
+.v2-story-act--left { justify-content: flex-start; }
+.v2-story-act--right { justify-content: flex-end; }
+.v2-story-act--center { justify-content: center; }
+
+.v2-story-card {
+  position: relative;
+  display: flex;
+  width: 100%;
+  max-width: 418px;
+  border-radius: 16px;
+  background: var(--v2-ivory);
+  border: 1.5px solid var(--v2-border-strong);
+  box-shadow: var(--v2-shadow-lg);
+  overflow: hidden;
+  pointer-events: auto;
+  cursor: default;
+  opacity: 0.56;
+  transform: translateY(14px);
+  transition: opacity 0.28s ease, transform 0.28s ease;
+}
+.v2-story-act.is-active .v2-story-card,
+.v2-story-act.is-opening .v2-story-card {
+  opacity: 1;
+  transform: translateY(0);
+}
+.v2-story-act.is-finale .v2-story-card {
+  max-width: 520px;
+}
+.v2-story-card__bar {
+  width: 6px;
+  flex: 0 0 6px;
+  background: var(--act-accent, var(--v2-cobalt));
+}
+.v2-story-act.is-signature .v2-story-card {
+  border-color: var(--v2-brass);
+}
+.v2-story-act.is-signature .v2-story-card__bar {
+  background: var(--v2-brass);
+}
+.v2-story-card__body {
+  flex: 1 1 auto;
+  padding: 18px 20px 18px 18px;
+}
+
+.v2-story-sig-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 8px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: var(--v2-navy);
+  color: var(--v2-gold);
+  font-family: var(--v2-f-mono);
+  font-size: 0.64rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+.v2-story-sig-badge svg { width: 11px; height: 11px; }
+
+.v2-story-kicker {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-family: var(--v2-f-mono);
+  font-size: 0.66rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--v2-muted);
+}
+.v2-story-year-chip {
+  padding: 2px 7px;
+  border-radius: 999px;
+  font-size: 0.62rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.v2-story-year-chip--2026 {
+  background: rgba(217, 35, 50, 0.12);
+  color: var(--v2-red);
+}
+.v2-story-year-chip--2036 {
+  background: rgba(14, 124, 89, 0.12);
+  color: var(--v2-emerald);
+}
+
+.v2-story-title {
+  margin: 7px 0 8px;
+  font-family: var(--v2-f-display);
+  font-size: 1.44rem;
+  font-weight: 800;
+  line-height: 1.14;
+  letter-spacing: -0.025em;
+  color: var(--v2-ink);
+}
+.v2-hl {
+  padding: 0 4px;
+  border-radius: 5px;
+  background: transparent;
+  color: inherit;
+}
+.v2-hl--red { background: rgba(217, 35, 50, 0.14); color: #a91623; }
+.v2-hl--cobalt { background: rgba(0, 71, 171, 0.13); color: var(--v2-cobalt); }
+.v2-hl--emerald { background: rgba(14, 124, 89, 0.14); color: #095c41; }
+.v2-hl--teal { background: rgba(15, 110, 106, 0.14); color: var(--v2-teal); }
+.v2-hl--amber { background: rgba(217, 130, 24, 0.16); color: #8c4f09; }
+
+.v2-story-copy {
+  margin: 0 0 10px;
+  font-size: 0.89rem;
+  line-height: 1.5;
+  color: var(--v2-ink-2);
+}
+
+.v2-story-timer {
+  margin: 0 0 10px;
+  padding: 7px 10px;
+  border-radius: 9px;
+  background: var(--v2-sand);
+  border: 1px solid var(--v2-border);
+  font-family: var(--v2-f-mono);
+  font-size: 0.72rem;
+  color: var(--v2-ink-2);
+}
+.v2-story-timer strong { color: var(--v2-red); font-weight: 700; }
+
+.v2-story-quote {
+  margin: 8px 0 10px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--v2-navy);
+  color: var(--v2-ivory);
+  font-family: var(--v2-f-serif);
+  font-style: italic;
+  font-size: 1.04rem;
+  line-height: 1.35;
+}
+
+.v2-story-stats {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 7px;
+  margin: 10px 0;
+}
+.v2-story-stat {
+  padding: 9px 10px;
+  border-radius: 10px;
+  background: #ffffff;
+  border: 1px solid var(--v2-border);
+  border-left: 3px solid var(--v2-cobalt);
+}
+.v2-story-stat--red { border-left-color: var(--v2-red); }
+.v2-story-stat--emerald { border-left-color: var(--v2-emerald); }
+.v2-story-stat--teal { border-left-color: var(--v2-teal); }
+.v2-story-stat--amber { border-left-color: var(--v2-amber); }
+.v2-story-stat__label {
+  display: block;
+  font-family: var(--v2-f-mono);
+  font-size: 0.6rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  color: var(--v2-muted);
+}
+.v2-story-stat__val {
+  display: block;
+  font-family: var(--v2-f-display);
+  font-size: 1.12rem;
+  font-weight: 800;
+  color: var(--v2-ink);
+}
+.v2-story-stat__sub {
+  display: block;
+  font-size: 0.7rem;
+  color: var(--v2-muted);
+}
+
+.v2-story-fieldnote { margin: 10px 0; }
+.v2-story-promises { margin: 10px 0; }
+.v2-story-footnote {
+  margin: 6px 0 8px;
+  font-size: 0.73rem;
+  color: var(--v2-muted);
+}
+
+.v2-story-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 12px;
+}
+.v2-story-action-btn {
+  min-height: 36px;
+  padding: 0 11px;
+}
+
+/* Bottom Floating Story Control Pill */
+.v2-story-bar {
+  position: absolute;
+  bottom: 14px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 30;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px;
+  border-radius: 14px;
+  background: var(--v2-ivory);
+  border: 1.5px solid var(--v2-border-strong);
+  box-shadow: var(--v2-shadow-lg);
+  pointer-events: auto;
+  max-width: calc(100vw - 16px);
+}
+.v2-story-bar__compare[aria-pressed="true"] {
+  background: var(--v2-red);
+  border-color: var(--v2-red);
+  color: #ffffff;
+}
+.v2-story-bar__map {
+  background: var(--v2-sand);
+  color: var(--v2-ink);
+}
+.v2-story-bar__next {
+  background: var(--v2-navy);
+  border-color: var(--v2-navy);
+  color: var(--v2-ivory);
+}
+.v2-story-bar__next:hover {
+  background: var(--v2-cobalt);
+  border-color: var(--v2-cobalt);
+  color: #ffffff;
+}
+
+@media (max-width: 780px) {
+  .v2-story-hud {
+    top: 8px;
+    right: 8px;
+    left: auto;
+  }
+  body[data-active-tab="story"] .v2-mode-banner {
+    top: 54px;
+    font-size: 0.72rem;
+    padding: 5px 8px 5px 11px;
+  }
+  .v2-story-hud__btn {
+    min-height: 40px;
+    padding: 4px 10px 4px 5px;
+    gap: 7px;
+  }
+  .v2-story-hud__label { font-size: 0.76rem; }
+
+  .v2-route-drawer {
+    top: 54px;
+    right: 8px;
+    left: 8px;
+    bottom: 72px;
+    width: auto;
+  }
+
+  .v2-story-spine {
+    padding: 56px 10px 108px;
+    gap: 18vh;
+  }
+  .v2-story-act,
+  .v2-story-act.is-opening {
+    min-height: 76svh;
+    align-items: flex-end;
+    justify-content: center;
+    padding-top: 36svh;
+    padding-bottom: 64px;
+  }
+  .v2-story-card,
+  .v2-story-act.is-finale .v2-story-card {
+    max-width: none;
+  }
+  .v2-story-card__body { padding: 14px 15px; }
+  .v2-story-title { font-size: 1.24rem; }
+
+  .v2-story-bar {
+    bottom: max(8px, env(safe-area-inset-bottom, 0px));
+    padding: 4px;
+    gap: 4px;
+  }
+  .v2-story-bar .v2-dock-btn {
+    min-height: 40px;
+    padding: 0 9px;
+    font-size: 0.72rem;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .v2-story-scroller { scroll-behavior: auto; }
+  .v2-story-card,
+  .v2-story-hud__btn,
   .v2-tab,
   .v2-viz i,
   .v2-drawer,

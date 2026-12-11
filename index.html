@@ -27,7 +27,7 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Albert+Sans:wght@400;500;600;700&family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600&display=swap">
   <link rel="stylesheet" href="./src/v2/v2.css">
 </head>
-<body class="v2-body" data-active-tab="map">
+<body class="v2-body" data-active-tab="story">
   <noscript>
     <p class="v2-noscript">Jalan Kita is an interactive 3D Malaysian civic plan for 2026–2036: own lanes for buses and motorbikes, a city around every station, and empty car parks turned into places for people. Please enable JavaScript to explore the Floating Diamond Klang Valley.</p>
   </noscript>
@@ -45,7 +45,11 @@
       </button>
 
       <nav class="v2-tabs" role="tablist" aria-label="Primary sections">
-        <button type="button" class="v2-tab is-active" role="tab" id="tab-btn-map" data-main-tab="map" aria-selected="true" aria-controls="v2-drawer">
+        <button type="button" class="v2-tab is-active" role="tab" id="tab-btn-story" data-main-tab="story" aria-selected="true" aria-controls="v2-story-panel">
+          <span class="v2-tab__full">Story</span>
+          <span class="v2-tab__short" aria-hidden="true">Story</span>
+        </button>
+        <button type="button" class="v2-tab" role="tab" id="tab-btn-map" data-main-tab="map" aria-selected="false" aria-controls="v2-drawer">
           <span class="v2-tab__full">Klang Valley</span>
           <span class="v2-tab__short" aria-hidden="true">Map</span>
         </button>
@@ -159,8 +163,48 @@
       <button type="button" class="v2-split__exit" id="v2-split-exit" aria-label="Exit live split compare">Exit Split &times;</button>
     </div>
 
+    <!-- TAB 0: 18-Act Guided Scroll Story over Live Floating Diamond -->
+    <section class="v2-story" id="v2-story-panel" role="tabpanel" aria-labelledby="tab-btn-story">
+      <div class="v2-story-progress" aria-hidden="true">
+        <div class="v2-story-progress__bar" id="v2-story-progress-bar"></div>
+      </div>
+
+      <div class="v2-story-hud">
+        <button type="button" class="v2-story-hud__btn" id="v2-story-hud-btn" aria-expanded="false" aria-controls="v2-route-drawer">
+          <span class="v2-story-hud__year is-2026" id="v2-story-hud-year">2026</span>
+          <span class="v2-story-hud__meta">
+            <span class="v2-story-hud__count" id="v2-story-hud-count">00 / 17</span>
+            <span class="v2-story-hud__label" id="v2-story-hud-label">The reality</span>
+          </span>
+          <svg class="v2-story-hud__ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><circle cx="4" cy="6" r="1.2"/><circle cx="4" cy="12" r="1.2"/><circle cx="4" cy="18" r="1.2"/></svg>
+        </button>
+      </div>
+
+      <aside class="v2-route-drawer" id="v2-route-drawer" aria-label="18-Act Klang Valley Story Route" hidden>
+        <div class="v2-route-drawer__head">
+          <div>
+            <span class="v2-eyebrow">18-Act Route Map</span>
+            <h2 class="v2-route-drawer__title">2026 &rarr; 2036 Journey</h2>
+          </div>
+          <button type="button" class="v2-icon-x" id="v2-route-close" aria-label="Close route map">&times;</button>
+        </div>
+        <div class="v2-route-list" id="v2-route-list"></div>
+      </aside>
+
+      <div class="v2-story-scroller" id="v2-story-scroller" tabindex="0" aria-label="Scroll through the 18-act Jalan Kita story">
+        <div class="v2-story-spine" id="v2-story-spine"></div>
+      </div>
+
+      <div class="v2-story-bar" id="v2-story-bar" role="toolbar" aria-label="Story navigation controls">
+        <button type="button" class="v2-dock-btn" id="v2-story-prev" aria-label="Previous act">&larr; Prev</button>
+        <button type="button" class="v2-dock-btn v2-story-bar__compare" id="v2-story-compare" aria-pressed="false" hidden>Compare 2026</button>
+        <button type="button" class="v2-dock-btn v2-story-bar__map" id="v2-story-to-map">Explore Map</button>
+        <button type="button" class="v2-dock-btn v2-story-bar__next" id="v2-story-next">Next &rarr;</button>
+      </div>
+    </section>
+
     <!-- TAB 1: Collapsible Left Sliding Proposal Panel (Single Collapsed Sheet on 390px Mobile) -->
-    <aside class="v2-drawer" id="v2-drawer" role="tabpanel" aria-labelledby="tab-btn-map">
+    <aside class="v2-drawer" id="v2-drawer" role="tabpanel" aria-labelledby="tab-btn-map" hidden>
       <button type="button" class="v2-drawer__handle" id="v2-drawer-toggle" aria-expanded="true" aria-controls="v2-drawer-inner">
         <span class="v2-drawer__grip" aria-hidden="true"></span>
         <span class="v2-drawer__handle-text" id="v2-drawer-handle-text">Explore Klang Valley</span>
@@ -325,7 +369,7 @@
     </aside>
 
     <!-- TAB 1 Floating Bottom Quick-Action Dock (1-Click Access From Second 1) -->
-    <div class="v2-dock" id="v2-dock" role="toolbar" aria-label="Floating Diamond quick controls">
+    <div class="v2-dock" id="v2-dock" role="toolbar" aria-label="Floating Diamond quick controls" hidden>
       <div class="v2-year-seg" role="group" aria-label="Switch between 2026 and 2036">
         <button type="button" class="v2-year-seg__btn" data-year="0" aria-pressed="false">2026</button>
         <button type="button" class="v2-year-seg__btn is-active" data-year="1" aria-pressed="true">2036</button>
@@ -371,7 +415,10 @@
     <section class="v2-plan" id="v2-plan-panel" role="tabpanel" aria-labelledby="tab-btn-plan" hidden>
       <div class="v2-plan__head">
         <div class="v2-plan__pills" id="v2-plan-pills" role="tablist" aria-label="Plan chapters"></div>
-        <button type="button" class="v2-mini-btn" id="v2-plan-to-map">Explore Map</button>
+        <div class="v2-mini-row">
+          <button type="button" class="v2-mini-btn" id="v2-plan-to-story">18-Act Story</button>
+          <button type="button" class="v2-mini-btn" id="v2-plan-to-map">Explore Map</button>
+        </div>
       </div>
       <div class="v2-plan__body" id="v2-plan-body"></div>
       <div class="v2-plan__foot">

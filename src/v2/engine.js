@@ -140,6 +140,20 @@ export function createKlangValleyEngine(canvas) {
     if (opts && opts.instant) Object.assign(camCur, camTarget);
   }
 
+  function flyToPose(pose, opts = {}) {
+    if (!pose) return;
+    viewMode = 'diamond';
+    const base = pose.districtId ? (DISTRICT_VIEWS[pose.districtId] || DIAMOND_DEFAULT) : DIAMOND_DEFAULT;
+    camTarget.x = pose.x !== undefined ? Number(pose.x) : base.x;
+    camTarget.y = pose.y !== undefined ? Number(pose.y) : base.y;
+    camTarget.z = pose.z !== undefined ? Number(pose.z) : base.z;
+    camTarget.dist = pose.dist !== undefined ? Number(pose.dist) : base.dist;
+    camTarget.yaw = pose.yaw !== undefined ? Number(pose.yaw) : base.yaw;
+    camTarget.pitch = pose.pitch !== undefined ? Number(pose.pitch) : base.pitch;
+    applyCamBounds(camTarget);
+    if (opts && opts.instant) Object.assign(camCur, camTarget);
+  }
+
   function resetDiamondView() {
     setView('diamond');
   }
@@ -392,6 +406,7 @@ export function createKlangValleyEngine(canvas) {
   const api = {
     setView,
     flyToDistrict,
+    flyToPose,
     setCameraDelta,
     resetDiamondView,
     setYear,
