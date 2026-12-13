@@ -378,6 +378,7 @@ export function initApp(ManifestoScene) {
     { id: 'goal-shared',         year: '2033', stage: '★ Goal 3 · Shared spaces', line: 'green', stop: 'shared-spaces' },
     { id: 'shared-spaces',       year: '2033', stage: '★ Goal 3 · Shared spaces', line: 'green' },
     { id: 'stage-connect',       year: '2034', stage: 'End to end · Door to door', line: 'green', stop: 'stage-connect' },
+    { id: 'stage-nyc',           year: '2035', stage: 'New York · Paint first', line: 'green', stop: 'stage-nyc' },
     { id: 'stage-dutch',         year: '2035', stage: 'The Dutch junction',   line: 'green', stop: 'stage-dutch' },
     { id: 'stage-freebus',       year: '2035', stage: 'Free and fast bus',    line: 'blue', stop: 'stage-freebus' },
     { id: 'phase-4',             year: '2036', stage: '2036 · One morning',   line: 'blue' },
@@ -647,7 +648,7 @@ export function initApp(ManifestoScene) {
       latched: false,
       realityEl,
       pins,
-      headEls: Array.from(el.querySelectorAll('.signature-badge, .eyebrow, .goal-stage__title, .goal-stage__sub, .goal-stage__reality, .field-note, .stage-share-group, .story-beats')),
+      headEls: Array.from(el.querySelectorAll('.signature-badge, .eyebrow, .goal-stage__title, .goal-stage__sub, .goal-stage__reality, .field-note, .nyc-facts, .nyc-kv, .stage-share-group, .story-beats')),
       beats: Array.from(el.querySelectorAll('[data-beat]')).map((b) => ({ el: b, win: b.dataset.beat.split(',').map(Number), on: false })),
       counts: Array.from(el.querySelectorAll('[data-count-to]')).map((c) => ({ el: c, to: Number(c.dataset.countTo), win: c.dataset.countWin.split(',').map(Number), shown: -1 })),
       hx0: 0, hy0: 0, hx1: 0, hy1: 0,
@@ -694,6 +695,7 @@ export function initApp(ManifestoScene) {
 
   // Field Notes: open by default on desktop, collapsed 1-line pill on 390px phones
   const fieldNotes = Array.from(document.querySelectorAll('details.field-note'));
+  document.querySelectorAll('details.nyc-kv').forEach((d) => { d.open = !phoneQuery.matches; });   // the proposals list opens by default on desktop only
   fieldNotes.forEach((note) => {
     note.open = !phoneQuery.matches;
     note.addEventListener('toggle', () => {
@@ -1680,6 +1682,8 @@ export function initApp(ManifestoScene) {
     shared: 'goal-shared',
     'goal-shared': 'goal-shared',
     connect: 'stage-connect',
+    nyc: 'stage-nyc',
+    newyork: 'stage-nyc',
     dutch: 'stage-dutch',
     freebus: 'stage-freebus',
     ending: 'phase-4',

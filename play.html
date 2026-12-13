@@ -60,8 +60,8 @@
         </header>
 
         <aside class="sim-steps sim-panel" aria-label="Simulator steps">
-          <p class="sim-hdr"><span>The test</span><b id="sim-stepnum">Step 1 / 5</b></p>
-          <div class="sim-progress" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+          <p class="sim-hdr"><span>The test</span><b id="sim-stepnum">Step 1 / 6</b></p>
+          <div class="sim-progress" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
           <div class="jam-sim__controls" role="group" aria-label="Choose a step">
             <button type="button" class="sim-btn" id="sim-btn-base" data-scenario="base">
               <span class="sim-btn__num" aria-hidden="true">01</span>
@@ -88,6 +88,11 @@
               <span class="sim-btn__text"><span class="sim-btn__label">Build mass rail</span><span class="sim-btn__sub">Instead of bypasses</span></span>
               <span class="sim-btn__icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3" width="14" height="14" rx="3"/><path d="M5 11h14M8 21l2-4M16 21l-2-4"/><circle cx="9" cy="14" r="0.9"/><circle cx="15" cy="14" r="0.9"/></svg></span>
             </button>
+            <button type="button" class="sim-btn sim-btn--good" id="sim-btn-charge" data-scenario="charge">
+              <span class="sim-btn__num" aria-hidden="true">06</span>
+              <span class="sim-btn__text"><span class="sim-btn__label">Charge the jam</span><span class="sim-btn__sub">Fund the bus (New York)</span></span>
+              <span class="sim-btn__icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 21V5M20 21V5M4 7h16"/><rect x="8" y="9.5" width="8" height="4" rx="1"/><path d="M6 21h12"/></svg></span>
+            </button>
           </div>
           <button type="button" class="sim-play" id="sim-play" aria-pressed="false">
             <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="6 4 20 12 6 20 6 4"/></svg>
@@ -107,7 +112,7 @@
         </aside>
 
         <section class="sim-caption sim-panel" aria-label="What you are seeing">
-          <p class="sim-caption__step"><b id="sim-step-label">Step 1 / 5</b><span class="jam-sim__year" id="sim-year" role="status">Today &middot; status quo</span></p>
+          <p class="sim-caption__step"><b id="sim-step-label">Step 1 / 6</b><span class="jam-sim__year" id="sim-year" role="status">Today &middot; status quo</span><button type="button" class="evidence-inline-link sim-sources" id="sim-sources" hidden data-evidence-open="congestion-charge">New York sources</button></p>
           <p class="jam-sim__insight" id="sim-insight" aria-live="polite"></p>
           <p class="jam-sim__note">Illustrative model, not measured data. The only measured figure here is the RapidKL bus audit: 18 km in 40 minutes.</p>
         </section>

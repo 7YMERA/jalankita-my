@@ -39,6 +39,7 @@ const STAGE_META = {
   jalan: { badge: 'JALAN-JALAN WITHOUT A CAR', accent: PALETTE.amberDeep },
   shared: { badge: 'GOAL 3 · SHARED SPACES', accent: PALETTE.emerald },
   connect: { badge: 'DOOR TO DOOR · 26 MIN', accent: PALETTE.cobalt },
+  nyc: { badge: 'PAINT FIRST · NEW YORK PLAYBOOK', accent: PALETTE.emerald },
   dutch: { badge: 'CYCLING CULTURE · THE NETHERLANDS', accent: PALETTE.emerald },
   freebus: { badge: 'FREE AND FAST · ALBUQUERQUE', accent: PALETTE.cobalt },
   showcase: { badge: '2036 · SHARED KLANG VALLEY', accent: PALETTE.cobalt },

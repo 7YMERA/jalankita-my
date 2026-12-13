@@ -23,6 +23,7 @@ import { createStationDistrict, HIDDEN_SHOP_ROWS } from './city/stationDistrict.
 import { createUnderLine, UL } from './city/underLine.js';
 import { createUnderDeck } from './city/underDeck.js';
 import { createSharedSpaces, SHARED_SITE } from './city/sharedSpaces.js';
+import { createPilotPlaza, NYC_PLAZA } from './city/pilotPlaza.js';
 import { createConnections, FEEDERS, JOURNEY, feederAt, pointOn, bridgeY, BRIDGE_Z0, MODE_COL } from './city/connections.js';
 import { TOUR_SITES, TOUR_PERIOD } from './city/tourSites.js';
 import { createSurfaces } from './city/surfaces.js';
@@ -586,6 +587,48 @@ export function createManifestoScene({ mode = 'story' } = {}) {
     world.add(g);
     return { g, jam };
   });
+
+
+  // ── Congestion charge gantry (simulator step 'charge'): a cobalt frame across the boulevard where cars enter the
+  //    centre, with an amber sign drawn on a canvas. A handful of draw calls; shown only by that step.
+  const chargeGantry = (() => {
+    const g = new THREE.Group();
+    const c = document.createElement('canvas');
+    c.width = 1024; c.height = 192;
+    const cx = c.getContext('2d');
+    cx.fillStyle = '#14181f'; cx.fillRect(0, 0, 1024, 192);
+    cx.strokeStyle = '#ffb259'; cx.lineWidth = 8; cx.strokeRect(10, 10, 1004, 172);
+    cx.fillStyle = '#ffb259'; cx.textAlign = 'center'; cx.textBaseline = 'middle';
+    cx.font = '800 76px "JetBrains Mono", monospace';
+    cx.fillText('CAJ KESESAKAN', 512, 66);
+    cx.font = '700 48px "JetBrains Mono", monospace';
+    cx.fillText('CONGESTION CHARGE', 512, 134);
+    const tex = new THREE.CanvasTexture(c);
+    tex.anisotropy = 4;
+    const signMat = new THREE.MeshBasicMaterial({ map: tex, toneMapped: false });
+    const frameMat = new THREE.MeshStandardMaterial({ color: 0x0047ab, roughness: 0.55, metalness: 0.25 });
+    const span = 36, h = 7.4;
+    [-1, 1].forEach((sd) => {
+      const post = new THREE.Mesh(new THREE.BoxGeometry(0.7, h, 0.7), frameMat);
+      post.position.set(sd * span / 2, h / 2, 0);
+      post.castShadow = !isPhone;
+      g.add(post);
+    });
+    const beam = new THREE.Mesh(new THREE.BoxGeometry(span + 0.7, 0.9, 0.9), frameMat);
+    beam.position.set(0, h, 0);
+    g.add(beam);
+    [1, -1].forEach((fz) => {
+      const sign = new THREE.Mesh(new THREE.PlaneGeometry(13, 13 * 192 / 1024), signMat);
+      sign.position.set(0, h + 1.9, fz * 0.5);
+      if (fz < 0) sign.rotation.y = Math.PI;
+      g.add(sign);
+    });
+    g.position.set(0, 0, -22);
+    g.visible = false;
+    world.add(g);
+    return g;
+  })();
+  let chargeT = 0;
 
   // Malaysian-style interchange spaghetti: flyovers that loop, cross and stack for no
   // visible reason. Each ribbon is a curved elevated road with piers and its own jam.
@@ -2166,7 +2209,7 @@ export function createManifestoScene({ mode = 'story' } = {}) {
   // Camera path, gaze highlights and field of view live in src/camera/path.js (checked by tools/check-city.mjs).
 
   // ── Goal stages (full-screen 3D moments driven by src/app.js) ─────────────────────────────────────
-  const GOAL_KEYS = ['lane', 'station', 'crossing', 'shared', 'widen', 'highways', 'stops', 'bridges', 'jalan', 'skyline', 'under', 'deck', 'connect', 'transit', 'dutch', 'freebus'];
+  const GOAL_KEYS = ['lane', 'station', 'crossing', 'shared', 'widen', 'highways', 'stops', 'bridges', 'jalan', 'skyline', 'under', 'deck', 'connect', 'transit', 'nyc', 'dutch', 'freebus'];
   const GI_DUTCH = GOAL_KEYS.indexOf('dutch'), GI_FREEBUS = GOAL_KEYS.indexOf('freebus');
   const goalT = new Array(GOAL_KEYS.length).fill(0);            // stage progress 0..1
   const goalHold = new Array(GOAL_KEYS.length).fill(false);   // "Hold to see 2026"
@@ -2182,6 +2225,7 @@ export function createManifestoScene({ mode = 'story' } = {}) {
     new THREE.Vector3(-125, 26, -60),                   // under the highway: 3/4 aerial from the river side, looking back at the deck
     new THREE.Vector3(84, 26, 120),                     // door to door: replaced by the journey poses (CONNECT_KEYS)
     new THREE.Vector3(DT.cutX - 62, DT.lift + 22, 92),   // dream transit: replaced by the poses (TRANSIT_KEYS)
+    new THREE.Vector3(NYC_PLAZA.x - 3, 15, NYC_PLAZA.z + 31),   // new york: calm 3/4 view of the paint-first plaza on the z -12 side street
     new THREE.Vector3(DUTCH_SITE.x + 40, 20, DUTCH_SITE.z + 34),   // the Dutch junction: replaced by the poses (DUTCH_KEYS)
     new THREE.Vector3(31, 4.8, FREEBUS_STOP.z + 20)];   // free and fast: replaced by the poses (FREEBUS_KEYS)
   const GOAL_LOOK = [new THREE.Vector3(23, 0.3, -8), new THREE.Vector3(68 + FRONT_SHIFT, 9, -124), new THREE.Vector3(RES.x, 0, RES_CROSS.z - 2), new THREE.Vector3(-114, 0, 36),
@@ -2195,6 +2239,7 @@ export function createManifestoScene({ mode = 'story' } = {}) {
     new THREE.Vector3(-40, -1, -108),
     new THREE.Vector3(56, 0, 90),
     new THREE.Vector3(DT.cutX + 4, DT.lift + 6, 60),
+    new THREE.Vector3(NYC_PLAZA.x + 0.5, 0.5, NYC_PLAZA.z - 2),
     new THREE.Vector3(DUTCH_SITE.x + 3, 0, DUTCH_SITE.z - 2),
     new THREE.Vector3(14, 1.5, FREEBUS_STOP.z - 2)];
   // Authored portrait (390 px) camera overrides for stages where generic pullback cropped key architecture
@@ -2202,11 +2247,13 @@ export function createManifestoScene({ mode = 'story' } = {}) {
     1: new THREE.Vector3(2, 42, -62),                     // station: full grand station + plaza + TOD blocks
     3: new THREE.Vector3(-2 - FRONT_SHIFT, 82, 56),       // shared: hypermarket + stacked parking + futsal park
     10: new THREE.Vector3(24.0, 6.4, -58),                // under: full colonnade, bike track, lift & station foot
+    14: new THREE.Vector3(NYC_PLAZA.x + 2, 38, NYC_PLAZA.z + 50),     // new york: the whole plaza in the band between the title and the fact cards
   };
   const GOAL_LOOK_MOBILE = {
     1: new THREE.Vector3(68 + FRONT_SHIFT, 8, -124),
     3: new THREE.Vector3(-114, 0, 36),
     10: new THREE.Vector3(33.2, 2.6, -112),
+    14: new THREE.Vector3(NYC_PLAZA.x + 2, 0, NYC_PLAZA.z + 14),
   };
   // Finale (#city-showcase) hero vantage: looks straight down the transformed 2036 corridor toward KLCC/Merdeka 118/TRX (dramatic 2026 vs 2036 contrast)
   const FINALE_POS = new THREE.Vector3(-4, 24, 62);
@@ -2217,7 +2264,7 @@ export function createManifestoScene({ mode = 'story' } = {}) {
   const RES_END_LOOK = new THREE.Vector3(40, 0, 50);   // between the residential street and the island stop, so both read
   const SKY_END_POS = new THREE.Vector3(-12, 2.8, -16);
   const SKY_END_LOOK = new THREE.Vector3(DECK_X - 4, 4.2, -70);
-  const GOAL_PULL = [0.25, 0.25, 0.25, 0.25, 0, 0.2, 0.25, 0.25, 0.25, 0.2, 0.2, 0.2, 0.2, 0.25, 0.3, 0.3];   // portrait: share of the view length to pull back (the crossing shot sits just past the footbridge)
+  const GOAL_PULL = [0.25, 0.25, 0.25, 0.25, 0, 0.2, 0.25, 0.25, 0.25, 0.2, 0.2, 0.2, 0.2, 0.25, 0.2, 0.3, 0.3];   // portrait: share of the view length to pull back (the crossing shot sits just past the footbridge)
   const tmpGoalPos = new THREE.Vector3();
   const tmpGoalLook = new THREE.Vector3();
   const tmpGoalDir = new THREE.Vector3();
@@ -2239,6 +2286,7 @@ export function createManifestoScene({ mode = 'story' } = {}) {
   let deckFactor = 0;
   let connectFactor = 0;
   let transitFactor = 0;
+  let nycFactor = 0;
   let dutchFactor = 0;
   let freebusFactor = 0;
   let eveningFactor = 0;
@@ -2283,6 +2331,8 @@ export function createManifestoScene({ mode = 'story' } = {}) {
   let shopPrettyApplied = -1;
   let sharedFactor = 0;
   let sharedSpaces = null;
+  const nycPlaza = createPilotPlaza();   // 6 merged meshes; shown only while #stage-nyc is on screen (or once its 2036 state has been reached)
+  world.add(nycPlaza.group);
   let crossStopWas = false;
 
   // ── Pedestrians: the raised zebra at z -96 and the Goal 2 plaza ──────────────────────────────────────
@@ -2509,7 +2559,7 @@ export function createManifestoScene({ mode = 'story' } = {}) {
   let scrollProgress = 0;
   let smoothScroll = 0;
   let compareRatio = null;
-  let simKey = playMode ? 'base' : null; // 'base' | 'bypass2' | 'bypass3' | 'rail' while the simulator is on screen
+  let simKey = playMode ? 'base' : null; // 'base' | 'widen' | 'bypass2' | 'bypass3' | 'rail' | 'charge' while the simulator is on screen
   let simBlend = 0;
   let hwyFill = 0;
   let widenT = 0;           // 0..1 the road widened, shophouses demolished (simulator 'widen' step)
@@ -2583,18 +2633,18 @@ export function createManifestoScene({ mode = 'story' } = {}) {
   ];
   // The Dutch junction and the free bus: calm authored glides, [stage t, camera x y z, look x y z] (the Dutch ones in the junction's own frame)
   const DUTCH_KEYS = [
-    [0.00, 42, 21, 36, 4, 0, -2],       // a plain car junction, wide and fast
-    [0.34, 36, 17, 30, 3, 0, -1],
-    [0.58, 25, 11, 21, 2, 0.4, -1],     // the protected junction: ring, islands, riders
+    [0.00, 42, 21, 36, -4, 0, -2],       // a plain car junction, wide and fast
+    [0.34, 36, 17, 30, -6, 0, -1],
+    [0.58, 25, 11, 21, -6, 0.4, -1],     // the protected junction: ring, islands, riders
     [0.80, 40, 10, 24, 26, 1.2, -11],   // along the staffed bike park
     [1.00, 46, 14, 28, 20, 1, -7],
   ];
-  const FREEBUS_KEYS = [
-    [0.00, 31, 4.9, FREEBUS_STOP.z + 22, 14, 1.6, FREEBUS_STOP.z - 2],   // the front door and a queue of people paying
-    [0.40, 30, 4.6, FREEBUS_STOP.z + 16, 14, 1.6, FREEBUS_STOP.z - 3],
-    [0.62, 28, 4.2, FREEBUS_STOP.z + 13, 13.5, 1.7, FREEBUS_STOP.z - 2],  // the level platform, three open doors and the LED sign
-    [0.85, 30, 6.5, FREEBUS_STOP.z + 24, 14, 1.6, FREEBUS_STOP.z - 6],
-    [1.00, 34, 9, FREEBUS_STOP.z + 36, 12, 1.2, FREEBUS_STOP.z - 10],
+  const FREEBUS_KEYS = [   // high enough to clear the street trees on the right-hand verge
+    [0.00, 30, 13, FREEBUS_STOP.z + 22, 9, 1.2, FREEBUS_STOP.z + 6],   // the front door and a queue of people paying
+    [0.40, 28, 11.5, FREEBUS_STOP.z + 18, 9, 1.3, FREEBUS_STOP.z + 5],
+    [0.62, 25, 9.5, FREEBUS_STOP.z + 14, 8.5, 1.6, FREEBUS_STOP.z + 4],  // the level platform, three open doors and the LED sign
+    [0.85, 29, 13, FREEBUS_STOP.z + 24, 9, 1.0, FREEBUS_STOP.z + 2],
+    [1.00, 34, 16, FREEBUS_STOP.z + 32, 8, 1.0, FREEBUS_STOP.z - 2],
   ];
   function keyPose(keys, t, ox, oz, outPos, outLook) {
     let i = 0;
@@ -2912,7 +2962,7 @@ export function createManifestoScene({ mode = 'story' } = {}) {
     /** Orbits completed since the camera settled on the current site (a float; 1 = one full turn). */
     getTourPhase() { return tour.settle > 0 ? 0 : Math.max(0, tour.phase); },
     getGoalFactor(key) {
-      return key === 'lane' ? laneFactor : key === 'station' ? stationFactor : key === 'crossing' ? crossFactor : key === 'shared' ? sharedFactor : key === 'skyline' ? neverBuiltFactor : key === 'stops' ? stopsFactor : key === 'bridges' ? bridgeFactor : key === 'jalan' ? jalanFactor : key === 'under' ? underFactor : key === 'deck' ? deckFactor : key === 'connect' ? connectFactor : key === 'transit' ? transitFactor : key === 'dutch' ? dutchFactor : key === 'freebus' ? freebusFactor : key === 'highways' ? greenFactor : 0;
+      return key === 'lane' ? laneFactor : key === 'station' ? stationFactor : key === 'crossing' ? crossFactor : key === 'shared' ? sharedFactor : key === 'skyline' ? neverBuiltFactor : key === 'stops' ? stopsFactor : key === 'bridges' ? bridgeFactor : key === 'jalan' ? jalanFactor : key === 'under' ? underFactor : key === 'deck' ? deckFactor : key === 'connect' ? connectFactor : key === 'transit' ? transitFactor : key === 'nyc' ? nycFactor : key === 'dutch' ? dutchFactor : key === 'freebus' ? freebusFactor : key === 'highways' ? greenFactor : 0;
     },
     /** Screen position of a world point, for HUD labels pinned to things in the city. */
     project(x, y, z) {
@@ -3045,7 +3095,7 @@ export function createManifestoScene({ mode = 'story' } = {}) {
     const mapLy = mapEngine.state.layers;
     const mapYr = mapEngine.state.year;
     const simOn = !mapOn && simKey !== null && !lockedIntro;
-    const simRail = simOn && simKey === 'rail';
+    const simRail = simOn && (simKey === 'rail' || simKey === 'charge');
     // On the story page the 'mass rail instead' step only clears the jam (traffic flows, shops stay alive, a lighter sky);
     // the 2036 lanes, stations and parks wait for their own chapters. play.html's sandbox still shows the full 2036 city.
     const railTease = simRail && !playMode;
@@ -3068,7 +3118,7 @@ export function createManifestoScene({ mode = 'story' } = {}) {
         const fMap = {
           lane: laneFactor, station: stationFactor, crossing: crossFactor, shared: sharedFactor,
           highways: greenFactor, stops: stopsFactor, bridges: bridgeFactor, jalan: jalanFactor,
-          under: underFactor, deck: deckFactor, connect: connectFactor, transit: transitFactor, dutch: dutchFactor, freebus: freebusFactor
+          under: underFactor, deck: deckFactor, connect: connectFactor, transit: transitFactor, nyc: nycFactor, dutch: dutchFactor, freebus: freebusFactor
         };
         activeStage2036 = activeStageHeld ? 0 : (fMap[activeStageKey] || 0);
       }
@@ -3088,6 +3138,12 @@ export function createManifestoScene({ mode = 'story' } = {}) {
 
     // Induced-demand stack: each bypass rises, opens, then floods with traffic.
     const jamMode = simOn && !simRail;
+    // 'Charge the jam': the mass-rail end state plus a charging gantry and a further share of the cars gone
+    const wantCharge = simOn && simKey === 'charge' ? 1 : 0;
+    chargeT = reducedMotion ? wantCharge : lerp(chargeT, wantCharge, 1 - Math.exp(-2.2 * wallDt));
+    chargeGantry.visible = chargeT > 0.01;
+    if (chargeGantry.visible) chargeGantry.scale.y = Math.max(0.001, smoothstep(0, 1, chargeT));
+    const chargeCut = 0.6 * chargeT;
     // the 'what if there were no flyovers' stage: spaghetti looms first, dissolves cleanly by mid-stage (t=0.50) so desktop & mobile both see the clear skyline
     const skyT = goalT[9], skyHeld = goalHold[9];
     const spagStage = !lockedIntro && !simOn && ratio === null && skyT > 0.003 && skyT < 0.997;
@@ -3205,6 +3261,14 @@ export function createManifestoScene({ mode = 'story' } = {}) {
     const targetTransit = mapOn ? (mapLy.dreamTransit ? mapYr : 0)
       : (lockedIntro || goalHold[13] ? 0 : (ratio !== null ? ratio : smoothstep(0.0, 0.1, goalT[13])));
     transitFactor = lerp(transitFactor, targetTransit, damp);
+    // New York in paint first: the side-street plaza grows with the stage and stays built once the stage is passed (2036). Hold = the 2026 asphalt and parked cars.
+    const targetNyc = mapOn ? 0
+      : (lockedIntro || goalHold[14] ? 0 : (ratio !== null ? ratio : smoothstep(0.08, 0.78, goalT[14])));
+    nycFactor = lerp(nycFactor, targetNyc, damp);
+    {
+      const nycLive = !lockedIntro && !mapOn && !tour.on && ((goalT[14] > 0.003 && goalT[14] < 0.997) || goalHold[14] || nycFactor > 0.02);
+      nycPlaza.update(nycFactor, nycLive, Math.hypot(camera.position.x - NYC_PLAZA.x, camera.position.z - NYC_PLAZA.z) > 170);
+    }
     const targetDutch = mapOn ? 0 : (lockedIntro || goalHold[GI_DUTCH] ? 0 : (ratio !== null ? ratio : smoothstep(0.36, 0.58, goalT[GI_DUTCH])));
     dutchFactor = lerp(dutchFactor, targetDutch, damp);
     const targetFreebus = mapOn ? 0 : (lockedIntro || goalHold[GI_FREEBUS] ? 0 : (ratio !== null ? ratio : smoothstep(0.4, 0.6, goalT[GI_FREEBUS])));
@@ -3468,7 +3532,7 @@ export function createManifestoScene({ mode = 'story' } = {}) {
       if (car.userData.inLane) carVis = Math.max(0.001, carVis * laneVanish);
       else if (car.userData.rank < 0.55) carVis = Math.max(carVis, crossKeep);   // a queue worth stopping
       car.scale.setScalar(carVis);
-      car.visible = carVis > 0.03 && car.userData.rank >= deadGround; // flyovers exist: nobody uses the regular roads
+      car.visible = carVis > 0.03 && car.userData.rank >= deadGround && car.userData.rank >= chargeCut; // flyovers exist: nobody uses the regular roads
       if (car.visible) {
         // 0 = full model (near and in view), 1 = two-box stand-in, 2 = outside the view (instanced draws are not frustum-culled per car)
         const cdx = car.position.x - camera.position.x, cdy = 0.8 - camera.position.y, cdz = car.position.z - camera.position.z;

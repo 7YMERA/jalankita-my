@@ -2,11 +2,13 @@ import '../styles.css';
 import { createManifestoScene } from './scene.js';
 import { initSimulator } from './simulator.js';
 import { initTour } from './tour.js';
+import { initEvidenceDrawer } from './evidence.js';
 
 // The congestion game: the 3D city with the simulator HUD, no scroll story, no gate, no goal stages.
 document.body.classList.add('play-page');
 const ManifestoScene = createManifestoScene({ mode: 'play' });
 initSimulator(ManifestoScene);
+initEvidenceDrawer();   // the 'New York sources' link on step 6
 if (ManifestoScene) initTour(ManifestoScene, { reduced: () => window.matchMedia('(prefers-reduced-motion: reduce)').matches });
 
 // phone bottom sheet: collapsible so the city can take the whole screen

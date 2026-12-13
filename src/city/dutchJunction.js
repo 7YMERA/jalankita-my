@@ -303,9 +303,9 @@ export function createDutchJunction({ asphaltMat, reducedMotion = false }) {
   const bikePaths = [0, 1, 2, 3].map((k) => makePath(bikeBase.map((p) => rotPt(p, k))));
   const NBIKE = 16;
   const riders = new THREE.InstancedMesh(riderGeo, vcMat(), NBIKE);
-  riders.frustumCulled = false; riders.count = 0; riders.name = 'dutchRiders';
+  riders.frustumCulled = false; riders.name = 'dutchRiders';
   const bags = new THREE.InstancedMesh(bagGeo, vcMat(), NBIKE / 2);
-  bags.frustumCulled = false; bags.count = 0; bags.name = 'dutchBags';
+  bags.frustumCulled = false; bags.name = 'dutchBags';
   const riderState = [];
   for (let i = 0; i < NBIKE; i++) {
     const child = i % 2 === 1;
@@ -314,6 +314,7 @@ export function createDutchJunction({ asphaltMat, reducedMotion = false }) {
   }
   for (let i = 0; i < NBIKE / 2; i++) bags.setColorAt(i, new THREE.Color(i % 2 ? AMBER : COBALT));
   riders.instanceColor.needsUpdate = true; bags.instanceColor.needsUpdate = true;
+  riders.count = 0; bags.count = 0;   // (instance colours are allocated from the full count above)
   tris.n += triOf(riderGeo) * NBIKE + triOf(bagGeo) * NBIKE / 2;
   root.add(riders, bags);
 
