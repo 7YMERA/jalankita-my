@@ -27,3 +27,21 @@ labelled as proposals to pilot or study, never as results.
 - Big, obvious controls (>= 44 px). Animate transform/opacity only. Respect prefers-reduced-motion. Check 1300 px and 390 px.
 - Commits: `git -c user.name=Claude -c user.email=noreply@anthropic.com commit`, trailer:
   `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>` and `Claude-Session: https://claude.ai/code/session_016zwXQRrqsSm4xsLW5xMdKr`. No model names in code or commits. Do not push.
+
+---
+
+# Spec 10: Goal Zero, after Helsinki (owner: "zero pedestrian fatalities… I need that to be my goal and visualise it")
+
+**The owner's headline goal, above the three signature goals:** *Goal Zero: by 2036, nobody dies walking in the Klang Valley.*
+Slogan fit: "Selamat, bukan nasib" (safe, not lucky).
+
+## Facts (use exactly these, with these sources)
+| Fact | Source |
+|---|---|
+| Helsinki recorded zero pedestrian deaths in 2019 (and zero cyclist deaths). In the 1980s it lost about 20–30 pedestrians a year. | City of Helsinki: https://www.hel.fi/en/news/no-pedestrian-fatalities-in-helsinki-traffic-last-year ; ETSC: https://etsc.eu/zero-cyclist-and-pedestrian-deaths-in-helsinki-and-oslo-last-year/ |
+| Helsinki then went a full year, July 2024 to July 2025, with zero road deaths of any kind. | EU Urban Mobility Observatory (Aug 2025): https://urban-mobility-observatory.transport.ec.europa.eu/news-events/news/helsinki-records-zero-road-deaths-over-past-year-2025-08-22_en ; TfL case study: https://content.tfl.gov.uk/vision-zero-case-study-helsinki.pdf |
+| How: 30 km/h on about half its streets (limits were 50 km/h in the 1970s), narrower car lanes, about 70 automatic speed cameras, better walking and cycling routes, more traffic police. A pedestrian's risk of death falls sharply when impact speed drops from 40 to 30 km/h. | Same sources; Fast Company: https://www.fastcompany.com/91383906/how-helsinki-cut-traffic-deaths-to-zero |
+| Malaysia: 6,443 road deaths in 2023, about 18 a day; motorcyclists are about two thirds. (No reliable pedestrian-only national figure found: do NOT invent one; say "road deaths" and link PDRM data.) | paultan.org (PDRM data, May 2024): https://paultan.org/2024/05/17/road-accidents-in-malaysia-in-2023-600000-cases-recorded-6443-deaths-65-involved-motorcyclists ; PDRM reports via MKJR: https://mkjr.my/resources-hub/data-and-statistics |
+
+## The Klang Valley plan to get to zero (the Safe System, owner's voice)
+30 km/h on every home, school and shop street; narrower car lanes so speeding feels wrong; speed cameras where people walk; raised zebras and walk-signal-first crossings; continuous kaki lima and low footbridges with lifts; separate lanes for buses and motorbikes; driving-school pedestrian priority, then enforcement. Zero is a target to aim for, not a promise of a guaranteed result: say it as "the goal", and keep Helsinki's results as Helsinki's.
