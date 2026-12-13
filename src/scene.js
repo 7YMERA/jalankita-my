@@ -38,6 +38,8 @@ import { createMalaysianSigns } from './city/malaysianSigns.js';
 import { createHeatmaps } from './city/heatmaps.js';
 import { createMapEngine } from './city/mapEngine.js';
 import { createStreetLife } from './city/streetLife.js';
+import { createDutchJunction, DUTCH_SITE } from './city/dutchJunction.js';
+import { createFreeBus, FREEBUS_STOP } from './city/freeBusStation.js';
 
 export function createManifestoScene({ mode = 'story' } = {}) {
   const playMode = mode === 'play';
@@ -337,6 +339,11 @@ export function createManifestoScene({ mode = 'story' } = {}) {
       roadsG.add(cross);
     });
   });
+
+  // "The Dutch weren't born on bikes" (#stage-dutch): a protected junction on the east cross street, shown only while its stage plays
+  const dutch = createDutchJunction({ asphaltMat: farAsphaltMat });
+  world.add(dutch.group);
+  let freeBus = null;   // "Free and fast" (#stage-freebus): the platform and people at the z -220 island stop (built with the story props)
 
   // Enforced RapidKL Cobalt Bus Lanes (x = ±2.4) & Emerald Bike Lanes (x = ±7.1)
   const busLaneMat = new THREE.MeshStandardMaterial({
@@ -1279,6 +1286,9 @@ export function createManifestoScene({ mode = 'story' } = {}) {
       });
       journey.bus = makeProxy(0); journey.bus.scale.setScalar(0.001); journey.bus.visible = false; world.add(journey.bus);
       makeStopBus(busScene, X.busRide, 1, STOPS[2]);   // jalan stage: students board at the right-hand stop beside the station-district bike track
+      makeStopBus(busScene, X.busRide, 1, FREEBUS_STOP.z);   // free-and-fast stage: the same stop bus logic at the z -220 island
+      freeBus = createFreeBus({ X, busObj: stopBuses[stopBuses.length - 1].obj, makePed: (n) => (pedScene ? clonePed(pedScene, n) : null) });
+      world.add(freeBus.group);
     }
     if (pedScene) {
       // waiting at the right-hand stop
@@ -2156,10 +2166,11 @@ export function createManifestoScene({ mode = 'story' } = {}) {
   // Camera path, gaze highlights and field of view live in src/camera/path.js (checked by tools/check-city.mjs).
 
   // ── Goal stages (full-screen 3D moments driven by src/app.js) ─────────────────────────────────────
-  const GOAL_KEYS = ['lane', 'station', 'crossing', 'shared', 'widen', 'highways', 'stops', 'bridges', 'jalan', 'skyline', 'under', 'deck', 'connect', 'transit'];
-  const goalT = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];            // stage progress 0..1
-  const goalHold = [false, false, false, false, false, false, false, false, false, false, false, false, false, false];   // "Hold to see 2026"
-  const goalBlend = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
+  const GOAL_KEYS = ['lane', 'station', 'crossing', 'shared', 'widen', 'highways', 'stops', 'bridges', 'jalan', 'skyline', 'under', 'deck', 'connect', 'transit', 'dutch', 'freebus'];
+  const GI_DUTCH = GOAL_KEYS.indexOf('dutch'), GI_FREEBUS = GOAL_KEYS.indexOf('freebus');
+  const goalT = new Array(GOAL_KEYS.length).fill(0);            // stage progress 0..1
+  const goalHold = new Array(GOAL_KEYS.length).fill(false);   // "Hold to see 2026"
+  const goalBlend = new Array(GOAL_KEYS.length).fill(0);
   const GOAL_POS = [new THREE.Vector3(4, 9, 30), new THREE.Vector3(16, 32, -80), new THREE.Vector3(RES.x + 1, 14, RES_CROSS.z + 15), new THREE.Vector3(-14 - FRONT_SHIFT, 66, 46),
     new THREE.Vector3(32, 44, 92),                       // widen: the simulator camera takes over (see simBlend)
     new THREE.Vector3(-1.5, 6.6, -78),                    // highways: close 3/4 view of the elevated deck and piers
@@ -2170,7 +2181,9 @@ export function createManifestoScene({ mode = 'story' } = {}) {
     new THREE.Vector3(25.6, 4.6, -74),                  // under the line: on the bike track, looking along the colonnade
     new THREE.Vector3(-125, 26, -60),                   // under the highway: 3/4 aerial from the river side, looking back at the deck
     new THREE.Vector3(84, 26, 120),                     // door to door: replaced by the journey poses (CONNECT_KEYS)
-    new THREE.Vector3(DT.cutX - 62, DT.lift + 22, 92)];   // dream transit: replaced by the poses (TRANSIT_KEYS)
+    new THREE.Vector3(DT.cutX - 62, DT.lift + 22, 92),   // dream transit: replaced by the poses (TRANSIT_KEYS)
+    new THREE.Vector3(DUTCH_SITE.x + 40, 20, DUTCH_SITE.z + 34),   // the Dutch junction: replaced by the poses (DUTCH_KEYS)
+    new THREE.Vector3(31, 4.8, FREEBUS_STOP.z + 20)];   // free and fast: replaced by the poses (FREEBUS_KEYS)
   const GOAL_LOOK = [new THREE.Vector3(23, 0.3, -8), new THREE.Vector3(68 + FRONT_SHIFT, 9, -124), new THREE.Vector3(RES.x, 0, RES_CROSS.z - 2), new THREE.Vector3(-114, 0, 36),
     new THREE.Vector3(-12, 20, -55),
     new THREE.Vector3(DECK_X, 6.2, -112),
@@ -2181,7 +2194,9 @@ export function createManifestoScene({ mode = 'story' } = {}) {
     new THREE.Vector3(34.0, 3.0, -112),
     new THREE.Vector3(-40, -1, -108),
     new THREE.Vector3(56, 0, 90),
-    new THREE.Vector3(DT.cutX + 4, DT.lift + 6, 60)];
+    new THREE.Vector3(DT.cutX + 4, DT.lift + 6, 60),
+    new THREE.Vector3(DUTCH_SITE.x + 3, 0, DUTCH_SITE.z - 2),
+    new THREE.Vector3(14, 1.5, FREEBUS_STOP.z - 2)];
   // Authored portrait (390 px) camera overrides for stages where generic pullback cropped key architecture
   const GOAL_POS_MOBILE = {
     1: new THREE.Vector3(2, 42, -62),                     // station: full grand station + plaza + TOD blocks
@@ -2202,7 +2217,7 @@ export function createManifestoScene({ mode = 'story' } = {}) {
   const RES_END_LOOK = new THREE.Vector3(40, 0, 50);   // between the residential street and the island stop, so both read
   const SKY_END_POS = new THREE.Vector3(-12, 2.8, -16);
   const SKY_END_LOOK = new THREE.Vector3(DECK_X - 4, 4.2, -70);
-  const GOAL_PULL = [0.25, 0.25, 0.25, 0.25, 0, 0.2, 0.25, 0.25, 0.25, 0.2, 0.2, 0.2, 0.2, 0.25];   // portrait: share of the view length to pull back (the crossing shot sits just past the footbridge)
+  const GOAL_PULL = [0.25, 0.25, 0.25, 0.25, 0, 0.2, 0.25, 0.25, 0.25, 0.2, 0.2, 0.2, 0.2, 0.25, 0.3, 0.3];   // portrait: share of the view length to pull back (the crossing shot sits just past the footbridge)
   const tmpGoalPos = new THREE.Vector3();
   const tmpGoalLook = new THREE.Vector3();
   const tmpGoalDir = new THREE.Vector3();
@@ -2224,6 +2239,8 @@ export function createManifestoScene({ mode = 'story' } = {}) {
   let deckFactor = 0;
   let connectFactor = 0;
   let transitFactor = 0;
+  let dutchFactor = 0;
+  let freebusFactor = 0;
   let eveningFactor = 0;
   let nightFactor = 0;
   let rainFactor = 0;
@@ -2564,6 +2581,29 @@ export function createManifestoScene({ mode = 'story' } = {}) {
     [0.82, 52, 28, -56, 12, 0, -96],
     [1.00, 62, 24, -84, 34, 0, -116],
   ];
+  // The Dutch junction and the free bus: calm authored glides, [stage t, camera x y z, look x y z] (the Dutch ones in the junction's own frame)
+  const DUTCH_KEYS = [
+    [0.00, 42, 21, 36, 4, 0, -2],       // a plain car junction, wide and fast
+    [0.34, 36, 17, 30, 3, 0, -1],
+    [0.58, 25, 11, 21, 2, 0.4, -1],     // the protected junction: ring, islands, riders
+    [0.80, 40, 10, 24, 26, 1.2, -11],   // along the staffed bike park
+    [1.00, 46, 14, 28, 20, 1, -7],
+  ];
+  const FREEBUS_KEYS = [
+    [0.00, 31, 4.9, FREEBUS_STOP.z + 22, 14, 1.6, FREEBUS_STOP.z - 2],   // the front door and a queue of people paying
+    [0.40, 30, 4.6, FREEBUS_STOP.z + 16, 14, 1.6, FREEBUS_STOP.z - 3],
+    [0.62, 28, 4.2, FREEBUS_STOP.z + 13, 13.5, 1.7, FREEBUS_STOP.z - 2],  // the level platform, three open doors and the LED sign
+    [0.85, 30, 6.5, FREEBUS_STOP.z + 24, 14, 1.6, FREEBUS_STOP.z - 6],
+    [1.00, 34, 9, FREEBUS_STOP.z + 36, 12, 1.2, FREEBUS_STOP.z - 10],
+  ];
+  function keyPose(keys, t, ox, oz, outPos, outLook) {
+    let i = 0;
+    while (i < keys.length - 2 && t > keys[i + 1][0]) i++;
+    const a = keys[i], b = keys[i + 1];
+    const u = smoothstep(0, 1, clamp((t - a[0]) / (b[0] - a[0]), 0, 1));
+    outPos.set(ox + lerp(a[1], b[1], u), lerp(a[2], b[2], u), oz + lerp(a[3], b[3], u));
+    outLook.set(ox + lerp(a[4], b[4], u), lerp(a[5], b[5], u), oz + lerp(a[6], b[6], u));
+  }
   const connAmt = { v: 0 };
   let connectColour = 1;
   function connectPose(t, outPos, outLook) {
@@ -2872,7 +2912,7 @@ export function createManifestoScene({ mode = 'story' } = {}) {
     /** Orbits completed since the camera settled on the current site (a float; 1 = one full turn). */
     getTourPhase() { return tour.settle > 0 ? 0 : Math.max(0, tour.phase); },
     getGoalFactor(key) {
-      return key === 'lane' ? laneFactor : key === 'station' ? stationFactor : key === 'crossing' ? crossFactor : key === 'shared' ? sharedFactor : key === 'skyline' ? neverBuiltFactor : key === 'stops' ? stopsFactor : key === 'bridges' ? bridgeFactor : key === 'jalan' ? jalanFactor : key === 'under' ? underFactor : key === 'deck' ? deckFactor : key === 'connect' ? connectFactor : key === 'transit' ? transitFactor : key === 'highways' ? greenFactor : 0;
+      return key === 'lane' ? laneFactor : key === 'station' ? stationFactor : key === 'crossing' ? crossFactor : key === 'shared' ? sharedFactor : key === 'skyline' ? neverBuiltFactor : key === 'stops' ? stopsFactor : key === 'bridges' ? bridgeFactor : key === 'jalan' ? jalanFactor : key === 'under' ? underFactor : key === 'deck' ? deckFactor : key === 'connect' ? connectFactor : key === 'transit' ? transitFactor : key === 'dutch' ? dutchFactor : key === 'freebus' ? freebusFactor : key === 'highways' ? greenFactor : 0;
     },
     /** Screen position of a world point, for HUD labels pinned to things in the city. */
     project(x, y, z) {
@@ -3028,7 +3068,7 @@ export function createManifestoScene({ mode = 'story' } = {}) {
         const fMap = {
           lane: laneFactor, station: stationFactor, crossing: crossFactor, shared: sharedFactor,
           highways: greenFactor, stops: stopsFactor, bridges: bridgeFactor, jalan: jalanFactor,
-          under: underFactor, deck: deckFactor, connect: connectFactor, transit: transitFactor
+          under: underFactor, deck: deckFactor, connect: connectFactor, transit: transitFactor, dutch: dutchFactor, freebus: freebusFactor
         };
         activeStage2036 = activeStageHeld ? 0 : (fMap[activeStageKey] || 0);
       }
@@ -3165,6 +3205,12 @@ export function createManifestoScene({ mode = 'story' } = {}) {
     const targetTransit = mapOn ? (mapLy.dreamTransit ? mapYr : 0)
       : (lockedIntro || goalHold[13] ? 0 : (ratio !== null ? ratio : smoothstep(0.0, 0.1, goalT[13])));
     transitFactor = lerp(transitFactor, targetTransit, damp);
+    const targetDutch = mapOn ? 0 : (lockedIntro || goalHold[GI_DUTCH] ? 0 : (ratio !== null ? ratio : smoothstep(0.36, 0.58, goalT[GI_DUTCH])));
+    dutchFactor = lerp(dutchFactor, targetDutch, damp);
+    const targetFreebus = mapOn ? 0 : (lockedIntro || goalHold[GI_FREEBUS] ? 0 : (ratio !== null ? ratio : smoothstep(0.4, 0.6, goalT[GI_FREEBUS])));
+    freebusFactor = lerp(freebusFactor, targetFreebus, damp);
+    const dutchOn = !lockedIntro && !simOn && !tour.on && !mapOn && ((goalT[GI_DUTCH] > 0.005 && goalT[GI_DUTCH] < 0.995) || goalHold[GI_DUTCH]);
+    dutch.update(dutchOn, dutchFactor, dt, reducedMotion);
     {   // the diorama (or, in the 2026 hold, the plot as it is today) shows while the stage/tour plays OR when Dream Transit layer is on in Map Mode
       const tOn = !lockedIntro && ((goalT[13] > 0.005 && goalT[13] < 0.995) || goalHold[13] || (mapOn && mapLy.dreamTransit && transitFactor > 0.05));
       if (tOn) {
@@ -3573,11 +3619,12 @@ export function createManifestoScene({ mode = 'story' } = {}) {
       b.visible = boardK > 0.02;
       if (b.visible) b.scale.y = Math.max(0.001, boardK);
     }
-    // buses that pull in and wait (right stop: stops stage; left stop: jalan stage)
+    // buses that pull in and wait (right stop: stops stage; left stop: jalan stage; z -220: free and fast)
+    const freebusOn = !lockedIntro && !simOn && !tour.on && !mapOn && ((goalT[GI_FREEBUS] > 0.005 && goalT[GI_FREEBUS] < 0.995) || goalHold[GI_FREEBUS]);
     for (let bi = 0; bi < stopBuses.length; bi++) {
       const sb = stopBuses[bi];
-      const f = bi === 0 ? stopsFactor : jalanFactor;
-      const k = bi === 0 && stopsStageOn ? 1 : smoothstep(0.5, 0.8, f);   // the stops stage always has its bus at the kerb: in 2026 it passes a hand's width from the people at the pole
+      const f = bi === 0 ? stopsFactor : bi === 1 ? jalanFactor : freebusFactor;
+      const k = (bi === 0 && stopsStageOn) || (bi === 2 && freebusOn) ? 1 : smoothstep(0.5, 0.8, f);   // the stops stage always has its bus at the kerb: in 2026 it passes a hand's width from the people at the pole
       sb.obj.visible = k > 0.02;
       if (!sb.obj.visible) continue;
       sb.cyc = reducedMotion ? 10 : (sb.cyc + dt) % BUS_CYCLE;
@@ -3592,6 +3639,7 @@ export function createManifestoScene({ mode = 'story' } = {}) {
       if (!reducedMotion) headFromMove(sb.obj, spx, spz);
       sb.obj.scale.setScalar(k);
       sb.dwell = c >= 7 && c < 13 ? (c - 7) / 6 : (c >= 13 ? 1 : 0);
+      if (bi === 2) corridorBuses.forEach((eb) => { if (eb.visible && eb.userData.dir === 1 && Math.abs(eb.position.z - sb.obj.position.z) < 16) eb.visible = false; });   // the corridor's own buses give this one the bay
       // keep the lane clear of anything the bus would drive through
       for (let ci = 0; ci < jamCars.length; ci++) {
         const car = jamCars[ci];
@@ -3602,6 +3650,7 @@ export function createManifestoScene({ mode = 'story' } = {}) {
         if (cy.visible && Math.abs(cy.position.x - sb.x) < 2.2 && Math.abs(cy.position.z - sb.obj.position.z) < 9.5) cy.visible = false;
       }
     }
+    if (freeBus) freeBus.update(freebusOn, freebusFactor, stopBuses[2], dt, reducedMotion);
     const waitK = smoothstep(0.6, 0.8, stopsFactor);
     const jalanK = smoothstep(0.55, 0.8, jalanFactor);
     const stairK = 1 - smoothstep(0.35, 0.55, bridgeFactor);
@@ -3802,6 +3851,8 @@ export function createManifestoScene({ mode = 'story' } = {}) {
         tmpGoalLook.copy(portrait && GOAL_LOOK_MOBILE[gi] ? GOAL_LOOK_MOBILE[gi] : GOAL_LOOK[gi]);
         if (gi === 12) connectPose(goalT[12], tmpGoalPos, tmpGoalLook);   // door to door: pre-defined poses blended by t
         if (gi === 13) transitPose(goalT[13], tmpGoalPos, tmpGoalLook);   // dream transit: the same idea
+        if (gi === GI_DUTCH) keyPose(DUTCH_KEYS, goalT[gi], DUTCH_SITE.x, DUTCH_SITE.z, tmpGoalPos, tmpGoalLook);
+        if (gi === GI_FREEBUS) keyPose(FREEBUS_KEYS, goalT[gi], 0, 0, tmpGoalPos, tmpGoalLook);
         if (portrait) {
           if (gi === 13) {
             // Dream transit mobile portrait: view cutaway squarely from further west so lift shaft + screen doors + tunnel all fit cleanly in 390 px

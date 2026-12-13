@@ -1,8 +1,9 @@
-import { DECK_X, SHOP_X, X, STOPS, RES, RES_CROSS, FRONT_SHIFT, HOME_X, motoCentre, bikeCentre } from './city/layout.js';
+import { DECK_X, SHOP_X, X, STOPS, RES, RES_CROSS, FRONT_SHIFT, HOME_X, DUTCH_SITE, motoCentre, bikeCentre } from './city/layout.js';
 import { JOURNEY } from './city/connections.js';
 import { DT } from './city/dreamTransit.js';
 
 /** Pins for the goal stages (and the Showcase tour): `at` is a world point [x, y, z]; `tone` is ok / rail / bad. Shared by src/app.js and src/tour.js. */
+const dj = (x, y, z) => [DUTCH_SITE.x + x, y, DUTCH_SITE.z + z];
 export const GOAL_PINS = {
   skyline: [
     { label: 'Sky & sunlight back', at: [DECK_X, 9, -80], tone: 'ok' },
@@ -89,6 +90,28 @@ export const GOAL_PINS = {
     { label: 'Step-free: lifts at every station', at: [DT.cutX - 4.4, DT.lift - 9, -213], win: [0.66, 1.01], tone: 'ok' },
     { label: 'Today: stairs, no shade, no daylight', at: [DT.x - 40 + 47.4, 5.5, -122], when: 'old', tone: 'bad' },
     { label: 'Today: a footbridge over a highway', at: [DT.x - 40 + 29, 6.4, 4.7], when: 'old', tone: 'bad' }
+  ],
+  // the Dutch junction (world point = DUTCH_SITE + the junction's own frame); the old pins point at the plain car junction as it is today
+  dutch: [
+    { label: 'Corner islands, tight radius', at: dj(4.35, 1.0, 4.35), tone: 'ok' },
+    { label: 'Bike ring set back from the cars', at: dj(-7, 0.6, 7), tone: 'ok' },
+    { label: 'Raised table: cars slow down', at: dj(-8.5, 0.7, -1), tone: 'rail' },
+    { label: 'Staffed bike park at the station', at: dj(28, 3.4, -11.6), tone: 'rail' },
+    { label: 'Kids riding to school', at: dj(-26, 1.6, 4.4), tone: 'ok' },
+    { label: 'Bikes never share with motorbikes', at: dj(30, 0.5, 4.4), tone: 'ok' },
+    { label: 'Today: a wide corner and a slip lane', at: dj(12, 0.5, 12), when: 'old', tone: 'bad' },
+    { label: 'Today: no space for a bike', at: dj(-24, 0.5, 4.4), when: 'old', tone: 'bad' },
+    { label: 'Today: a crossing nobody trusts', at: dj(9.2, 0.3, 0), when: 'old', tone: 'bad' }
+  ],
+  // free and fast: the island stop at z -220 (X.islandIn .. islandOut is the island, the bus docks at X.bayC)
+  freebus: [
+    { label: 'PERCUMA \u00b7 FREE on the bus', at: [X.bayC, 3.4, -220 + 5.6], tone: 'ok' },
+    { label: 'Level boarding: no step', at: [X.islandIn + 0.5, 0.8, -220 + 1.5], tone: 'ok' },
+    { label: 'All doors open, no queue at the front', at: [X.bayC + 1.3, 2.2, -220 - 3.8], tone: 'rail' },
+    { label: 'No fare gates', at: [X.islandIn + 1.7, 3.6, -220 - 9.2], tone: 'ok' },
+    { label: 'Its own lane: not stuck in the jam', at: [X.busC, 0.4, -220 + 14], tone: 'rail' },
+    { label: 'Today: one door, everyone pays at the front', at: [X.bayC + 1.3, 2.2, -220 + 4.2], when: 'old', tone: 'bad' },
+    { label: 'Today: a step up from the kerb', at: [X.islandIn + 0.3, 0.5, -220 - 1], when: 'old', tone: 'bad' }
   ],
   // door to door: the traveller's legs (`anchor: 'journey'` follows the traveller; `win` is the stage-t window), persistent 2036 spine pins in clear upper-right space, and the breaks shown in 2026 (`when: 'old'`)
   connect: [

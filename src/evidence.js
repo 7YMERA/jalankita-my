@@ -171,6 +171,38 @@ export const EVIDENCE_ITEMS = [
     source: 'Standard highway acoustic engineering hierarchy (FHWA / WHO Environmental Noise Guidelines).'
   },
   {
+    id: 'dutch',
+    shortLabel: 'Dutch cycling',
+    badge: 'Netherlands · Public record',
+    tone: 'green',
+    title: 'The Dutch were not born on bikes',
+    summary:
+      'In the Netherlands today, 28% of all trips are made by bike (20% conventional, 8% e-bike), a share that has been stable for a decade, and 32 to 44% of trips of 0.5 to 5 km. It was a choice made after a crisis.',
+    details: [
+      'The 1970s: in the early 1970s around 3,000 people a year died on Dutch roads, hundreds of them children. Sources disagree on exact counts, so the page says "around 3,000" and "hundreds of children".',
+      '1972: parents started "Stop de Kindermoord" (stop the child murder). They occupied dangerous junctions and closed streets so that children could play. Policy turned to cycling and safe streets.',
+      'These results are the Netherlands\u2019 own (KiM, 2023). The Klang Valley items on the page are proposals to pilot and measure, not results: protected junctions with corner islands, bike streets where cars are guests, big staffed bike parks at stations, children cycling to school. Bicycles never share space with motorbikes.',
+      'The 3D junction is an illustration of the design idea, not a surveyed site.'
+    ],
+    source: 'KiM Netherlands Institute for Transport Policy Analysis, <a href="https://english.kimnet.nl/binaries/kimnet-english/documenten/publications/2024/01/10/cycling-facts-2023/KiM+brochure+Cycling+facts+2023_def.pdf" target="_blank" rel="noopener">Cycling Facts 2023</a>; <a href="https://kaweah.freedombox.rocks/kiwix/wikipedia_en_all_maxi_2023-10/Stop_de_Kindermoord" target="_blank" rel="noopener">Stop de Kindermoord, background</a>.'
+  },
+  {
+    id: 'freebus',
+    shortLabel: 'Free bus',
+    badge: 'Albuquerque · City figures',
+    tone: 'blue',
+    title: 'Free and fast: Albuquerque, New Mexico',
+    summary:
+      'Albuquerque made every city bus fare-free: a pilot from January 2022, permanent from November 2023. Fares had brought in only about US$3 million a year against a US$67 million budget. City figures show ridership up about 20% since the pilot.',
+    details: [
+      'Its ART rapid-bus line runs on Central Avenue with dedicated lanes and stations, and carried about 2.46 million rides in the latest reported year (up 6.5%).',
+      'The point for the Klang Valley: free alone is not enough if the bus is stuck in the jam. Free AND fast.',
+      'These are Albuquerque\u2019s results, in Albuquerque\u2019s context. For the Klang Valley they are proposals to pilot and measure: fare-free buses on the core network as a measured pilot, all-door boarding, and rapid-bus lines with their own lanes and level-boarding stations.',
+      'The amber "PERCUMA · FREE" sign and the platform on the page are an illustration of that proposal. No route number is shown on purpose.'
+    ],
+    source: 'City of Albuquerque Transit: <a href="https://www.cabq.gov/transit/news/zero-fares-is-here-to-stay" target="_blank" rel="noopener">Zero fares is here to stay</a>; <a href="https://www.cabq.gov/transit/news/7-million-rides-strong-abq-ride-is-making-a-comeback" target="_blank" rel="noopener">7 million rides strong</a>; <a href="https://www.cabq.gov/transit/news/more-rides-less-hassle" target="_blank" rel="noopener">More rides, less hassle (ART)</a>.'
+  },
+  {
     id: 'door-to-door',
     shortLabel: '26 min trip',
     badge: 'Illustrative · Network',

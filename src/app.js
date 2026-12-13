@@ -378,6 +378,8 @@ export function initApp(ManifestoScene) {
     { id: 'goal-shared',         year: '2033', stage: '★ Goal 3 · Shared spaces', line: 'green', stop: 'shared-spaces' },
     { id: 'shared-spaces',       year: '2033', stage: '★ Goal 3 · Shared spaces', line: 'green' },
     { id: 'stage-connect',       year: '2034', stage: 'End to end · Door to door', line: 'green', stop: 'stage-connect' },
+    { id: 'stage-dutch',         year: '2035', stage: 'The Dutch junction',   line: 'green', stop: 'stage-dutch' },
+    { id: 'stage-freebus',       year: '2035', stage: 'Free and fast bus',    line: 'blue', stop: 'stage-freebus' },
     { id: 'phase-4',             year: '2036', stage: '2036 · One morning',   line: 'blue' },
     { id: 'city-showcase',       year: '2036', stage: '2036 · Shared KL',     line: 'gold' }
   ].map((c) => ({ ...c, el: document.getElementById(c.id) }));
@@ -645,7 +647,9 @@ export function initApp(ManifestoScene) {
       latched: false,
       realityEl,
       pins,
-      headEls: Array.from(el.querySelectorAll('.signature-badge, .eyebrow, .goal-stage__title, .goal-stage__sub, .goal-stage__reality, .field-note, .stage-share-group')),
+      headEls: Array.from(el.querySelectorAll('.signature-badge, .eyebrow, .goal-stage__title, .goal-stage__sub, .goal-stage__reality, .field-note, .stage-share-group, .story-beats')),
+      beats: Array.from(el.querySelectorAll('[data-beat]')).map((b) => ({ el: b, win: b.dataset.beat.split(',').map(Number), on: false })),
+      counts: Array.from(el.querySelectorAll('[data-count-to]')).map((c) => ({ el: c, to: Number(c.dataset.countTo), win: c.dataset.countWin.split(',').map(Number), shown: -1 })),
       hx0: 0, hy0: 0, hx1: 0, hy1: 0,
       bx0: 0, by0: 0, bx1: 0, by1: 0,
       px0: 0, py0: 0, px1: 0, py1: 0,
@@ -764,6 +768,24 @@ export function initApp(ManifestoScene) {
     return t < 0.18 ? 0 : t < 0.36 ? 1 : t < 0.56 ? 2 : t < 0.76 ? 3 : 4;
   }
 
+  // Scroll-driven story beats (#stage-dutch, #stage-freebus): one beat shows at a time; a number can count up while its beat plays
+  function updateStoryBeats(g, t) {
+    let changed = false;
+    for (let i = 0; i < g.beats.length; i++) {
+      const b = g.beats[i];
+      const on = t >= b.win[0] && t < b.win[1];
+      if (on !== b.on) { b.on = on; b.el.classList.toggle('is-on', on); changed = true; }
+    }
+    for (let i = 0; i < g.counts.length; i++) {
+      const c = g.counts[i];
+      const u = Math.max(0, Math.min(1, (t - c.win[0]) / (c.win[1] - c.win[0])));
+      const v = Math.round(c.to * (reducedMotionPref() ? (u > 0 ? 1 : 0) : 1 - Math.pow(1 - u, 3)));
+      if (v !== c.shown) { c.shown = v; c.el.textContent = String(v); }
+    }
+    if (changed) measureHead(g);
+  }
+  function reducedMotionPref() { return window.matchMedia('(prefers-reduced-motion: reduce)').matches; }
+
   function updateGoalStages(scrollTop, gated) {
     const vh = window.innerHeight;
     let activeStage = null;
@@ -785,6 +807,7 @@ export function initApp(ManifestoScene) {
         }
       }
       if (ManifestoScene && ManifestoScene.setGoalProgress) ManifestoScene.setGoalProgress(g.key, t);
+      if (g.beats.length && (active || g.beats.some((b) => b.on))) updateStoryBeats(g, active ? t : 0);
       if (g.key === 'widen') {
         const on = !gated && scrollTop > g.top - vh * 0.3 && scrollTop < g.top + g.h - vh * 0.5;
         setWidenStep(on ? widenIndex(t) : -1);
@@ -1657,6 +1680,8 @@ export function initApp(ManifestoScene) {
     shared: 'goal-shared',
     'goal-shared': 'goal-shared',
     connect: 'stage-connect',
+    dutch: 'stage-dutch',
+    freebus: 'stage-freebus',
     ending: 'phase-4',
     'phase-4': 'phase-4',
     finale: 'city-showcase',

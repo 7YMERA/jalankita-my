@@ -3,7 +3,7 @@
  * Roads, elevated ramps, landmark plots and the built-up corridor all count as obstacles.
  */
 import { clearanceFromRoads, ROADS } from './network.js';
-import { LANDMARKS, CORRIDOR, STATION_DISTRICT, SHARED_DISTRICT, RES, RIVER, DECK_SITE, TRANSIT_DEMO, riverFrames } from './layout.js';
+import { LANDMARKS, CORRIDOR, STATION_DISTRICT, SHARED_DISTRICT, RES, RIVER, DECK_SITE, TRANSIT_DEMO, DUTCH_CLEAR, riverFrames } from './layout.js';
 
 const RAMP_PATHS = ROADS.filter((r) => r.kind === 'elevated').map((r) => r.h.map((p) => [p[0], p[2]]));
 
@@ -47,6 +47,10 @@ export function freeSpace(x, z) {
   }
   {
     const T = TRANSIT_DEMO.clear, tdx = Math.max(T.x0 - x, x - T.x1, 0), tdz = Math.max(T.z1 - z, z - T.z0, 0);
+    free = Math.min(free, x > T.x0 && x < T.x1 && z < T.z0 && z > T.z1 ? -1 : Math.hypot(tdx, tdz));
+  }
+  {
+    const T = DUTCH_CLEAR, tdx = Math.max(T.x0 - x, x - T.x1, 0), tdz = Math.max(T.z1 - z, z - T.z0, 0);
     free = Math.min(free, x > T.x0 && x < T.x1 && z < T.z0 && z > T.z1 ? -1 : Math.hypot(tdx, tdz));
   }
   const S = SHARED_DISTRICT;

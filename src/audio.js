@@ -47,6 +47,10 @@ const STAGE_ALIASES = {
   'shared-spaces': 'shared',
   'stage-connect': 'connect',
   connect: 'connect',
+  'stage-dutch': 'dutch',
+  dutch: 'dutch',
+  'stage-freebus': 'freebus',
+  freebus: 'freebus',
   'phase-4': 'showcase',
   'city-showcase': 'showcase',
   showcase: 'showcase',
@@ -165,7 +169,7 @@ function createAudioEngine() {
       label2036 = 'Shaded transit corridor · 2036';
       caption2026 = 'Passing exhaust & honking at bare kerb';
       caption2036 = 'Acoustic barrier & calm electric bus approach';
-    } else if (stageKey === 'station' || stageKey === 'bridges' || stageKey === 'connect') {
+    } else if (stageKey === 'station' || stageKey === 'bridges' || stageKey === 'connect' || stageKey === 'dutch' || stageKey === 'freebus') {
       db2026 = 81;
       db2036 = 59;
       label2026 = 'Car-park perimeter · 2026';

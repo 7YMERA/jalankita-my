@@ -296,6 +296,24 @@
           </button>
         </li>
         <li>
+          <button type="button" class="route-stop" data-target="#stage-dutch" data-line="green">
+            <span class="route-stop__dot" aria-hidden="true"></span>
+            <span class="route-stop__code">Bikes</span>
+            <span class="route-stop__sep" aria-hidden="true">&middot;</span>
+            <span class="route-stop__label">The Dutch junction</span>
+            <span class="route-stop__badge" aria-hidden="true">Now</span>
+          </button>
+        </li>
+        <li>
+          <button type="button" class="route-stop" data-target="#stage-freebus" data-line="blue">
+            <span class="route-stop__dot" aria-hidden="true"></span>
+            <span class="route-stop__code">Bus</span>
+            <span class="route-stop__sep" aria-hidden="true">&middot;</span>
+            <span class="route-stop__label">Free and fast</span>
+            <span class="route-stop__badge" aria-hidden="true">Now</span>
+          </button>
+        </li>
+        <li>
           <button type="button" class="route-stop" data-target="#phase-4" data-line="blue">
             <span class="route-stop__dot" aria-hidden="true"></span>
             <span class="route-stop__code">2036</span>
@@ -842,6 +860,103 @@
             <span class="goal-hold__label">Hold or tap for 2026</span>
           </button>
           <button type="button" class="goal-stage__foot goal-stage__foot--btn" data-evidence-open="door-to-door">Illustrative 26 min &middot; Sources &amp; math</button>
+          <p class="goal-stage__year" aria-live="off"><b>2026</b> &rarr; <b>2036</b></p>
+        </div>
+      </section>
+
+      <!-- STAGE: the Dutch were not born on bikes (spec 11) -->
+      <section class="goal-stage goal-stage--story" id="stage-dutch" aria-labelledby="sdu-title" data-goal="dutch" data-reality-2026="2026 today · A junction made for cars: wide corners, a slip lane, no safe place for a child on a bike.">
+        <div class="goal-stage__sticky">
+          <div class="goal-stage__head">
+            <span class="eyebrow eyebrow--green">Cycling culture · The Netherlands</span>
+            <h2 id="sdu-title" class="goal-stage__title">The Dutch weren&rsquo;t born on <mark class="hl hl--green">bikes</mark>.</h2>
+            <p class="goal-stage__sub">They chose it, after a crisis. Scroll.</p>
+            <div class="story-beats" aria-live="polite">
+              <p class="story-beat" data-beat="0,0.2"><b>1970s</b> Around 3,000 people a year died on Dutch roads, hundreds of them children.</p>
+              <p class="story-beat" data-beat="0.2,0.42"><b>1972</b> Parents began &ldquo;Stop de Kindermoord&rdquo;: they closed streets and occupied dangerous junctions.</p>
+              <p class="story-beat story-beat--big" data-beat="0.42,0.7"><span class="story-num"><span data-count-to="28" data-count-win="0.42,0.58">0</span>%</span> <span class="story-num__cap">of all trips in the Netherlands are by bike (KiM 2023)</span></p>
+              <div class="story-beat story-beat--list" data-beat="0.7,1.01">
+                <b>For the Klang Valley &middot; proposals</b>
+                <ul>
+                  <li>Protected junctions, with corner islands</li>
+                  <li>Bike streets where cars are guests</li>
+                  <li>Staffed bike parks at stations</li>
+                  <li>Kids cycling to school, safely</li>
+                </ul>
+                <span class="story-beat__note">Bicycles never share with motorbikes.</span>
+              </div>
+            </div>
+            <details class="field-note">
+              <summary class="field-note__toggle">
+                <svg class="field-note__ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+                <span>Field Note &middot; The Netherlands, 1972</span>
+              </summary>
+              <blockquote class="field-note__quote">&ldquo;Stop de Kindermoord&rdquo; (stop the child murder). The slogan parents carried into the streets in 1972. Cycling and safe streets became policy.</blockquote>
+            </details>
+            <div class="stage-share-group">
+              <button type="button" class="stage-share-btn" data-stage-share="dutch" aria-label="Share the Dutch junction link">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+                <span>Share</span>
+              </button>
+              <button type="button" class="stage-share-btn" data-stage-postcard="dutch" data-postcard-stat="28% of all trips by bike · the Netherlands (KiM 2023)" aria-label="Save the Dutch junction postcard image">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9.5" r="1.5"/><path d="M21 15l-5-5L5 20"/></svg>
+                <span>Postcard</span>
+              </button>
+              <button type="button" class="stage-source-btn" data-evidence-open="dutch">Sources &amp; math</button>
+            </div>
+          </div>
+          <div class="goal-pins" aria-hidden="true"></div>
+          <button type="button" class="goal-hold" data-goal="dutch" aria-pressed="false">
+            <span class="goal-hold__label">Hold or tap for 2026</span>
+          </button>
+          <p class="goal-stage__year" aria-live="off"><b>2026</b> &rarr; <b>2036</b></p>
+        </div>
+      </section>
+
+      <!-- STAGE: free and fast, like Albuquerque (spec 11) -->
+      <section class="goal-stage goal-stage--story" id="stage-freebus" aria-labelledby="sfb-title" data-goal="freebus" data-reality-2026="2026 today · One door, a queue paying at the front, and a bus stuck in the same jam as everyone else.">
+        <div class="goal-stage__sticky">
+          <div class="goal-stage__head">
+            <span class="eyebrow eyebrow--blue">Fare-free buses · Albuquerque</span>
+            <h2 id="sfb-title" class="goal-stage__title">Free and <mark class="hl hl--blue">fast</mark>: the bus, like Albuquerque.</h2>
+            <p class="goal-stage__sub">A city that stopped charging for the bus. Scroll.</p>
+            <div class="story-beats" aria-live="polite">
+              <p class="story-beat" data-beat="0,0.22"><b>Albuquerque, New Mexico</b> made every city bus fare-free: a pilot from 2022, permanent from 2023.</p>
+              <p class="story-beat" data-beat="0.22,0.42">Fares had covered only about US$3 million of a US$67 million budget. Ridership is up about 20% since the pilot (city figures).</p>
+              <p class="story-beat" data-beat="0.42,0.6">Its ART rapid-bus line, with its own lanes and stations, carried about 2.46 million rides last year.</p>
+              <p class="story-beat story-beat--big" data-beat="0.6,0.78"><span class="story-num story-num--words">Free alone isn&rsquo;t enough if the bus is stuck in the jam.</span> <span class="story-num__cap">Free AND fast.</span></p>
+              <div class="story-beat story-beat--list" data-beat="0.78,1.01">
+                <b>For the Klang Valley &middot; proposals</b>
+                <ul>
+                  <li>Fare-free core buses, as a pilot we measure</li>
+                  <li>All-door boarding</li>
+                  <li>Rapid-bus lines with level-boarding stations</li>
+                </ul>
+              </div>
+            </div>
+            <details class="field-note">
+              <summary class="field-note__toggle">
+                <svg class="field-note__ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+                <span>Field Note &middot; Albuquerque, 2023</span>
+              </summary>
+              <blockquote class="field-note__quote">&ldquo;Zero fares is here to stay.&rdquo; The City of Albuquerque&rsquo;s own headline, once the fare-free pilot of 2022 was made permanent in November 2023.</blockquote>
+            </details>
+            <div class="stage-share-group">
+              <button type="button" class="stage-share-btn" data-stage-share="freebus" aria-label="Share the free bus link">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+                <span>Share</span>
+              </button>
+              <button type="button" class="stage-share-btn" data-stage-postcard="freebus" data-postcard-stat="Every city bus fare-free · Albuquerque (pilot 2022, permanent 2023)" aria-label="Save the free bus postcard image">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9.5" r="1.5"/><path d="M21 15l-5-5L5 20"/></svg>
+                <span>Postcard</span>
+              </button>
+              <button type="button" class="stage-source-btn" data-evidence-open="freebus">Sources &amp; math</button>
+            </div>
+          </div>
+          <div class="goal-pins" aria-hidden="true"></div>
+          <button type="button" class="goal-hold" data-goal="freebus" aria-pressed="false">
+            <span class="goal-hold__label">Hold or tap for 2026</span>
+          </button>
           <p class="goal-stage__year" aria-live="off"><b>2026</b> &rarr; <b>2036</b></p>
         </div>
       </section>

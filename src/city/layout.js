@@ -27,6 +27,13 @@ export const LANDMARKS = [
  */
 export const TRANSIT_DEMO = { x: 236, zN: 104, zS: -246, halfW: 34, depth: 24, clear: { x0: 150, x1: 300, z0: 128, z1: -272 } };
 
+/**
+ * The Dutch protected junction (#stage-dutch), on the east cross street (z -96) just past the station district. The side street runs between the cross
+ * streets at z -12 and z -182. `clear` is the rectangle background blocks keep out of (the junction, the side street and the staffed bike park).
+ */
+export const DUTCH_SITE = { x: 156, z: -96, north: -86, south: 84 };
+export const DUTCH_CLEAR = { x0: 136, x1: 178, z0: -4, z1: -190 };
+
 /** Residential crossing (Fix D): the "Cross the road and feel safe, not lucky" subject, on the residential street (30 km/h), not on the boulevard. */
 export const RES_CROSS = { z: 74, table: 3.4 };
 
