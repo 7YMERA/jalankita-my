@@ -638,6 +638,51 @@ body.studio-page .topbar {
   }
 }
 
+/* New York playbook group */
+.preset-pill--ny[aria-pressed="true"] {
+  background: #8a5b1e;
+  border-color: #8a5b1e;
+  color: #fff;
+}
+.ny-group {
+  display: grid;
+  gap: 7px;
+  padding: 10px;
+  border-radius: 12px;
+  border: 1.5px dashed #c9a46a;
+  background: rgba(201, 164, 106, 0.1);
+}
+.ny-group__hdr {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 0;
+  font-family: var(--f-mono);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: #6b4a14;
+}
+.ny-group__hdr em {
+  font-style: normal;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  text-transform: none;
+  color: var(--muted);
+}
+.ny-note {
+  margin: 0;
+  font-size: 0.72rem;
+  line-height: 1.35;
+  color: #6b4a14;
+}
+.ny-sources .formula-box__body a {
+  color: var(--blue);
+  overflow-wrap: anywhere;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .preset-pill,
   .lane-toggle,
@@ -648,3 +693,8 @@ body.studio-page .topbar {
     transition: none;
   }
 }
+
+/* Contrast for the tan and golden ON pills */
+.lane-toggle[data-key="nyPlaza"][aria-pressed="true"] .lane-toggle__state { background: #8a5b1e; }
+.lane-toggle[data-key="nyLpi"][aria-pressed="true"] .lane-toggle__state { color: #101926; }
+.ny-group__hdr span { white-space: nowrap; }
