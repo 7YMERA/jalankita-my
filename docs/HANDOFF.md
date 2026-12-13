@@ -63,7 +63,7 @@ This is for a Claude project that works on two repos in parallel. Read this file
 - Footbridges (jejantas) are fine only if they're low, have lifts, are connected to walkways and are maintained.
 - **A driving-school module:** pedestrians have priority, always stop. It teaches the law and the penalty to new drivers and test retakers, with enforcement after.
 - Evening and weekend buses so young people can *jalan-jalan* without a car.
-- The **RapidKL 750 audit** is the spine: Section 13, Shah Alam → Mid Valley, 18 km in 40 min. *"You can add a bus every second, but if it still shares congestion with cars, what's the point?"*
+- The **RapidKL bus audit** is the spine (site rule, Dec 2026: never show the route number on the site): Section 13, Shah Alam → Mid Valley, 18 km in 40 min. *"You can add a bus every second, but if it still shares congestion with cars, what's the point?"*
 
 ---
 

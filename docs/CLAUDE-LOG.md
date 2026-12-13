@@ -2,6 +2,14 @@
 
 > Read this first alongside `7YMERA/skills/project-skills/alif-manifesto/SKILL.md`. Update it in the same commit as any change. Keep under ~200 lines.
 
+## 2026-12-13 · Main rebuilt on the portfolio's KL city, low-poly traffic, every story on the page
+
+- **Base:** back to main's scroll story (the four-tab v3 is set aside at `d57e865`, owner's call).
+- **City (`src/city/district.js`, `scene.js`):** the portfolio's `klcc_district.json` round KLCC, turned 235° so Merdeka 118, The Exchange 106 and Menara KL stand east of the boulevard as on 7ymera.github.io (`LANDMARKS` in layout.js updated). Buildings on roads, ramps, river or story sites are cut whole (clearance.js `freeSpace`); the portfolio's flat ground is dropped. Shader windows, warm at night, fading to an even tone far away. Plain backdrop blocks leave the district and everything past z -560 (`npm run check` minimum now 70).
+- **Traffic (`src/city/lowPolyVehicles.js`):** bus, sedan, motorbike, bicycle, LRT coach and pedestrians are procedural low-poly; six GLBs (~819 KB) no longer load (files kept).
+- **Copy:** audit against `docs/OWNER-STORIES.md`. Added the full noise order and the trees 1–2 dB caveat, bikes never with motorbikes and no motorbike lane on home streets, stop amenities, Dutch Bike & Ride, grand stations (tropical roof, heritage arches, bus interchange), footbridges joined to the kaki lima and maintained, the law and penalty in the driving module, deck seats and walk paths, underground stacking and park & ride, Goal 3 marked "my strongest". "40 → 22 min" postcards and map HUD now say measured / projected. HANDOFF no longer names the route.
+- **Open:** motion never watched at full frame rate (headless ~2 fps). Dream-transit "smaller asks" (bus turns, viaduct ends, no highway crossroads) are scene behaviours, not re-checked here.
+
 ## 2026-12-09 · Slice R2-5: integrate Map Mode, Split-Wipe, Ride-Along, Night Finale & shorter 390px flow
 
 - **Story ↔ Map Mode integration (`index.html`, `src/app.js`, `styles.css`):** Wired topbar `"Map"` button, opening gate `"Explore the Map"` quick path, `?mode=map&...` direct deep-link boot past gate, Story-mode Split-Wipe (`mountSplitWipe`) & Ride-Along (`Bus`/`Moto`/`Cycle`/`Walk`) triggers on key stages, and replaced the static finale slider dock with a cinematic Dusk-to-Night finale leading directly into `"Explore the Klang Valley Map →"`.
