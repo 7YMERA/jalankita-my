@@ -45,3 +45,19 @@ Slogan fit: "Selamat, bukan nasib" (safe, not lucky).
 
 ## The Klang Valley plan to get to zero (the Safe System, owner's voice)
 30 km/h on every home, school and shop street; narrower car lanes so speeding feels wrong; speed cameras where people walk; raised zebras and walk-signal-first crossings; continuous kaki lima and low footbridges with lifts; separate lanes for buses and motorbikes; driving-school pedestrian priority, then enforcement. Zero is a target to aim for, not a promise of a guaranteed result: say it as "the goal", and keep Helsinki's results as Helsinki's.
+
+---
+
+# Spec 11: Dutch cycling culture and New Mexico's free, fast buses (owner: "those are ideas I want to push")
+
+## Facts (use exactly these, with these sources; don't add numbers that are not here)
+| Fact | Source |
+|---|---|
+| Netherlands: 28% of all trips are made by bike (20% conventional bike, 8% e-bike), stable for a decade; 32–44% of trips of 0.5–5 km. | KiM Cycling Facts 2023: https://english.kimnet.nl/binaries/kimnet-english/documenten/publications/2024/01/10/cycling-facts-2023/KiM+brochure+Cycling+facts+2023_def.pdf |
+| It was not always so: in the early 1970s around 3,000 people a year died on Dutch roads, hundreds of them children. In 1972 parents started "Stop de Kindermoord" (stop the child murder): they occupied dangerous junctions and closed streets so children could play. Policy turned to cycling and safe streets. (Sources disagree on exact counts: say "around 3,000" and "hundreds of children".) | Stop de Kindermoord background: https://kaweah.freedombox.rocks/kiwix/wikipedia_en_all_maxi_2023-10/Stop_de_Kindermoord |
+| Albuquerque, New Mexico made every city bus fare-free: pilot from January 2022, permanent from November 2023. Fares had brought in only about US$3 million a year against a US$67 million budget. Ridership up about 20% since the pilot (city figures). | City of Albuquerque: https://www.cabq.gov/transit/news/zero-fares-is-here-to-stay ; https://www.cabq.gov/transit/news/7-million-rides-strong-abq-ride-is-making-a-comeback |
+| Albuquerque's ART is a rapid-bus line on Central Avenue with dedicated lanes and stations; it carried about 2.46 million rides in the latest reported year (+6.5%). | City of Albuquerque: https://www.cabq.gov/transit/news/more-rides-less-hassle |
+
+## For the Klang Valley (proposals, owner's voice)
+- **Grow a cycling culture, Dutch style:** protected junctions (corner islands so bikes and walkers are seen), bike streets where cars are guests, big staffed bike parks at stations, kids cycling to school safely. Bicycles never share with motorbikes.
+- **Make the bus free and fast, like Albuquerque:** fare-free buses on the core network (a proposal to pilot and measure), all-door boarding, rapid-bus lines with their own lanes and level-boarding stations. Free and fast together: free alone is not enough if the bus is stuck in the jam.
