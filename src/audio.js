@@ -47,6 +47,8 @@ const STAGE_ALIASES = {
   'shared-spaces': 'shared',
   'stage-connect': 'connect',
   connect: 'connect',
+  'stage-nyc': 'nyc',
+  nyc: 'nyc',
   'phase-4': 'showcase',
   'city-showcase': 'showcase',
   showcase: 'showcase',
@@ -165,6 +167,13 @@ function createAudioEngine() {
       label2036 = 'Shaded transit corridor · 2036';
       caption2026 = 'Passing exhaust & honking at bare kerb';
       caption2036 = 'Acoustic barrier & calm electric bus approach';
+    } else if (stageKey === 'nyc') {
+      db2026 = 79;
+      db2036 = 58;
+      label2026 = 'Parked-car street · 2026';
+      label2036 = 'Car-free plaza · 2036';
+      caption2026 = 'Idling engines and horns between parked cars';
+      caption2036 = 'Chairs, voices and rain trees instead of traffic';
     } else if (stageKey === 'station' || stageKey === 'bridges' || stageKey === 'connect') {
       db2026 = 81;
       db2036 = 59;
