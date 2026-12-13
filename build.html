@@ -75,6 +75,7 @@
         <button type="button" class="preset-pill" data-preset="federal" aria-pressed="false">2026 Federal Highway</button>
         <button type="button" class="preset-pill preset-pill--warn" data-preset="widen" aria-pressed="false">Add One More Car Lane</button>
         <button type="button" class="preset-pill preset-pill--good" data-preset="charter" aria-pressed="true">2036 Jalan Kita Charter</button>
+        <button type="button" class="preset-pill preset-pill--ny" data-preset="newyork" aria-pressed="false">New York playbook</button>
       </div>
     </section>
 
@@ -135,6 +136,48 @@
           </span>
           <span class="lane-toggle__state">On</span>
         </button>
+      </div>
+
+      <div class="ny-group" role="group" aria-labelledby="ny-title">
+        <p class="ny-group__hdr"><span id="ny-title">New York playbook</span><em>Illustrative</em></p>
+
+        <button type="button" class="lane-toggle" id="tog-nybus" data-key="nyBus" aria-pressed="false" style="--sw: #0047ab;">
+          <span class="lane-toggle__swatch" aria-hidden="true"></span>
+          <span class="lane-toggle__text">
+            <span class="lane-toggle__title">Busway: local access only</span>
+            <span class="lane-toggle__sub">Cars keep access, not the through road</span>
+          </span>
+          <span class="lane-toggle__state">Off</span>
+        </button>
+
+        <button type="button" class="lane-toggle" id="tog-nyplaza" data-key="nyPlaza" aria-pressed="false" style="--sw: #c9a46a;">
+          <span class="lane-toggle__swatch" aria-hidden="true"></span>
+          <span class="lane-toggle__text">
+            <span class="lane-toggle__title">Paint-first plaza</span>
+            <span class="lane-toggle__sub">Paint, planters and chairs in place of one car lane per side</span>
+          </span>
+          <span class="lane-toggle__state">Off</span>
+        </button>
+
+        <button type="button" class="lane-toggle" id="tog-nyday" data-key="nyDay" aria-pressed="false" style="--sw: #0e7c59;">
+          <span class="lane-toggle__swatch" aria-hidden="true"></span>
+          <span class="lane-toggle__text">
+            <span class="lane-toggle__title">Daylight the corners</span>
+            <span class="lane-toggle__sub">Planters, not signs</span>
+          </span>
+          <span class="lane-toggle__state">Off</span>
+        </button>
+
+        <button type="button" class="lane-toggle" id="tog-nylpi" data-key="nyLpi" aria-pressed="false" style="--sw: #ffb259;">
+          <span class="lane-toggle__swatch" aria-hidden="true"></span>
+          <span class="lane-toggle__text">
+            <span class="lane-toggle__title">Walk signal first</span>
+            <span class="lane-toggle__sub">People start crossing before cars turn</span>
+          </span>
+          <span class="lane-toggle__state">Off</span>
+        </button>
+
+        <p class="ny-note" id="ny-note" hidden></p>
       </div>
 
       <div class="ctrl-group">
@@ -216,6 +259,23 @@
             <li><strong>Lane throughput:</strong> NACTO / ITDP ranges (~1,250 people/hr per urban mixed car lane vs ~4,500/hr/dir on a defended frequent bus lane, ~2,400/hr/dir on a steady motorbike lane, ~1,800/hr on a protected bike track).</li>
             <li><strong>Road safety:</strong> PDRM &amp; MIROS report motorcyclists represent &gt;60% of Malaysia's road fatalities; WHO data shows pedestrian survival rises sharply at &le;30 km/h with physical separation.</li>
             <li><strong>Noise hierarchy (*dB):</strong> Solid 1.2 m barrier + quieter speeds/electric buses drive the drop (~11–14 dB); trees alone cut only ~1–2 dB while cooling the footpath.</li>
+          </ul>
+        </div>
+      </details>
+
+      <details class="formula-box ny-sources">
+        <summary>
+          <span>New York sources</span>
+          <span aria-hidden="true">+</span>
+        </summary>
+        <div class="formula-box__body">
+          <strong>What New York measured, not what this model predicts.</strong> Our numbers above stay illustrative; nothing here is a Klang Valley result.
+          <ul>
+            <li><strong>Paint-first plaza (Times Square and Herald Square, New York, 2009):</strong> Broadway closed to cars with paint, planters and folding chairs. Pedestrian injuries on the corridor fell 35% and motorist and passenger injuries 63% against 2006-08; made permanent in 2010. <a href="https://www.nyc.gov/html/dot/downloads/pdf/broadway_report_final2010_web.pdf" target="_blank" rel="noopener">NYC DOT, Green Light for Midtown Evaluation Report (2010)</a></li>
+            <li><strong>Busway: local access only (14th Street, New York, 2019):</strong> through car traffic banned, local access and deliveries kept. Bus trips 22-47% faster (up to 9.7 min saved end to end), M14 ridership +24%, side streets +0-2 min at peak. <a href="https://www.nyc.gov/office-of-the-mayor/news/625-19/mayor-de-blasio-releases-first-14th-street-busway-report" target="_blank" rel="noopener">NYC Mayor's Office, first busway report (Dec 2019)</a></li>
+            <li><strong>Walk signal first (leading pedestrian interval, New York, 2013-2023):</strong> a walk signal a few seconds before cars move was associated with 13% fewer pedestrian casualties. <a href="https://council.nyc.gov/data/vision-zero-impact-nyc" target="_blank" rel="noopener">NYC Council, Vision Zero impact</a></li>
+            <li><strong>Daylight the corners (New York, analysis Jan 2025):</strong> clearing corners works when hardened with planters or bollards; signs alone showed no significant benefit. <a href="https://a860-gpp.nyc.gov/downloads/gh93h351j?locale=en" target="_blank" rel="noopener">NYC daylighting analysis (Jan 2025)</a></li>
+            <li><strong>For the Klang Valley these are proposals to pilot and study, not results.</strong> The people/hour, bus-time, noise, shade and safety shifts in this studio are our illustrative model.</li>
           </ul>
         </div>
       </details>

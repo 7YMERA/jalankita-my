@@ -10,6 +10,9 @@ import { createStreetStudio3D, computeLayout, ROW_TOTAL, WIDTHS } from './studio
  * parameters, and exports a 1200x630 Malaysian Street Blueprint PNG (<400 KB).
  */
 
+const NY_OFF = { nyBus: false, nyPlaza: false, nyDay: false, nyLpi: false };
+const NY_PARAMS = { nyBus: 'nybus', nyPlaza: 'nyplaza', nyDay: 'nyday', nyLpi: 'nylpi' };
+
 const PRESETS = {
   federal: {
     label: '2026 Federal Highway',
@@ -19,7 +22,8 @@ const PRESETS = {
     bike: false,
     wall: false,
     walk: 1.75,
-    rain: false
+    rain: false,
+    ...NY_OFF
   },
   widen: {
     label: 'Add One More Car Lane',
@@ -29,7 +33,8 @@ const PRESETS = {
     bike: false,
     wall: false,
     walk: 1.5,
-    rain: false
+    rain: false,
+    ...NY_OFF
   },
   charter: {
     label: '2036 Jalan Kita Charter',
@@ -39,7 +44,22 @@ const PRESETS = {
     bike: true,
     wall: true,
     walk: 2.3,
-    rain: false
+    rain: false,
+    ...NY_OFF
+  },
+  newyork: {
+    label: 'New York playbook',
+    cars: 1,
+    bus: true,
+    moto: true,
+    bike: true,
+    wall: true,
+    walk: 2.3,
+    rain: false,
+    nyBus: true,
+    nyPlaza: true,
+    nyDay: true,
+    nyLpi: true
   }
 };
 
@@ -54,6 +74,9 @@ function parseInitialConfig() {
   if (sp.has('bike')) base.bike = sp.get('bike') === '1' || sp.get('bike') === 'true';
   if (sp.has('wall')) base.wall = sp.get('wall') === '1' || sp.get('wall') === 'true';
   if (sp.has('walk')) base.walk = Math.max(1.5, Math.min(6.0, Number(sp.get('walk')) || base.walk));
+  Object.entries(NY_PARAMS).forEach(([key, param]) => {
+    if (sp.has(param)) base[key] = sp.get(param) === '1' || sp.get(param) === 'true';
+  });
   if (sp.has('rain')) base.rain = sp.get('rain') === '1' || sp.get('rain') === 'true';
   return base;
 }
@@ -63,14 +86,24 @@ function parseInitialConfig() {
  */
 export function evaluateStreet(cfg) {
   const L = computeLayout(cfg);
+  const nyBus = Boolean(cfg.nyBus);
+  const nyPlaza = Boolean(cfg.nyPlaza);
+  const nyDay = Boolean(cfg.nyDay);
+  const nyLpi = Boolean(cfg.nyLpi);
 
   // Per-mode people/hour (both directions), grounded in NACTO/ITDP ranges + induced demand saturation
   const carPphDir = L.cars <= 3 ? L.cars * 1250 : 3 * 1250 + 950; // 4th lane suffers diminishing return
-  const carPph = Math.round(carPphDir * 2);
-  const busPph = L.bus ? 9000 : 900; // Defended 2-3 min headway bus lane vs stuck mixed-lane bus
+  let carPph = Math.round(carPphDir * 2);
+  let busPph = L.bus ? 9000 : 900; // Defended 2-3 min headway bus lane vs stuck mixed-lane bus
+  if (nyBus) {
+    // 14th Street style busway (New York, 2019): local access only, bus ridership +24%, a share of removed car trips move to the bus
+    const removed = Math.round(carPph * 0.7);
+    carPph -= removed;
+    busPph = Math.round((busPph * 1.24 + removed * 0.35) / 100) * 100;
+  }
   const motoPph = L.moto ? 4800 : 1400; // Separated 50 km/h lane vs gutter weaving
   const bikePph = L.bike ? (L.walk >= 2.2 ? 2100 : 1800) : 150;
-  const walkPph = Math.round(1100 + Math.max(0, L.walk - 1.5) * 900 + (L.walk >= 2.2 ? 500 : 0));
+  const walkPph = Math.round(1100 + Math.max(0, L.walk - 1.5) * 900 + (L.walk >= 2.2 ? 500 : 0)) + (nyPlaza ? 900 : 0);
   const totalPph = carPph + busPph + motoPph + bikePph + walkPph;
 
   // 18 km morning bus time (measured 40 min baseline; 22-24 min* express bus lane projection)
@@ -82,12 +115,15 @@ export function evaluateStreet(cfg) {
   } else if (L.cars === 1) {
     busMin = 36;
   }
+  if (nyBus) busMin = L.bus ? Math.max(18, busMin - 3) : Math.round(busMin * 0.78);
 
   // Illustrative street-edge noise (6-step noise hierarchy; trees alone cut only ~1-2 dB)
   let noiseDb = 74 + L.cars * 2.5 + (L.bus ? -3.0 : 2.5);
   if (L.wall) noiseDb -= 11.0;
   if (L.bike) noiseDb -= 1.5;
   if (L.walk >= 2.2) noiseDb -= 2.0; // Setback + foliage feel
+  if (nyBus) noiseDb -= 4.0;
+  if (nyPlaza) noiseDb -= 1.5;
   noiseDb = Math.round(Math.max(56, Math.min(89, noiseDb)));
 
   // Shade & 4:30 p.m. Hujan rain comfort (0..100%)
@@ -98,6 +134,7 @@ export function evaluateStreet(cfg) {
   if (L.bus) shade += 18; // Sheltered island stop canopy
   if (L.bike) shade += 6;
   if (L.wall) shade += 4;
+  if (nyPlaza) shade += 10; // Umbrellas, planters and chairs
   if (L.overTotal > 0.1) shade -= 18; // Shophouse five-foot way encroached
   if (cfg.rain && !L.bus && L.walk < 2.2) shade -= 10; // Exposed puddle discomfort during Hujan
   shade = Math.round(Math.max(5, Math.min(98, shade)));
@@ -111,7 +148,18 @@ export function evaluateStreet(cfg) {
   if (L.walk >= 2.2) score += 14;
   if (L.cars >= 4) score -= 14;
   if (L.overTotal > 0.1) score -= 12;
+  // New York tools (illustrative bumps): busway, paint-first plaza, hardened corners, walk signal first
+  const nySafety = (nyBus ? 6 : 0) + (nyPlaza ? 8 : 0) + (nyDay ? 8 : 0) + (nyLpi ? 4 : 0);
+  score += nySafety;
   const safetyGrade = score >= 82 ? 'A' : score >= 62 ? 'B' : score >= 42 ? 'C' : 'D';
+
+  // What the New York tools did, for the verdict and the exported card
+  const nyParts = [];
+  if (nyBus) nyParts.push(`the busway removed the through road (bus ${busMin} min*)`);
+  if (nyPlaza) nyParts.push('the paint-first plaza took one car lane per side for people');
+  if (nyDay) nyParts.push('planters keep the corner clear');
+  if (nyLpi) nyParts.push('walkers start crossing first');
+  const nySummary = nyParts.length ? `New York tools (illustrative): ${nyParts.join('; ')}.` : '';
 
   // Verdict text (honest trade-offs)
   let verdictTone = 'neutral';
@@ -127,11 +175,15 @@ export function evaluateStreet(cfg) {
     verdict = `Balanced Malaysian corridor: moves ${totalPph.toLocaleString()} people/hr inside 36.0 m — more than 2x a car-only highway — while keeping riders dry and protected.`;
   } else if (!L.bus) {
     verdictTone = 'bad';
-    verdict = 'Without a dedicated cobalt bus lane, RapidKL buses stay trapped behind single-occupant cars at 40 min for 18 km.';
+    verdict = nyBus
+      ? `Through cars are gone, so buses run ${busMin} min* for 18 km, but a dedicated cobalt bus lane would lock it in.`
+      : 'Without a dedicated cobalt bus lane, RapidKL buses stay trapped behind single-occupant cars at 40 min for 18 km.';
   } else {
     verdictTone = 'neutral';
     verdict = `Bus priority cuts the 18 km commute to ~${busMin} min*. Add separated motorbike/bike lanes and a 1.2 m noise wall for Grade A safety.`;
   }
+
+  if (nySummary) verdict += ` ${nySummary}`;
 
   return {
     layout: L,
@@ -145,6 +197,9 @@ export function evaluateStreet(cfg) {
     noiseDb,
     shade,
     safetyGrade,
+    safetyScore: Math.min(100, score),
+    nySafety,
+    nySummary,
     verdictTone,
     verdict
   };
@@ -214,6 +269,9 @@ function buildShareUrl() {
   url.searchParams.set('bike', state.bike ? '1' : '0');
   url.searchParams.set('wall', state.wall ? '1' : '0');
   url.searchParams.set('walk', Number(state.walk).toFixed(1));
+  Object.entries(NY_PARAMS).forEach(([key, param]) => {
+    if (state[key]) url.searchParams.set(param, '1');
+  });
   if (state.rain) url.searchParams.set('rain', '1');
   return url.toString();
 }
@@ -226,6 +284,7 @@ function detectMatchingPreset() {
       p.moto === state.moto &&
       p.bike === state.bike &&
       p.wall === state.wall &&
+      Object.keys(NY_PARAMS).every((k) => Boolean(p[k]) === Boolean(state[k])) &&
       Math.abs(p.walk - state.walk) < 0.08
     ) {
       return key;
@@ -244,6 +303,34 @@ function autoTradeCarsToFit(changingCar) {
   if (traded > 0) {
     showToast(`Traded ${traded} car ${traded === 1 ? 'lane' : 'lanes'} per side to stay inside 36.0 m`);
   }
+}
+
+let plazaGaveLane = false;
+function applyPlazaTrade(on) {
+  const note = document.getElementById('ny-note');
+  if (on) {
+    // The plaza strip is 3.2 m per side, the width of one car lane: reuse the auto-trade logic
+    plazaGaveLane = false;
+    if (state.cars > 1) {
+      state.cars -= 1;
+      plazaGaveLane = true;
+      showToast('Paint-first plaza took 1 car lane per side (3.2 m each) to stay inside 36.0 m');
+    } else {
+      const over = computeLayout(state).overTotal;
+      if (over > 0.05) {
+        const cut = Math.min(over / 2, state.walk - 1.5);
+        state.walk = Math.round((state.walk - cut) * 10) / 10;
+        showToast(`Paint-first plaza took ${cut.toFixed(1)} m per side from the kaki lima (last car lane kept)`);
+      }
+    }
+    autoTradeCarsToFit(false);
+  } else if (plazaGaveLane && state.cars < 4) {
+    state.cars += 1;
+    plazaGaveLane = false;
+    if (computeLayout(state).overTotal > 0.05) state.cars -= 1;
+    else showToast('Plaza removed: the car lane per side is back');
+  }
+  if (note) note.dataset.took = on && plazaGaveLane ? 'lane' : '';
 }
 
 function setBoxTone(box, tone) {
@@ -346,7 +433,18 @@ function renderUI() {
   setBoxTone(el.boxShade, ev.shade >= 70 ? 'good' : ev.shade >= 45 ? 'warn' : 'bad');
 
   if (el.safety) el.safety.textContent = ev.safetyGrade;
-  if (el.safetySub) el.safetySub.textContent = ev.safetyGrade === 'A' ? 'Separated & sheltered' : ev.safetyGrade === 'B' ? 'Mostly protected' : 'High rider/walker risk';
+  if (el.safetySub) {
+    const base = ev.safetyGrade === 'A' ? 'Separated & sheltered' : ev.safetyGrade === 'B' ? 'Mostly protected' : 'High rider/walker risk';
+    el.safetySub.textContent = ev.nySafety ? `${base} · NY tools +${ev.nySafety} (score ${ev.safetyScore})` : base;
+  }
+  const nyNoteEl = document.getElementById('ny-note');
+  if (nyNoteEl) {
+    const bits = [];
+    if (state.nyPlaza) bits.push('Plaza strip: 3.2 m per side of the 36.0 m budget, in place of one car lane per side.');
+    if (state.nyDay) bits.push('Corner clear zone drawn at the crossing; planters and bollards, no parked cars.');
+    nyNoteEl.textContent = bits.join(' ');
+    nyNoteEl.hidden = bits.length === 0;
+  }
   setBoxTone(el.boxSafety, ev.safetyGrade === 'A' ? 'good' : ev.safetyGrade === 'B' ? 'warn' : 'bad');
 
   if (el.verdict) {
@@ -383,7 +481,8 @@ el.toggles.forEach((btn) => {
   btn.addEventListener('click', () => {
     const key = btn.dataset.key;
     state[key] = !state[key];
-    if (state[key]) autoTradeCarsToFit(false);
+    if (key === 'nyPlaza') applyPlazaTrade(state[key]);
+    else if (state[key]) autoTradeCarsToFit(false);
     renderUI();
   });
 });
@@ -400,6 +499,7 @@ el.presets.forEach((btn) => {
     const p = PRESETS[btn.dataset.preset];
     if (!p) return;
     const keepRain = state.rain;
+    plazaGaveLane = false;
     Object.assign(state, p, { rain: keepRain });
     renderUI();
     showToast(`Preset loaded: ${p.label}`);
@@ -529,11 +629,18 @@ if (el.exportBtn) {
     g.fillStyle = '#101926';
     g.font = '700 18px "Albert Sans", Arial, sans-serif';
     const summary = `${state.cars}+${state.cars} cars · ${state.bus ? 'Cobalt Bus Lane' : 'No Bus Lane'} · ${state.moto ? 'Moto Lane' : 'Mixed Moto'} · ${state.bike ? 'Bike Track' : 'No Bike Track'} · ${state.walk.toFixed(1)}m Kaki Lima${state.rain ? ' · 4:30 p.m. Hujan' : ''}`;
-    g.fillText(summary, 36, sceneH + 144);
+    g.fillText(summary, 36, sceneH + 136);
+    const nyList = [state.nyBus && 'Busway: local access only', state.nyPlaza && 'Paint-first plaza', state.nyDay && 'Daylight the corners', state.nyLpi && 'Walk signal first'].filter(Boolean);
+    if (nyList.length) {
+      g.fillStyle = '#6b4a14';
+      g.font = '700 15px "Albert Sans", Arial, sans-serif';
+      g.fillText(`New York playbook (illustrative): ${nyList.join(' · ')}`, 36, sceneH + 160);
+      g.fillStyle = '#101926';
+    }
 
     g.fillStyle = '#526275';
     g.font = '600 14px "JetBrains Mono", monospace';
-    g.fillText('Selamat, bukan nasib · jalankita-my.vercel.app/build.html · Illustrative corridor model', 36, sceneH + 170);
+    g.fillText('Selamat, bukan nasib · jalankita-my.vercel.app/build.html · Illustrative corridor model', 36, sceneH + 182);
 
     // Prefer crisp PNG when <390 KB, else compact JPEG 0.88 so share cards stay <400 KB
     let dataUrl = out.toDataURL('image/png');
