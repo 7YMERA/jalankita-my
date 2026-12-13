@@ -94,6 +94,10 @@
           <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
           <span>Play</span>
         </a>
+        <a class="top-link top-link--build" href="./build.html" aria-label="Build your own street in 3D">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="10" width="5" height="11"/><rect x="10" y="4" width="5" height="17"/><rect x="17" y="13" width="4" height="8"/></svg>
+          <span>Build</span>
+        </a>
         <a class="top-link" href="https://kakilima-iota.vercel.app" target="_blank" rel="noopener" aria-label="KakiLima: report broken walkways" title="KakiLima: report broken walkways">
           <img class="nav-logo" src="./assets/icons/kakilima-logo.svg" alt="" width="20" height="20">
           <span>KakiLima</span>
@@ -313,6 +317,7 @@
       <div class="route-drawer__actions">
         <button type="button" class="route-drawer__map" data-open-map>Open Living Map &rarr;</button>
         <a class="route-drawer__play" href="./play.html">Play congestion game</a>
+        <a class="route-drawer__play" href="./build.html">Build your own street</a>
       </div>
     </nav>
 
@@ -425,6 +430,7 @@
             <div class="widen-steps" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
             <div class="stage-action-row">
               <a class="widen-play" href="./play.html">Play the congestion game &rarr;</a>
+              <a class="widen-play" href="./build.html">Build your own street &rarr;</a>
               <button type="button" class="stage-source-btn" data-evidence-open="induced-demand">Sources &amp; math</button>
             </div>
           </div>
@@ -488,13 +494,13 @@
         <h2 id="highways-title" data-split-reveal>Keep the highways. <mark class="hl hl--red">Stop building</mark> new ones. Make the old ones <mark class="hl hl--green">beautiful</mark>.</h2>
         <p>
           What's built stays busy, with cars and trucks on top. No new urban mega-highways. The grey concrete gets
-          wrapped in tropical vines, trees and flowers that cool the street and soften the noise.
+          wrapped in tropical vines, trees and flowers that cool the street. (Trees alone only cut noise by 1–2 dB, so the quiet comes from the steps below.)
         </p>
         <ol class="milestone-list">
           <li>
             <span class="milestone-code">Under the deck</span>
             <strong>Give the land back</strong>
-            <span>Like the gravel car parks under the DASH by the Klang River in Shah Alam: courts, a riverside park and a bike track, with terraced banks and wetlands that hold the flood.</span>
+            <span>Like the gravel car parks under the DASH by the Klang River in Shah Alam: courts, seats, a riverside park, walk paths and a bike track, with terraced banks and wetlands that hold the flood.</span>
           </li>
         </ol>
       </section>
@@ -521,7 +527,7 @@
           <div class="goal-stage__head">
             <span class="signature-badge">&#9733; Signature goal 1 of 3</span>
             <h2 id="g1-title" class="goal-stage__title">Their own lanes: <mark class="hl">buses</mark>, and <mark class="hl">motorbikes</mark>.</h2>
-            <p class="goal-stage__sub">Buses in one. Motorbikes on the far left, like the Federal Highway. Bicycles and people get a wide, tree-lined promenade.</p>
+            <p class="goal-stage__sub">Buses in one. Motorbikes on the far left, like the Federal Highway. Bicycles never share with motorbikes: they get a track inside a wide, tree-lined sidewalk, like major cities do. On home streets there is no motorbike lane at all, just bike lanes.</p>
             <div class="stage-share-group">
               <button type="button" class="stage-share-btn stage-share-btn--accent" data-story-split="lane" aria-pressed="false" aria-label="Toggle live 2026 vs 2036 split wipe">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="3" x2="12" y2="21"/><polyline points="8 8 4 12 8 16"/><polyline points="16 8 20 12 16 16"/></svg>
@@ -535,7 +541,7 @@
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
                 <span>Share</span>
               </button>
-              <button type="button" class="stage-share-btn" data-stage-postcard="lane" data-postcard-stat="40 min → 22 min · express corridor*" aria-label="Save Goal 1 postcard image">
+              <button type="button" class="stage-share-btn" data-stage-postcard="lane" data-postcard-stat="40 min measured → ~22 min projected (express corridor)" aria-label="Save Goal 1 postcard image">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9.5" r="1.5"/><path d="M21 15l-5-5L5 20"/></svg>
                 <span>Postcard</span>
               </button>
@@ -567,7 +573,7 @@
           <li>
             <span class="milestone-code">Noise &amp; stops</span>
             <strong>1.2 m green noise wall &amp; set-back island stops</strong>
-            <span>Quiet asphalt, exhaust cameras, and stops set 1.5 m behind railings with Bike &amp; Ride lockers — never one misstep from traffic.</span>
+            <span>Noise, cut in order: at the source first (noise cameras for illegal exhausts, electric buses, lower speeds), then quiet porous asphalt, the green wall, earth berms and absorptive panels under elevated decks. Stops sit 1.5 m behind railings, with shade, seats and live times, plus Dutch-style Bike &amp; Ride (bicycles and motorbikes parked apart) — never one misstep from traffic.</span>
           </li>
           <li>
             <span class="milestone-code">Feeders</span>
@@ -668,7 +674,7 @@
           <span class="signature-badge">★ Signature goal 2 of 3</span>
         </div>
         <h2 id="p2-title" data-split-reveal>Build the <mark class="hl hl--red">neighbourhood</mark> right at the platform.</h2>
-        <p>People ride what they can walk to comfortably. Turn highway-edge car parks around KTM, LRT and MRT stops into shaded 10-minute neighbourhoods with homes, clinics, kaki lima shops and frequent trains.</p>
+        <p>People ride what they can walk to comfortably. Turn highway-edge car parks around KTM, LRT and MRT stops into shaded 10-minute neighbourhoods with homes, clinics, kaki lima shops, a bus interchange and frequent trains. The station itself is grand: a modern tropical roof over white heritage arches, not a shed behind a highway.</p>
         <ol class="milestone-list milestone-list--red">
           <li>
             <span class="milestone-code">10-min walk</span>
@@ -726,7 +732,7 @@
           <div class="goal-stage__head">
             <span class="eyebrow eyebrow--green">Supporting fix &middot; Safe streets</span>
             <h2 id="g3-title" class="goal-stage__title">Cross the road and feel <mark class="hl hl--green">safe</mark>, not <mark class="hl hl--red">lucky</mark>.</h2>
-            <p class="goal-stage__sub">On the streets people live on: a raised zebra at 30 km/h, and drivers who stop. Every time. A highway is crossed on a low bridge with a lift, never at street level.</p>
+            <p class="goal-stage__sub">On the streets people live on: a raised zebra at 30 km/h, and drivers who stop. Every time. A highway is crossed on a low bridge with a lift, joined to the kaki lima and kept maintained, never at street level.</p>
           </div>
           <div class="goal-pins" aria-hidden="true"></div>
           <button type="button" class="goal-hold" data-goal="crossing" data-cursor="zebra" aria-pressed="false">
@@ -748,7 +754,7 @@
           <li>
             <span class="milestone-code">Driving school</span>
             <strong>Pedestrians have priority — teach it first, then enforce it</strong>
-            <span>A mandatory pedestrian-priority module for every new driver and retake, backed by raised 30 km/h crossings.</span>
+            <span>A mandatory module for every new driver and retake: pedestrians have the road, always stop. It teaches the law and the penalty for breaking it, then it's enforced, backed by raised 30 km/h crossings.</span>
           </li>
           <li>
             <span class="milestone-code">Protected bikes</span>
@@ -817,10 +823,10 @@
       <section class="blog-section blog-section--left blog-section--signature animate-on-scroll" data-spotlight id="shared-spaces" aria-labelledby="p5-title">
         <div class="section-meta">
           <span class="eyebrow eyebrow--green">Goal 3 · Shared spaces</span>
-          <span class="signature-badge">★ Signature goal 3 of 3</span>
+          <span class="signature-badge">★ Signature goal 3 of 3 · my strongest</span>
         </div>
         <h2 id="p5-title" data-split-reveal>Stack the cars. Give the <mark class="hl hl--green">ground back</mark>.</h2>
-        <p>Tax breaks reward landowners who stack underused hypermarket parking into one compact building with ground-floor stalls and a bus stop — freeing the rest for parks, futsal, a wakaf and an evening pasar malam.</p>
+        <p>Tax breaks reward landowners who stack underused hypermarket parking into one compact building or underground, with ground-floor shop lots, food stalls and a bus stop, so it doubles as a park &amp; ride — freeing the rest for parks, futsal, a wakaf and an evening pasar malam.</p>
       </section>
 
       <!-- STAGE: end to end, door to door (the synthesis of the fixes) -->
@@ -991,6 +997,10 @@
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"/><line x1="8" y1="2" x2="8" y2="18"/><line x1="16" y1="6" x2="16" y2="22"/></svg>
             <span>Explore the Klang Valley Map &rarr;</span>
           </button>
+          <a class="tour-cta tour-cta--map" href="./build.html">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="10" width="5" height="11"/><rect x="10" y="4" width="5" height="17"/><rect x="17" y="13" width="4" height="8"/></svg>
+            <span>Build your own street &rarr;</span>
+          </a>
         </div>
         <div class="showcase-share-row">
           <button type="button" class="stage-share-btn stage-share-btn--solid" data-story-split="finale" aria-pressed="false" aria-label="Toggle live 2026 vs 2036 split wipe">
@@ -1005,7 +1015,7 @@
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-3.2-6.9"/><path d="M21 3v6h-6"/></svg>
             <span>Guided Tour</span>
           </button>
-          <button type="button" class="stage-share-btn stage-share-btn--solid" data-stage-postcard="finale" data-postcard-title="Jalan Kita · Klang Valley 2036" data-postcard-sub="Own lanes for buses & motorbikes, a city around every station, and empty car parks turned into places for people." data-postcard-stat="40 min → 22 min · Selamat, bukan nasib" aria-label="Save 2036 finale postcard image">
+          <button type="button" class="stage-share-btn stage-share-btn--solid" data-stage-postcard="finale" data-postcard-title="Jalan Kita · Klang Valley 2036" data-postcard-sub="Own lanes for buses & motorbikes, a city around every station, and empty car parks turned into places for people." data-postcard-stat="40 min measured → ~22 min projected · Selamat, bukan nasib" aria-label="Save 2036 finale postcard image">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9.5" r="1.5"/><path d="M21 15l-5-5L5 20"/></svg>
             <span>Save Postcard</span>
           </button>

@@ -12,11 +12,12 @@ export const RING = { cx: 18, cz: -295, r: 31, width: 14 };
 
 /** Landmarks and other things a building must never overlap. [id, x, z, clearance radius] */
 export const LANDMARKS = [
-  ['klcc', 80, -430, 48],   // the main landmark: seen on the right of the straight road from the finale
-  // background skyline (Fix E: in sight, never the highlight): far out, seen through the haze round KLCC
-  ['merdeka118', -95, -640, 40],
-  ['exchange106', 170, -560, 34],
-  ['menarakl', -190, -430, 46],      // Menara KL stands on a low hill (a mound in scene.js)
+  // The portfolio's composed skyline (src/city/district.js `landmarkPlacements()`, numbers copied here so this file stays import-free):
+  // KLCC with Merdeka 118, The Exchange 106 and Menara KL brought in close, all east of the boulevard.
+  ['klcc', 80, -430, 48],
+  ['merdeka118', 170.6, -465.2, 40],
+  ['exchange106', 134.6, -361.5, 34],
+  ['menarakl', 125.3, -504.9, 30],
 ];
 
 /**

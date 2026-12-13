@@ -1613,7 +1613,7 @@ export function initApp(ManifestoScene) {
       const subEl = section && section.querySelector('.goal-stage__sub');
       const title = btn.getAttribute('data-postcard-title') || (titleEl ? titleEl.textContent.trim() : 'Jalan Kita · 2036');
       const subtitle = btn.getAttribute('data-postcard-sub') || (subEl ? subEl.textContent.trim() : '');
-      const stat = btn.getAttribute('data-postcard-stat') || '40 min → 22 min';
+      const stat = btn.getAttribute('data-postcard-stat') || '40 min measured → ~22 min projected';
       const isHeld = section && section.classList.contains('is-held');
       btn.disabled = true;
       try {

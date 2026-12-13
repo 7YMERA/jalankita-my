@@ -24,7 +24,7 @@ export default defineConfig({
     emptyOutDir: true,
     assetsInlineLimit: 0,
     rollupOptions: {
-      input: { main: 'index.html', play: 'play.html' },
+      input: { main: 'index.html', play: 'play.html', build: 'build.html' },
       output: {
         manualChunks: {
           three: ['three'],

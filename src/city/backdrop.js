@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { freeSpace } from './clearance.js';
+import { insideDistrict } from './district.js';
 
 /**
  * The background city: ~200 simple low mid-rise blocks in two bands beside the corridor (|x| 60..230), drawn as ONE
@@ -64,7 +65,8 @@ export function backdropBlocks() {
       out.push({ x, z: zz, w: w * (h > 33 ? 0.8 : 1), d: d * (h > 33 ? 0.8 : 1), h: Math.min(45, h), color: PALETTE[Math.floor(r2() * (PALETTE.length - 1))] });
     }
   }
-  return out;
+  // the portfolio's KL district (district.js) is the downtown now: no plain blocks inside it
+  return out.filter((b) => !insideDistrict(b.x, b.z) && b.z > -560);   // beyond the district: open land, so the skyline stands clear
 }
 
 function windowTexture() {

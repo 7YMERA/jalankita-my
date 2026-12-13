@@ -6,6 +6,9 @@ import { RES_CROSS, riverOutline, BASIN, MODEL_SCALE, CROSS, X, STOPS, DECK_X, V
 import { buildStreet } from './city/street.js';
 import { buildTunnel } from './city/tunnel.js';
 import { buildBackdropMesh } from './city/backdrop.js';
+import { buildDistrict, landmarkPlacements } from './city/district.js';
+import { freeSpace } from './city/clearance.js';
+const LMP = landmarkPlacements();
 import { buildHomes } from './city/homes.js';
 import { clusterSimplify } from './city/simplify.js';
 import { promenadeTrees } from './city/promenade.js';
@@ -28,6 +31,7 @@ import { InstancedSet } from './city/instancedSet.js';
 import { BufferGeometryUtils } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { mergeStaticGroup, bakePlain } from './city/mergeStatic.js';
 import { addBusPassengers } from './city/busPassengers.js';
+import { buildLowPolyBus, buildLowPolySedan, buildLowPolyMotorbike, buildLowPolyBicycle, buildLowPolyLrt, buildLowPolyPedestrians } from './city/lowPolyVehicles.js';
 import { easeOutCubic, wave, stageEnvelope, crossFadeY } from './city/growth.js';
 import { createRain } from './city/rain.js';
 import { createMalaysianSigns } from './city/malaysianSigns.js';
@@ -956,7 +960,7 @@ export function createManifestoScene({ mode = 'story' } = {}) {
       .catch(() => {});
   }
 
-  loadPortfolioModel('./assets/city/klcc.json', 80, 0, -430, 0.12, LANDMARK_MATERIALS.klcc);
+  loadPortfolioModel('./assets/city/klcc.json', LMP.klcc.x, 0, LMP.klcc.z, LMP.klcc.rot, LANDMARK_MATERIALS.klcc);
   // Fix E: the rest of the KL skyline, far out and seen through the haze (in sight, never the highlight). One merged, vertex-coloured mesh per tower.
   function loadFarTower(url, x, y, z, rotY, bodyHex, glassHex, creaseDeg = 0, simplifyCell = 0) {
     fetch(url).then((res) => { if (!res.ok) throw new Error(`HTTP ${res.status}`); return res.json(); }).then((d) => {
@@ -995,17 +999,60 @@ export function createManifestoScene({ mode = 'story' } = {}) {
     }).catch(() => {});
   }
   function loadSkylineTowers() {
-    loadFarTower('./assets/city/merdeka118.json', -95, 0, -640, Math.PI / 2, 0xb4c3cf, 0x7ea3b8, 8, 2.5);
-    loadFarTower('./assets/city/exchange106.json', 170, 0, -560, 0.22, 0xc9ced2, 0x6f91a8, 30, 3.2);
-    loadFarTower('./assets/city/menara_kl.json', -190, 11, -430, 0.3, 0xece8df, 0xb9a070, 0, 2.5);
+    // the portfolio's composed skyline round KLCC (src/city/district.js), full detail now they stand close
+    loadFarTower('./assets/city/merdeka118.json', LMP.mer.x, 0, LMP.mer.z, LMP.mer.rot, 0xb4c3cf, 0x7ea3b8, 8, 0);
+    loadFarTower('./assets/city/exchange106.json', LMP.ex.x, 0, LMP.ex.z, LMP.ex.rot, 0xc9ced2, 0x6f91a8, 30, 0);
+    loadFarTower('./assets/city/menara_kl.json', LMP.kl.x, 0, LMP.kl.z, LMP.kl.rot, 0xece8df, 0xb9a070, 0, 0);
+    loadDistrict();
   }
   {   // the low hill Menara KL stands on (one mesh)
-    const hill = new THREE.Mesh(new THREE.CylinderGeometry(15, 54, 12, 16), new THREE.MeshStandardMaterial({ color: 0x5d8a3c, roughness: 1, flatShading: true }));
-    hill.position.set(-190, 5.4, -430);
-    hill.scale.set(1, 1, 1);
-    klGroup.add(hill);
+    // (the portfolio district carries Bukit Nanas in its own mesh, so Menara KL needs no separate hill)
   }
   world.add(klGroup);
+
+  // The portfolio's KL district: real blocks round KLCC, cut clear of every road and story site (src/city/district.js).
+  // Flat-shaded like the portfolio; it greys with the 2026 city and warms with 2036, like the background blocks.
+  const districtMat = new THREE.MeshStandardMaterial({ color: 0xe8e1d4, roughness: 0.82, metalness: 0.04, flatShading: true, side: THREE.DoubleSide });
+  // Windows like the portfolio's facade shader: floors and bays in world space on every wall, glass a cool blue by day,
+  // a few lit warm at night (uNight from the scene's night factor). Roofs stay plain.
+  const districtU = { uNight: { value: 0 } };
+  districtMat.onBeforeCompile = (sh) => {
+    sh.uniforms.uNight = districtU.uNight;
+    sh.vertexShader = sh.vertexShader
+      .replace('#include <common>', '#include <common>\nvarying vec3 vDW;')
+      .replace('#include <worldpos_vertex>', '#include <worldpos_vertex>\nvDW = (modelMatrix * vec4(transformed, 1.0)).xyz;');
+    sh.fragmentShader = sh.fragmentShader
+      .replace('#include <common>', '#include <common>\nvarying vec3 vDW;\nuniform float uNight;')
+      .replace('#include <color_fragment>', `#include <color_fragment>
+        vec3 fN = normalize(cross(dFdx(vDW), dFdy(vDW)));
+        if (abs(fN.y) < 0.35 && vDW.y > 0.9) {
+          float along = abs(fN.x) > abs(fN.z) ? vDW.z : vDW.x;
+          float fy = fract(vDW.y / 0.72), fx = fract(along / 0.62);
+          float win = step(0.28, fy) * step(fy, 0.78) * step(0.16, fx) * step(fx, 0.84);
+          float aa = clamp(1.6 - max(fwidth(vDW.y / 0.72), fwidth(along / 0.62)) * 2.2, 0.0, 1.0);   // far away: an even tone instead of shimmer
+          win = mix(0.34, win, aa);
+          vec3 glass = mix(vec3(0.42, 0.56, 0.66), vec3(0.16, 0.2, 0.26), uNight);
+          float lit = step(0.62, fract(sin(dot(floor(vec2(along / 0.62, vDW.y / 0.72)), vec2(12.9898, 78.233))) * 43758.5453));
+          glass = mix(glass, vec3(1.0, 0.78, 0.45) * 1.6, lit * uNight);
+          diffuseColor.rgb = mix(diffuseColor.rgb, glass, win * 0.85);
+        }`);
+  };
+  let districtMesh = null;
+  function loadDistrict() {
+    fetch('./assets/city/klcc_district.json').then((r) => { if (!r.ok) throw new Error(`HTTP ${r.status}`); return r.json(); }).then((d) => {
+      const built = buildDistrict(d, freeSpace, 2.5);
+      const geo = new THREE.BufferGeometry();
+      geo.setAttribute('position', new THREE.BufferAttribute(built.positions, 3));
+      geo.setIndex(new THREE.BufferAttribute(built.indices, 1));
+      geo.computeVertexNormals();
+      geo.computeBoundingSphere();
+      districtMesh = new THREE.Mesh(geo, districtMat);
+      districtMesh.castShadow = false;
+      districtMesh.receiveShadow = !isPhone;
+      klGroup.add(districtMesh);
+      if (window.__stage) window.__stage.district = built;
+    }).catch(() => {});
+  }
 
   // Background city: ~165 low mid-rise blocks in ONE instanced mesh (src/city/backdrop.js). 2026 drab grey -> 2036 clean colours.
   const backdrop = buildBackdropMesh();
@@ -1503,8 +1550,8 @@ export function createManifestoScene({ mode = 'story' } = {}) {
   // Tier-1 essential opening GLBs (<1.3 MB total) load first so the 2026 jam & hero bus render under <5 MB total initial weight.
   // Everything for 2036 stages, fleet, districts, and Round 2 Malaysian street-life streams lazily after the first frame.
   const loadBase = Promise.all([
-    loadGLB('./assets/models/rapidkl_750_bus.glb'),
-    loadGLB('./assets/models/kl_sedan.glb'),
+    Promise.resolve(buildLowPolyBus())  ,
+    Promise.resolve(buildLowPolySedan()),
     loadGLB('./assets/models/kl_shoplot_row.glb')
   ]).then(([busScene, sedanScene, shoplotScene]) => {
 
@@ -1666,7 +1713,7 @@ export function createManifestoScene({ mode = 'story' } = {}) {
       lrtScene, shelterScene, viaductScene, treeScene, plazaScene, walkwayScene, jejantasScene, planterScene,
       bikeScene, hubScene, cycleScene, pedScene
     ] = await Promise.all([
-      loadGLB('./assets/models/lrt_train.glb'),
+      Promise.resolve(buildLowPolyLrt()),
       loadGLB('./assets/models/kl_bus_shelter.glb', null, true),
       loadGLB('./assets/models/green_viaduct_module.glb', null, true),
       loadGLB('./assets/models/tropical_tree_cluster.glb', null, true),
@@ -1674,10 +1721,10 @@ export function createManifestoScene({ mode = 'story' } = {}) {
       loadGLB('./assets/models/kl_covered_walkway.glb', null, true),
       loadGLB('./assets/models/kl_jejantas_bridge.glb', (m) => (/Crown|Vine|Bloom/.test(m.name) ? 'hanger' : '')),
       loadGLB('./assets/models/roadside_flower_planter.glb', null, true),
-      loadGLB('./assets/models/kl_motorbike_rider.glb'),
+      Promise.resolve(buildLowPolyMotorbike()),
       loadGLB('./assets/models/kl_bike_ride_hub.glb'),
-      loadGLB('./assets/models/kl_bicycle_rider.glb'),
-      loadGLB('./assets/models/kl_pedestrians.glb', null, true)
+      Promise.resolve(buildLowPolyBicycle()),
+      Promise.resolve(buildLowPolyPedestrians())
     ]);
 
     if (lrtScene) {
@@ -3224,6 +3271,7 @@ export function createManifestoScene({ mode = 'story' } = {}) {
     // Update Round 2 Malaysian Signage, Heatmaps, Street Life & Bespoke GLB Props
     const signFactor = Math.max(morphFactor, laneFactor);
     const nightGlowK = Math.max(eveningFactor * 0.5, nightFactor);
+    districtU.uNight.value = nightGlowK;
     malaysianSigns.setFactor(signFactor);
     malaysianSigns.setGlow(nightGlowK);
     heatmaps.update(dt, mapOn ? mapYr : morphFactor, mapOn ? mapLy : {
@@ -3283,6 +3331,7 @@ export function createManifestoScene({ mode = 'story' } = {}) {
     sidewalkMat.color.copy(uglySidewalkCol).lerp(prettySidewalkCol, prettyFactor);
     if (sidewalkGain !== 1) sidewalkMat.color.multiplyScalar(sidewalkGain);
     backdrop.mat.color.copy(backdropUgly).lerp(tmpColor.set(0xffffff), prettyFactor);
+    districtMat.color.copy(backdropUgly).lerp(tmpColor.set(0xeee6d8), prettyFactor);
 
     busLaneMat.opacity = Math.max(smoothstep(0.16, 0.56, morphFactor) * 0.92, laneFactor * 0.97);
     busLaneMat.visible = busLaneMat.opacity > 0.01;
