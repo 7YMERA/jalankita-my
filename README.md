@@ -69,6 +69,8 @@ Klang Valley, with four tabs:
 | `archive/` | The old detailed city's GLB models, meshes and textures. Not loaded and not deployed; kept for future projects. |
 | `blender/` | Blender sources of the GLBs. |
 
+**Look:** the street studio's style everywhere: blue sky, saturated low-poly colours, 2 px cobalt card borders, colour-swatch idea cards, navy dock with an amber active state.
+
 **Budget (measured 2026-12-13):** about 0.55 MB on first load (fonts not counted), 0 GLB requests; draw calls 28 to 71 depending on the view (71 is the dual-pass slider).
 
 The old scroll site is in git history: everything before the v3 commit on `main` (last scroll commit `54520a7`).

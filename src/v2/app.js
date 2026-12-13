@@ -1085,17 +1085,17 @@ function initV2App() {
     dots.className = 'v2-ideas__dots';
     dots.setAttribute('role', 'group');
     dots.setAttribute('aria-label', 'Pick an idea');
-    dots.innerHTML = IDEAS.map((idea) => `<button type="button" class="v2-ideas__dot" data-idea-pick="${idea.id}" aria-pressed="false" aria-label="Idea ${idea.number}: ${idea.title}">${idea.number}</button>`).join('');
+    dots.innerHTML = IDEAS.map((idea) => `<button type="button" class="v2-ideas__dot" data-idea-pick="${idea.id}" aria-pressed="false" style="--sw:${idea.color}" aria-label="Idea ${idea.number}: ${idea.title}">${idea.number}</button>`).join('');
     dots.addEventListener('click', (e) => {
       const b = e.target.closest('[data-idea-pick]');
       if (b) selectIdea(b.dataset.ideaPick);
     });
     ideasListEl.before(dots);
     ideasListEl.innerHTML = IDEAS.map((idea) => `
-      <article class="v2-idea" data-idea-id="${idea.id}" aria-expanded="false">
+      <article class="v2-idea" data-idea-id="${idea.id}" aria-expanded="false" style="--sw:${idea.color}">
         <button type="button" class="v2-idea__head" data-idea-pick="${idea.id}">
-          <span class="v2-idea__num">${idea.number}</span>
-          <span class="v2-idea__title">${idea.title}</span>
+          <span class="v2-idea__swatch" aria-hidden="true"></span><span class="v2-idea__num">${idea.number}</span>
+          <span class="v2-idea__title">${idea.title}</span><span class="v2-idea__state" aria-hidden="true">View</span>
         </button>
         <div class="v2-idea__body">
           <p class="v2-idea__line">${idea.line}</p>

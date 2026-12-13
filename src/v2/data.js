@@ -983,6 +983,7 @@ export const getTimelapsePhaseForYear = (year) =>
 export const IDEAS = [
   {
     id: 'lanes',
+    color: '#0047ab',
     number: '01',
     title: 'Own lanes for buses & motorbikes',
     line: 'Keep every highway open, but give buses and motorbikes their own kerbed lanes so they stop waiting in the car jam.',
@@ -994,6 +995,7 @@ export const IDEAS = [
   },
   {
     id: 'stops',
+    color: '#d98218',
     number: '02',
     title: 'Bus stops you can wait at in the rain',
     line: 'Island stops behind a railing, under a wide roof, with a lift-equipped footbridge instead of a pole beside traffic.',
@@ -1005,6 +1007,7 @@ export const IDEAS = [
   },
   {
     id: 'stations',
+    color: '#0e7c59',
     number: '03',
     title: 'A city around every station',
     line: 'Homes, clinics and shops within a shaded walk of the train, so you do not have to drive to reach it.',
@@ -1016,6 +1019,7 @@ export const IDEAS = [
   },
   {
     id: 'underground',
+    color: '#0f6e6a',
     number: '04',
     title: 'Trains underground, streets on top',
     line: 'Build new rail under the dense core and keep the ground for people. Switch on X-Ray to see the stations.',
@@ -1028,6 +1032,7 @@ export const IDEAS = [
   },
   {
     id: 'parks',
+    color: '#2d8659',
     number: '05',
     title: 'Car parks become places',
     line: 'Stack the empty hypermarket car park into one building and give the ground back as a park, futsal court and pasar malam.',
@@ -1039,6 +1044,7 @@ export const IDEAS = [
   },
   {
     id: 'crossings',
+    color: '#d92332',
     number: '06',
     title: 'Safe, slow home streets',
     line: '30 km/h around homes and schools, raised zebra crossings and kerbed bike lanes. Safe by design, not by luck.',

@@ -44,7 +44,7 @@ export function createProposals(world, { isPhone = false } = {}) {
 
   const vcolMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.76, metalness: 0.05 });
   const busPaintMat = new THREE.MeshStandardMaterial({ color: 0x0047ab, roughness: 0.74, metalness: 0.05 });
-  const motoPaintMat = new THREE.MeshStandardMaterial({ color: 0xc97816, roughness: 0.78, metalness: 0.04 });
+  const motoPaintMat = new THREE.MeshStandardMaterial({ color: 0xd98218, roughness: 0.78, metalness: 0.04 });
   const bikePaintMat = new THREE.MeshStandardMaterial({ color: 0x0e7c59, roughness: 0.76, metalness: 0.04 });
   const glassMat = new THREE.MeshStandardMaterial({ color: 0x9ac7db, roughness: 0.22, metalness: 0.42 });
 

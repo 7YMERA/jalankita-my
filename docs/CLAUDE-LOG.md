@@ -2,6 +2,11 @@
 
 > Read this first alongside `7YMERA/skills/project-skills/alif-manifesto/SKILL.md`. Update it in the same commit as any change. Keep under ~200 lines.
 
+## 2026-12-13 · v3 colour pass: the street studio's vibrant look everywhere
+
+- **3D (`weather.js`, `engine.js`, `klangValley.js`, `proposals.js`):** blue studio sky (morning `0xbfdcf2`) instead of beige, half the haze, lower light and exposure (top faces were washing out to pastel under ACES), richer greens, warmer sandstone, terracotta rim, darker asphalt, coloured downtown blocks and blue tower glass, amber moto paint `0xd98218`.
+- **UI (end of `v2.css`, "Studio look"):** 2 px cobalt card borders, mono uppercase eyebrows over a dashed rule, Ideas cards styled as the studio's lane toggles (colour swatch per idea via `IDEAS[].color`, "View/Viewing" pill), stat boxes like the studio's outcome box, navy dock and tour bar with an amber active state.
+
 ## 2026-12-13 · v3 rebuild of main: low-poly city, four tabs
 
 - **Base:** fast-forwarded to `feat/hybrid-story-diamond` (Round 4 low-poly Floating Diamond + story). Owner's call: the detailed city was too heavy and too polished; show the ideas, not the design.

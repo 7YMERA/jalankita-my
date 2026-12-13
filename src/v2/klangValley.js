@@ -221,7 +221,7 @@ export function createKlangValleyWorld({ isPhone = false } = {}) {
   });
   const lrtDeckMat = new THREE.MeshStandardMaterial({ color: 0xe6dfd3, roughness: 0.72 });
 
-  const roadMat = new THREE.MeshStandardMaterial({ color: 0x3b434f, roughness: 0.86, metalness: 0.05 });
+  const roadMat = new THREE.MeshStandardMaterial({ color: 0x353c46, roughness: 0.86, metalness: 0.05 });
   const riverMat = new THREE.MeshStandardMaterial({
     color: 0x3a8d99,
     roughness: 0.22,
@@ -255,23 +255,23 @@ export function createKlangValleyWorld({ isPhone = false } = {}) {
   const cone = (r, h, seg = 8) => new THREE.ConeGeometry(r, h, seg);
 
   // Top grass meadow & sandstone bevel rim (236m x 236m)
-  slabParts.push([box(236, 0.7, 236), 0, -0.35, 0, 0x7ea55d]);
+  slabParts.push([box(236, 0.7, 236), 0, -0.35, 0, 0x6c9f4c]);
   // Warm sandstone chamfered architectural border bevel
   slabParts.push([box(240, 0.48, 240), 0, -0.78, 0, 0xe2d6c2]);
   // Terracotta Malaysian laterite soil stratum (tapered inward)
-  slabParts.push([box(232, 4.4, 232), 0, -3.2, 0, 0xb96c45]);
+  slabParts.push([box(232, 4.4, 232), 0, -3.2, 0, 0xc0663a]);
   // Deep slate-charcoal bedrock underside stepping cleanly into a floating diamond keel
   slabParts.push([box(218, 5.2, 218), 0, -8.0, 0, 0x344252]);
   slabParts.push([box(188, 4.2, 188), 0, -12.7, 0, 0x263240]);
   slabParts.push([box(144, 3.0, 144), 0, -16.2, 0, 0x1d2733]);
 
   // Rich ground color zoning patches across the 5 districts (sunlit diorama patchwork — never flat!)
-  slabParts.push([box(66, 0.16, 86), -76, 0.04, -36, 0x89b165]);   // Shah Alam leafy Blue Mosque parklands
-  slabParts.push([box(56, 0.16, 62), -72, 0.04, 42, 0x769a57]);    // Section 13 residential green
-  slabParts.push([box(56, 0.16, 76), -18, 0.06, 46, 0xd8ccb7]);    // Subang/PJ warm sandstone taman grid
-  slabParts.push([box(52, 0.16, 54), -18, 0.05, -42, 0x85ab63]);   // PJ north neighbourhood park
-  slabParts.push([box(46, 0.16, 66), 66, 0.06, 20, 0xdfd4c0]);     // KL Sentral sandstone urban deck
-  slabParts.push([box(54, 0.16, 74), 84, 0.06, -46, 0xd4c8b4]);    // KLCC urban plaza & podium base
+  slabParts.push([box(66, 0.16, 86), -76, 0.04, -36, 0x77ad55]);   // Shah Alam leafy Blue Mosque parklands
+  slabParts.push([box(56, 0.16, 62), -72, 0.04, 42, 0x5f9a48]);    // Section 13 residential green
+  slabParts.push([box(56, 0.16, 76), -18, 0.06, 46, 0xe3cfa8]);    // Subang/PJ warm sandstone taman grid
+  slabParts.push([box(52, 0.16, 54), -18, 0.05, -42, 0x6fae56]);   // PJ north neighbourhood park
+  slabParts.push([box(46, 0.16, 66), 66, 0.06, 20, 0xe6d3ae]);     // KL Sentral sandstone urban deck
+  slabParts.push([box(54, 0.16, 74), 84, 0.06, -46, 0xdcc9a6]);    // KLCC urban plaza & podium base
   // Bukit Nanas emerald hill for Menara KL
   slabParts.push([cyl(10, 22, 6.5, 9), 62, 3.25, -78, 0x4f8a4b]);
   slabParts.push([cyl(7, 15, 4.2, 9), 62, 7.6, -78, 0x5c9a55]);
@@ -423,7 +423,7 @@ export function createKlangValleyWorld({ isPhone = false } = {}) {
 
   // 4D. Terracotta-Roofed Malaysian Rumah Teres (Section 13 + Subang/PJ Taman)
   const addTerraceRow = (cx, cz, count, rotY = 0) => {
-    const houseColors = [0xf5ecdc, 0xebd8be, 0xdfeadf, 0xf2e4cc];
+    const houseColors = [0xf7e6c8, 0xf2c9a0, 0xcfe6d2, 0xf6dfb0, 0xd6e6f2];
     const roofColors = [0xb85838, 0xc76442, 0xa84d31];
     const cos = Math.cos(rotY), sin = Math.sin(rotY);
     for (let i = 0; i < count; i++) {
@@ -452,7 +452,7 @@ export function createKlangValleyWorld({ isPhone = false } = {}) {
     landmarkParts.push([box(24, 6.2, 18), vx, 3.1, vz, 0xeadfce]);
     landmarkParts.push([box(18, 4.4, 14), vx + 2, 8.4, vz - 1, 0xf2e8d9]);
     landmarkParts.push([box(9, 16, 9), vx - 6, 8.0, vz - 4, 0xdcd0be]);
-    glassParts.push([box(9.2, 13, 9.2), vx - 6, 8.5, vz - 4, 0x8bb9d0]);
+    glassParts.push([box(9.2, 13, 9.2), vx - 6, 8.5, vz - 4, 0x6fb2d6]);
     landmarkParts.push([box(8, 12, 8), vx + 8, 6.0, vz + 3, 0xe3d6c2]);
     glassParts.push([box(8.2, 9.5, 8.2), vx + 8, 6.4, vz + 3, 0x8bb9d0]);
   }
@@ -463,8 +463,8 @@ export function createKlangValleyWorld({ isPhone = false } = {}) {
     const kx = 88, kz = -68;
     landmarkParts.push([box(22, 4.2, 13), kx, 2.1, kz, 0xe5dac6]); // Suria podium
     [-6.2, 6.2].forEach((dx) => {
-      glassParts.push([cyl(4.0, 4.6, 20, 8), kx + dx, 14.0, kz, 0xb8d6e6]);
-      glassParts.push([cyl(3.2, 3.8, 13, 8), kx + dx, 30.5, kz, 0xc7e0ee]);
+      glassParts.push([cyl(4.0, 4.6, 20, 8), kx + dx, 14.0, kz, 0x9cc8e6]);
+      glassParts.push([cyl(3.2, 3.8, 13, 8), kx + dx, 30.5, kz, 0xaed3ec]);
       glassParts.push([cyl(2.0, 2.8, 8, 8), kx + dx, 41.0, kz, 0xd8ebf5]);
       landmarkParts.push([cone(1.6, 6.5, 8), kx + dx, 48.2, kz, 0xe6eef4]);
       landmarkParts.push([cyl(0.22, 0.35, 8.5, 6), kx + dx, 55.2, kz, 0xf2f6fa]);
@@ -478,8 +478,8 @@ export function createKlangValleyWorld({ isPhone = false } = {}) {
   {
     const mx = 74, mz = -34;
     landmarkParts.push([box(14, 4.5, 14), mx, 2.25, mz, 0xdfd5c5]);
-    glassParts.push([cyl(5.2, 7.0, 26, 5), mx, 17.5, mz, 0x7fa9c4, 0.4]);
-    glassParts.push([cyl(3.2, 5.0, 18, 5), mx, 39.5, mz, 0x9bc1d8, 0.6]);
+    glassParts.push([cyl(5.2, 7.0, 26, 5), mx, 17.5, mz, 0x5e9fd2, 0.4]);
+    glassParts.push([cyl(3.2, 5.0, 18, 5), mx, 39.5, mz, 0x7cb6e0, 0.6]);
     landmarkParts.push([cone(3.1, 10.5, 4), mx, 53.6, mz, 0xc7dde9, 0.25]);
     landmarkParts.push([cyl(0.24, 0.55, 16.5, 6), mx + 0.6, 65.5, mz, 0xf2f6fa]);
   }
@@ -488,7 +488,7 @@ export function createKlangValleyWorld({ isPhone = false } = {}) {
   {
     const tx = 96, tz = -18;
     landmarkParts.push([box(14, 3.6, 14), tx, 1.8, tz, 0xe2d8c7]);
-    glassParts.push([box(9.8, 30, 9.8), tx, 18.6, tz, 0x8db3c9]);
+    glassParts.push([box(9.8, 30, 9.8), tx, 18.6, tz, 0x3f7fc4]);
     landmarkParts.push([box(10.1, 0.9, 10.1), tx, 34.0, tz, 0xc9a24a]);
     glassParts.push([cyl(3.6, 5.8, 10.5, 4), tx, 39.6, tz, 0xffe09c, Math.PI * 0.25]);
   }
@@ -505,15 +505,15 @@ export function createKlangValleyWorld({ isPhone = false } = {}) {
 
   // Supporting KL mid-rise skyline cluster framing KLCC/TRX (cute pastel-sandstone & teal towers)
   [
-    [82, -52, 8, 18, 8, 0xeae0cf],
-    [102, -46, 9, 22, 8, 0xdde5e8],
-    [76, -64, 7, 15, 7, 0xf0e4d2],
-    [98, -60, 8, 20, 8, 0xd6e2e6],
-    [86, -24, 8, 16, 8, 0xe8dcc8],
-    [102, -2, 8, 14, 9, 0xe3d8c6],
+    [82, -52, 8, 18, 8, 0xf2e2c4],
+    [102, -46, 9, 22, 8, 0x7fb7c9],
+    [76, -64, 7, 15, 7, 0xe7a07a],
+    [98, -60, 8, 20, 8, 0xf4ead8],
+    [86, -24, 8, 16, 8, 0x9cc7a6],
+    [102, -2, 8, 14, 9, 0xf0d29a],
   ].forEach(([bx, bz, bw, bh, bd, hex]) => {
     landmarkParts.push([box(bw, bh, bd), bx, bh * 0.5, bz, hex]);
-    glassParts.push([box(bw + 0.2, bh * 0.72, bd + 0.2), bx, bh * 0.54, bz, 0x9ac1d6]);
+    glassParts.push([box(bw + 0.2, bh * 0.72, bd + 0.2), bx, bh * 0.54, bz, 0x7fb6d8]);
   });
 
   const landmarkMesh = new THREE.Mesh(mergeColoredParts(landmarkParts), vcolMat);
@@ -726,9 +726,9 @@ export function createKlangValleyWorld({ isPhone = false } = {}) {
   // Build 1 merged stylized cute rain-tree geometry (trunk + 3 rounded sunlit emerald canopy puffs!)
   const rainTreeGeo = mergeColoredParts([
     [cyl(0.32, 0.55, 3.6, 7), 0, 1.8, 0, 0x6b4b32],
-    [new THREE.DodecahedronGeometry(3.2, 1), 0, 4.9, 0, 0x1f754c, 0, 1.25, 0.68, 1.25],
-    [new THREE.DodecahedronGeometry(2.3, 1), 1.6, 5.4, 1.0, 0x2f8f5c, 0.5, 1.15, 0.7, 1.15],
-    [new THREE.DodecahedronGeometry(2.2, 1), -1.5, 5.2, -0.9, 0x3ba065, 1.1, 1.12, 0.68, 1.12],
+    [new THREE.DodecahedronGeometry(3.2, 1), 0, 4.9, 0, 0x1c6b48, 0, 1.25, 0.68, 1.25],
+    [new THREE.DodecahedronGeometry(2.3, 1), 1.6, 5.4, 1.0, 0x2d8659, 0.5, 1.15, 0.7, 1.15],
+    [new THREE.DodecahedronGeometry(2.2, 1), -1.5, 5.2, -0.9, 0x3fa865, 1.1, 1.12, 0.68, 1.12],
   ]);
   const treeInst = new THREE.InstancedMesh(rainTreeGeo, vcolMat, treeSpots.length);
   treeInst.castShadow = !isPhone;
@@ -798,7 +798,7 @@ export function createKlangValleyWorld({ isPhone = false } = {}) {
     setYearMood(yearT, nightK = 0) {
       // River clears from murky grey-green (2026) to fresh tropical teal (2036)
       const r26 = new THREE.Color(0x5d726c);
-      const r36 = new THREE.Color(0x2f93a3);
+      const r36 = new THREE.Color(0x2a9fb3);
       riverMat.color.copy(r26).lerp(r36, yearT);
       // Warm city windows gently glow at golden hour / night
       glassMat.emissiveIntensity = 0.06 + nightK * 0.62;

@@ -13,25 +13,25 @@ import { highwayZ } from './klangValley.js';
 
 const TOD_PALETTES = {
   morning: {
-    bg: 0xd9e8f2,
-    fog: 0xdfe9ee,
+    bg: 0xbfdcf2,         // v3: the street studio's clear blue sky
+    fog: 0xc8e0f2,
     sunCol: 0xffe4bc,
-    sunInt: 1.55,
+    sunInt: 1.3,
     sunPos: [-85, 86, 68],
-    hemiSky: 0xdff0ff,
-    hemiGnd: 0x9e8462,
-    hemiInt: 0.96,
+    hemiSky: 0xd9ebff,
+    hemiGnd: 0x8f7556,
+    hemiInt: 0.62,
     nightK: 0.0,
   },
   midday: {
-    bg: 0xe6e1d7,         // crisp warm editorial ivory-mist framing the sunlit Floating Diamond!
-    fog: 0xe6e1d7,
-    sunCol: 0xffe9c7,
-    sunInt: 1.72,
+    bg: 0xb4d6f0,         // v3: bright midday blue
+    fog: 0xc2def2,
+    sunCol: 0xffecd0,
+    sunInt: 1.4,
     sunPos: [76, 118, 66],
     hemiSky: 0xdceeff,
     hemiGnd: 0x9b8262,
-    hemiInt: 0.96,
+    hemiInt: 0.66,
     nightK: 0.0,
   },
   golden: {
@@ -201,7 +201,7 @@ export function createWeatherSystem(scene, world, { hemiLight, sunLight, roadMat
     targetBg.setHex(pal.bg).lerp(DUST_2026, dustK).lerp(RAIN_BG, rainNow * 0.65);
     scene.background.lerp(targetBg, rate);
     scene.fog.color.copy(scene.background);
-    scene.fog.density = 0.0014 + rainNow * 0.0012 + dustK * 0.0008;
+    scene.fog.density = 0.0008 + rainNow * 0.0016 + dustK * 0.0010; // v3: less haze, crisper colour
 
     targetSun.setHex(pal.sunCol).lerp(RAIN_SUN, rainNow * 0.7);
     sunLight.color.lerp(targetSun, rate);

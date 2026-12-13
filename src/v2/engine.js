@@ -46,11 +46,11 @@ export function createKlangValleyEngine(canvas) {
   renderer.shadowMap.enabled = !isPhone;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.08;
+  renderer.toneMappingExposure = 0.95;
 
   const scene = new THREE.Scene();
-  scene.background = new THREE.Color(0xe6e1d7);
-  scene.fog = new THREE.FogExp2(0xe6e1d7, 0.0014);
+  scene.background = new THREE.Color(0xbfdcf2);
+  scene.fog = new THREE.FogExp2(0xc8e0f2, 0.0014);
 
   const camera = new THREE.PerspectiveCamera(38, window.innerWidth / window.innerHeight, 1.0, 1200);
 
