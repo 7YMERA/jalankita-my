@@ -3650,5 +3650,14 @@ body.is-story-riding .finale-overlay {
 }
 
 /* Step 6: New York sources link, and long source URLs in the drawer */
-.sim-sources { justify-self: start; min-height: 44px; }
+.sim-sources { min-height: 44px; }
 .evidence-card__source { overflow-wrap: anywhere; }
+.sim-sources[hidden] { display: none !important; }
+/* six steps on laptop-height screens: keep the caption on screen */
+@media (max-height: 900px) and (min-width: 981px) {
+  body.play-page .sim-title .eyebrow, body.play-page .play-intro { display: none; }
+  body.play-page .jam-sim__controls { gap: 5px; }
+  body.play-page .sim-btn { min-height: 44px; padding-top: 2px; padding-bottom: 2px; }
+  body.play-page .sim-sources { min-height: 40px; padding-top: 4px; padding-bottom: 4px; }
+  body.play-page .sim-play { margin-top: 8px; }
+}

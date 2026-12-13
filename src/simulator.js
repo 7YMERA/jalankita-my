@@ -89,7 +89,7 @@ const SCENARIOS = {
     insight: `<mark class="hl hl--blue">Mass transit fixes congestion because it takes the cars off the road</mark>, and it brings people to the shopfronts instead of over them. Streets, shops and homes stay alive. <mark class="hl hl--blue">It is not too late for Malaysia.</mark> Stop the bypasses and build the line.`,
   },
   charge: {
-    status: 'Charge the jam, fund the bus (New York 2025)',
+    status: 'Charge the jam (New York, 2025)',
     legend: [
       ['Charging gantry', 'Proposal', 'rail'],
       ['Streets', 'Fewer cars', 'ok'],
@@ -98,11 +98,10 @@ const SCENARIOS = {
     ],
     tags: [
       { label: 'Charging gantry', state: 'A proposal to study', tone: 'rail', at: [0, 9.5, -22] },
-      { label: 'Bus lane', state: 'Funded by the charge', tone: 'rail', at: [-9.3, 1, -70] },
       { label: 'Shophouses', state: 'Open', tone: 'ok', at: [-SHOP_X, 7, -40] },
     ],
     metrics: { pph: 13600, journey: 17, noise: 60, shops: 92 },
-    insight: `<mark class="hl hl--blue">Charge the jam. Spend it on the bus.</mark> New York's first year (2025): 11% fewer vehicles, over US$550 million for transit, bus trips +8%. Its 14th Street busway (2019) keeps through-cars off the main street. <b>For KL: a proposal to study, with every ringgit going to buses.</b> The bars are our illustrative model, not New York's results.`,
+    insight: `<mark class="hl hl--blue">Charge the jam. Spend it on the bus.</mark> New York, 2025: 11% fewer vehicles, over US$550 million for transit, bus trips +8%; a busway (2019) keeps through-cars off 14th Street. <b>For KL: a proposal to study, with every ringgit going to buses.</b> Bars are an illustrative model.`,
   },
 };
 
