@@ -77,6 +77,24 @@ export function getCommuteState() {
  */
 export const EVIDENCE_ITEMS = [
   {
+    id: 'zero',
+    shortLabel: 'Goal Zero',
+    badge: 'Public data · Helsinki · PDRM',
+    tone: 'green',
+    title: 'Goal Zero: nobody dies walking, after Helsinki',
+    summary:
+      'Helsinki recorded zero pedestrian deaths in 2019, and then a full year (July 2024 to July 2025) with zero road deaths of any kind. Those results are Helsinki\u2019s. For the Klang Valley, zero by 2036 is the goal we aim for, not a promise.',
+    details: [
+      'Helsinki: it lost about 20\u201330 pedestrians a year in the 1980s, and recorded zero pedestrian deaths (and zero cyclist deaths) in 2019. Sources: <a href="https://www.hel.fi/en/news/no-pedestrian-fatalities-in-helsinki-traffic-last-year" target="_blank" rel="noopener noreferrer">City of Helsinki</a> ; <a href="https://etsc.eu/zero-cyclist-and-pedestrian-deaths-in-helsinki-and-oslo-last-year/" target="_blank" rel="noopener noreferrer">ETSC</a>.',
+      'Helsinki then went July 2024 to July 2025 with zero road deaths of any kind. Sources: <a href="https://urban-mobility-observatory.transport.ec.europa.eu/news-events/news/helsinki-records-zero-road-deaths-over-past-year-2025-08-22_en" target="_blank" rel="noopener noreferrer">EU Urban Mobility Observatory</a> ; <a href="https://content.tfl.gov.uk/vision-zero-case-study-helsinki.pdf" target="_blank" rel="noopener noreferrer">TfL case study</a>.',
+      'How Helsinki did it: 30 km/h on about half its streets (limits were 50 km/h in the 1970s), narrower car lanes, about 70 automatic speed cameras, better walking and cycling routes, more traffic police. A pedestrian\u2019s risk of death falls sharply when impact speed drops from 40 to 30 km/h. Read more: <a href="https://www.fastcompany.com/91383906/how-helsinki-cut-traffic-deaths-to-zero" target="_blank" rel="noopener noreferrer">Fast Company</a>.',
+      'Malaysia: 6,443 road deaths in 2023, about 18 a day (6,443 / 365 = 17.7). Motorcyclists are about two thirds. This is the total for all road users, not pedestrians: no reliable pedestrian-only national figure was found, so none is shown. Sources: <a href="https://paultan.org/2024/05/17/road-accidents-in-malaysia-in-2023-600000-cases-recorded-6443-deaths-65-involved-motorcyclists" target="_blank" rel="noopener noreferrer">paultan.org</a> (PDRM data) ; <a href="https://mkjr.my/resources-hub/data-and-statistics" target="_blank" rel="noopener noreferrer">MKJR statistics</a>.',
+      'The Klang Valley plan (the Safe System): 30 km/h on every home, school and shop street; narrower car lanes; speed cameras where people walk; raised zebras and walk-signal-first crossings; continuous kaki lima and low footbridges with lifts; separate lanes for buses and motorbikes; driving-school pedestrian priority, then enforcement.',
+      'The 3D scene is an illustration: 18 white markers stand for one day of Malaysia\u2019s road deaths, not for pedestrians in the Klang Valley. Reaching zero is a target, and no result is guaranteed.'
+    ],
+    source: 'City of Helsinki, ETSC, EU Urban Mobility Observatory (Aug 2025), TfL Vision Zero case study, Fast Company; PDRM road-death data via paultan.org (May 2024) and MKJR.'
+  },
+  {
     id: 'audit',
     shortLabel: '18 km audit',
     badge: 'Measured · Primary',

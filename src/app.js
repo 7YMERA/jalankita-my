@@ -359,6 +359,7 @@ export function initApp(ManifestoScene) {
   const HUD_CHAPTERS = [
     { id: 'opening',             year: '2026', stage: 'Shah Alam gridlock',   line: 'red' },
     { id: 'frustration',         year: '2026', stage: 'RapidKL bus · 40 min', line: 'red' },
+    { id: 'goal-zero',           year: '2026', stage: '★ Goal Zero · Nobody dies walking', line: 'green' },
     { id: 'stage-widen',         year: '2026', stage: 'Why widening fails',   line: 'red' },
     { id: 'stage-highways',      year: '2027', stage: 'Support · Green highways', line: 'green', stop: 'highways-reimagined' },
     { id: 'stage-underdeck',     year: '2027', stage: 'Under the highway',    line: 'green', stop: 'stage-underdeck' },
@@ -764,6 +765,25 @@ export function initApp(ManifestoScene) {
     return t < 0.18 ? 0 : t < 0.36 ? 1 : t < 0.56 ? 2 : t < 0.76 ? 3 : 4;
   }
 
+  // Goal Zero: the number counts 18 -> 0 with scroll, and the five lever chips light in step with the 3D crossing (same thresholds as src/city/goalZero.js)
+  const ZERO_LEVER_AT = [0.14, 0.28, 0.42, 0.56, 0.70];
+  const zeroNumEl = document.getElementById('zero-num');
+  const zeroChips = Array.from(document.querySelectorAll('.zero-chips li'));
+  let zeroShown = -1;
+  function updateZeroStage(g, t) {
+    if (!zeroNumEl) return;
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const p = Math.max(0, Math.min(1, (t - 0.1) / 0.8));
+    const sm = p * p * (3 - 2 * p);
+    const held = g.held;
+    const n = reduced ? 0 : (held ? 18 : Math.round(18 * (1 - sm)));
+    zeroChips.forEach((li, i) => li.classList.toggle('is-on', !held && t >= ZERO_LEVER_AT[i]));
+    if (zeroShown === n) return;
+    zeroShown = n;
+    zeroNumEl.textContent = String(n);
+    zeroNumEl.parentElement.classList.toggle('is-zero', n === 0);
+  }
+
   function updateGoalStages(scrollTop, gated) {
     const vh = window.innerHeight;
     let activeStage = null;
@@ -785,6 +805,7 @@ export function initApp(ManifestoScene) {
         }
       }
       if (ManifestoScene && ManifestoScene.setGoalProgress) ManifestoScene.setGoalProgress(g.key, t);
+      if (g.key === 'zero') updateZeroStage(g, t);
       if (g.key === 'widen') {
         const on = !gated && scrollTop > g.top - vh * 0.3 && scrollTop < g.top + g.h - vh * 0.5;
         setWidenStep(on ? widenIndex(t) : -1);

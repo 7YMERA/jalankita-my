@@ -18,6 +18,7 @@ import { orientAndSmooth } from './city/landmarkNormals.js';
 import { createPost } from './post.js';
 import { createBusMotoLane } from './city/busMotoLane.js';
 import { createResCrossing } from './city/resCrossing.js';
+import { createGoalZero, ZERO_LEVER_AT, ZERO_PEOPLE_AT } from './city/goalZero.js';
 import { createDreamTransit, createTransitToday, DT } from './city/dreamTransit.js';
 import { createStationDistrict, HIDDEN_SHOP_ROWS } from './city/stationDistrict.js';
 import { createUnderLine, UL } from './city/underLine.js';
@@ -395,6 +396,8 @@ export function createManifestoScene({ mode = 'story' } = {}) {
   // Fix 2: separate bus and motorbike lanes (kerbs, posts, road text) and a raised at-grade crossing
   const resCrossing = createResCrossing();
   world.add(resCrossing.group);
+  const goalZero = createGoalZero();   // Goal Zero (#goal-zero): 18 markers at the kerb -> five levers -> 18 people and an emerald 0, on the same crossing
+  world.add(goalZero.group);
   const busMotoLane = createBusMotoLane({ THREE });
   busMotoLane.group.name = 'busMotoLane';
   world.add(busMotoLane.group);
@@ -2156,10 +2159,10 @@ export function createManifestoScene({ mode = 'story' } = {}) {
   // Camera path, gaze highlights and field of view live in src/camera/path.js (checked by tools/check-city.mjs).
 
   // ── Goal stages (full-screen 3D moments driven by src/app.js) ─────────────────────────────────────
-  const GOAL_KEYS = ['lane', 'station', 'crossing', 'shared', 'widen', 'highways', 'stops', 'bridges', 'jalan', 'skyline', 'under', 'deck', 'connect', 'transit'];
-  const goalT = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];            // stage progress 0..1
-  const goalHold = [false, false, false, false, false, false, false, false, false, false, false, false, false, false];   // "Hold to see 2026"
-  const goalBlend = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
+  const GOAL_KEYS = ['lane', 'station', 'crossing', 'shared', 'widen', 'highways', 'stops', 'bridges', 'jalan', 'skyline', 'under', 'deck', 'connect', 'transit', 'zero'];
+  const goalT = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];            // stage progress 0..1
+  const goalHold = [false, false, false, false, false, false, false, false, false, false, false, false, false, false, false];   // "Hold to see 2026"
+  const goalBlend = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
   const GOAL_POS = [new THREE.Vector3(4, 9, 30), new THREE.Vector3(16, 32, -80), new THREE.Vector3(RES.x + 1, 14, RES_CROSS.z + 15), new THREE.Vector3(-14 - FRONT_SHIFT, 66, 46),
     new THREE.Vector3(32, 44, 92),                       // widen: the simulator camera takes over (see simBlend)
     new THREE.Vector3(-1.5, 6.6, -78),                    // highways: close 3/4 view of the elevated deck and piers
@@ -2170,7 +2173,8 @@ export function createManifestoScene({ mode = 'story' } = {}) {
     new THREE.Vector3(25.6, 4.6, -74),                  // under the line: on the bike track, looking along the colonnade
     new THREE.Vector3(-125, 26, -60),                   // under the highway: 3/4 aerial from the river side, looking back at the deck
     new THREE.Vector3(84, 26, 120),                     // door to door: replaced by the journey poses (CONNECT_KEYS)
-    new THREE.Vector3(DT.cutX - 62, DT.lift + 22, 92)];   // dream transit: replaced by the poses (TRANSIT_KEYS)
+    new THREE.Vector3(DT.cutX - 62, DT.lift + 22, 92),    // dream transit: replaced by the poses (TRANSIT_KEYS)
+    new THREE.Vector3(RES.x + 19, 8.5, RES_CROSS.z + 26)];   // Goal Zero: a calm low view of the residential crossing and the kerb row
   const GOAL_LOOK = [new THREE.Vector3(23, 0.3, -8), new THREE.Vector3(68 + FRONT_SHIFT, 9, -124), new THREE.Vector3(RES.x, 0, RES_CROSS.z - 2), new THREE.Vector3(-114, 0, 36),
     new THREE.Vector3(-12, 20, -55),
     new THREE.Vector3(DECK_X, 6.2, -112),
@@ -2181,7 +2185,8 @@ export function createManifestoScene({ mode = 'story' } = {}) {
     new THREE.Vector3(34.0, 3.0, -112),
     new THREE.Vector3(-40, -1, -108),
     new THREE.Vector3(56, 0, 90),
-    new THREE.Vector3(DT.cutX + 4, DT.lift + 6, 60)];
+    new THREE.Vector3(DT.cutX + 4, DT.lift + 6, 60),
+    new THREE.Vector3(RES.x - 8, 0.6, RES_CROSS.z + 2)];
   // Authored portrait (390 px) camera overrides for stages where generic pullback cropped key architecture
   const GOAL_POS_MOBILE = {
     1: new THREE.Vector3(2, 42, -62),                     // station: full grand station + plaza + TOD blocks
@@ -2202,7 +2207,7 @@ export function createManifestoScene({ mode = 'story' } = {}) {
   const RES_END_LOOK = new THREE.Vector3(40, 0, 50);   // between the residential street and the island stop, so both read
   const SKY_END_POS = new THREE.Vector3(-12, 2.8, -16);
   const SKY_END_LOOK = new THREE.Vector3(DECK_X - 4, 4.2, -70);
-  const GOAL_PULL = [0.25, 0.25, 0.25, 0.25, 0, 0.2, 0.25, 0.25, 0.25, 0.2, 0.2, 0.2, 0.2, 0.25];   // portrait: share of the view length to pull back (the crossing shot sits just past the footbridge)
+  const GOAL_PULL = [0.25, 0.25, 0.25, 0.25, 0, 0.2, 0.25, 0.25, 0.25, 0.2, 0.2, 0.2, 0.2, 0.25, 0.2];   // portrait: share of the view length to pull back (the crossing shot sits just past the footbridge)
   const tmpGoalPos = new THREE.Vector3();
   const tmpGoalLook = new THREE.Vector3();
   const tmpGoalDir = new THREE.Vector3();
@@ -2224,6 +2229,9 @@ export function createManifestoScene({ mode = 'story' } = {}) {
   let deckFactor = 0;
   let connectFactor = 0;
   let transitFactor = 0;
+  let zeroFactor = 0;
+  let zeroClock = 0;
+  const zeroWant = [0, 0, 0, 0, 0];
   let eveningFactor = 0;
   let nightFactor = 0;
   let rainFactor = 0;
@@ -2872,7 +2880,7 @@ export function createManifestoScene({ mode = 'story' } = {}) {
     /** Orbits completed since the camera settled on the current site (a float; 1 = one full turn). */
     getTourPhase() { return tour.settle > 0 ? 0 : Math.max(0, tour.phase); },
     getGoalFactor(key) {
-      return key === 'lane' ? laneFactor : key === 'station' ? stationFactor : key === 'crossing' ? crossFactor : key === 'shared' ? sharedFactor : key === 'skyline' ? neverBuiltFactor : key === 'stops' ? stopsFactor : key === 'bridges' ? bridgeFactor : key === 'jalan' ? jalanFactor : key === 'under' ? underFactor : key === 'deck' ? deckFactor : key === 'connect' ? connectFactor : key === 'transit' ? transitFactor : key === 'highways' ? greenFactor : 0;
+      return key === 'lane' ? laneFactor : key === 'station' ? stationFactor : key === 'crossing' ? crossFactor : key === 'shared' ? sharedFactor : key === 'skyline' ? neverBuiltFactor : key === 'stops' ? stopsFactor : key === 'bridges' ? bridgeFactor : key === 'jalan' ? jalanFactor : key === 'under' ? underFactor : key === 'deck' ? deckFactor : key === 'connect' ? connectFactor : key === 'transit' ? transitFactor : key === 'highways' ? greenFactor : key === 'zero' ? zeroFactor : 0;
     },
     /** Screen position of a world point, for HUD labels pinned to things in the city. */
     project(x, y, z) {
@@ -3028,7 +3036,7 @@ export function createManifestoScene({ mode = 'story' } = {}) {
         const fMap = {
           lane: laneFactor, station: stationFactor, crossing: crossFactor, shared: sharedFactor,
           highways: greenFactor, stops: stopsFactor, bridges: bridgeFactor, jalan: jalanFactor,
-          under: underFactor, deck: deckFactor, connect: connectFactor, transit: transitFactor
+          under: underFactor, deck: deckFactor, connect: connectFactor, transit: transitFactor, zero: zeroFactor
         };
         activeStage2036 = activeStageHeld ? 0 : (fMap[activeStageKey] || 0);
       }
@@ -3520,6 +3528,17 @@ export function createManifestoScene({ mode = 'story' } = {}) {
 
     // the residential crossing (Fix D): people on the zebra, two cars that stop for them (2036) or speed past (2026)
     updateResCrossing(dt, speedMult);
+    {   // Goal Zero: only while its stage is on screen (or held back to 2026)
+      const zOn = !lockedIntro && !mapOn && !simOn && !rideAlongMode && (goalT[14] > 0.003 && goalT[14] < 0.997 || goalBlend[14] > 0.02);
+      goalZero.group.visible = zOn;
+      if (zOn) {
+        zeroClock += dt;
+        const held = goalHold[14], zt = goalT[14];
+        for (let i = 0; i < 5; i++) zeroWant[i] = !held && zt >= ZERO_LEVER_AT[i] ? 1 : 0;
+        const people = !held && zt >= ZERO_PEOPLE_AT ? 1 : 0;
+        goalZero.update(dt, zeroWant, people, people, zeroClock, reducedMotion);
+      }
+    }
     {
       elapsedGlobal += dt * speedMult;
       zebraBusyAt['-1'][0] = zebraBusyAt['-1'][1] = zebraBusyAt['1'][0] = zebraBusyAt['1'][1] = false;
@@ -3787,6 +3806,8 @@ export function createManifestoScene({ mode = 'story' } = {}) {
         }
       }
     }
+    const targetZero = mapOn ? 0 : (lockedIntro || goalHold[14] ? 0 : (ratio !== null ? ratio : smoothstep(0.1, 0.9, goalT[14])));
+    zeroFactor = lerp(zeroFactor, targetZero, damp);
     simBlend = lerp(simBlend, simOn ? 1 : 0, reducedMotion ? 1 : 1 - Math.exp(-4.0 * wallDt));
     if (simBlend > 0.002) {
       tmpPos.lerp(simPos, simBlend);

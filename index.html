@@ -50,6 +50,7 @@
 
     <div class="bus-intro-bottom">
       <p class="bus-intro-headline" id="bus-intro-title">18 km. 40 minutes. Every morning.</p>
+      <p class="bus-intro-zero"><span aria-hidden="true">&#9733;</span> Goal Zero: nobody dies walking by 2036.</p>
       <p class="bus-intro-clock" id="bus-intro-clock" aria-live="off">
         <svg class="bus-intro-clock__ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15.5 14"/></svg>
         <span>Stuck here <b id="gate-stuck-clock">0:00</b> &middot; a 2036 bus is already <b id="gate-2036-dist">0 m</b> ahead</span>
@@ -167,6 +168,15 @@
             <span class="route-stop__sep" aria-hidden="true">&middot;</span>
             <span class="route-stop__label">The bus</span>
             <span class="route-stop__badge" aria-hidden="true">Now</span>
+          </button>
+        </li>
+        <li>
+          <button type="button" class="route-stop" data-target="#goal-zero" data-line="red">
+            <span class="route-stop__dot" aria-hidden="true"></span>
+            <span class="route-stop__code">&#9733; Zero</span>
+            <span class="route-stop__sep" aria-hidden="true">&middot;</span>
+            <span class="route-stop__label">Goal Zero: nobody dies walking</span>
+            <span class="route-stop__badge" aria-hidden="true">Goal</span>
           </button>
         </li>
         <li>
@@ -418,6 +428,42 @@
 
 
     <article class="blog-column blog-column--after">
+
+      <!-- STAGE: Goal Zero (the headline goal, above the three signature goals) -->
+      <section class="goal-stage goal-stage--zero" id="goal-zero" aria-labelledby="gz-title" data-goal="zero" data-reality-2026="2026 today · A wide, fast street edge, and one row of markers for a single day of Malaysia’s road deaths.">
+        <div class="goal-stage__sticky">
+          <div class="goal-stage__head zero-head">
+            <span class="eyebrow eyebrow--green zero-eyebrow">&#9733; Goal Zero &middot; above everything else</span>
+            <div class="zero-count" role="img" aria-label="18 road deaths a day in Malaysia today. The goal: zero."><b id="zero-num" aria-hidden="true">18</b><span aria-hidden="true">a day</span></div>
+            <p class="goal-stage__sub zero-fact">About 18 people die on Malaysian roads every day (6,443 in 2023). Helsinki brought pedestrian deaths to zero. So can we.</p>
+            <h2 id="gz-title" class="goal-stage__title zero-title">By 2036, nobody dies <mark class="hl hl--green">walking</mark> in the Klang Valley.</h2>
+            <div class="zero-helsinki" aria-label="Helsinki: 1980s, 20 to 30 pedestrians killed a year; 2019, zero; July 2024 to July 2025, zero road deaths of any kind">
+              <span class="zero-helsinki__tag">Helsinki</span>
+              <div class="zero-helsinki__row"><span class="zero-bar zero-bar--was"></span><em>1980s &middot; 20&ndash;30 pedestrians killed a year</em></div>
+              <div class="zero-helsinki__row"><span class="zero-dot"></span><em>2019 &middot; zero</em></div>
+              <div class="zero-helsinki__row"><span class="zero-dot"></span><em>July 2024&ndash;July 2025 &middot; zero road deaths of any kind</em></div>
+            </div>
+            <div class="zero-levers">
+              <span class="zero-levers__tag">How Helsinki did it &rarr; how we will</span>
+              <ol class="zero-chips">
+                <li data-lever="0">30 km/h streets</li>
+                <li data-lever="1">Narrower car lanes</li>
+                <li data-lever="2">Speed cameras where people walk</li>
+                <li data-lever="3">Raised zebras &amp; walk signal first</li>
+                <li data-lever="4">Continuous kaki lima</li>
+              </ol>
+            </div>
+            <div class="stage-action-row">
+              <button type="button" class="stage-source-btn" data-evidence-open="zero">Sources &amp; math</button>
+            </div>
+          </div>
+          <div class="goal-pins" aria-hidden="true"></div>
+          <button type="button" class="goal-hold" data-goal="zero" aria-pressed="false">
+            <span class="goal-hold__label">Hold or tap for 2026</span>
+          </button>
+          <p class="goal-stage__year" aria-live="off"><b>2026</b> &rarr; <b>2036</b></p>
+        </div>
+      </section>
 
       <!-- STAGE: widen -->
       <section class="goal-stage goal-stage--short" id="stage-widen" aria-labelledby="sw-title" data-goal="widen">
@@ -864,6 +910,7 @@
           walkway and arrive: <strong>no car, no gaps</strong>. To Mid Valley it takes <strong>about 22 minutes</strong> on an express corridor*. Or you take the Komuter: the station is now the middle of
           a neighbourhood, not the edge of a highway. On Saturday, your younger cousin takes the bus to the mall with friends and cycles home on a bike track. In the evening, the old hypermarket car park is a park: futsal under the lights and a pasar malam under the canopy. At the zebra, the cars actually stop, and your mother crosses without hurrying.
         </p>
+        <p class="p4-zero"><strong>It is also the morning nobody dies walking.</strong> That is Goal Zero, the goal above the other three, and the goal we aim for.</p>
 
         <div class="charter-grid charter-grid--compact" id="charter-grid" role="group" aria-label="Seven-point people's mobility and civic checklist">
           <div class="charter-card animate-on-scroll charter-card--signature" data-spotlight data-pillar="0" role="button" tabindex="0" aria-pressed="false" style="--card-accent: #0047ab;">
@@ -992,6 +1039,7 @@
       <div class="finale-overlay">
         <span class="finale-overlay__eyebrow">Klang Valley &middot; 2036 Dusk</span>
         <h2 class="finale-overlay__title">One corridor, lit for people. Now roam the whole map.</h2>
+        <p class="finale-overlay__zero">2036 is the morning nobody dies walking. That is Goal Zero.</p>
         <div class="finale-overlay__actions">
           <button type="button" class="tour-cta tour-cta--map" id="finale-map-btn" data-open-map>
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"/><line x1="8" y1="2" x2="8" y2="18"/><line x1="16" y1="6" x2="16" y2="22"/></svg>
