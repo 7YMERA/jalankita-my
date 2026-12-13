@@ -2,55 +2,6 @@
 
 > Read this first alongside `7YMERA/skills/project-skills/alif-manifesto/SKILL.md`. Update it in the same commit as any change. Keep under ~200 lines.
 
-## 2026-12-13 · v3 colour pass: the street studio's vibrant look everywhere
-
-- **3D (`weather.js`, `engine.js`, `klangValley.js`, `proposals.js`):** blue studio sky (morning `0xbfdcf2`) instead of beige, half the haze, lower light and exposure (top faces were washing out to pastel under ACES), richer greens, warmer sandstone, terracotta rim, darker asphalt, coloured downtown blocks and blue tower glass, amber moto paint `0xd98218`.
-- **UI (end of `v2.css`, "Studio look"):** 2 px cobalt card borders, mono uppercase eyebrows over a dashed rule, Ideas cards styled as the studio's lane toggles (colour swatch per idea via `IDEAS[].color`, "View/Viewing" pill), stat boxes like the studio's outcome box, navy dock and tour bar with an amber active state.
-
-## 2026-12-13 · v3 rebuild of main: low-poly city, four tabs
-
-- **Base:** fast-forwarded to `feat/hybrid-story-diamond` (Round 4 low-poly Floating Diamond + story). Owner's call: the detailed city was too heavy and too polished; show the ideas, not the design.
-- **Tabs (`index.html`, `src/v2/app.js`):** Ideas (default) · Explore · Build your city · Act. "The Plan" tab is gone (its ideas are the Ideas cards, its calculator moved to Act). Story is now a 6-stop tour started from Ideas (`TOUR_IDS` in `storyData.js`); "Exit tour" returns to Ideas.
-- **Ideas (`IDEAS` in `data.js`):** six cards, one sentence and one number each; the 2026 | 2036 slider opens with the tab, centred in the free map area on desktop. Phone shows one idea at a time with a 01–06 picker.
-- **Dock:** 2026/2036 · Split · X-Ray · More (Ride bus, time, Hujan, reset view, share). Studio loads `play.html?embed=1` (no second header).
-- **Cleanup:** deleted the old engine (`src/scene.js`, `src/city/*`, `src/camera`, `src/mirage`, map mode, tour, simulator, whimsy, pins, audio, `src/main.js`, old `tools/*`), dropped gsap and lenis, moved `assets/models|city|textures` to `archive/` (not deleted, not deployed). New `tools/smoke.mjs` is `npm run check`.
-- **Verified:** build OK; smoke test passes at 1300 and 390 px, 0 errors; first load ~0.55 MB; 28–71 draw calls (71 = dual-pass slider).
-- **Open:** "Build your city" is still the one-street studio; growing it to a city block is next. The 18-act copy is kept in `storyData.js` in case acts come back. A full-window headless screenshot shows a black 54 px strip at the bottom of the 3D view; clipped captures prove it is a capture quirk, not the site.
-
-## 2026-12-11 · Round 4 Total Rework: Floating Diamond Klang Valley, Underground X-Ray & Original Malaysian Score
-
-- **Clean-Slate Zero-Scroll Tabbed App (`index.html`, `src/v2/app.js`, `src/v2/v2.css`, `src/v2/data.js`):** Replaced the 21k px scroll marathon with a 4-tab `100svh` app (`Klang Valley` · `The Plan` 6-chapter sliding deck · `Build Street` embedded `play.html` · `Take Action` Commuter Pass + KakiLima) + collapsible Sliding Proposal Panel and floating quick-action dock (`2026|2036`, `Split`, `X-Ray`, `Ride Bus`, `Time`, `Hujan`, `Diamond`, `Share`), so every feature is 1 click away from second one.
-- **Bright Sunlit Toy-Diorama Klang Valley + Live Underground X-Ray (`src/v2/{klangValley,fleet,proposals,weather,engine}.js`):** Adopted `play3d.js`'s light, joyful miniature art direction across a whole solid Floating Diamond island (Shah Alam Blue Mosque → curving Federal Highway & Klang River → Subang/PJ *kaki lima* shophouses & *surau* → Mid Valley bend → KL Sentral → KLCC/Merdeka 118/TRX & Titiwangsa ridges), removed all end-to-end neon lights, added crisp stylized low-poly instanced buses/cars/kapcais/LRT (preserving all 27 high-poly `.glb`s untouched in `assets/models/`), and built interactive **`setXray(true)`** revealing the opaque teal-and-brass underground Dream Transit stations, lifts, and moving express trains straight through the translucent ground.
-- **Composed Original Malaysian Score (`src/v2/music.js`):** Pure Web Audio ensemble (Rhodes electric piano, Nusantara pentatonic saron/marimba bells, warm upright bass, gentle brush pulse, optional soft Hujan bed) across 3 opt-in tracks (`Dawn Over Klang Valley`, `Kaki Lima Dusk`, `Still City`) modulating `2026 → 2036`.
-- **Verified (`npm run check`, `npm run build` 1.14s, 0 console errors, 0 Section 3/5 violations):** Boot transfer **`0.90 MB`** (0 GLB fetches on boot; -93.5% vs Round 1); Floating Diamond `49 calls / 56k tris` (2036), `32 calls / 51k tris` (2026), Underground X-Ray `49 calls / 56k tris`, Dual-Pass Split-Wipe `81 calls / 107k tris`, Decade Build 2031 `51 calls / 54k tris`, Mobile 390 px `48 calls / 52k tris` with 80% open canvas & 0 sub-44 px targets.
-
-## 2026-12-11 · Slice R3-5: 3-pillar Story, Map & 3D Street Studio bridges
-
-- **3-Pillar Navigation & Story Bridges (`index.html`, `src/app.js`, `styles.css`):** Unified topbar as **Story · Map · Design Street** (compact `Street` on `<=720px`, `>=44×44 px` targets), added `#frustration` *"Race 2026 vs 2036 on the 3D Map →"* CTA, `#city-showcase` Dusk Finale *"Watch 2026→2036 Build"* & *"Design Your Own Street (3D) →"* CTAs, `#phase-4` Street Studio bridge, and Story Split-Wipe `ManifestoAudio.setSplitWipeAudio(ratio)` coupling.
-- **Verified Round 3 (`npm run check`, `npm run build` 2.28s, 0 console errors, 0 Section 5 issues):** Tier-1 pre-interactive load `3.08 MB` (`<5 MB`); 100% of views strictly `<280` draw calls & `<410k` tris (Story `122–240`, Story Split-Wipe `272`, Map Overview `275`, Map Street `226`, Map Split-Wipe `258`, Decade Build 2031 `244`, Commute Race `279`, Hujan `186`, Mobile Map `165`, `play.html` `14–33` calls / `3.3k–8.8k` tris).
-
-## 2026-12-11 · Slice R3-4: upgraded Malaysian soundscape, Map Build/Race drawers & Discovery tracker
-
-- **Upgraded procedural Malaysian audio (`src/audio.js`):** Added train rail-joint clack, zinc-roof rain body (sheltered 2036 canopy vs exposed 2026 kerb spray), warm evening *pasar malam* / *mamak* ambient murmur, plus `setTimeOfDay`, `setSplitWipeAudio`, `setTimelapsePhase`, and muted-compatible `getAcousticState()`.
-- **Map Mode Build, Race & Discoveries (`src/mapData.js`, `src/mapMode.js`, `src/mapMode.css`):** Added `MAP_TIMELAPSE_MILESTONES`, `MAP_DISCOVERIES` (4 Malaysian hidden gems), and `COMMUTE_RACE_PRESETS`; upgraded dock to 6 tabs (`Layers`, `Build`, `Race`, `People`, `World`, `Pins`) with 30 s Decade Rollout scrubber, live Red vs Cobalt Commute Race with honest My50 vs car-cost framing, `0/4` Discovery Tracker popover (clear of right camera rail), `?mode=map&tab=...&build=...` deep links, and single-row 390px mobile topbar (`>=44 px` targets, zero `backdrop-filter`).
-
-## 2026-12-11 · Slice R3-3: Decade Time-Lapse, Live 3D Commute Race, real puddles & <280-call perf cure
-
-- **Live 3D Decade Construction Time-Lapse (`src/city/timelapse.js`, `src/scene.js`):** 4-phase rollout (`2026.0..2036.0`) with shoulder hi-vis cones & barriers (`2026–28`), island shelters & lifts (`2028–30`), rotating yellow Blender tower cranes (`2029.6–2033.4`, static under `prefers-reduced-motion`), and sapling-to-canopy maturity through 2036 (`setTimelapseYear`).
-- **Live 3D Head-to-Head Commute Race (`src/city/commuteRace.js`, `src/scene.js`):** Animated Signal Red (2026 jam bottlenecks) vs RapidKL Cobalt/Emerald (2036 dedicated corridor) beacons & ribbons (`startCommuteRace` / `stopCommuteRace`), plus `getDiscoveryPoints()` (`biawak`, `kingfisher`, `flyover-riders`, `blue-mosque`).
-- **Real rain puddles, rising monsoon drain & Round 3 living details (`src/city/streetLife.js`, `src/scene.js`):** Instanced rippling 2026 rain puddles (`LW-3`), physically rising Klang River monsoon drain runoff water (`W4`), and Tier-2 streaming of all 6 `malaysian_living_details.glb` sub-objects (keeping Tier-1 pre-interactive load at `3.08 MB < 5 MB`).
-- **100% `<280`-call perf cure (`src/scene.js`):** Shared shadow map + per-pass culling on dual-pass Split-Wipe (`383→272` Story, `393→258` Map) and tightened altitude/street distance culling across Map Overview (`275`), Map Street (`226`), Decade Build (`244`), and Commute Race (`279`).
-
-## 2026-12-11 · Slice R3-2: Blender 5.3 Round 3 living-details pack
-
-- **New Tier-2 asset pack (`blender/round3_living_details.blend` → `assets/models/malaysian_living_details.glb`, `220.3 KB`, `3,554` tris, cataloged in `assets/models/CATALOG.md`):**
-  - 6 grounded, origin-centered, Section-5-compliant Malaysian sub-objects (zero purple/magenta/pink, zero real brands): `Construction_Crane` (`772` tris, slewing yellow lattice tower crane), `Delivery_Rider_Moto` (`516` tris, unbranded insulated delivery box), `School_Padang_Gate` (`590` tris, covered waiting bench + padang goalpost), `Temple_Lantern_Arch` (`816` tris, traditional vermilion/terracotta *paifang* with glowing red-and-gold lanterns), `Bougainvillea_Pergola` (`676` tris, scarlet-red & golden-amber blossoms), and `River_Kingfisher` (`184` tris, riverbank Discovery #2).
-
-## 2026-12-11 · Slice R3-1: reborn 3D 36 m Malaysian Street Designer studio (`play.html`)
-
-- **Live 3D 36.0 m right-of-way engine (`src/play3d.js`):** Self-contained Three.js 0.128 corridor designer with per-material merged static geometry and instanced vehicles/pedestrians (`14–33` draw calls, `3.3k–8.8k` tris across all presets & Hujan rain), dynamic car/bus/moto/bike/noise-wall/kaki-lima widths, 1-draw 4:30 p.m. Hujan rain + wet sheen/puddles, 3 camera presets (*Elevated 3/4*, *Eye-Level*, *Top-Down*) + damped drag orbit/zoom, and `prefers-reduced-motion` parity.
-- **Civic dashboard & blueprint export (`play.html`, `src/play.js`, `src/play.css`):** Exact 36.0 m budget bar with smart car-lane auto-trade, 3 Malaysian presets (*2026 Federal Highway*, *Add One More Car Lane* induced demand trap, *2036 Jalan Kita Charter*), live sourced metrics + collapsible *Formula & sources* (Duranton & Turner 2011, NACTO/ITDP, PDRM/MIROS, WHO, 6-step noise hierarchy), `?cars=...` URL sync, `1200×630` Blueprint export (`123 KB`), and 390px thumb-first 3-tab bottom sheet with zero overlap.
-
 ## 2026-12-09 · Slice R2-5: integrate Map Mode, Split-Wipe, Ride-Along, Night Finale & shorter 390px flow
 
 - **Story ↔ Map Mode integration (`index.html`, `src/app.js`, `styles.css`):** Wired topbar `"Map"` button, opening gate `"Explore the Map"` quick path, `?mode=map&...` direct deep-link boot past gate, Story-mode Split-Wipe (`mountSplitWipe`) & Ride-Along (`Bus`/`Moto`/`Cycle`/`Walk`) triggers on key stages, and replaced the static finale slider dock with a cinematic Dusk-to-Night finale leading directly into `"Explore the Klang Valley Map →"`.

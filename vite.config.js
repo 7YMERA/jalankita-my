@@ -27,7 +27,8 @@ export default defineConfig({
       input: { main: 'index.html', play: 'play.html' },
       output: {
         manualChunks: {
-          three: ['three']
+          three: ['three'],
+          motion: ['gsap', 'lenis']
         }
       }
     }
