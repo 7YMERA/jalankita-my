@@ -987,6 +987,8 @@ export function createManifestoScene({ mode = 'story' } = {}) {
           float along = abs(fN.x) > abs(fN.z) ? vDW.z : vDW.x;
           float fy = fract(vDW.y / 0.72), fx = fract(along / 0.62);
           float win = step(0.28, fy) * step(fy, 0.78) * step(0.16, fx) * step(fx, 0.84);
+          float aa = clamp(1.6 - max(fwidth(vDW.y / 0.72), fwidth(along / 0.62)) * 2.2, 0.0, 1.0);   // far away: an even tone instead of shimmer
+          win = mix(0.34, win, aa);
           vec3 glass = mix(vec3(0.42, 0.56, 0.66), vec3(0.16, 0.2, 0.26), uNight);
           float lit = step(0.62, fract(sin(dot(floor(vec2(along / 0.62, vDW.y / 0.72)), vec2(12.9898, 78.233))) * 43758.5453));
           glass = mix(glass, vec3(1.0, 0.78, 0.45) * 1.6, lit * uNight);
