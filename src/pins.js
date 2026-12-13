@@ -1,6 +1,7 @@
 import { DECK_X, SHOP_X, X, STOPS, RES, RES_CROSS, FRONT_SHIFT, HOME_X, motoCentre, bikeCentre } from './city/layout.js';
 import { JOURNEY } from './city/connections.js';
 import { DT } from './city/dreamTransit.js';
+import { NYC_PLAZA } from './city/pilotPlaza.js';
 
 /** Pins for the goal stages (and the Showcase tour): `at` is a world point [x, y, z]; `tone` is ok / rail / bad. Shared by src/app.js and src/tour.js. */
 export const GOAL_PINS = {
@@ -35,6 +36,11 @@ export const GOAL_PINS = {
     { label: 'Bike track, joined to the network', at: [26.5, 0.5, -52], tone: 'ok' },
     { label: 'Lift down, bus stop steps away', at: [33.4, 3.6, -108], tone: 'rail' },
     { label: 'Was: fences and parked cars', at: [24.7, 1.3, -128], tone: 'bad' }
+  ],
+  nyc: [
+    { label: 'Was: parked cars on the asphalt', at: [NYC_PLAZA.x - 6, 1.3, NYC_PLAZA.z + 4], tone: 'bad' },
+    { label: 'Paint, planters and chairs: weeks, not years', at: [NYC_PLAZA.x - 2, 2.4, NYC_PLAZA.z - 1.4], tone: 'ok' },
+    { label: 'Then built in stone, with rain trees', at: [NYC_PLAZA.x + 4, 5, NYC_PLAZA.z - 6.6], tone: 'rail' }
   ],
   bridges: [
     { label: 'Low, with a lift', at: [16, 6, -60], tone: 'ok' },

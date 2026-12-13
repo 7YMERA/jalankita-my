@@ -296,6 +296,15 @@
           </button>
         </li>
         <li>
+          <button type="button" class="route-stop" data-target="#stage-nyc" data-line="green">
+            <span class="route-stop__dot" aria-hidden="true"></span>
+            <span class="route-stop__code">NYC</span>
+            <span class="route-stop__sep" aria-hidden="true">&middot;</span>
+            <span class="route-stop__label">Paint first</span>
+            <span class="route-stop__badge" aria-hidden="true">Now</span>
+          </button>
+        </li>
+        <li>
           <button type="button" class="route-stop" data-target="#phase-4" data-line="blue">
             <span class="route-stop__dot" aria-hidden="true"></span>
             <span class="route-stop__code">2036</span>
@@ -842,6 +851,42 @@
             <span class="goal-hold__label">Hold or tap for 2026</span>
           </button>
           <button type="button" class="goal-stage__foot goal-stage__foot--btn" data-evidence-open="door-to-door">Illustrative 26 min &middot; Sources &amp; math</button>
+          <p class="goal-stage__year" aria-live="off"><b>2026</b> &rarr; <b>2036</b></p>
+        </div>
+      </section>
+
+      <!-- STAGE: the New York playbook (paint first, then stone) -->
+      <section class="goal-stage goal-stage--nyc" id="stage-nyc" aria-labelledby="sn-title" data-goal="nyc" data-reality-2026="2026 today · A side street given over to parked cars, with nowhere to sit and nothing to walk to.">
+        <div class="goal-stage__sticky">
+          <div class="goal-stage__head">
+            <span class="eyebrow eyebrow--green">The New York playbook</span>
+            <h2 id="sn-title" class="goal-stage__title">New York did it. In <mark class="hl hl--green">paint</mark> first.</h2>
+            <p class="goal-stage__sub">Paint, planters and chairs, overnight. Measure for a year. Then build it in stone.</p>
+          </div>
+          <div class="nyc-panel">
+            <ul class="nyc-facts" aria-label="Four New York results">
+              <li><b class="nyc-facts__year">New York &middot; 2009</b><strong>Times Square</strong><span>Broadway closed to cars with paint and chairs. Pedestrian injuries on the corridor <em>-35%</em>. Permanent in 2010.</span></li>
+              <li><b class="nyc-facts__year">New York &middot; 2019</b><strong>14th Street busway</strong><span>Through cars banned. Buses <em>22&ndash;47% faster</em>, riders <em>+24%</em>.</span></li>
+              <li><b class="nyc-facts__year">New York &middot; 2025</b><strong>Congestion pricing</strong><span><em>11% fewer</em> vehicles in year one, over <em>US$550 million</em> for transit, bus trips <em>+8%</em>.</span></li>
+              <li><b class="nyc-facts__year">New York &middot; Vision Zero</b><strong>Walk signal first</strong><span>Pedestrian casualties <em>-13%</em>. Corners daylighted with planters, not signs.</span></li>
+            </ul>
+            <details class="nyc-kv" open>
+              <summary class="nyc-kv__title">For the Klang Valley <small>(proposals, not results)</small></summary>
+              <ol class="nyc-kv__list">
+                <li><strong>Paint first.</strong> A car-free kaki lima plaza in weeks, measured for a year, then built in stone.</li>
+                <li><strong>A busway, not just a bus lane.</strong> Cars keep local access but cannot drive through.</li>
+                <li><strong>Charge the jam, fund the bus.</strong> <em>To study:</em> the money goes to buses and safer stops.</li>
+                <li><strong>Walk signal first, corners clear.</strong> Every school and station crossing.</li>
+              </ol>
+            </details>
+          </div>
+          <div class="goal-pins" aria-hidden="true"></div>
+          <div class="goal-stage__actions">
+            <button type="button" class="stage-source-btn" data-evidence-open="nyc">Sources &amp; math</button>
+            <button type="button" class="goal-hold" data-goal="nyc" aria-pressed="false">
+              <span class="goal-hold__label">Hold or tap for 2026</span>
+            </button>
+          </div>
           <p class="goal-stage__year" aria-live="off"><b>2026</b> &rarr; <b>2036</b></p>
         </div>
       </section>
