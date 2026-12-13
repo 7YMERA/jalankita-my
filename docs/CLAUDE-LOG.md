@@ -2,6 +2,12 @@
 
 > Read this first alongside `7YMERA/skills/project-skills/alif-manifesto/SKILL.md`. Update it in the same commit as any change. Keep under ~200 lines.
 
+## 2026-12-13 · "Build your own street" back as its own page
+
+- `build.html` + `src/studio.js`, `src/studio3d.js`, `src/studio.css`: the Round 3 36 m street studio (from `feat/round-3` play.html/play.js/play3d.js/play.css), renamed so the congestion game keeps `play.html`. Added to the Vite inputs.
+- Linked from the top bar ("Build"), the route drawer, the widen stage and the finale; the studio links back to the story, the map and the congestion game.
+- Checked: no errors at 1300 and 390 px, no sideways scroll; the congestion game shows the new skyline and low-poly traffic.
+
 ## 2026-12-13 · Main rebuilt on the portfolio's KL city, low-poly traffic, every story on the page
 
 - **Base:** back to main's scroll story (the four-tab v3 is set aside at `d57e865`, owner's call).
