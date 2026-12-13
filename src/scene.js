@@ -580,6 +580,48 @@ export function createManifestoScene({ mode = 'story' } = {}) {
     return { g, jam };
   });
 
+
+  // ── Congestion charge gantry (simulator step 'charge'): a cobalt frame across the boulevard where cars enter the
+  //    centre, with an amber sign drawn on a canvas. A handful of draw calls; shown only by that step.
+  const chargeGantry = (() => {
+    const g = new THREE.Group();
+    const c = document.createElement('canvas');
+    c.width = 1024; c.height = 192;
+    const cx = c.getContext('2d');
+    cx.fillStyle = '#14181f'; cx.fillRect(0, 0, 1024, 192);
+    cx.strokeStyle = '#ffb259'; cx.lineWidth = 8; cx.strokeRect(10, 10, 1004, 172);
+    cx.fillStyle = '#ffb259'; cx.textAlign = 'center'; cx.textBaseline = 'middle';
+    cx.font = '800 76px "JetBrains Mono", monospace';
+    cx.fillText('CAJ KESESAKAN', 512, 66);
+    cx.font = '700 48px "JetBrains Mono", monospace';
+    cx.fillText('CONGESTION CHARGE', 512, 134);
+    const tex = new THREE.CanvasTexture(c);
+    tex.anisotropy = 4;
+    const signMat = new THREE.MeshBasicMaterial({ map: tex, toneMapped: false });
+    const frameMat = new THREE.MeshStandardMaterial({ color: 0x0047ab, roughness: 0.55, metalness: 0.25 });
+    const span = 36, h = 7.4;
+    [-1, 1].forEach((sd) => {
+      const post = new THREE.Mesh(new THREE.BoxGeometry(0.7, h, 0.7), frameMat);
+      post.position.set(sd * span / 2, h / 2, 0);
+      post.castShadow = !isPhone;
+      g.add(post);
+    });
+    const beam = new THREE.Mesh(new THREE.BoxGeometry(span + 0.7, 0.9, 0.9), frameMat);
+    beam.position.set(0, h, 0);
+    g.add(beam);
+    [1, -1].forEach((fz) => {
+      const sign = new THREE.Mesh(new THREE.PlaneGeometry(13, 13 * 192 / 1024), signMat);
+      sign.position.set(0, h + 1.9, fz * 0.5);
+      if (fz < 0) sign.rotation.y = Math.PI;
+      g.add(sign);
+    });
+    g.position.set(0, 0, -22);
+    g.visible = false;
+    world.add(g);
+    return g;
+  })();
+  let chargeT = 0;
+
   // Malaysian-style interchange spaghetti: flyovers that loop, cross and stack for no
   // visible reason. Each ribbon is a curved elevated road with piers and its own jam.
   const RIBBON_W = 2.3;          // half width: two lanes
@@ -2492,7 +2534,7 @@ export function createManifestoScene({ mode = 'story' } = {}) {
   let scrollProgress = 0;
   let smoothScroll = 0;
   let compareRatio = null;
-  let simKey = playMode ? 'base' : null; // 'base' | 'bypass2' | 'bypass3' | 'rail' while the simulator is on screen
+  let simKey = playMode ? 'base' : null; // 'base' | 'widen' | 'bypass2' | 'bypass3' | 'rail' | 'charge' while the simulator is on screen
   let simBlend = 0;
   let hwyFill = 0;
   let widenT = 0;           // 0..1 the road widened, shophouses demolished (simulator 'widen' step)
@@ -3005,7 +3047,7 @@ export function createManifestoScene({ mode = 'story' } = {}) {
     const mapLy = mapEngine.state.layers;
     const mapYr = mapEngine.state.year;
     const simOn = !mapOn && simKey !== null && !lockedIntro;
-    const simRail = simOn && simKey === 'rail';
+    const simRail = simOn && (simKey === 'rail' || simKey === 'charge');
     // On the story page the 'mass rail instead' step only clears the jam (traffic flows, shops stay alive, a lighter sky);
     // the 2036 lanes, stations and parks wait for their own chapters. play.html's sandbox still shows the full 2036 city.
     const railTease = simRail && !playMode;
@@ -3048,6 +3090,12 @@ export function createManifestoScene({ mode = 'story' } = {}) {
 
     // Induced-demand stack: each bypass rises, opens, then floods with traffic.
     const jamMode = simOn && !simRail;
+    // 'Charge the jam': the mass-rail end state plus a charging gantry and a further share of the cars gone
+    const wantCharge = simOn && simKey === 'charge' ? 1 : 0;
+    chargeT = reducedMotion ? wantCharge : lerp(chargeT, wantCharge, 1 - Math.exp(-2.2 * wallDt));
+    chargeGantry.visible = chargeT > 0.01;
+    if (chargeGantry.visible) chargeGantry.scale.y = Math.max(0.001, smoothstep(0, 1, chargeT));
+    const chargeCut = 0.6 * chargeT;
     // the 'what if there were no flyovers' stage: spaghetti looms first, dissolves cleanly by mid-stage (t=0.50) so desktop & mobile both see the clear skyline
     const skyT = goalT[9], skyHeld = goalHold[9];
     const spagStage = !lockedIntro && !simOn && ratio === null && skyT > 0.003 && skyT < 0.997;
@@ -3422,7 +3470,7 @@ export function createManifestoScene({ mode = 'story' } = {}) {
       if (car.userData.inLane) carVis = Math.max(0.001, carVis * laneVanish);
       else if (car.userData.rank < 0.55) carVis = Math.max(carVis, crossKeep);   // a queue worth stopping
       car.scale.setScalar(carVis);
-      car.visible = carVis > 0.03 && car.userData.rank >= deadGround; // flyovers exist: nobody uses the regular roads
+      car.visible = carVis > 0.03 && car.userData.rank >= deadGround && car.userData.rank >= chargeCut; // flyovers exist: nobody uses the regular roads
       if (car.visible) {
         // 0 = full model (near and in view), 1 = two-box stand-in, 2 = outside the view (instanced draws are not frustum-culled per car)
         const cdx = car.position.x - camera.position.x, cdy = 0.8 - camera.position.y, cdz = car.position.z - camera.position.z;

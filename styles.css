@@ -825,7 +825,7 @@ mark.hl--green { background: var(--green-soft); color: var(--green); }
 .sim-caption { grid-column: 1 / span 2; grid-row: 3; max-width: 640px; align-self: end; display: grid; gap: 6px; }
 
 /* Step progress: four segments */
-.sim-progress { display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; margin: -2px 0 12px; }
+.sim-progress { display: grid; grid-template-columns: repeat(6, 1fr); gap: 5px; margin: -2px 0 12px; }
 .sim-progress i { height: 6px; border-radius: 3px; background: rgba(16, 25, 38, 0.14); transition: background 0.25s; }
 .sim-progress i.is-on { background: var(--blue); }
 .sim-progress i.is-bad { background: var(--red); }
@@ -998,7 +998,6 @@ mark.hl--green { background: var(--green-soft); color: var(--green); }
   .sim-metric__delta { display: none; }
   .sim-progress { margin-bottom: 8px; }
   .jam-sim__controls { grid-template-columns: 1fr 1fr; gap: 6px; }
-  .jam-sim__controls .sim-btn:last-child { grid-column: 1 / -1; }
   .sim-btn { min-height: 46px; grid-template-columns: 30px 1fr; padding: 5px 8px 5px 5px; gap: 8px; }
   .sim-btn__num { height: 30px; font-size: 0.8rem; }
   .sim-btn__icon, .sim-btn__sub { display: none; }
@@ -3648,4 +3647,17 @@ body.is-story-riding .finale-overlay {
   .bus-intro-sound[aria-pressed="true"] .sound-bars i:nth-child(2) { transform: scaleY(0.95); }
   .ctrl-btn[aria-pressed="true"] .sound-bars i:nth-child(3),
   .bus-intro-sound[aria-pressed="true"] .sound-bars i:nth-child(3) { transform: scaleY(0.7); }
+}
+
+/* Step 6: New York sources link, and long source URLs in the drawer */
+.sim-sources { min-height: 44px; }
+.evidence-card__source { overflow-wrap: anywhere; }
+.sim-sources[hidden] { display: none !important; }
+/* six steps on laptop-height screens: keep the caption on screen */
+@media (max-height: 900px) and (min-width: 981px) {
+  body.play-page .sim-title .eyebrow, body.play-page .play-intro { display: none; }
+  body.play-page .jam-sim__controls { gap: 5px; }
+  body.play-page .sim-btn { min-height: 44px; padding-top: 2px; padding-bottom: 2px; }
+  body.play-page .sim-sources { min-height: 40px; padding-top: 4px; padding-bottom: 4px; }
+  body.play-page .sim-play { margin-top: 8px; }
 }

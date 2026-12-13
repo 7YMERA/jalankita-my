@@ -137,6 +137,21 @@ export const EVIDENCE_ITEMS = [
     source: 'G. Duranton & M. A. Turner (2011), "The Fundamental Law of Road Congestion", American Economic Review, 101(6): 2616–2652; NACTO Transit Street Design Guide.'
   },
   {
+    id: 'congestion-charge',
+    shortLabel: 'Congestion charge',
+    badge: 'Public data · New York, 2019–2026',
+    tone: 'green',
+    title: 'Charge the jam, fund the bus: what New York did',
+    summary:
+      'These are New York’s results, not Klang Valley measurements. In its first year, New York’s congestion pricing cut vehicles entering the zone by about 11% and raised over US$550 million for transit.',
+    details: [
+      'New York, congestion pricing from 5 January 2025: a charge to drive into Manhattan below 60th Street. First year: about 27 million fewer vehicles (-11%), bus trips into the zone about +8%, subway about +9%, over US$550 million net for transit, and air pollution in the zone -22% (Cornell study).',
+      'New York, 14th Street busway, 2019: through car traffic banned (local access and deliveries only). Bus travel times 22–47% faster (up to 9.7 minutes saved end to end), bus ridership +24% (+30% at weekends), and side streets only 0–2 minutes slower at peak.',
+      'For the Klang Valley this is a proposal to study, with every ringgit going to buses and safer stops. The step 6 numbers in the congestion game (people moved, journey time, noise, shops open) are an illustrative model, not a forecast and not New York’s results.'
+    ],
+    source: 'Governor of New York, 5 Jan 2026: <a href="https://www.governor.ny.gov/news/less-traffic-better-transit-its-first-anniversary-governor-hochul-celebrates-transformational" target="_blank" rel="noopener">https://www.governor.ny.gov/news/less-traffic-better-transit-its-first-anniversary-governor-hochul-celebrates-transformational</a> · MTA: <a href="https://www.mta.info/press-release/icymi-less-traffic-better-transit-its-first-anniversary-governor-hochul-celebrates" target="_blank" rel="noopener">https://www.mta.info/press-release/icymi-less-traffic-better-transit-its-first-anniversary-governor-hochul-celebrates</a> · NYC Mayor’s Office, first 14th Street busway report (Dec 2019): <a href="https://www.nyc.gov/office-of-the-mayor/news/625-19/mayor-de-blasio-releases-first-14th-street-busway-report" target="_blank" rel="noopener">https://www.nyc.gov/office-of-the-mayor/news/625-19/mayor-de-blasio-releases-first-14th-street-busway-report</a>'
+  },
+  {
     id: 'speed-30',
     shortLabel: '30 km/h streets',
     badge: 'Public data · WHO',
