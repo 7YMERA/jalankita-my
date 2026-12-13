@@ -17,7 +17,7 @@ report('road network connectivity', validateNetwork());
 // the background city (src/city/backdrop.js): no block may overlap a road, ramp, the station, Goal 3, the corridor or KLCC
 const blocks = backdropBlocks();
 const cityProblems = [];
-if (blocks.length < 120) cityProblems.push(`only ${blocks.length} background blocks; the skyline would look empty`);
+if (blocks.length < 70) cityProblems.push(`only ${blocks.length} background blocks; the skyline would look empty`);   // 70: the portfolio district (district.js) fills the downtown now
 blocks.forEach((b, i) => {
   const reach = Math.hypot(b.w, b.d) / 2;
   const free = freeSpace(b.x, b.z);
