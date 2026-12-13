@@ -2,6 +2,15 @@
 
 > Read this first alongside `7YMERA/skills/project-skills/alif-manifesto/SKILL.md`. Update it in the same commit as any change. Keep under ~200 lines.
 
+## 2026-12-13 · The world playbook: New York, Helsinki (Goal Zero), the Netherlands, Albuquerque
+
+- **Specs 9–11** in `docs/specs/9-new-york-playbook.md` hold every fact and source; copy credits each result to its city and year, Klang Valley items are proposals ("to study" / "pilot").
+- **Story stages (order):** `#goal-zero` right after `#frustration` (owner's headline goal above the three signature goals: 18 → 0 counter, Helsinki strip, five levers, crossing at RES_CROSS, `src/city/goalZero.js`); then after `#stage-connect`: `#stage-nyc` (paint-first plaza at x 90 z -12, `src/city/pilotPlaza.js`), `#stage-dutch` (protected junction + staffed bike park at x 156 z -96, `src/city/dutchJunction.js`), `#stage-freebus` (PERCUMA · FREE bus, level all-door boarding at stop z -220, `src/city/freeBusStation.js`), then `#phase-4`.
+- **GOAL_KEYS** now end `…, 'transit', 'nyc', 'zero', 'dutch', 'freebus'`; goalT/goalHold/goalBlend are sized from GOAL_KEYS. Keep GOAL_POS/GOAL_LOOK/GOAL_PULL in the same order when adding a stage.
+- **Congestion game** (`play.html`): step 6 "Charge the jam, fund the bus" with a CAJ KESESAKAN gantry (`?step=charge`). The scroll-played widen stage still has five steps.
+- **Street builder** (`build.html`): New York playbook toggles (busway, paint-first plaza, daylight corners, walk signal first) and preset (`?preset=newyork`).
+- **Open:** phone camera poses for goal-zero and dutch (text covers much of the 3D); motion never watched at full frame rate; owner to confirm the new positions (congestion charge to study, fare-free core buses pilot).
+
 ## 2026-12-13 · Goal Zero, after Helsinki (spec 10)
 
 - `#goal-zero` stage after `#frustration` (key `zero`, index 15 after `nyc`), count 18 to 0, Helsinki strip, five lever chips, Sources drawer topic `zero`; 3D in `src/city/goalZero.js` (own 2026 street at RES_CROSS because the residential street only exists once the lane stage has run; 18 markers become 18 people, emerald 0 ring; about 18 draw calls, under 6k tris).

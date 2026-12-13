@@ -49,6 +49,10 @@ const STAGE_ALIASES = {
   connect: 'connect',
   'stage-nyc': 'nyc',
   nyc: 'nyc',
+  'stage-dutch': 'dutch',
+  dutch: 'dutch',
+  'stage-freebus': 'freebus',
+  freebus: 'freebus',
   'phase-4': 'showcase',
   'city-showcase': 'showcase',
   showcase: 'showcase',
@@ -174,7 +178,7 @@ function createAudioEngine() {
       label2036 = 'Car-free plaza · 2036';
       caption2026 = 'Idling engines and horns between parked cars';
       caption2036 = 'Chairs, voices and rain trees instead of traffic';
-    } else if (stageKey === 'station' || stageKey === 'bridges' || stageKey === 'connect') {
+    } else if (stageKey === 'station' || stageKey === 'bridges' || stageKey === 'connect' || stageKey === 'dutch' || stageKey === 'freebus') {
       db2026 = 81;
       db2036 = 59;
       label2026 = 'Car-park perimeter · 2026';
