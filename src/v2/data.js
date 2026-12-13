@@ -974,3 +974,78 @@ export const getChapterById = (id) => PLAN_CHAPTERS.find((c) => c.id === id) || 
 export const getPersonaById = (id) => PERSONAS.find((p) => p.id === id) || null;
 export const getTimelapsePhaseForYear = (year) =>
   TIMELAPSE_PHASES.find((p) => year >= p.fromYear && year <= p.toYear) || TIMELAPSE_PHASES[0];
+
+/**
+ * Ideas tab (v3): the six ideas, one sentence and one number each.
+ * Picking a card flies the camera to its district, lights only its layers
+ * and opens the 2026 | 2036 slider so the change reads at a glance.
+ */
+export const IDEAS = [
+  {
+    id: 'lanes',
+    number: '01',
+    title: 'Own lanes for buses & motorbikes',
+    line: 'Keep every highway open, but give buses and motorbikes their own kerbed lanes so they stop waiting in the car jam.',
+    stat: { value: '40 → 22–26 min*', label: '18 km Shah Alam to Mid Valley by bus' },
+    layers: ['busLane', 'motoLane', 'greenHighway'],
+    districtId: 'subang-pj',
+    evidenceId: 'projection',
+    tourAct: 'goal-1'
+  },
+  {
+    id: 'stops',
+    number: '02',
+    title: 'Bus stops you can wait at in the rain',
+    line: 'Island stops behind a railing, under a wide roof, with a lift-equipped footbridge instead of a pole beside traffic.',
+    stat: { value: '1.5 m', label: 'between you and the traffic' },
+    layers: ['stops', 'bridges', 'busLane'],
+    districtId: 'midvalley-okr',
+    evidenceId: 'noise',
+    tourAct: 'goal-1'
+  },
+  {
+    id: 'stations',
+    number: '03',
+    title: 'A city around every station',
+    line: 'Homes, clinics and shops within a shaded walk of the train, so you do not have to drive to reach it.',
+    stat: { value: '10 min', label: 'shaded walk (~800 m) to rail' },
+    layers: ['stationCity', 'bridges'],
+    districtId: 'kl-sentral',
+    evidenceId: 'audit',
+    tourAct: 'goal-2'
+  },
+  {
+    id: 'underground',
+    number: '04',
+    title: 'Trains underground, streets on top',
+    line: 'Build new rail under the dense core and keep the ground for people. Switch on X-Ray to see the stations.',
+    stat: { value: 'X-Ray', label: 'see the stations under the city' },
+    layers: ['dreamTransit', 'stationCity'],
+    districtId: 'kl-sentral',
+    xray: true,
+    evidenceId: 'audit',
+    tourAct: 'goal-2'
+  },
+  {
+    id: 'parks',
+    number: '05',
+    title: 'Car parks become places',
+    line: 'Stack the empty hypermarket car park into one building and give the ground back as a park, futsal court and pasar malam.',
+    stat: { value: '1 building', label: 'instead of a neighbourhood of asphalt' },
+    layers: ['sharedParks', 'safeCrossing'],
+    districtId: 'section-13',
+    evidenceId: 'audit',
+    tourAct: 'goal-shared'
+  },
+  {
+    id: 'crossings',
+    number: '06',
+    title: 'Safe, slow home streets',
+    line: '30 km/h around homes and schools, raised zebra crossings and kerbed bike lanes. Safe by design, not by luck.',
+    stat: { value: '30 km/h', label: 'on home and school streets' },
+    layers: ['safeCrossing', 'sharedParks'],
+    districtId: 'section-13',
+    evidenceId: 'safety',
+    tourAct: 'goal-shared'
+  }
+];

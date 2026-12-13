@@ -17,7 +17,7 @@ import { STORY_ACTS, getStoryActIndexByDistrict } from './storyData.js';
 import {
   DISTRICTS,
   PROPOSALS,
-  PLAN_CHAPTERS,
+  IDEAS,
   PERSONAS,
   TIMELAPSE_PHASES,
   PIN_CATEGORIES,
@@ -36,33 +36,15 @@ const WITNESS_KEY = 'jalan-kita-witness-v2';
 
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 
+// Old #stage links from the scroll site: send each to the nearest tour stop.
 const LEGACY_STAGE_MAP = {
-  opening: { tab: 'story', act: 0 },
-  frustration: { tab: 'story', act: 1 },
-  widen: { tab: 'story', act: 2 },
-  highways: { tab: 'story', act: 3 },
-  deck: { tab: 'story', act: 4 },
-  skyline: { tab: 'story', act: 5 },
-  lane: { tab: 'story', act: 6 },
-  'goal-1': { tab: 'story', act: 6 },
-  stops: { tab: 'story', act: 7 },
-  'stage-stops': { tab: 'story', act: 7 },
-  under: { tab: 'story', act: 8 },
-  station: { tab: 'story', act: 9 },
-  'goal-2': { tab: 'story', act: 9 },
-  transit: { tab: 'story', act: 10 },
-  'stage-transit': { tab: 'story', act: 10 },
-  bridges: { tab: 'story', act: 11 },
-  crossing: { tab: 'story', act: 12 },
-  'goal-3': { tab: 'story', act: 12 },
-  jalan: { tab: 'story', act: 13 },
-  shared: { tab: 'story', act: 14 },
-  'goal-shared': { tab: 'story', act: 14 },
-  connect: { tab: 'story', act: 15 },
-  'stage-connect': { tab: 'story', act: 15 },
-  'phase-4': { tab: 'story', act: 16 },
-  finale: { tab: 'story', act: 17 },
+  opening: 'opening', frustration: 'frustration', widen: 'frustration',
+  lane: 'goal-1', 'goal-1': 'goal-1', stops: 'goal-1', 'stage-stops': 'goal-1', highways: 'goal-1', deck: 'goal-1',
+  station: 'goal-2', 'goal-2': 'goal-2', transit: 'goal-2', 'stage-transit': 'goal-2', under: 'goal-2', bridges: 'goal-2',
+  shared: 'goal-shared', 'goal-shared': 'goal-shared', 'goal-3': 'goal-shared', crossing: 'goal-shared', jalan: 'goal-shared',
+  connect: 'city-showcase', 'stage-connect': 'city-showcase', 'phase-4': 'city-showcase', finale: 'city-showcase', skyline: 'city-showcase',
 };
+const TABS = ['ideas', 'story', 'map', 'studio', 'action'];
 
 function loadPins() {
   try {
@@ -110,7 +92,8 @@ function initV2App() {
 
   // ── Application State ─────────────────────────────────────────────────────
   const state = {
-    mainTab: 'story', // 'story' | 'map' | 'plan' | 'studio' | 'action'
+    mainTab: 'ideas', // 'ideas' | 'story' (tour) | 'map' | 'studio' | 'action'
+    ideaId: null,
     subTab: 'districts',
     drawerOpen: !phoneMq.matches,
     districtId: 'section-13',
@@ -161,7 +144,9 @@ function initV2App() {
   const drawerToggleBtn = $('#v2-drawer-toggle');
   const drawerHandleText = $('#v2-drawer-handle-text');
   const dockEl = $('#v2-dock');
-  const planPanel = $('#v2-plan-panel');
+  const ideasPanel = $('#v2-ideas-panel');
+  const dockMoreBtn = $('#v2-dock-more-btn');
+  const dockMoreEl = $('#v2-dock-more');
   const studioPanel = $('#v2-studio-panel');
   const studioIframe = $('#v2-studio-iframe');
   const actionPanel = $('#v2-action-panel');
@@ -444,18 +429,19 @@ function initV2App() {
     if (state.splitRatio !== null) paintSplitLine(state.splitRatio);
   });
 
-  // ── Main 5-Tab Router (Story | Klang Valley | The Plan | Build Street | Take Action) ─
+  // ── Main tab router (Ideas | Explore | Build your city | Act, plus the hidden tour) ─
   let storyMode = null;
 
   function setMainTab(tabId, opts = {}) {
-    const valid = ['story', 'map', 'plan', 'studio', 'action'].includes(tabId) ? tabId : 'story';
+    const valid = TABS.includes(tabId) ? tabId : 'ideas';
     const prevTab = state.mainTab;
     state.mainTab = valid;
     document.body.dataset.activeTab = valid;
     setMusicPopover(false);
     setSharePopover(false);
+    setMorePopover(false);
 
-    if ((prevTab === 'plan' || prevTab === 'story') && valid !== prevTab && valid !== 'map' && state.xray) {
+    if ((prevTab === 'ideas' || prevTab === 'story') && valid !== prevTab && valid !== 'map' && state.xray) {
       setXray(false);
     }
     if ((valid === 'studio' || valid === 'action') && state.xray) {
@@ -463,18 +449,18 @@ function initV2App() {
     }
 
     mainTabBtns.forEach((btn) => {
-      const active = btn.dataset.mainTab === valid;
+      const active = btn.dataset.mainTab === (valid === 'story' ? 'ideas' : valid);
       btn.classList.toggle('is-active', active);
       btn.setAttribute('aria-selected', String(active));
     });
 
     if (drawerEl) drawerEl.hidden = valid !== 'map';
-    if (dockEl) dockEl.hidden = valid !== 'map';
-    if (planPanel) planPanel.hidden = valid !== 'plan';
+    if (dockEl) dockEl.hidden = valid !== 'map' && valid !== 'ideas';
+    if (ideasPanel) ideasPanel.hidden = valid !== 'ideas';
     if (studioPanel) studioPanel.hidden = valid !== 'studio';
     if (actionPanel) actionPanel.hidden = valid !== 'action';
 
-    if (valid !== 'map' && valid !== 'story') {
+    if (valid !== 'map' && valid !== 'story' && valid !== 'ideas') {
       if (state.pinMode) setPinMode(false);
       if (state.splitRatio !== null) setSplitWipe(null);
       if (state.rideBus) setRideBus(false);
@@ -487,7 +473,7 @@ function initV2App() {
       if (engine && engine.setPaused) engine.setPaused(true);
       if (studioIframe && !state.studioLoaded) {
         state.studioLoaded = true;
-        studioIframe.src = './play.html';
+        studioIframe.src = './play.html?embed=1';
       }
     } else {
       if (engine && engine.setPaused) engine.setPaused(false);
@@ -497,8 +483,12 @@ function initV2App() {
       storyMode.setActive(valid === 'story', { actIndex: opts.actIndex });
     }
 
-    if (valid === 'plan') {
-      renderPlanChapter(state.chapterIdx);
+    if (valid === 'ideas') {
+      if (state.pinMode) setPinMode(false);
+      if (state.rideBus) setRideBus(false);
+      selectIdea(state.ideaId || IDEAS[0].id, { fly: prevTab !== 'ideas' });
+    } else if (valid === 'map' && state.splitRatio !== null && prevTab === 'ideas') {
+      setSplitWipe(null);
     } else if (valid === 'action') {
       if (state.xray) setXray(false);
       if (engine) engine.resetDiamondView();
@@ -1053,157 +1043,96 @@ function initV2App() {
     });
   }
 
-  // ── TAB 2: The Plan — Zero-Scroll 6-Chapter Sliding Deck ──────────────────
-  const planPillsEl = $('#v2-plan-pills');
-  const planBodyEl = $('#v2-plan-body');
-  const planCounterEl = $('#v2-plan-counter');
-  const planPrevBtn = $('#v2-plan-prev');
-  const planNextBtn = $('#v2-plan-next');
-  const planToMapBtn = $('#v2-plan-to-map');
-  const planToStoryBtn = $('#v2-plan-to-story');
+  // ── TAB 1: Ideas — six cards over the live 2026 | 2036 slider ─────────────
+  const ideasListEl = $('#v2-ideas-list');
 
-  function renderPlanChapter(index) {
-    const idx = clamp(index, 0, PLAN_CHAPTERS.length - 1);
-    state.chapterIdx = idx;
-    const ch = PLAN_CHAPTERS[idx];
-    if (!ch) return;
+  function defaultSplitRatio() {
+    if (phoneMq.matches || !ideasPanel) return 0.5;
+    const right = ideasPanel.getBoundingClientRect().right;
+    return clamp((right + window.innerWidth) / 2 / window.innerWidth, 0.3, 0.8);
+  }
 
-    if (planPillsEl) {
-      planPillsEl.querySelectorAll('.v2-plan-pill').forEach((p, i) => {
-        p.classList.toggle('is-active', i === idx);
-        p.setAttribute('aria-selected', String(i === idx));
+  function selectIdea(id, { fly = true } = {}) {
+    const idea = IDEAS.find((i) => i.id === id) || IDEAS[0];
+    state.ideaId = idea.id;
+    if (ideasListEl) {
+      ideasListEl.querySelectorAll('.v2-idea').forEach((el) => {
+        const on = el.dataset.ideaId === idea.id;
+        el.classList.toggle('is-active', on);
+        el.setAttribute('aria-expanded', String(on));
       });
     }
-    if (planCounterEl) planCounterEl.textContent = `${idx + 1} / ${PLAN_CHAPTERS.length}`;
-    if (planPrevBtn) planPrevBtn.disabled = idx === 0;
-    if (planNextBtn) planNextBtn.textContent = idx === PLAN_CHAPTERS.length - 1 ? 'Take Action →' : 'Next →';
-
-    // Drive the live Floating Diamond behind The Plan!
-    if (engine) {
-      if (ch.districtId === 'overview') engine.resetDiamondView();
-      else engine.flyToDistrict(ch.districtId);
-
-      // Chapter 3 (Goal 2: KL Sentral Dream Transit) turns on Live X-Ray!
-      const wantXray = ch.id === 'goal-2-stations';
-      setXray(wantXray);
-
-      if (ch.triggerTimelapse) {
-        setTimelapseYear(2031);
-      } else {
-        clearTimelapse();
-        setYear(ch.yearTarget);
-      }
-      if (Array.isArray(ch.highlightLayers)) {
-        PROPOSALS.forEach((p) => {
-          state.layers[p.id] = ch.highlightLayers.includes(p.id);
-        });
-        syncLayersToEngine();
-      }
+    document.querySelectorAll('.v2-ideas__dot').forEach((d) => d.setAttribute('aria-pressed', String(d.dataset.ideaPick === idea.id)));
+    PROPOSALS.forEach((p) => { state.layers[p.id] = idea.layers.includes(p.id); });
+    syncLayersToEngine();
+    state.districtId = idea.districtId;
+    if (engine && fly) engine.flyToDistrict(idea.districtId);
+    clearTimelapse();
+    if (idea.xray) {
+      setYear(1);
+      setXray(true);
+    } else {
+      if (state.xray) setXray(false);
+      setYear(1);
+      setSplitWipe(state.splitRatio === null ? defaultSplitRatio() : state.splitRatio);
     }
-    MusicEngine.playCue('fly');
+    if (fly) MusicEngine.playCue('fly');
+  }
 
-    if (!planBodyEl) return;
-    const statsHtml = Array.isArray(ch.stats)
-      ? `<div class="v2-plan__stats">${ch.stats.map((s) => `
-          <div class="v2-plan__stat">
-            <span>${s.label}</span>
-            <strong>${s.value === 'Cutaway rim' ? 'Live X-Ray' : s.value}</strong>
-            <small>${s.sub}</small>
-          </div>`).join('')}</div>`
-      : '';
-
-    const quoteCalloutHtml = ch.quoteCallout ? `<div class="v2-plan__quote">${ch.quoteCallout}</div>` : '';
-
-    const fieldNoteHtml = ch.fieldNote
-      ? `<div class="v2-fieldnote">
-          <span class="v2-fieldnote__place">Field Note · ${ch.fieldNote.place}</span>
-          <blockquote>${ch.fieldNote.quote}</blockquote>
-        </div>`
-      : '';
-
-    const bulletsHtml = Array.isArray(ch.bullets)
-      ? `<ul class="v2-plan__bullets">${ch.bullets.map((b) => `<li>${b.replace('front cliff edge of the Floating Diamond:', 'X-Ray underground view of the Floating Diamond:')}</li>`).join('')}</ul>`
-      : '';
-
-    const promiseHtml = Array.isArray(ch.promiseSteps)
-      ? `<p class="v2-plan__lead"><strong>${ch.promiseIntro || ''}</strong></p>
-         <div class="v2-promise-list">${ch.promiseSteps.map((s) => `
-           <div class="v2-promise-step"><strong>${s.span}</strong>${s.body}</div>`).join('')}
-         </div>
-         ${ch.creed ? `<div class="v2-fieldnote"><span class="v2-fieldnote__place">${ch.creed.sign}</span><blockquote>${ch.creed.quote}</blockquote></div>` : ''}`
-      : '';
-
-    const bridgesHtml = Array.isArray(ch.ctaBridges)
-      ? `<div class="v2-district-card__actions">
-           <button type="button" class="v2-btn v2-btn--primary v2-btn--sm" data-plan-jump="studio">Build Your Own 36 m Street &rarr;</button>
-           <button type="button" class="v2-btn v2-btn--emerald v2-btn--sm" data-plan-jump="action">Take Action &amp; Commuter Pass &rarr;</button>
-         </div>`
-      : '';
-
-    planBodyEl.innerHTML = `
-      <span class="v2-eyebrow">${ch.number} · ${ch.kicker}</span>
-      <h2 class="v2-plan__title">${ch.title}</h2>
-      <p class="v2-plan__lead">${ch.lead}</p>
-      ${statsHtml}
-      ${quoteCalloutHtml}
-      ${ch.hasCalculator ? '<div id="v2-plan-calc-mount"></div>' : ''}
-      ${fieldNoteHtml}
-      ${bulletsHtml}
-      ${promiseHtml}
-      ${bridgesHtml}
-      <div class="v2-mt-sm">
-        <button type="button" class="v2-mini-btn" id="v2-plan-ev-btn">Sources &amp; math (${ch.badge})</button>
-      </div>
-    `;
-
-    if (ch.hasCalculator) {
-      const mount = planBodyEl.querySelector('#v2-plan-calc-mount');
-      if (mount) {
-        initCommuteCalculator(mount, {
-          onChange() { syncActionPassSummary(); },
-        });
+  function buildIdeasUI() {
+    if (!ideasListEl) return;
+    const dots = document.createElement('div');
+    dots.className = 'v2-ideas__dots';
+    dots.setAttribute('role', 'group');
+    dots.setAttribute('aria-label', 'Pick an idea');
+    dots.innerHTML = IDEAS.map((idea) => `<button type="button" class="v2-ideas__dot" data-idea-pick="${idea.id}" aria-pressed="false" aria-label="Idea ${idea.number}: ${idea.title}">${idea.number}</button>`).join('');
+    dots.addEventListener('click', (e) => {
+      const b = e.target.closest('[data-idea-pick]');
+      if (b) selectIdea(b.dataset.ideaPick);
+    });
+    ideasListEl.before(dots);
+    ideasListEl.innerHTML = IDEAS.map((idea) => `
+      <article class="v2-idea" data-idea-id="${idea.id}" aria-expanded="false">
+        <button type="button" class="v2-idea__head" data-idea-pick="${idea.id}">
+          <span class="v2-idea__num">${idea.number}</span>
+          <span class="v2-idea__title">${idea.title}</span>
+        </button>
+        <div class="v2-idea__body">
+          <p class="v2-idea__line">${idea.line}</p>
+          <div class="v2-idea__stat"><strong>${idea.stat.value}</strong><span>${idea.stat.label}</span></div>
+          <div class="v2-idea__actions">
+            <button type="button" class="v2-mini-btn" data-idea-explore="${idea.id}">See it on the map</button>
+            <button type="button" class="v2-mini-btn" data-evidence-open="${idea.evidenceId}">Sources</button>
+          </div>
+        </div>
+      </article>`).join('');
+    ideasListEl.addEventListener('click', (e) => {
+      const pick = e.target.closest('[data-idea-pick]');
+      if (pick) { selectIdea(pick.dataset.ideaPick); return; }
+      const ex = e.target.closest('[data-idea-explore]');
+      if (ex) {
+        const idea = IDEAS.find((i) => i.id === ex.dataset.ideaExplore);
+        setMainTab('map');
+        setSubTab('proposals');
+        setDrawerOpen(true);
+        if (idea) selectDistrict(idea.districtId, { fly: true });
       }
-    }
-    const evBtn = planBodyEl.querySelector('#v2-plan-ev-btn');
-    if (evBtn) evBtn.addEventListener('click', () => evidence.open(ch.evidenceId));
-    planBodyEl.querySelectorAll('[data-plan-jump]').forEach((b) => {
-      b.addEventListener('click', () => setMainTab(b.getAttribute('data-plan-jump')));
-    });
-    planBodyEl.scrollTop = 0;
-  }
-
-  function buildPlanPills() {
-    if (!planPillsEl) return;
-    planPillsEl.innerHTML = '';
-    PLAN_CHAPTERS.forEach((ch, idx) => {
-      const b = document.createElement('button');
-      b.type = 'button';
-      b.className = 'v2-plan-pill';
-      b.setAttribute('role', 'tab');
-      b.textContent = ch.number;
-      b.setAttribute('aria-label', `Chapter ${ch.number}: ${ch.title}`);
-      b.addEventListener('click', () => renderPlanChapter(idx));
-      planPillsEl.appendChild(b);
     });
   }
 
-  if (planPrevBtn) planPrevBtn.addEventListener('click', () => renderPlanChapter(state.chapterIdx - 1));
-  if (planNextBtn) {
-    planNextBtn.addEventListener('click', () => {
-      if (state.chapterIdx >= PLAN_CHAPTERS.length - 1) setMainTab('action');
-      else renderPlanChapter(state.chapterIdx + 1);
-    });
-  }
-  if (planToMapBtn) planToMapBtn.addEventListener('click', () => setMainTab('map'));
-  if (planToStoryBtn) {
-    const CHAPTER_TO_ACT = [1, 6, 9, 14, 12, 16];
-    planToStoryBtn.addEventListener('click', () => {
-      const targetAct = CHAPTER_TO_ACT[state.chapterIdx] !== undefined ? CHAPTER_TO_ACT[state.chapterIdx] : 0;
-      setMainTab('story', { actIndex: targetAct });
+  const ideasTourBtn = $('#v2-ideas-tour');
+  const ideasBuildBtn = $('#v2-ideas-build');
+  if (ideasTourBtn) ideasTourBtn.addEventListener('click', () => setMainTab('story', { actIndex: 0 }));
+  if (ideasBuildBtn) {
+    ideasBuildBtn.addEventListener('click', () => {
+      setMainTab('map');
+      setSubTab('build');
+      setDrawerOpen(true);
+      if (!state.timelapsePlaying) toggleTimelapsePlay();
     });
   }
 
-  // ── TAB 4: Take Action — 2036 Commuter Pass & Local Witness ───────────────
+  // ── TAB 4: Act — commute calculator, 2036 Commuter Pass & local witness ──
   const passPriosEl = $('#v2-pass-priorities');
   const passStatEl = $('#v2-pass-stat');
   const witnessBtn = $('#v2-witness-btn');
@@ -1298,8 +1227,22 @@ function initV2App() {
 
   if (actionPostcardBtn) actionPostcardBtn.addEventListener('click', saveLivePostcard);
   if (actionOpenStudioBtn) actionOpenStudioBtn.addEventListener('click', () => setMainTab('studio'));
+  const actionPinBtn = $('#v2-action-pin');
+  if (actionPinBtn) {
+    actionPinBtn.addEventListener('click', () => {
+      setMainTab('map'); setSubTab('pins'); setDrawerOpen(true); setPinMode(true);
+    });
+  }
+  const actionCalcMount = $('#v2-action-calc');
+  if (actionCalcMount) initCommuteCalculator(actionCalcMount, { onChange() { syncActionPassSummary(); } });
 
   // ── Floating Bottom Dock Controls & Share Popover ─────────────────────────
+  function setMorePopover(open) {
+    if (!dockMoreEl || !dockMoreBtn) return;
+    dockMoreEl.hidden = !open;
+    dockMoreBtn.setAttribute('aria-expanded', String(Boolean(open)));
+  }
+
   function setSharePopover(open) {
     if (!sharePopover || !dockShareBtn) return;
     sharePopover.hidden = !open;
@@ -1335,7 +1278,11 @@ function initV2App() {
       MusicEngine.playCue('fly');
     });
   }
-  if (dockShareBtn) dockShareBtn.addEventListener('click', () => setSharePopover(sharePopover.hidden));
+  if (dockShareBtn) dockShareBtn.addEventListener('click', () => { setMorePopover(false); setSharePopover(sharePopover.hidden); });
+  if (dockMoreBtn) dockMoreBtn.addEventListener('click', (e) => { e.stopPropagation(); setMorePopover(dockMoreEl.hidden); });
+  document.addEventListener('click', (e) => {
+    if (dockMoreEl && !dockMoreEl.hidden && !e.target.closest('#v2-dock-more, #v2-dock-more-btn')) setMorePopover(false);
+  });
   if (sharePopClose) sharePopClose.addEventListener('click', () => setSharePopover(false));
 
   if (copyLinkBtn) {
@@ -1376,11 +1323,8 @@ function initV2App() {
       if (state.xray) setXray(false);
       if (state.rideBus) setRideBus(false);
       if (state.splitRatio !== null) setSplitWipe(null);
-      if (state.mainTab === 'map') {
-        if (engine) engine.resetDiamondView();
-      } else {
-        setMainTab('story', { actIndex: 0 });
-      }
+      if (engine) engine.resetDiamondView();
+      setMainTab('ideas');
     });
   }
 
@@ -1489,10 +1433,7 @@ function initV2App() {
       return;
     }
 
-    if (state.mainTab === 'plan') {
-      if (e.key === 'ArrowRight') { e.preventDefault(); renderPlanChapter(state.chapterIdx + 1); return; }
-      if (e.key === 'ArrowLeft') { e.preventDefault(); renderPlanChapter(state.chapterIdx - 1); return; }
-    }
+
 
     if (state.mainTab !== 'map' || !engine) return;
     const k = e.key.toLowerCase();
@@ -1512,7 +1453,7 @@ function initV2App() {
     }
   });
 
-  // ── TAB 0: 18-Act Guided Scroll Story Controller ──────────────────────────
+  // ── The 6-stop tour controller ─────────────────────────────────────────────
   storyMode = createStoryMode({
     rootEl: $('#v2-story-panel'),
     scrollerEl: $('#v2-story-scroller'),
@@ -1589,7 +1530,9 @@ function initV2App() {
         }
       },
       onAction(type, act, extra) {
-        if (type === 'open-map' || type === 'open-map-district') {
+        if (type === 'exit-tour') {
+          setMainTab('ideas');
+        } else if (type === 'open-map' || type === 'open-map-district') {
           setMainTab('map');
           if (act && act.districtId && getDistrictById(act.districtId)) {
             selectDistrict(act.districtId, { fly: true });
@@ -1606,7 +1549,7 @@ function initV2App() {
         } else if (type === 'open-studio') {
           setMainTab('studio');
         } else if (type === 'open-plan') {
-          setMainTab('plan');
+          setMainTab('ideas');
         } else if (type === 'open-action') {
           setMainTab('action');
         } else if (type === 'evidence') {
@@ -1648,27 +1591,25 @@ function initV2App() {
   buildPersonasUI();
   buildRaceUI();
   buildPinsUI();
-  buildPlanPills();
+  buildIdeasUI();
   buildActionUI();
   setDrawerOpen(!phoneMq.matches);
   syncMusicUI();
 
   // Parse URL params & legacy hashes cleanly
   const params = new URLSearchParams(window.location.search);
-  let initialTab = 'story';
+  let initialTab = 'ideas';
   let initialAct = 0;
 
   const stageAlias = params.get('stage') || (window.location.hash || '').replace(/^#/, '');
   if (stageAlias && LEGACY_STAGE_MAP[stageAlias.toLowerCase()]) {
-    const mapped = LEGACY_STAGE_MAP[stageAlias.toLowerCase()];
-    initialTab = mapped.tab;
-    if (mapped.act !== undefined) initialAct = mapped.act;
-    if (mapped.chapter !== undefined) state.chapterIdx = mapped.chapter;
+    initialTab = 'story';
+    initialAct = Math.max(0, STORY_ACTS.findIndex((a) => a.id === LEGACY_STAGE_MAP[stageAlias.toLowerCase()]));
   }
 
   const tabParam = params.get('tab');
-  if (tabParam && ['story', 'map', 'plan', 'studio', 'action'].includes(tabParam)) {
-    initialTab = tabParam;
+  if (tabParam) {
+    initialTab = tabParam === 'plan' ? 'ideas' : tabParam;
   }
 
   const actParam = params.get('act');
@@ -1701,6 +1642,7 @@ function initV2App() {
 
   // Expose real, verified public App API (no guessed method names)
   window.JalanKitaApp = {
+    getPerf: () => (engine && engine.getPerf ? engine.getPerf() : null),
     setMainTab,
     setSubTab,
     goToAct: (idx) => {

@@ -648,3 +648,8 @@ body.studio-page .topbar {
     transition: none;
   }
 }
+
+/* v3: inside the main site's "Build your city" tab the site header is already on screen. */
+html.is-embed { --nav-h: 0px; }
+html.is-embed .topbar,
+html.is-embed .skip-link { display: none !important; }

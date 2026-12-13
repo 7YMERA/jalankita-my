@@ -405,8 +405,8 @@ export function initEvidenceDrawer() {
         </div>
         <button type="button" class="evidence-close" aria-label="Close sources and math">${ICON_CLOSE}</button>
       </header>
-      <nav class="evidence-nav" aria-label="Jump to evidence topic" data-lenis-prevent>${navMarkup}</nav>
-      <div class="evidence-body" data-lenis-prevent>
+      <nav class="evidence-nav" aria-label="Jump to evidence topic">${navMarkup}</nav>
+      <div class="evidence-body">
         ${cardsMarkup}
         <footer class="evidence-foot">
           <p>Spot a better source or want to challenge a figure? Share your street evidence on <a href="https://kakilima-iota.vercel.app" target="_blank" rel="noopener">KakiLima</a>.</p>

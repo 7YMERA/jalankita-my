@@ -2380,3 +2380,172 @@ body.is-split-active .v2-story-hud { display: none; }
     transition: none !important;
   }
 }
+
+/* ══ v3 · Ideas tab, trimmed dock, Act calculator ══════════════════════════ */
+.v2-ideas {
+  position: absolute;
+  top: 14px;
+  left: 14px;
+  bottom: 14px;
+  width: 380px;
+  max-width: calc(100vw - 28px);
+  z-index: 27;
+  display: flex;
+  flex-direction: column;
+  background: var(--v2-ivory);
+  border: 1px solid var(--v2-border-strong);
+  border-radius: 18px;
+  box-shadow: var(--v2-shadow-lg);
+  overflow: hidden;
+}
+.v2-ideas[hidden] { display: none; }
+.v2-ideas__head { padding: 18px 20px 10px; }
+.v2-ideas__title {
+  margin: 6px 0 6px;
+  font-family: var(--v2-f-display);
+  font-size: 1.45rem;
+  line-height: 1.12;
+  letter-spacing: -0.01em;
+}
+.v2-ideas__lead { margin: 0; color: var(--v2-muted); font-size: 0.9rem; }
+.v2-ideas__list {
+  flex: 1 1 auto;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 6px 12px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.v2-idea {
+  border: 1px solid var(--v2-border);
+  border-radius: 12px;
+  background: #ffffff;
+}
+.v2-idea.is-active { border-color: var(--v2-cobalt); box-shadow: inset 3px 0 0 var(--v2-cobalt); }
+.v2-idea__head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 52px;
+  padding: 8px 14px;
+  border: 0;
+  background: transparent;
+  color: var(--v2-ink);
+  font: inherit;
+  font-weight: 700;
+  font-size: 0.98rem;
+  text-align: left;
+  cursor: pointer;
+}
+.v2-idea__head:focus-visible { outline: 3px solid var(--v2-gold); outline-offset: -3px; border-radius: 12px; }
+.v2-idea__num {
+  flex: 0 0 auto;
+  display: inline-grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 9px;
+  background: var(--v2-sand);
+  font-family: var(--v2-f-mono);
+  font-size: 0.78rem;
+}
+.v2-idea.is-active .v2-idea__num { background: var(--v2-cobalt); color: #ffffff; }
+.v2-idea__body { display: none; padding: 0 14px 14px 58px; }
+.v2-idea.is-active .v2-idea__body { display: block; }
+.v2-idea__line { margin: 0 0 10px; color: var(--v2-ink-2); font-size: 0.9rem; }
+.v2-idea__stat {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--v2-sand);
+}
+.v2-idea__stat strong { font-family: var(--v2-f-display); font-size: 1.35rem; color: var(--v2-cobalt); line-height: 1.1; }
+.v2-idea__stat span { font-size: 0.8rem; color: var(--v2-muted); }
+.v2-idea__actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.v2-ideas__foot {
+  display: flex;
+  gap: 8px;
+  padding: 12px;
+  border-top: 1px solid var(--v2-border);
+  background: var(--v2-sand);
+}
+.v2-ideas__foot .v2-btn { flex: 1 1 0; min-height: 48px; }
+
+/* The slider is the main event on Ideas: keep its line and handle clear of the panel. */
+body[data-active-tab="ideas"] .v2-split__exit { display: none; }
+
+/* Dock: 2026 | 2036 · Split · X-Ray · More. The rest lives in the More menu. */
+.v2-dock__more {
+  position: absolute;
+  bottom: calc(100% + 8px);
+  right: 0;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  padding: 8px;
+  border-radius: 14px;
+  background: var(--v2-ivory);
+  border: 1px solid var(--v2-border-strong);
+  box-shadow: var(--v2-shadow-lg);
+}
+.v2-dock__more[hidden] { display: none; }
+.v2-dock__more .v2-dock-btn { justify-content: flex-start; min-height: 46px; }
+.v2-dock-btn { min-height: 46px; padding: 0 14px; font-size: 0.84rem; }
+.v2-dock-btn svg { width: 17px; height: 17px; }
+.v2-year-seg__btn { min-height: 42px; min-width: 60px; font-size: 0.84rem; }
+
+.v2-action-calc { margin: 14px 0; }
+
+@media (max-width: 780px) {
+  .v2-ideas {
+    top: auto;
+    left: 8px;
+    right: 8px;
+    bottom: calc(70px + env(safe-area-inset-bottom, 0px));
+    width: auto;
+    max-height: 52svh;
+    border-radius: 16px;
+  }
+  /* Phone: one idea at a time, picked from a row of numbers. */
+  .v2-ideas__dots { display: flex; }
+  .v2-idea:not(.is-active) { display: none; }
+  .v2-idea.is-active { box-shadow: none; border-color: var(--v2-border); }
+  .v2-idea.is-active .v2-idea__num { display: none; }
+  .v2-idea__head { min-height: 40px; padding: 8px 12px 4px; cursor: default; }
+  body[data-active-tab="ideas"] .v2-dock { bottom: calc(10px + env(safe-area-inset-bottom, 0px)); }
+  body[data-active-tab="ideas"] .v2-split__handle { top: 26%; }
+  .v2-dock { overflow: visible; justify-content: center; }
+  .v2-ideas__head { padding: 12px 14px 4px; }
+  .v2-ideas__title { font-size: 1.08rem; }
+  .v2-ideas__lead { display: none; }
+  .v2-ideas__list { padding: 4px 8px 8px; }
+  .v2-idea__body { padding: 0 12px 12px 12px; }
+  .v2-ideas__foot { padding: 8px; }
+  .v2-ideas__foot .v2-btn { min-height: 44px; font-size: 0.82rem; }
+  .v2-dock { gap: 4px; padding: 5px; }
+  .v2-dock-btn { padding: 0 10px; min-height: 44px; }
+  .v2-year-seg__btn { min-width: 48px; min-height: 40px; }
+}
+
+.v2-ideas__dots { display: none; gap: 6px; padding: 4px 8px 2px; }
+.v2-ideas__dot {
+  flex: 1 1 0;
+  min-height: 44px;
+  border-radius: 10px;
+  border: 1px solid var(--v2-border);
+  background: #ffffff;
+  color: var(--v2-ink);
+  font-family: var(--v2-f-mono);
+  font-weight: 600;
+  cursor: pointer;
+}
+.v2-ideas__dot[aria-pressed="true"] { background: var(--v2-cobalt); border-color: var(--v2-cobalt); color: #ffffff; }
+.v2-ideas__dot:focus-visible { outline: 3px solid var(--v2-gold); outline-offset: 1px; }
+@media (max-width: 780px) {
+  .v2-ideas__dots { display: flex; }
+}
+.v2-dock { z-index: 28; } /* above the Ideas panel so the More menu opens on top */

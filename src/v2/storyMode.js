@@ -1,5 +1,5 @@
 /**
- * Jalan Kita Hybrid — 18-Act Live Story Mode Controller
+ * Jalan Kita Hybrid — 6-stop Tour controller (v3)
  *
  * Connects the 18-act scroll spine (main's narrative flow, owner field notes,
  * three signature goals, honest path, and finale) directly to Round 4's REAL
@@ -45,7 +45,7 @@ export function createStoryMode({
   let timerId = 0;
   let timerSpanEl = null;
 
-  // ── 1. Build 18-Act Story Cards DOM ───────────────────────────────────────
+  // ── 1. Build Tour Cards DOM ───────────────────────────────────────
   const cardEls = [];
   spineEl.innerHTML = '';
 
@@ -133,7 +133,7 @@ export function createStoryMode({
 
   timerSpanEl = spineEl.querySelector('#v2-story-elapsed');
 
-  // ── 2. Build 18-Stop Route Map Drawer ─────────────────────────────────────
+  // ── 2. Build Tour Route Drawer ─────────────────────────────────────
   if (routeListEl) {
     routeListEl.innerHTML = '';
     STORY_ACTS.forEach((act, idx) => {
@@ -298,7 +298,7 @@ export function createStoryMode({
   if (nextBtnEl) {
     nextBtnEl.addEventListener('click', () => {
       if (activeIdx >= STORY_ACTS.length - 1) {
-        if (callbacks && callbacks.onAction) callbacks.onAction('open-map', STORY_ACTS[activeIdx], {});
+        if (callbacks && callbacks.onAction) callbacks.onAction('exit-tour', STORY_ACTS[activeIdx], {});
       } else {
         goToAct(activeIdx + 1);
       }
@@ -309,7 +309,7 @@ export function createStoryMode({
   }
   if (toMapBtnEl) {
     toMapBtnEl.addEventListener('click', () => {
-      if (callbacks && callbacks.onAction) callbacks.onAction('open-map', STORY_ACTS[activeIdx], {});
+      if (callbacks && callbacks.onAction) callbacks.onAction('exit-tour', STORY_ACTS[activeIdx], {});
     });
   }
 

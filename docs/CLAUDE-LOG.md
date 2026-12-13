@@ -2,6 +2,16 @@
 
 > Read this first alongside `7YMERA/skills/project-skills/alif-manifesto/SKILL.md`. Update it in the same commit as any change. Keep under ~200 lines.
 
+## 2026-12-13 · v3 rebuild of main: low-poly city, four tabs
+
+- **Base:** fast-forwarded to `feat/hybrid-story-diamond` (Round 4 low-poly Floating Diamond + story). Owner's call: the detailed city was too heavy and too polished; show the ideas, not the design.
+- **Tabs (`index.html`, `src/v2/app.js`):** Ideas (default) · Explore · Build your city · Act. "The Plan" tab is gone (its ideas are the Ideas cards, its calculator moved to Act). Story is now a 6-stop tour started from Ideas (`TOUR_IDS` in `storyData.js`); "Exit tour" returns to Ideas.
+- **Ideas (`IDEAS` in `data.js`):** six cards, one sentence and one number each; the 2026 | 2036 slider opens with the tab, centred in the free map area on desktop. Phone shows one idea at a time with a 01–06 picker.
+- **Dock:** 2026/2036 · Split · X-Ray · More (Ride bus, time, Hujan, reset view, share). Studio loads `play.html?embed=1` (no second header).
+- **Cleanup:** deleted the old engine (`src/scene.js`, `src/city/*`, `src/camera`, `src/mirage`, map mode, tour, simulator, whimsy, pins, audio, `src/main.js`, old `tools/*`), dropped gsap and lenis, moved `assets/models|city|textures` to `archive/` (not deleted, not deployed). New `tools/smoke.mjs` is `npm run check`.
+- **Verified:** build OK; smoke test passes at 1300 and 390 px, 0 errors; first load ~0.55 MB; 28–71 draw calls (71 = dual-pass slider).
+- **Open:** "Build your city" is still the one-street studio; growing it to a city block is next. The 18-act copy is kept in `storyData.js` in case acts come back. A full-window headless screenshot shows a black 54 px strip at the bottom of the 3D view; clipped captures prove it is a capture quirk, not the site.
+
 ## 2026-12-11 · Round 4 Total Rework: Floating Diamond Klang Valley, Underground X-Ray & Original Malaysian Score
 
 - **Clean-Slate Zero-Scroll Tabbed App (`index.html`, `src/v2/app.js`, `src/v2/v2.css`, `src/v2/data.js`):** Replaced the 21k px scroll marathon with a 4-tab `100svh` app (`Klang Valley` · `The Plan` 6-chapter sliding deck · `Build Street` embedded `play.html` · `Take Action` Commuter Pass + KakiLima) + collapsible Sliding Proposal Panel and floating quick-action dock (`2026|2036`, `Split`, `X-Ray`, `Ride Bus`, `Time`, `Hujan`, `Diamond`, `Share`), so every feature is 1 click away from second one.

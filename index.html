@@ -27,7 +27,7 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Albert+Sans:wght@400;500;600;700&family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600&display=swap">
   <link rel="stylesheet" href="./src/v2/v2.css">
 </head>
-<body class="v2-body" data-active-tab="story">
+<body class="v2-body" data-active-tab="ideas">
   <noscript>
     <p class="v2-noscript">Jalan Kita is an interactive 3D Malaysian civic plan for 2026–2036: own lanes for buses and motorbikes, a city around every station, and empty car parks turned into places for people. Please enable JavaScript to explore the Floating Diamond Klang Valley.</p>
   </noscript>
@@ -45,24 +45,20 @@
       </button>
 
       <nav class="v2-tabs" role="tablist" aria-label="Primary sections">
-        <button type="button" class="v2-tab is-active" role="tab" id="tab-btn-story" data-main-tab="story" aria-selected="true" aria-controls="v2-story-panel">
-          <span class="v2-tab__full">Story</span>
-          <span class="v2-tab__short" aria-hidden="true">Story</span>
+        <button type="button" class="v2-tab is-active" role="tab" id="tab-btn-ideas" data-main-tab="ideas" aria-selected="true" aria-controls="v2-ideas-panel">
+          <span class="v2-tab__full">Ideas</span>
+          <span class="v2-tab__short" aria-hidden="true">Ideas</span>
         </button>
         <button type="button" class="v2-tab" role="tab" id="tab-btn-map" data-main-tab="map" aria-selected="false" aria-controls="v2-drawer">
-          <span class="v2-tab__full">Klang Valley</span>
-          <span class="v2-tab__short" aria-hidden="true">Map</span>
-        </button>
-        <button type="button" class="v2-tab" role="tab" id="tab-btn-plan" data-main-tab="plan" aria-selected="false" aria-controls="v2-plan-panel">
-          <span class="v2-tab__full">The Plan</span>
-          <span class="v2-tab__short" aria-hidden="true">Plan</span>
+          <span class="v2-tab__full">Explore</span>
+          <span class="v2-tab__short" aria-hidden="true">Explore</span>
         </button>
         <button type="button" class="v2-tab" role="tab" id="tab-btn-studio" data-main-tab="studio" aria-selected="false" aria-controls="v2-studio-panel">
-          <span class="v2-tab__full">Build Street</span>
+          <span class="v2-tab__full">Build your city</span>
           <span class="v2-tab__short" aria-hidden="true">Build</span>
         </button>
         <button type="button" class="v2-tab" role="tab" id="tab-btn-action" data-main-tab="action" aria-selected="false" aria-controls="v2-action-panel">
-          <span class="v2-tab__full">Take Action</span>
+          <span class="v2-tab__full">Act</span>
           <span class="v2-tab__short" aria-hidden="true">Act</span>
         </button>
       </nav>
@@ -130,14 +126,15 @@
 
   <!-- Locked 100svh Interactive Stage -->
   <main class="v2-stage" id="main-content">
+    <canvas id="v2-canvas" class="v2-canvas" aria-label="Interactive 3D Floating Diamond Klang Valley. Drag to pan, shift-drag or right-drag to orbit, scroll to zoom."></canvas>
+
     <h1 class="v2-sr-only">Jalan Kita · Interactive 3D Floating Diamond Klang Valley (2026–2036)</h1>
 
     <!-- Full-Viewport Live 3D Floating Diamond Canvas -->
-    <canvas id="v2-canvas" class="v2-canvas" aria-label="Interactive 3D Floating Diamond Klang Valley. Drag to pan, shift-drag or right-drag to orbit, scroll to zoom."></canvas>
 
     <!-- WebGL Fallback Notice -->
     <div class="v2-webgl-notice" id="v2-webgl-notice" role="alert" hidden>
-      <p><strong>3D view paused.</strong> WebGL is unavailable or paused in this browser. You can still read The Plan and Take Action tabs.</p>
+      <p><strong>3D view paused.</strong> WebGL is unavailable or paused in this browser. You can still read the Ideas and Act tabs.</p>
       <button type="button" class="v2-btn v2-btn--primary" id="v2-webgl-reload">Reload 3D</button>
     </div>
 
@@ -163,8 +160,8 @@
       <button type="button" class="v2-split__exit" id="v2-split-exit" aria-label="Exit live split compare">Exit Split &times;</button>
     </div>
 
-    <!-- TAB 0: 18-Act Guided Scroll Story over Live Floating Diamond -->
-    <section class="v2-story" id="v2-story-panel" role="tabpanel" aria-labelledby="tab-btn-story">
+    <!-- The 6-stop tour (opened from the Ideas tab) -->
+    <section class="v2-story" id="v2-story-panel" aria-label="6-stop tour" hidden>
       <div class="v2-story-progress" aria-hidden="true">
         <div class="v2-story-progress__bar" id="v2-story-progress-bar"></div>
       </div>
@@ -173,17 +170,17 @@
         <button type="button" class="v2-story-hud__btn" id="v2-story-hud-btn" aria-expanded="false" aria-controls="v2-route-drawer">
           <span class="v2-story-hud__year is-2026" id="v2-story-hud-year">2026</span>
           <span class="v2-story-hud__meta">
-            <span class="v2-story-hud__count" id="v2-story-hud-count">00 / 17</span>
+            <span class="v2-story-hud__count" id="v2-story-hud-count">00 / 05</span>
             <span class="v2-story-hud__label" id="v2-story-hud-label">The reality</span>
           </span>
           <svg class="v2-story-hud__ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><circle cx="4" cy="6" r="1.2"/><circle cx="4" cy="12" r="1.2"/><circle cx="4" cy="18" r="1.2"/></svg>
         </button>
       </div>
 
-      <aside class="v2-route-drawer" id="v2-route-drawer" aria-label="18-Act Klang Valley Story Route" hidden>
+      <aside class="v2-route-drawer" id="v2-route-drawer" aria-label="Tour stops" hidden>
         <div class="v2-route-drawer__head">
           <div>
-            <span class="v2-eyebrow">18-Act Route Map</span>
+            <span class="v2-eyebrow">Tour stops</span>
             <h2 class="v2-route-drawer__title">2026 &rarr; 2036 Journey</h2>
           </div>
           <button type="button" class="v2-icon-x" id="v2-route-close" aria-label="Close route map">&times;</button>
@@ -191,19 +188,33 @@
         <div class="v2-route-list" id="v2-route-list"></div>
       </aside>
 
-      <div class="v2-story-scroller" id="v2-story-scroller" tabindex="0" aria-label="Scroll through the 18-act Jalan Kita story">
+      <div class="v2-story-scroller" id="v2-story-scroller" tabindex="0" aria-label="Scroll through the 6-stop tour">
         <div class="v2-story-spine" id="v2-story-spine"></div>
       </div>
 
       <div class="v2-story-bar" id="v2-story-bar" role="toolbar" aria-label="Story navigation controls">
         <button type="button" class="v2-dock-btn" id="v2-story-prev" aria-label="Previous act">&larr; Prev</button>
         <button type="button" class="v2-dock-btn v2-story-bar__compare" id="v2-story-compare" aria-pressed="false" hidden>Compare 2026</button>
-        <button type="button" class="v2-dock-btn v2-story-bar__map" id="v2-story-to-map">Explore Map</button>
+        <button type="button" class="v2-dock-btn v2-story-bar__map" id="v2-story-to-map">Exit tour</button>
         <button type="button" class="v2-dock-btn v2-story-bar__next" id="v2-story-next">Next &rarr;</button>
       </div>
     </section>
 
     <!-- TAB 1: Collapsible Left Sliding Proposal Panel (Single Collapsed Sheet on 390px Mobile) -->
+    <!-- TAB 1: Ideas (default) — six idea cards over the live 2026 | 2036 slider -->
+    <section class="v2-ideas" id="v2-ideas-panel" role="tabpanel" aria-labelledby="tab-btn-ideas">
+      <div class="v2-ideas__head">
+        <span class="v2-eyebrow">Jalan Kita · 2026 → 2036</span>
+        <h1 class="v2-ideas__title">Six ideas for a Klang Valley that is safe, not lucky.</h1>
+        <p class="v2-ideas__lead">Drag the slider on the map to compare today with 2036. Pick an idea to fly to it.</p>
+      </div>
+      <div class="v2-ideas__list" id="v2-ideas-list"></div>
+      <div class="v2-ideas__foot">
+        <button type="button" class="v2-btn v2-btn--primary" id="v2-ideas-tour">Take the 6-stop tour &rarr;</button>
+        <button type="button" class="v2-btn v2-btn--ghost" id="v2-ideas-build">Watch the 10-year build</button>
+      </div>
+    </section>
+
     <aside class="v2-drawer" id="v2-drawer" role="tabpanel" aria-labelledby="tab-btn-map" hidden>
       <button type="button" class="v2-drawer__handle" id="v2-drawer-toggle" aria-expanded="true" aria-controls="v2-drawer-inner">
         <span class="v2-drawer__grip" aria-hidden="true"></span>
@@ -214,11 +225,11 @@
       <div class="v2-drawer__inner" id="v2-drawer-inner">
         <div class="v2-subtabs" role="tablist" aria-label="Klang Valley explorer tools">
           <button type="button" class="v2-subtab is-active" role="tab" data-subtab="districts" aria-selected="true">Districts</button>
-          <button type="button" class="v2-subtab" role="tab" data-subtab="proposals" aria-selected="false">Proposals</button>
+          <button type="button" class="v2-subtab" role="tab" data-subtab="proposals" aria-selected="false">Layers</button>
           <button type="button" class="v2-subtab" role="tab" data-subtab="people" aria-selected="false">People</button>
-          <button type="button" class="v2-subtab" role="tab" data-subtab="build" aria-selected="false">26&rarr;36</button>
+          <button type="button" class="v2-subtab" role="tab" data-subtab="build" aria-selected="false">10-yr build</button>
           <button type="button" class="v2-subtab" role="tab" data-subtab="race" aria-selected="false">Race</button>
-          <button type="button" class="v2-subtab" role="tab" data-subtab="pins" aria-selected="false">Pins</button>
+          <button type="button" class="v2-subtab" role="tab" data-subtab="pins" aria-selected="false" hidden>Pins</button>
         </div>
 
         <div class="v2-drawer__scroll">
@@ -385,6 +396,12 @@
         <span>X-Ray</span>
       </button>
 
+      <button type="button" class="v2-dock-btn" id="v2-dock-more-btn" aria-expanded="false" aria-controls="v2-dock-more" title="More views">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg>
+        <span>More</span>
+      </button>
+
+      <div class="v2-dock__more" id="v2-dock-more" role="group" aria-label="More views" hidden>
       <button type="button" class="v2-dock-btn" id="v2-dock-ride" aria-pressed="false" title="Ride the 2036 RapidKL bus">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="16" height="14" rx="2"/><path d="M4 11h16M8 20v-3M16 20v-3"/></svg>
         <span>Ride Bus</span>
@@ -402,47 +419,33 @@
 
       <button type="button" class="v2-dock-btn" id="v2-dock-diamond" title="Reset Floating Diamond view (Key: R)">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 22 12 12 22 2 12 12 2"/></svg>
-        <span>Diamond</span>
+        <span>Reset view</span>
       </button>
 
       <button type="button" class="v2-dock-btn" id="v2-dock-share" aria-expanded="false" aria-controls="v2-share-popover" title="Share link or save 3D postcard">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
         <span>Share</span>
       </button>
+      </div>
     </div>
 
-    <!-- TAB 2: The Plan — Zero-Scroll 6-Chapter Sliding Deck -->
-    <section class="v2-plan" id="v2-plan-panel" role="tabpanel" aria-labelledby="tab-btn-plan" hidden>
-      <div class="v2-plan__head">
-        <div class="v2-plan__pills" id="v2-plan-pills" role="tablist" aria-label="Plan chapters"></div>
-        <div class="v2-mini-row">
-          <button type="button" class="v2-mini-btn" id="v2-plan-to-story">18-Act Story</button>
-          <button type="button" class="v2-mini-btn" id="v2-plan-to-map">Explore Map</button>
-        </div>
-      </div>
-      <div class="v2-plan__body" id="v2-plan-body"></div>
-      <div class="v2-plan__foot">
-        <button type="button" class="v2-btn v2-btn--ghost" id="v2-plan-prev">&larr; Previous</button>
-        <span class="v2-plan__counter" id="v2-plan-counter">1 / 6</span>
-        <button type="button" class="v2-btn v2-btn--primary" id="v2-plan-next">Next &rarr;</button>
-      </div>
-    </section>
-
-    <!-- TAB 3: Build Street — Embedded Reborn 36.0 m 3D Street Studio -->
+    <!-- TAB 3: Build your city — the 36 m street studio (play.html?embed=1) -->
     <section class="v2-studio" id="v2-studio-panel" role="tabpanel" aria-labelledby="tab-btn-studio" hidden>
       <div class="v2-studio__bar">
-        <span class="v2-studio__title">36.0 m Malaysian Street Designer (Live 3D)</span>
-        <a class="v2-mini-btn" href="./play.html" target="_blank" rel="noopener">Open Full Page &nearr;</a>
+        <span class="v2-studio__title">Build your city · start with one 36 m street</span>
+        <a class="v2-mini-btn" href="./play.html" target="_blank" rel="noopener">Open full screen &nearr;</a>
       </div>
       <iframe class="v2-studio__frame" id="v2-studio-iframe" title="Build Your Own 36 m Malaysian Street 3D Studio" loading="lazy"></iframe>
     </section>
 
-    <!-- TAB 4: Take Action — 2036 Commuter Pass, Local Witness & KakiLima -->
+    <!-- TAB 4: Act — 2036 Commuter Pass, Local Witness & KakiLima -->
     <section class="v2-action" id="v2-action-panel" role="tabpanel" aria-labelledby="tab-btn-action" hidden>
       <div class="v2-action__scroll">
         <span class="v2-eyebrow">Jalan Kita · Selamat, bukan nasib</span>
-        <h2 class="v2-action__title">Take Action for 2036</h2>
+        <h2 class="v2-action__title">Act for 2036</h2>
         <p class="v2-action__lead">No account, no mailing list, no personal data collected. Stamp a local witness card on your device, save a 3D postcard, or report a real broken crossing today.</p>
+
+        <div class="v2-action-calc" id="v2-action-calc"></div>
 
         <div class="v2-pass-box">
           <div class="v2-pass-box__head">
@@ -470,7 +473,8 @@
 
         <div class="v2-action__links">
           <button type="button" class="v2-mini-btn" data-evidence-open="audit">Sources &amp; math</button>
-          <button type="button" class="v2-mini-btn" id="v2-action-open-studio">Build 36 m Street &rarr;</button>
+          <button type="button" class="v2-mini-btn" id="v2-action-pin">Drop a pin on the map</button>
+          <button type="button" class="v2-mini-btn" id="v2-action-open-studio">Build your city &rarr;</button>
           <a class="v2-mini-btn" href="https://7ymera.github.io" target="_blank" rel="noopener">3D Portfolio</a>
           <a class="v2-mini-btn" href="https://www.linkedin.com/in/muhammad-alif-najmi-md-hisamudin" target="_blank" rel="noopener">LinkedIn</a>
         </div>

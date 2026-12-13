@@ -1,5 +1,5 @@
 /**
- * Jalan Kita Hybrid — 18-Act Scroll Story mapped directly onto Round 4's
+ * Jalan Kita Hybrid — 6-stop tour (v3; trimmed from 18 acts) mapped directly onto Round 4's
  * Sunlit Floating Diamond Klang Valley 3D Engine.
  *
  * Bridges main's emotional 18-act progression (2026 reality -> three signature
@@ -49,7 +49,7 @@ const onlyLayers = (...keys) => {
   return out;
 };
 
-export const STORY_ACTS = [
+const ALL_STORY_ACTS = [
   {
     id: 'opening',
     act: '00',
@@ -69,7 +69,7 @@ export const STORY_ACTS = [
     xray: false,
     hasTimer: true,
     actions: [
-      { type: 'next-act', label: 'Begin the 18-Act Story', primary: true },
+      { type: 'next-act', label: 'Start the 6-stop tour', primary: true },
       { type: 'open-map', label: 'Free-Roam Map' },
     ],
   },
@@ -527,11 +527,19 @@ export const STORY_ACTS = [
       { type: 'split', label: 'Live Split 2026 | 2036', primary: true },
       { type: 'open-map', label: 'Explore Klang Valley Map →' },
       { type: 'open-studio', label: 'Build 36 m Street' },
-      { type: 'open-action', label: 'Take Action & Pass' },
+      { type: 'open-action', label: 'Act & Pass' },
       { type: 'postcard', label: 'Save 3D Postcard' },
     ],
   },
 ];
+
+/** v3: the tour is 6 stops, not 18. The other acts stay above as source copy. */
+const TOUR_IDS = ['opening', 'frustration', 'goal-1', 'goal-2', 'goal-shared', 'city-showcase'];
+export const STORY_ACTS = TOUR_IDS.map((id, i) => {
+  const act = ALL_STORY_ACTS.find((a) => a.id === id);
+  const num = String(i).padStart(2, '0');
+  return { ...act, act: num, kicker: act.kicker.replace(/^\d\d · /, `${num} · `) };
+});
 
 export const getStoryActById = (id) => STORY_ACTS.find((a) => a.id === id) || null;
 export const getStoryActIndexByDistrict = (districtId) => {
