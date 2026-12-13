@@ -155,6 +155,21 @@ export const EVIDENCE_ITEMS = [
     source: 'G. Duranton & M. A. Turner (2011), "The Fundamental Law of Road Congestion", American Economic Review, 101(6): 2616–2652; NACTO Transit Street Design Guide.'
   },
   {
+    id: 'congestion-charge',
+    shortLabel: 'Congestion charge',
+    badge: 'Public data · New York, 2019–2026',
+    tone: 'green',
+    title: 'Charge the jam, fund the bus: what New York did',
+    summary:
+      'These are New York’s results, not Klang Valley measurements. In its first year, New York’s congestion pricing cut vehicles entering the zone by about 11% and raised over US$550 million for transit.',
+    details: [
+      'New York, congestion pricing from 5 January 2025: a charge to drive into Manhattan below 60th Street. First year: about 27 million fewer vehicles (-11%), bus trips into the zone about +8%, subway about +9%, over US$550 million net for transit, and air pollution in the zone -22% (Cornell study).',
+      'New York, 14th Street busway, 2019: through car traffic banned (local access and deliveries only). Bus travel times 22–47% faster (up to 9.7 minutes saved end to end), bus ridership +24% (+30% at weekends), and side streets only 0–2 minutes slower at peak.',
+      'For the Klang Valley this is a proposal to study, with every ringgit going to buses and safer stops. The step 6 numbers in the congestion game (people moved, journey time, noise, shops open) are an illustrative model, not a forecast and not New York’s results.'
+    ],
+    source: 'Governor of New York, 5 Jan 2026: <a href="https://www.governor.ny.gov/news/less-traffic-better-transit-its-first-anniversary-governor-hochul-celebrates-transformational" target="_blank" rel="noopener">https://www.governor.ny.gov/news/less-traffic-better-transit-its-first-anniversary-governor-hochul-celebrates-transformational</a> · MTA: <a href="https://www.mta.info/press-release/icymi-less-traffic-better-transit-its-first-anniversary-governor-hochul-celebrates" target="_blank" rel="noopener">https://www.mta.info/press-release/icymi-less-traffic-better-transit-its-first-anniversary-governor-hochul-celebrates</a> · NYC Mayor’s Office, first 14th Street busway report (Dec 2019): <a href="https://www.nyc.gov/office-of-the-mayor/news/625-19/mayor-de-blasio-releases-first-14th-street-busway-report" target="_blank" rel="noopener">https://www.nyc.gov/office-of-the-mayor/news/625-19/mayor-de-blasio-releases-first-14th-street-busway-report</a>'
+  },
+  {
     id: 'speed-30',
     shortLabel: '30 km/h streets',
     badge: 'Public data · WHO',
@@ -202,6 +217,23 @@ export const EVIDENCE_ITEMS = [
       'The "10-minute walk" station-city catchment corresponds to a ~800 m radius along continuous, tree-shaded kaki lima with step-free interchanges.'
     ],
     source: 'Illustrative corridor trip synthesis (#stage-connect); standard 800 m / 10-minute TOD catchment.'
+  },
+  {
+    id: 'nyc',
+    shortLabel: 'New York playbook',
+    badge: 'Public data · New York City',
+    tone: 'green',
+    title: 'New York did it. In paint first.',
+    summary:
+      'New York City changed its streets fast and cheaply: paint and planters first, measure, then make it permanent. Every number below was measured in New York, not in the Klang Valley.',
+    details: [
+      'Times Square and Herald Square, 2009 (Green Light for Midtown): Broadway was closed to cars with paint, planters and folding chairs, overnight. Pedestrian injuries on the corridor fell 35% against 2006-08 and motorist and passenger injuries fell 63%. It was made permanent in 2010.',
+      '14th Street busway, 2019: through car traffic was banned (local access and deliveries only). Bus travel times were 22-47% faster (up to 9.7 minutes saved end to end), bus ridership on the corridor rose 24% (30% at weekends) and side streets added 0-2 minutes at peak.',
+      'Congestion pricing, from 5 January 2025: a charge to drive into Manhattan below 60th Street. In year one about 27 million fewer vehicles entered (-11%), bus trips into the zone rose about 8%, subway trips about 9%, over US$550 million net went to transit and air pollution in the zone fell 22% (Cornell study).',
+      'Vision Zero street fixes: leading pedestrian intervals (the walk signal starts a few seconds before cars move) were associated with 13% fewer pedestrian casualties (2013-2023, City Council analysis). Daylighting corners works when hardened with planters or bollards; signs alone showed no significant benefit.',
+      'For the Klang Valley these are proposals to pilot or study, never results: a car-free kaki lima plaza in paint, a busway on the worst stretch, a city-centre congestion charge to study (money straight to buses and safer stops), and walk signals first with clear corners. The only Klang Valley figure measured on this site is 18 km in 40 min.'
+    ],
+    source: '<a href="https://www.nyc.gov/html/dot/downloads/pdf/broadway_report_final2010_web.pdf" target="_blank" rel="noopener">NYC DOT, Green Light for Midtown Evaluation Report (2010)</a> · <a href="https://www.nyc.gov/office-of-the-mayor/news/625-19/mayor-de-blasio-releases-first-14th-street-busway-report" target="_blank" rel="noopener">NYC Mayor\'s Office, first 14th Street busway report (Dec 2019)</a> · <a href="https://www.governor.ny.gov/news/less-traffic-better-transit-its-first-anniversary-governor-hochul-celebrates-transformational" target="_blank" rel="noopener">Governor of New York, 5 Jan 2026</a> · <a href="https://www.mta.info/press-release/icymi-less-traffic-better-transit-its-first-anniversary-governor-hochul-celebrates" target="_blank" rel="noopener">MTA press release</a> · <a href="https://council.nyc.gov/data/vision-zero-impact-nyc" target="_blank" rel="noopener">NYC Council, Vision Zero impact</a> · <a href="https://a860-gpp.nyc.gov/downloads/gh93h351j?locale=en" target="_blank" rel="noopener">NYC daylighting analysis (Jan 2025)</a>'
   }
 ];
 

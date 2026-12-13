@@ -24,8 +24,12 @@ export const WIDTHS = {
   wall: 0.8,
   bus: 3.5,
   moto: 3.3,
-  bike: 1.5 // 1.5 m protected track per side = 3.0 m total corridor bike space
+  bike: 1.5, // 1.5 m protected track per side = 3.0 m total corridor bike space
+  plaza: 3.2 // New York style paint-first plaza strip (replaces one car lane per side)
 };
+
+/** z of the pedestrian crossing used by the New York tools (between the two island stops). */
+export const CROSS_Z = 3.0;
 
 export function computeLayout(cfg) {
   const cars = Math.max(1, Math.min(4, Math.round(cfg.cars || 2)));
@@ -34,6 +38,7 @@ export function computeLayout(cfg) {
   const moto = Boolean(cfg.moto);
   const bike = Boolean(cfg.bike);
   const wall = Boolean(cfg.wall);
+  const plaza = Boolean(cfg.nyPlaza);
 
   let x = MEDIAN_HALF;
   const carIn = x;
@@ -41,6 +46,10 @@ export function computeLayout(cfg) {
   const carCenters = [];
   for (let i = 0; i < cars; i++) carCenters.push(carIn + (i + 0.5) * WIDTHS.car);
   x = carOut;
+
+  const plazaIn = x;
+  const plazaOut = plaza ? x + WIDTHS.plaza : x;
+  x = plazaOut;
 
   const wallIn = x;
   const wallOut = wall ? x + WIDTHS.wall : x;
@@ -68,8 +77,9 @@ export function computeLayout(cfg) {
   const overTotal = Math.max(0, Number((usedTotal - ROW_TOTAL).toFixed(1)));
 
   return {
-    cars, walk, bus, moto, bike, wall,
+    cars, walk, bus, moto, bike, wall, plaza,
     carIn, carOut, carCenters,
+    plazaIn, plazaOut, plazaC: (plazaIn + plazaOut) * 0.5,
     wallIn, wallOut, wallC: (wallIn + wallOut) * 0.5,
     busIn, busOut, busC: (busIn + busOut) * 0.5,
     motoIn, motoOut, motoC: (motoIn + motoOut) * 0.5,
@@ -147,6 +157,19 @@ function makeShophouseTexture(wallHex, shutterHex, lit) {
   tex.wrapT = THREE.ClampToEdgeWrapping;
   tex.anisotropy = 4;
   return tex;
+}
+
+function makePlazaSet(canopyHex) {
+  return mergeColoredParts([
+    [new THREE.CylinderGeometry(0.42, 0.42, 0.05, 8), 0, 0.74, 0, 0xf6f3ec],
+    [new THREE.CylinderGeometry(0.05, 0.05, 0.72, 5), 0, 0.37, 0, 0x27303c],
+    [new THREE.BoxGeometry(0.4, 0.05, 0.4), -0.85, 0.46, 0.1, 0x27303c],
+    [new THREE.BoxGeometry(0.4, 0.5, 0.05), -0.85, 0.74, 0.3, 0x27303c],
+    [new THREE.BoxGeometry(0.4, 0.05, 0.4), 0.85, 0.46, -0.1, 0x27303c],
+    [new THREE.BoxGeometry(0.4, 0.5, 0.05), 0.85, 0.74, -0.3, 0x27303c],
+    [new THREE.CylinderGeometry(0.04, 0.04, 2.1, 5), 0, 1.05, 0, 0xd8d3c9],
+    [new THREE.ConeGeometry(1.35, 0.4, 8), 0, 2.2, 0, canopyHex]
+  ]);
 }
 
 function makeRainSystem(isPhone) {
@@ -304,6 +327,7 @@ export function createStreetStudio3D(canvas, initialConfig) {
     motoLane: new THREE.MeshStandardMaterial({ color: 0xb9680e, roughness: 0.78, metalness: 0.04 }),
     bikeLane: new THREE.MeshStandardMaterial({ color: 0x0e7c59, roughness: 0.76, metalness: 0.04 }),
     sandstone: new THREE.MeshStandardMaterial({ color: 0xd6cbb8, roughness: 0.88, metalness: 0.02 }),
+    plazaTan: new THREE.MeshStandardMaterial({ color: 0xc9a46a, roughness: 0.9, metalness: 0.0 }),
     crampedWalk: new THREE.MeshStandardMaterial({ color: 0x87837b, roughness: 0.92, metalness: 0.02 }),
     kerb: new THREE.MeshStandardMaterial({ color: 0xd8d3c9, roughness: 0.84 }),
     paintWhite: new THREE.MeshBasicMaterial({ color: 0xf6f3ec }),
@@ -356,6 +380,14 @@ export function createStreetStudio3D(canvas, initialConfig) {
     treeCrownA: new THREE.DodecahedronGeometry(3.2, 1),
     treeCrownB: new THREE.DodecahedronGeometry(2.3, 1),
     bollard: new THREE.CylinderGeometry(0.08, 0.09, 0.75, 6),
+    // Round emerald planter (pot + shrub), origin at its base
+    planter: mergeColoredParts([
+      [new THREE.CylinderGeometry(0.46, 0.4, 0.5, 8), 0, 0.25, 0, 0x0e7c59],
+      [new THREE.SphereGeometry(0.42, 6, 4), 0, 0.68, 0, 0x2d8659]
+    ]),
+    // Plaza set: table, two folding chairs, pole and a canopy; cobalt and amber variants
+    plazaCobalt: makePlazaSet(0x0047ab),
+    plazaAmber: makePlazaSet(0xffb259),
     bench: new THREE.BoxGeometry(0.55, 0.48, 2.1)
   };
 
@@ -507,12 +539,36 @@ export function createStreetStudio3D(canvas, initialConfig) {
     const treePositions = [];
     const bollardPositions = [];
     const benchPositions = [];
+    const planterPositions = [];
+    const setCobaltPositions = [];
+    const setAmberPositions = [];
+    const nyCrossing = Boolean(currentCfg.nyLpi || currentCfg.nyDay);
+
+    // New York crossing: zebra bars across the whole carriageway (only when a crossing tool is on)
+    if (nyCrossing) {
+      for (let cx = -L.roadEdge + 0.5; cx <= L.roadEdge - 0.4; cx += 1.0) {
+        if (Math.abs(cx) < 0.45) continue;
+        pushBox(0.5, 0.03, 3.0, cx, 0.1, CROSS_Z, mats.paintWhite, false);
+      }
+    }
 
     for (const sd of [-1, 1]) {
       for (let c = 1; c < L.cars; c++) {
         const dx = sd * (L.carIn + c * WIDTHS.car);
         for (let z = -68; z <= 68; z += 8) {
           pushBox(0.14, 0.02, 3.6, dx, 0.06, z, mats.paintWhite, false);
+        }
+      }
+
+      if (L.plaza) {
+        // Paint-first plaza: tan painted strip, emerald planters on the traffic edge, chairs, umbrellas
+        pushBox(WIDTHS.plaza - 0.1, 0.03, LENGTH, sd * L.plazaC, 0.075, 0, mats.plazaTan, false);
+        for (let z = -62; z <= 62; z += 9) {
+          planterPositions.push([sd * (L.plazaIn + 0.4), 0.09, z]);
+        }
+        for (let k = 0, z = -58; z <= 58; z += 16, k++) {
+          const target = k % 2 === 0 ? setCobaltPositions : setAmberPositions;
+          target.push([sd * (L.plazaC + 0.3), 0.09, z + (sd > 0 ? 6 : 0)]);
         }
       }
 
@@ -578,6 +634,24 @@ export function createStreetStudio3D(canvas, initialConfig) {
           treePositions.push([treeX, 0.2, z]);
           if (L.walk >= 2.2) benchPositions.push([sd * (L.walkOut - 0.65), 0.44, z + 6]);
         }
+      }
+
+      if (currentCfg.nyDay) {
+        // Daylight the corner: tan painted clear zone, planters at both ends, bollards along the edge
+        const dxC = sd * (L.walkIn + 0.65);
+        pushBox(0.9, 0.02, 12, dxC, 0.225, CROSS_Z, mats.plazaTan, false);
+        planterPositions.push([dxC, 0.21, CROSS_Z - 6.4], [dxC, 0.21, CROSS_Z + 6.4]);
+        for (const dz of [-5, -3.2, 3.2, 5]) {
+          bollardPositions.push([sd * (L.walkIn + 0.42), 0.585, CROSS_Z + dz]);
+        }
+      }
+
+      if (currentCfg.nyLpi) {
+        // Pedestrian signal head at the crossing
+        const sx = sd * (L.walkIn + 0.6);
+        pushBox(0.14, 3.2, 0.14, sx, 1.7, CROSS_Z + 2.0, mats.metalDark, false);
+        pushBox(0.32, 0.72, 0.5, sx, 3.5, CROSS_Z + 2.0, mats.metalDark, false);
+        pushBox(0.05, 0.36, 0.36, sx - sd * 0.18, 3.55, CROSS_Z + 2.0, mats.amberGlow, false);
       }
 
       const shopDepth = 9.0;
@@ -662,31 +736,51 @@ export function createStreetStudio3D(canvas, initialConfig) {
       streetGroup.add(bm);
     }
 
+    const placeInstances = (geo, mat, list) => {
+      if (!list.length) return;
+      const im = new THREE.InstancedMesh(geo, mat, list.length);
+      tmpDummy.rotation.set(0, 0, 0);
+      tmpDummy.scale.set(1, 1, 1);
+      list.forEach(([ix, iy, iz], i) => {
+        tmpDummy.position.set(ix, iy, iz);
+        tmpDummy.updateMatrix();
+        im.setMatrixAt(i, tmpDummy.matrix);
+      });
+      im.instanceMatrix.needsUpdate = true;
+      streetGroup.add(im);
+    };
+    placeInstances(unitGeo.planter, mats.actorVCol, planterPositions);
+    placeInstances(unitGeo.plazaCobalt, mats.actorVCol, setCobaltPositions);
+    placeInstances(unitGeo.plazaAmber, mats.actorVCol, setAmberPositions);
+
     // Build instanced animated actors (only 7 draw calls total for ALL cars, buses, motos, bikes & pedestrians!)
     const congested = !L.bus && L.cars >= 3;
+    const busway = Boolean(currentCfg.nyBus);
     const carsPerLane = congested ? 8 : 5;
     for (const sd of [-1, 1]) {
       const dir = sd < 0 ? -1 : 1;
       L.carCenters.forEach((cx, laneIdx) => {
-        for (let k = 0; k < carsPerLane; k++) {
+        // Busway: through cars are gone, only a couple of local / delivery vehicles remain
+        const laneCars = busway ? (laneIdx === 0 || laneIdx === L.cars - 1 ? 1 : 0) : carsPerLane;
+        for (let k = 0; k < laneCars; k++) {
           actors.cars.push({
             x: sd * cx,
-            z: -HALF_LEN + 10 + (k / carsPerLane) * (LENGTH - 12) + laneIdx * 3.1,
+            z: -HALF_LEN + 10 + (k / carsPerLane) * (LENGTH - 12) + laneIdx * 3.1 + (busway ? (sd > 0 ? 50 : 0) + laneIdx * 30 : 0),
             dir,
-            baseSpeed: congested ? 2.4 + (laneIdx % 2) * 0.6 : 9.2 + laneIdx * 1.1,
+            baseSpeed: busway ? 6.0 + laneIdx * 0.8 : congested ? 2.4 + (laneIdx % 2) * 0.6 : 9.2 + laneIdx * 1.1,
             phase: k * 0.7 + laneIdx
           });
         }
       });
 
-      const busCount = L.bus ? 3 : 1;
+      const busCount = L.bus ? 3 : (busway ? 2 : 1);
       const busX = L.bus ? sd * L.busC : sd * L.carCenters[L.carCenters.length - 1];
       for (let b = 0; b < busCount; b++) {
         actors.buses.push({
           x: busX,
           z: -52 + b * 48 + (sd > 0 ? 18 : 0),
           dir,
-          speed: L.bus ? 16.5 : (congested ? 2.4 : 8.0)
+          speed: L.bus ? 16.5 : (busway ? 12.0 : (congested ? 2.4 : 8.0))
         });
       }
 
@@ -723,6 +817,17 @@ export function createStreetStudio3D(canvas, initialConfig) {
           dir: p % 2 === 0 ? 1 : -1,
           speed: 1.35 + (p % 3) * 0.22
         });
+      }
+
+      if (L.plaza) {
+        for (let p = 0; p < 4; p++) {
+          actors.peds.push({
+            x: sd * (L.plazaIn + 0.9 + (p % 3) * 0.7),
+            z: -40 + p * 26 + (sd > 0 ? 9 : 0),
+            dir: p % 2 === 0 ? 1 : -1,
+            speed: 0.45 + (p % 2) * 0.15
+          });
+        }
       }
     }
 

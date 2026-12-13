@@ -1,8 +1,8 @@
 /**
  * Induced Demand Test
  * Drives the live 3D city behind the page (see ManifestoScene.setSimScenario) and
- * the metric panel. Four steps: status quo -> Bypass 2 on top of Bypass 1 ->
- * Bypass 3 on top of that -> mass rail instead.
+ * the metric panel. Six steps: status quo -> Bypass 2 on top of Bypass 1 ->
+ * Bypass 3 on top of that -> mass rail instead -> charge the jam, fund the bus.
  *
  * All metric values are an illustrative model, not measurements. The only measured
  * figure on the page is the RapidKL bus audit (18 km, 40 min).
@@ -88,13 +88,29 @@ const SCENARIOS = {
     metrics: { pph: 12800, journey: 20, noise: 64, shops: 88 },
     insight: `<mark class="hl hl--blue">Mass transit fixes congestion because it takes the cars off the road</mark>, and it brings people to the shopfronts instead of over them. Streets, shops and homes stay alive. <mark class="hl hl--blue">It is not too late for Malaysia.</mark> Stop the bypasses and build the line.`,
   },
+  charge: {
+    status: 'Charge the jam (New York, 2025)',
+    legend: [
+      ['Charging gantry', 'Proposal', 'rail'],
+      ['Streets', 'Fewer cars', 'ok'],
+      ['Bus lane', 'More buses', 'rail'],
+      ['Shoplots', 'Open', 'ok'],
+    ],
+    tags: [
+      { label: 'Charging gantry', state: 'A proposal to study', tone: 'rail', at: [0, 9.5, -22] },
+      { label: 'Shophouses', state: 'Open', tone: 'ok', at: [-SHOP_X, 7, -40] },
+    ],
+    metrics: { pph: 13600, journey: 17, noise: 60, shops: 92 },
+    insight: `<mark class="hl hl--blue">Charge the jam. Spend it on the bus.</mark> New York, 2025: 11% fewer vehicles, over US$550 million for transit, bus trips +8%; a busway (2019) keeps through-cars off 14th Street. <b>For KL: a proposal to study, with every ringgit going to buses.</b> Bars are an illustrative model.`,
+  },
 };
 
 const METRIC_MAX = { pph: 14000, journey: 60, noise: 95, shops: 100 };
 const METRIC_UNIT = { pph: '', journey: ' min', noise: ' dB', shops: '%' };
 const METRIC_INVERT = { pph: false, journey: true, noise: true, shops: false };
 
-const ORDER = ['base', 'widen', 'bypass2', 'bypass3', 'rail'];
+const ORDER = ['base', 'widen', 'bypass2', 'bypass3', 'rail', 'charge'];
+const LAST = ORDER[ORDER.length - 1];
 const STEP_MS = 7500;
 // For each metric: is a bigger number better? (drives the green / red "vs today" chip)
 const HIGHER_IS_BETTER = { pph: true, journey: false, noise: false, shops: true };
@@ -121,6 +137,7 @@ export function initSimulator(ManifestoScene) {
   const stepNumEl = document.getElementById('sim-stepnum');
   const stepLabelEl = document.getElementById('sim-step-label');
   const progressEls = [...section.querySelectorAll('.sim-progress i')];
+  const sourcesEl = document.getElementById('sim-sources');
   const playBtn = document.getElementById('sim-play');
   const wideHud = window.matchMedia('(min-width: 981px)');
 
@@ -202,8 +219,8 @@ export function initSimulator(ManifestoScene) {
     if (stepNumEl) stepNumEl.textContent = `Step ${n} / ${ORDER.length}`;
     if (stepLabelEl) stepLabelEl.textContent = `Step ${n} / ${ORDER.length}`;
     progressEls.forEach((el, i) => {
-      el.classList.toggle('is-on', i < n && key === 'rail');
-      el.classList.toggle('is-bad', i < n && key !== 'rail');
+      el.classList.toggle('is-on', i < n && key === 'rail' || key === 'charge');
+      el.classList.toggle('is-bad', i < n && key !== 'rail' && key !== 'charge');
     });
   }
 
@@ -213,7 +230,7 @@ export function initSimulator(ManifestoScene) {
     if (!playBtn) return;
     playBtn.setAttribute('aria-pressed', String(playing));
     const label = playBtn.querySelector('span');
-    if (label) label.textContent = playing ? 'Pause' : (activeKey === 'rail' ? 'Replay the story' : 'Play the story');
+    if (label) label.textContent = playing ? 'Pause' : (activeKey === LAST ? 'Replay the story' : 'Play the story');
   }
   function setPlaying(on) {
     playing = on;
@@ -230,7 +247,7 @@ export function initSimulator(ManifestoScene) {
   if (playBtn) {
     playBtn.addEventListener('click', () => {
       if (playing) { setPlaying(false); return; }
-      if (activeKey === 'rail') switchTo('base', true);
+      if (activeKey === LAST) switchTo('base', true);
       setPlaying(true);
     });
   }
@@ -281,6 +298,7 @@ export function initSimulator(ManifestoScene) {
     renderTags(sc.tags);
     renderDeltas(key);
     renderStep(key);
+    if (sourcesEl) sourcesEl.hidden = key !== 'charge';
     setPlayLabel();
     if (fromPlay) setPlaying(true);         // schedule the next step of the autoplay
     buttons.forEach((b) => {
@@ -292,6 +310,20 @@ export function initSimulator(ManifestoScene) {
   }
 
   buttons.forEach((b) => b.addEventListener('click', () => switchTo(b.dataset.scenario)));
+
+  // Keyboard: left / right arrows step through the story (not while the sources drawer is open or a field has focus)
+  document.addEventListener('keydown', (e) => {
+    if (e.altKey || e.ctrlKey || e.metaKey || (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft')) return;
+    if (document.documentElement.classList.contains('is-evidence-open')) return;
+    const tg = e.target;
+    if (tg instanceof Element && tg.closest('input, textarea, select')) return;
+    const next = ORDER[ORDER.indexOf(activeKey) + (e.key === 'ArrowRight' ? 1 : -1)];
+    if (next) { e.preventDefault(); switchTo(next); }
+  });
+
+  // Deep link: play.html?step=6 (or ?step=charge)
+  const wanted = new URLSearchParams(window.location.search).get('step');
+  const deep = ORDER.includes(wanted) ? wanted : ORDER[Number(wanted) - 1];
 
   // The 3D city only follows the simulator while its section crosses the middle of the screen.
   if ('IntersectionObserver' in window) {
@@ -317,4 +349,5 @@ export function initSimulator(ManifestoScene) {
   renderStep('base');
   renderMetrics();
   wideHud.addEventListener('change', startTags);
+  if (deep) switchTo(deep);
 }

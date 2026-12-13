@@ -4,6 +4,16 @@ These are first-hand experiences from the owner. Every design choice on the site
 
 ---
 
+## Zero, like Helsinki
+*Drives: Goal Zero (`#goal-zero`, `src/city/goalZero.js`, evidence topic `zero`), the opening line, the route drawer star, the 2036 morning line and the finale line.*
+
+> "the helsinki project of ensuring zero pedestrian fatalities and they achieved it. i need that to be my goal"
+
+- The headline goal, above the three signature goals: **by 2036, nobody dies walking in the Klang Valley.** Slogan fit: "Selamat, bukan nasib".
+- Helsinki's results stay Helsinki's, with the year: zero pedestrian deaths in 2019 (20-30 a year in the 1980s), then zero road deaths of any kind from July 2024 to July 2025.
+- Malaysia's 18 a day (6,443 in 2023) is all road deaths, never "pedestrian deaths". Zero is "the goal", never a guarantee.
+- Respectful visual: 18 white markers at the kerb become 18 people walking and crossing. No crash or blood imagery.
+
 ## Dream transit: build it like the Elizabeth line
 *Drives: the Dream transit stage and its tour site; bus fills, the Goal 2 camera, real bus turns, no crossroads on the highway, the KL skyline.*
 

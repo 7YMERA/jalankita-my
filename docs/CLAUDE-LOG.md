@@ -2,6 +2,12 @@
 
 > Read this first alongside `7YMERA/skills/project-skills/alif-manifesto/SKILL.md`. Update it in the same commit as any change. Keep under ~200 lines.
 
+## 2026-12-13 · Goal Zero, after Helsinki (spec 10)
+
+- `#goal-zero` stage after `#frustration` (key `zero`, index 15 after `nyc`), count 18 to 0, Helsinki strip, five lever chips, Sources drawer topic `zero`; 3D in `src/city/goalZero.js` (own 2026 street at RES_CROSS because the residential street only exists once the lane stage has run; 18 markers become 18 people, emerald 0 ring; about 18 draw calls, under 6k tris).
+- Headline lines in the opening gate, route drawer (star), `#phase-4`, finale overlay; OWNER-STORIES and HANDOFF updated.
+- Open: the 2026 cars are generic boxes; on 390 px the text covers most of the scene (no authored mobile pose).
+
 ## 2026-12-13 · "Build your own street" back as its own page
 
 - `build.html` + `src/studio.js`, `src/studio3d.js`, `src/studio.css`: the Round 3 36 m street studio (from `feat/round-3` play.html/play.js/play3d.js/play.css), renamed so the congestion game keeps `play.html`. Added to the Vite inputs.

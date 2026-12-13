@@ -825,7 +825,7 @@ mark.hl--green { background: var(--green-soft); color: var(--green); }
 .sim-caption { grid-column: 1 / span 2; grid-row: 3; max-width: 640px; align-self: end; display: grid; gap: 6px; }
 
 /* Step progress: four segments */
-.sim-progress { display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; margin: -2px 0 12px; }
+.sim-progress { display: grid; grid-template-columns: repeat(6, 1fr); gap: 5px; margin: -2px 0 12px; }
 .sim-progress i { height: 6px; border-radius: 3px; background: rgba(16, 25, 38, 0.14); transition: background 0.25s; }
 .sim-progress i.is-on { background: var(--blue); }
 .sim-progress i.is-bad { background: var(--red); }
@@ -998,7 +998,6 @@ mark.hl--green { background: var(--green-soft); color: var(--green); }
   .sim-metric__delta { display: none; }
   .sim-progress { margin-bottom: 8px; }
   .jam-sim__controls { grid-template-columns: 1fr 1fr; gap: 6px; }
-  .jam-sim__controls .sim-btn:last-child { grid-column: 1 / -1; }
   .sim-btn { min-height: 46px; grid-template-columns: 30px 1fr; padding: 5px 8px 5px 5px; gap: 8px; }
   .sim-btn__num { height: 30px; font-size: 0.8rem; }
   .sim-btn__icon, .sim-btn__sub { display: none; }
@@ -3712,3 +3711,91 @@ body.is-story-riding .finale-overlay {
 @media (prefers-reduced-motion: reduce) {
   .zero-bar, .zero-dot, .zero-chips li { transition: none !important; }
 }
+/* Step 6: New York sources link, and long source URLs in the drawer */
+.sim-sources { min-height: 44px; }
+.evidence-card__source { overflow-wrap: anywhere; }
+.sim-sources[hidden] { display: none !important; }
+/* six steps on laptop-height screens: keep the caption on screen */
+@media (max-height: 900px) and (min-width: 981px) {
+  body.play-page .sim-title .eyebrow, body.play-page .play-intro { display: none; }
+  body.play-page .jam-sim__controls { gap: 5px; }
+  body.play-page .sim-btn { min-height: 44px; padding-top: 2px; padding-bottom: 2px; }
+  body.play-page .sim-sources { min-height: 40px; padding-top: 4px; padding-bottom: 4px; }
+  body.play-page .sim-play { margin-top: 8px; }
+}
+/* ── #stage-nyc: the New York playbook (facts panel, proposals, paint-first plaza) ───────────────────── */
+.goal-stage--nyc { height: 300vh; }
+@media (max-width: 720px) { .goal-stage--nyc { height: 130vh; height: 130svh; } }
+.nyc-panel { display: contents; }
+.nyc-facts, .nyc-kv {
+  position: absolute;
+  opacity: 0;
+  transform: translateY(14px);
+  transition: opacity 0.5s ease, transform 0.6s var(--ease);
+  pointer-events: none;
+}
+.goal-stage.is-active .nyc-facts, .goal-stage.is-active .nyc-kv { opacity: 1; transform: none; pointer-events: auto; }
+.nyc-facts { top: 86px; left: 18px; width: min(640px, 50vw); grid-template-columns: 1fr 1fr; }
+.nyc-kv { top: 204px; right: 18px; width: min(390px, 30vw); }
+.nyc-facts { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.nyc-facts li {
+  display: grid;
+  gap: 2px;
+  padding: 9px 13px 10px;
+  border-radius: 12px;
+  background: rgba(16, 25, 38, 0.88);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-left: 4px solid var(--emerald, #0e7c59);
+  color: #fefbf5;
+}
+.nyc-facts li:nth-child(2) { border-left-color: #0047ab; }
+.nyc-facts li:nth-child(3) { border-left-color: var(--gold); }
+.nyc-facts li:nth-child(4) { border-left-color: #fefbf5; }
+.nyc-facts__year { font-family: var(--f-mono); font-size: 0.68rem; letter-spacing: 0.07em; text-transform: uppercase; color: var(--gold); font-weight: 700; }
+.nyc-facts strong { font-family: var(--f-display); font-size: 1.02rem; line-height: 1.15; }
+.nyc-facts span { font-size: 0.82rem; line-height: 1.35; color: rgba(254, 251, 245, 0.92); }
+.nyc-facts em { font-style: normal; font-weight: 800; color: #fff; background: rgba(255, 178, 89, 0.28); border-radius: 4px; padding: 0 3px; }
+.nyc-kv {
+  border-radius: 12px;
+  background: rgba(16, 25, 38, 0.88);
+  border: 1px solid rgba(255, 178, 89, 0.55);
+  color: #fefbf5;
+  overflow: hidden;
+}
+.nyc-kv__title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 6px 13px;
+  cursor: pointer;
+  list-style: none;
+  font-family: var(--f-mono);
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--gold);
+}
+.nyc-kv__title::-webkit-details-marker { display: none; }
+.nyc-kv__title::after { content: "+"; margin-left: auto; color: rgba(255, 255, 255, 0.8); }
+.nyc-kv[open] .nyc-kv__title::after { content: "\2212"; }
+.nyc-kv__title small { font-size: 0.64rem; letter-spacing: 0.04em; opacity: 0.8; text-transform: none; }
+.nyc-kv__list { margin: 0; padding: 0 13px 11px 32px; display: grid; gap: 5px; font-size: 0.82rem; line-height: 1.35; }
+.nyc-kv__list em { font-style: normal; font-weight: 800; color: var(--gold); }
+#stage-nyc .goal-stage__title { max-width: 12ch; }
+@media (max-width: 720px) {
+  .nyc-panel { display: grid; position: absolute; right: 8px; left: 8px; bottom: calc(max(14px, env(safe-area-inset-bottom, 0px)) + 186px); gap: 6px; }
+  .nyc-facts, .nyc-kv { position: static; width: auto; }
+  .nyc-facts { grid-template-columns: 1fr 1fr; gap: 6px; }
+  .nyc-facts li { padding: 6px 8px 7px; border-radius: 10px; }
+  .nyc-facts__year { font-size: 0.56rem; }
+  .nyc-facts strong { font-size: 0.8rem; }
+  .nyc-facts span { font-size: 0.66rem; line-height: 1.28; }
+  .nyc-kv__title { min-height: 44px; font-size: 0.68rem; }
+  .nyc-kv__list { font-size: 0.74rem; max-height: 22vh; overflow: auto; }
+  #stage-nyc .goal-stage__sub { max-width: 34ch; }
+  #stage-nyc .goal-stage__actions { flex-wrap: nowrap; }
+  #stage-nyc .stage-source-btn { padding: 0 12px; font-size: 0.66rem; }
+}
+@media (prefers-reduced-motion: reduce) { .nyc-facts, .nyc-kv { transition: none; transform: none; } }

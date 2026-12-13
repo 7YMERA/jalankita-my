@@ -42,6 +42,9 @@ This is for a Claude project that works on two repos in parallel. Read this file
   - **Haiku** searches and audits.
   - Write specs to files and hand them to builder subagents.
 
+### Goal Zero (the headline goal, above the three signature goals)
+**By 2036, nobody dies walking in the Klang Valley** (owner: "the helsinki project... i need that to be my goal"). Stage `#goal-zero` sits right after `#frustration`; key `zero` (last in GOAL_KEYS, after `nyc`), `zeroFactor` in scene.js, 3D in `src/city/goalZero.js` (own 2026 street at RES_CROSS, 18 markers, five levers lit by scroll at goalT 0.14/0.28/0.42/0.56/0.70, markers become 18 people at 0.86 plus an emerald "0" ring; 18 draw calls). The lever thresholds are duplicated in `ZERO_LEVER_AT` in src/app.js (chips). Evidence topic `zero`. Honesty: Helsinki's results are Helsinki's; 18 a day is total road deaths; zero is the goal, not a promise. Also one line each in the opening gate, `#phase-4`, the finale overlay and the route drawer (star).
+
 ### The three signature goals (they must be impossible to miss)
 1. **Own lanes for buses and motorbikes.**
    - Cross-section per direction (layout.js `CROSS`/`X`, single source): 1.0 m median, 2 car lanes of 3.3 m, 0.4 m kerb, **bus lane 3.6 m** (cobalt, "BAS SAHAJA"), 0.6 m low kerb with bollards, **motorbike lane 3.6 m** (amber, "MOTOSIKAL 50", motorbikes only), 0.3 m kerb + 1.0 m planted buffer (hedge), then the **shared promenade ~7.5 m** (3.0 m two-way green bike track on the motorbike side, 0.3 m tactile strip, 4.2 m walking zone with benches and trees in grates every ~20 m; `promenade.js`). The frontage moved out by FRONT_SHIFT (see layout.js).
