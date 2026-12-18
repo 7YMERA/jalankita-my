@@ -187,8 +187,12 @@ export function createExpansion({ presets, getState, applyConfig, showToast, bas
   });
 
   // time of day
-  const todBtns = Array.from(qsa('.tod-pill'));
+  const todBtns = Array.from(qsa('.tod-pill[data-tod]'));
   todBtns.forEach((b) => b.addEventListener('click', () => { applyConfig({ tod: b.dataset.tod }); }));
+
+  // festive season
+  const festBtns = Array.from(qsa('.fest-pill'));
+  festBtns.forEach((b) => b.addEventListener('click', () => { applyConfig({ festive: b.dataset.fest }); }));
 
   // missions state
   let done = {};
@@ -273,6 +277,7 @@ export function createExpansion({ presets, getState, applyConfig, showToast, bas
     lastCtx = { ev, state, score, cost, people };
 
     todBtns.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.tod === state.tod)));
+    festBtns.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.fest === (state.festive || 'none'))));
     const o = $('out-tod'); if (o) o.textContent = TODS[state.tod] || 'Midday';
 
     // element controls: reflect state and prerequisites

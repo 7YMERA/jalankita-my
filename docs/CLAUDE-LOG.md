@@ -2,6 +2,12 @@
 
 > Read this first alongside `7YMERA/skills/project-skills/alif-manifesto/SKILL.md`. Update it in the same commit as any change. Keep under ~200 lines.
 
+## 2026-12-18 · Street Studio: festive seasons
+
+- **Festive season** group in the Design panel (`fest=raya|cny|deepavali` in the share URL, saved in undo): lantern strings across the street every 15 m (green and gold ketupat for Hari Raya, red lanterns for CNY, marigold diyas for Deepavali), glowing kerb lights every 3 m, and Deepavali kolam rings on the footpath when it is 2.4 m or wider. Basic (unlit) materials so they glow at night. ~152 draw calls, 150k tris.
+- Fix: the time-of-day pill selector now needs `[data-tod]`, since the season pills reuse the `.tod-pill` style.
+- Open: postcard export not built; no festive sound or tour captions.
+
 ## 2026-12-18 · Street Studio: guided tour
 
 - **Tour button** (`src/play-tour.js`): hides the panels and runs a 7-step cinematic camera sequence (overview, top-down, bus stop, tunnel, ride the bus, ride a bike, back) with a caption per step. Drives the existing camera pills; clicking the 3D view or "Stop tour" ends it.

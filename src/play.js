@@ -68,6 +68,7 @@ function parseInitialConfig(forcePreset) {
   if (sp.has('stops')) base.stops = Math.max(0, Math.min(2, parseInt(sp.get('stops'), 10) || 0));
   if (sp.has('zebra')) base.zebra = Math.max(0, Math.min(3, parseInt(sp.get('zebra'), 10) || 0));
   ['tunnel', 'bridge', 'bikepark', 'lrt', 'haze'].forEach((k) => { if (sp.has(k)) base[k] = sp.get(k) === '1' || sp.get(k) === 'true'; });
+  base.festive = ['raya', 'cny', 'deepavali'].includes(sp.get('fest')) ? sp.get('fest') : 'none';
   base.tod = ['morning', 'noon', 'golden', 'night'].includes(sp.get('tod')) ? sp.get('tod') : 'noon';
   return base;
 }
@@ -247,6 +248,7 @@ function buildShareUrl() {
   if (state.stops) url.searchParams.set('stops', String(state.stops));
   if (state.zebra) url.searchParams.set('zebra', String(state.zebra));
   ['tunnel', 'bridge', 'bikepark', 'lrt', 'haze'].forEach((k) => { if (state[k]) url.searchParams.set(k, '1'); });
+  if (state.festive && state.festive !== 'none') url.searchParams.set('fest', state.festive);
   if (state.tod && state.tod !== 'noon') url.searchParams.set('tod', state.tod);
   return url.toString();
 }

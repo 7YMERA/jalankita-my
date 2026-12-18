@@ -162,6 +162,16 @@ export const BUILDER_HTML = `
       </div>
 
       <div class="ctrl-group">
+        <div class="ctrl-row"><span class="ctrl-label">Festive season</span></div>
+        <div class="tod-row" id="fest-row" role="group" aria-label="Festive season">
+          <button type="button" class="tod-pill fest-pill" data-fest="none" aria-pressed="true">Everyday</button>
+          <button type="button" class="tod-pill fest-pill" data-fest="raya" aria-pressed="false">Hari Raya</button>
+          <button type="button" class="tod-pill fest-pill" data-fest="cny" aria-pressed="false">CNY</button>
+          <button type="button" class="tod-pill fest-pill" data-fest="deepavali" aria-pressed="false">Deepavali</button>
+        </div>
+      </div>
+
+      <div class="ctrl-group">
         <div class="ctrl-row"><span class="ctrl-label">Time of day</span><output id="out-tod">Midday</output></div>
         <div class="tod-row" id="tod-row" role="group" aria-label="Time of day">
           <button type="button" class="tod-pill" data-tod="morning" aria-pressed="false">Morning rush</button>
