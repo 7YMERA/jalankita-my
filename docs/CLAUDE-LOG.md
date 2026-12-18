@@ -2,6 +2,13 @@
 
 > Read this first alongside `7YMERA/skills/project-skills/alif-manifesto/SKILL.md`. Update it in the same commit as any change. Keep under ~200 lines.
 
+## 2026-12-18 · Mobile round 11: landscape iPad splash and full phone walkthrough (on `claude/mobile-builder`, merged with the latest `claude/release-candidate`)
+
+- Landscape splash images for iPad, iPad Air and iPad Pro.
+- Walked the latest RC at 390 px: landing and onboarding, map drawer, Network, all six Plan chapters, Build (preset, coach), Take Action, Ambience, city, story (picker and a run), night mood. No page errors, no failed requests, no sideways scroll on any step.
+- Fixed: the city's **Story mode** chip was scrolled out of sight in the phone dock (the row opens scrolled to the active chip), so it is now its own gold pill under the title on phones. The story picker's fifth card (Nadia) now spans the row.
+- Merge: `story.css` (kept my tablet rules and the RC's phone rules), `play.html` (RC's share image plus my theme-colour pair), log (kept both).
+
 ## 2026-12-18 · Mobile round 10: city on tablets, status bar, splash (on `claude/mobile-builder`)
 
 - **City and story mode on iPads (768 and 1024):** centred dock, the hint moves to the top so it no longer sits on the chip rows, bigger minimap hidden during stories, story label kept under the letterbox bars, chooser as a centred card. Driving controls moved for the wider screen.
