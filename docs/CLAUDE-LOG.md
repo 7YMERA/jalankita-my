@@ -2,6 +2,9 @@
 
 > Read this first alongside `7YMERA/skills/project-skills/alif-manifesto/SKILL.md`. Update it in the same commit as any change. Keep under ~200 lines.
 
+## 2026-12-18 (night): meshopt copies of every cute file
+Regenerated `meshopt/` beside all 84 cute GLBs (static, anim, weekend, festive, transit, station, shop); sizes and parity in `docs/COMPRESSION.md`.
+
 ## 2026-12-18 (night): asset catalogue
 Added `docs/ASSETS.md` (every GLB: roots, clips, size, suggested use) and four contact sheets in the project files (`library-contact-sheet-*.jpg`).
 
