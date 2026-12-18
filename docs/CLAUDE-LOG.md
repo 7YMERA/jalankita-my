@@ -2,6 +2,14 @@
 
 > Read this first alongside `7YMERA/skills/project-skills/alif-manifesto/SKILL.md`. Update it in the same commit as any change. Keep under ~200 lines.
 
+
+## 2026-12-18 · Mobile round 3: story mode, popovers (branch `claude/mobile-story`)
+
+- Branch = `claude/mobile-rc` + `claude/project-thread-p6yiad` (story mode) merged; conflicts only in `city3d/main.js` imports/`window.CITY` (kept the RC's fx, animated props and shared ambience, plus `initStory`).
+- Story mode on phones (`src/city3d/story.css`): chooser is a bottom sheet, district label clears the letterbox bars, minimap hidden while a story runs, tighter caption and control rows.
+- The music track picker was unreachable on phones; the chevron is back inside the floating cluster.
+- No bus or delivery game exists on any remote branch, so their touch controls were not checked.
+
 ## 2026-12-18 · Mobile pass on the release candidate (branch `claude/mobile-rc`)
 
 - **Top bar at phone width:** five tabs (Map, Lines, Plan, Build, Act) now share one row. The tab-pill element injected by `epic.js` was a 6th grid cell and wrapped the bar; hidden under 900 px. Ambience, music and Sources moved into one small floating cluster under the bar (top left), which also keeps the Ambience drawer on-screen.
@@ -204,6 +212,7 @@ New `src/builder/animatedLife.js` (self-contained) plus 5 lines in `src/play3d.j
 - New 1200x630 OG cards in `assets/share/`: `og-card.jpg` (home), `og-play.jpg` (play.html), `og-city.jpg` (city3d.html), `og-street-studio.jpg` (ready for the Street Studio page, not wired: that page lives on `claude/project-thread-2rjp8m`). All use clean stills from the 3D city, same layout as the old card. OG/Twitter tags updated in `index.html`, `play.html`, `city3d.html` (the last had none).
 - `assets/share/trailer.mp4`: 40 s, 1280x720, 24 fps, 7.4 MB, silent. Captured frame by frame from `city3d.html?shot=1` (paused loop, `CITY.frame(1/24)`), morning, golden hour, night, with brand titles. `og:video` added on the home page.
 - Open: add a music bed; wire the Studio card when that branch merges; the home card still quotes "40 -> 22 min*" from the old card.
+
 
 ## 2026-12-18 City Story mode (branch `claude/project-thread-p6yiad`, off `claude/project-thread-0lkg3d`)
 - New: `src/city3d/story.js` (engine, HUD, Before/After scenes), `stories.js` (cast and captions), `story.css`. Gold **Story mode** button in the dock opens a chooser: Aina (schoolkid), Puan Siti (mum + pram), Faiz (delivery rider), Pak Hassan (wheelchair). Each has 3 scenes with a cinematic camera that follows them, a caption, and a big Before / After toggle (auto flips mid-scene; B key, arrows, Esc work).
