@@ -192,6 +192,12 @@ New `src/builder/animatedLife.js` (self-contained) plus 5 lines in `src/play3d.j
 ## 2026-12-18 City round 4 pieces
 - Placed cute masjid (M block), kampung houses (mixed into K blocks), clock towers (park, heritage courtyards), food trucks (night market, heritage courtyards), Saga sedan, compact hatch and green feeder bus (traffic and parked cars). Models pulled from `claude/lowpoly-lite`.
 
+## 2026-12-18 · Share cards and trailer (branch claude/share-trailer)
+
+- New 1200x630 OG cards in `assets/share/`: `og-card.jpg` (home), `og-play.jpg` (play.html), `og-city.jpg` (city3d.html), `og-street-studio.jpg` (ready for the Street Studio page, not wired: that page lives on `claude/project-thread-2rjp8m`). All use clean stills from the 3D city, same layout as the old card. OG/Twitter tags updated in `index.html`, `play.html`, `city3d.html` (the last had none).
+- `assets/share/trailer.mp4`: 40 s, 1280x720, 24 fps, 7.4 MB, silent. Captured frame by frame from `city3d.html?shot=1` (paused loop, `CITY.frame(1/24)`), morning, golden hour, night, with brand titles. `og:video` added on the home page.
+- Open: add a music bed; wire the Studio card when that branch merges; the home card still quotes "40 -> 22 min*" from the old card.
+
 ## 2026-12-18 City round 3 (festive pieces, signage, day-night, photo mode)
 - Placed the 14 new cute pieces: Chinese temple and gopuram (scaled up), PPR flats and terrace houses, cendol and satay carts, trishaws, lantern strings (market, temple court, heritage street), Jalur Gemilang flag poles on the promenade, wau kites over the park, petrol stations in some terrace blocks.
 - Transit-kit signage (`src/city3d/signage.js`, imports `src/transit/signs3d.js` from `claude/transit-kit`): station pylons, wayfinding gantries, bus-stop totems.
