@@ -2,6 +2,9 @@
 
 > Read this first alongside `7YMERA/skills/project-skills/alif-manifesto/SKILL.md`. Update it in the same commit as any change. Keep under ~200 lines.
 
+## 2026-12-18 (late): animated life
+Added cyclist, moto, satay seller, cats and birds animated GLBs (`assets/models/cute/anim/`, meshopt copies in `anim/meshopt/`), plus corrected wau/flag/bus/walker clip lengths. All verified playing in three r128 with MeshoptDecoder. Not wired into `src/`.
+
 ## 2026-12-18 · Cute models, branch `claude/lowpoly-lite`
 
 - **New:** `assets/models/cute/` (50 static + 4 animated GLBs, incl. animated wau, flag, bus doors, walkers, LRT platform, builder kit: bike lane, island stop, raised zebra, tunnel portal, masjid, kampung house, food trucks, clock tower, temple, gopuram, flats, road tiles, trishaw, lanterns, mamak, wakaf, surau, footbridge, cyclist, lamp, pasar malam, durian, kopitiam, delivery rider, monsoon drain, `cute.py`): chunky redesigns of bus, LRT, cars, shophouses, people, rider, trees, station, tower, bus stop. Not wired into `src/`; known nits: LRT noses hard to see, shophouse roof joins show slits.
