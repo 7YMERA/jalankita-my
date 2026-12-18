@@ -16,10 +16,11 @@ import { XS, ZS, XHW, ZHW, GRID, WORLD, blocks, districtAt, BLVD, STATIONS } fro
 const $ = (id) => document.getElementById(id);
 const params = new URLSearchParams(location.search);
 const coarse = matchMedia('(pointer:coarse)').matches;
-const lite = coarse || params.has('lite');
+const lite = coarse || innerWidth <= 820 || params.has('lite');
 const canvas = $('c');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: !lite, powerPreference: 'high-performance', preserveDrawingBuffer: params.has('shot') });
-renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, lite ? 1.25 : 1.75));
+let dprMax = Math.min(window.devicePixelRatio || 1, lite ? 1.25 : 1.75), dpr = dprMax;
+renderer.setPixelRatio(dpr);
 renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.outputEncoding = THREE.sRGBEncoding;
 const scene = new THREE.Scene();
@@ -255,8 +256,19 @@ function frame(dt) {
   bloom.strength = env.cur.bloom; gradePass.uniforms.uExp.value = env.cur.exp;
   composer.render(); if (window.CITY?.paused) drawMini();
 }
+// Phones: if frames stay slow for a second, render at a lower resolution (and recover when they speed up).
+let slowMs = 0, slowN = 0;
+function adaptDpr(dt) {
+  if (!lite || document.hidden) return;
+  slowMs += dt; slowN++;
+  if (slowMs < 1.2) return;
+  const avg = slowMs / slowN; slowMs = 0; slowN = 0;
+  const next = avg > 0.036 ? Math.max(0.6, dpr - 0.15) : avg < 0.022 ? Math.min(dprMax, dpr + 0.1) : dpr;
+  if (Math.abs(next - dpr) < 0.01) return;
+  dpr = next; renderer.setPixelRatio(dpr); if (composer) composer.setPixelRatio(dpr); resize();
+}
 function loop() {
-  if (!window.CITY.paused) { const dt = Math.min(clock.getDelta(), 0.1); frame(dt); fcount++;
+  if (!window.CITY.paused) { const dt = Math.min(clock.getDelta(), 0.1); frame(dt); fcount++; adaptDpr(dt);
     t0 += dt; if (t0 > 0.3) { t0 = 0; drawMini(); const d = districtAt(cam.pos.x, cam.pos.z); if (d !== lastDistrict) { lastDistrict = d; $('district').textContent = d; } } }
   requestAnimationFrame(loop);
 }

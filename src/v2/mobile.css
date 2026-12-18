@@ -105,3 +105,34 @@
   .v2-tab { font-size: .74rem; }
   .v2-plan__title, .v2-action__title { font-size: 1.3rem; }
 }
+
+/* ── Safe areas, touch feel and transitions (phones) ── */
+@media (max-width: 780px) {
+  :root { --v2-topbar-h: calc(52px + env(safe-area-inset-top, 0px)); }
+  .v2-topbar { box-sizing: border-box; padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) 0 env(safe-area-inset-left, 0px); }
+  .v2-dock { left: max(10px, env(safe-area-inset-left, 0px)); right: max(10px, env(safe-area-inset-right, 0px)); }
+  body.v2-body { -webkit-tap-highlight-color: transparent; }
+  body.v2-body button, body.v2-body a, body.v2-body [role="tab"], .builder-root button { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+  body.v2-body, .v2-drawer, .v2-plan__body, .v2-action__scroll { -webkit-text-size-adjust: 100%; }
+  .v2-plan__body, .v2-action__scroll, .v2-drawer { overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
+
+  /* a quick press response on anything tappable (transform only) */
+  .v2-tab, .v2-dock-btn, .v2-year-seg__btn, .v2-btn, .v2-mini-btn, .v2-top-btn, .v2-music-pill__play,
+  .builder-root .preset-pill, .builder-root .mobile-tab-btn, .builder-root .panel-tab, .builder-root .cam-pill, .builder-root .studio-btn {
+    transition: transform .12s ease, background-color .15s ease, color .15s ease, border-color .15s ease;
+  }
+  .v2-tab:active, .v2-dock-btn:active, .v2-year-seg__btn:active, .v2-btn:active, .v2-mini-btn:active, .v2-top-btn:active,
+  .v2-music-pill__play:active, .builder-root .preset-pill:active, .builder-root .mobile-tab-btn:active,
+  .builder-root .panel-tab:active, .builder-root .cam-pill:active, .builder-root .studio-btn:active { transform: scale(.96); }
+
+  /* sheets rise into place when a tab opens */
+  .v2-plan:not([hidden]), .v2-action:not([hidden]) { animation: m-sheet-in .32s cubic-bezier(.2, .8, .2, 1) both; }
+  .v2-studio:not([hidden]) { animation: m-fade-in .22s ease both; }
+  .builder-root .studio-controls, .builder-root .studio-metrics { transition: transform .3s cubic-bezier(.2, .8, .2, 1), opacity .2s ease; }
+}
+@keyframes m-sheet-in { from { transform: translateY(28px); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes m-fade-in { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) {
+  .v2-plan, .v2-action, .v2-studio { animation: none !important; }
+  .v2-tab:active, .v2-dock-btn:active, .v2-btn:active, .builder-root .preset-pill:active { transform: none; }
+}
