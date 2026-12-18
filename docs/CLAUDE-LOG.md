@@ -2,6 +2,12 @@
 
 > Read this first alongside `7YMERA/skills/project-skills/alif-manifesto/SKILL.md`. Update it in the same commit as any change. Keep under ~200 lines.
 
+## 2026-12-18 · Mobile round 6: 360 px, landscape, story mode (on `claude/mobile-builder`)
+
+- Checked the landing (map, drawer, plan, build) at 360x640 and story mode with the updated animated people at 390, 360 and sideways: no sideways scroll, no errors.
+- Phones held sideways (`max-height: 500px`, landscape): top bar icon-only, legend hidden, builder hero slimmer, story caption becomes a slim bar on the right with the minimap hidden.
+- Open: the full-page `mapMode` page is not in the combined landing; only its Map tab was checked.
+
 ## 2026-12-18 · Mobile round 5: builder challenge, postcard, gallery (branch `claude/mobile-builder`)
 
 - Branch = `claude/mobile-games` + `claude/project-thread-2rjp8m` merged (conflict: `cute_anim_people.glb`, took the builder branch's newer file; log kept both).

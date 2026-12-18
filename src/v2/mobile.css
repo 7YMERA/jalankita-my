@@ -195,3 +195,21 @@
   .builder-root .gallery-row, .builder-root .tod-row { gap: 6px; }
   .builder-root #btn-postcard, .builder-root #btn-challenge { flex: 0 0 auto; }
 }
+
+/* ── Phones held sideways (short and wide): keep the top bar to one tidy line and give the 3D room ── */
+@media (max-height: 500px) and (orientation: landscape) {
+  :root { --v2-topbar-h: 48px; }
+  .v2-top-right .amb-lbl, .v2-music-pill__label, .v2-top-btn__label { display: none; }
+  .v2-top-btn--kakilima { display: none; }
+  .v2-top-right .amb--down .amb-main, .v2-top-btn, .v2-music-pill__play, .v2-music-pill__menu { min-width: 40px; min-height: 40px; padding: 0 10px; }
+  .v2-legend { display: none !important; }
+  .v2-dock { bottom: 8px; }
+  .v2-drawer { max-height: calc(100svh - var(--v2-topbar-h) - 70px); }
+  .v2-studio__bar { min-height: 40px; padding: 2px 10px; }
+  .builder-root .studio-hero { padding: 6px 8px; gap: 4px; }
+  .builder-root .score-pill { display: none; }
+  .builder-root .studio-controls, .builder-root .studio-metrics { max-height: 62%; }
+  .builder-root .coach__card { max-width: 520px; }
+  .builder-root .coach { place-items: center; padding: 8px; }
+  .v2-plan, .v2-action { max-height: 78svh; }
+}
