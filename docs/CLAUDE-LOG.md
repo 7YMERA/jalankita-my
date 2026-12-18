@@ -2,6 +2,12 @@
 
 > Read this first alongside `7YMERA/skills/project-skills/alif-manifesto/SKILL.md`. Update it in the same commit as any change. Keep under ~200 lines.
 
+## 2026-12-18 · Story trailer, loops and README hero (branch claude/share-trailer)
+
+- `assets/share/story-trailer.mp4`: 33 s, 1280x720, 6.4 MB, with the ambience soundtrack. Aina and Pak Hassan, today then with the idea in (island bus stop, five-foot way), captured frame by frame from the story branch `claude/project-thread-p6yiad` (not merged here; a throwaway worktree ran it) via `CITY.story.seek` and auto mode.
+- `docs/hero/`: `banner.jpg` (1600x640), `loop-city` and `loop-story` as GIF (README) and animated WebP (social, 1.5 to 3.7 MB). README now opens with a hero block; the agent handoff text below it is unchanged.
+- Open: the story cut needs the story branch merged before anyone can re-film it; animated WebP is not decodable by ffmpeg, so keep the source frame scripts if loops need redoing.
+
 ## 2026-12-18 · Share cards and trailer (branch claude/share-trailer)
 
 - New 1200x630 OG cards in `assets/share/`: `og-card.jpg` (home), `og-play.jpg` (play.html), `og-city.jpg` (city3d.html), `og-street-studio.jpg` (ready for the Street Studio page, not wired: that page lives on `claude/project-thread-2rjp8m`). All use clean stills from the 3D city, same layout as the old card. OG/Twitter tags updated in `index.html`, `play.html`, `city3d.html` (the last had none).

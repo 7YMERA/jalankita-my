@@ -1,3 +1,27 @@
+<p align="center">
+  <img src="docs/hero/banner.jpg" alt="Jalan Kita: Selamat, bukan nasib. Alif Najmi's plan for 2026 to 2036, shown as a 3D Malaysian boulevard with bus, motorbike and bike lanes." width="100%">
+</p>
+
+<p align="center">
+  <b>Own lanes for buses and motorbikes · A city around every station · Car parks turned into places for people</b><br>
+  <a href="https://jalankita-my.vercel.app/">Open the site</a> ·
+  <a href="https://jalankita-my.vercel.app/city3d.html">Walk Kota Kita in 3D</a> ·
+  <a href="assets/share/trailer.mp4">Trailer (40 s)</a> ·
+  <a href="assets/share/story-trailer.mp4">Story trailer: Aina and Pak Hassan (33 s)</a> ·
+  <a href="assets/share/trailer-vertical.mp4">Phone cut (15 s)</a>
+</p>
+
+<table align="center">
+  <tr>
+    <td align="center"><img src="docs/hero/loop-city.gif" alt="Flying down the Kota Kita boulevard at golden hour" width="360"><br><sub>Kota Kita: one continuous Malaysian city</sub></td>
+    <td align="center"><img src="docs/hero/loop-story.gif" alt="Pak Hassan boards a bus: today, then with the island bus stop" width="360"><br><sub>Story mode: Pak Hassan, today and with the idea in</sub></td>
+  </tr>
+</table>
+
+<p align="center"><sub>My RapidKL bus takes 40 minutes for 18 km today (measured). With its own lane the owner projects about 22 minutes, which is a projection, not a measurement.</sub></p>
+
+---
+
 # Jalan Kita · Alif Najmi’s plan for 2026–2036
 
 > **Jalan Kita** ("Our Street") · slogan **"Selamat, bukan nasib"** (safe, not lucky). Repo `7YMERA/jalankita-my` (renamed from `alif-manifesto`, then `ruangkita-my`, on 2026-12-01), live at `jalankita-my.vercel.app`.
