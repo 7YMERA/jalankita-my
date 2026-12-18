@@ -286,8 +286,11 @@ html, body {
 }
 
 .v2-canvas {
-  position: fixed;
-  inset: 0;
+  /* Absolute inside the stage, lifted by the top bar height so it still covers the whole
+     viewport. position:fixed inside the overflow:hidden stage left a dark band at the bottom. */
+  position: absolute;
+  top: calc(-1 * var(--v2-topbar-h));
+  left: 0;
   width: 100vw;
   height: 100vh;
   height: 100svh;

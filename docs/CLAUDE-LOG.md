@@ -8,7 +8,7 @@
 - Hero on first load: "Selamat, *bukan nasib.*" in Instrument Serif over the live map, route line draws, count-up 18 km / 40 min, "Enter the map" and "Read the plan". Skipped for deep links (`?` or `#`). Esc or Enter skips.
 - Serif display titles and `[ bracket ]` eyebrows in panels. Sliding tab pill, travelling route light under the top bar, button sheen, breathing live dots, hover lift on cards.
 - Every tab never sits idle: panels slide in, their children rise in turn on each tab, subtab and plan-chapter change, and items below the fold reveal as you scroll the panel.
-- Open: the 3D canvas leaves a ~54 px dark band at the bottom on desktop (stage is 100svh minus the top bar); it was there before this pass.
+- Fixed: the dark ~54 px band under the map (canvas was `position: fixed` inside the overflow-hidden stage). It is now absolute and lifted by the top bar height, in `v2.css`; checked at 1440 and 390 px.
 
 ## 2026-12-18 · Mobile pass (390 and 430 px)
 
