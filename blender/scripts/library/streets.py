@@ -27,8 +27,14 @@ def bike_symbol(a, m, x, y, z, s=1.0):
     a.link(m, (x, y, z - 0.1 * s), (x, y, z - 0.45 * s), 0.035 * s, 4); a.link(m, (x, y, z + 0.5 * s), (x, y, z + 0.4 * s - 0.0), 0.035 * s, 4)
 
 def tree(a, m, x, z, h=4.0, r=1.8, y=0):
-    a.cyl(m["bark"], x, y, z, 0.14, h, r2=0.1, seg=8)
-    a.sph(m["leafd"], x, y + h + 0.3, z, r, r * 0.7, r, seg=10); a.sph(m["leaf"], x + 0.4, y + h + 0.9, z + 0.2, r * 0.75, r * 0.55, r * 0.75, seg=10)
+    import random as _r; rn = _r.Random(int(x * 7 + z * 13) & 0xffff)
+    a.cyl(m["bark"], x, y, z, 0.2, h, r2=0.11, seg=8)
+    for i in range(3):
+        ang = i * 2.1; a.link(m["bark"], (x, y + h * 0.7, z), (x + math.sin(ang) * r * 0.6, y + h + 0.4, z + math.cos(ang) * r * 0.6), 0.07, 5, 0.04)
+    mats = (m["leafd"], m["leaf"], m["leafb"])
+    for k in range(9):
+        ang = k * 2.4 + rn.random(); d = r * (0.25 + 0.55 * rn.random()); yy = y + h + 0.2 + rn.random() * r * 0.9
+        a.sph(mats[k % 3], x + math.sin(ang) * d, yy, z + math.cos(ang) * d, r * 0.55, r * 0.42, r * 0.55, seg=8)
 
 def shelter(a, m, x, y, z, length=7.0):
     w = 2.2

@@ -41,7 +41,7 @@ cfgs.append(dict(files=bike, cam=dict(pos=(-9, 2.6, -11), look=(1.5, 0.9, 1.5), 
 # 4. Viaduct station + train, golden hour, wide
 sta = [F("kl_viaduct_station"), F("kl_mrt_train", (3, 8.75, 2)), F("kl_skyline_towers", (-10, 0, -220), 0), F("kl_tropical_flora", (-12, 0, -50 + 6), only=["KL_Angsana_Tree"]),
        F("kl_residential", (-70, 0, 20), 90, only=["KL_Flat_Block_PPR"]), palm(14, -46, 0), palm(18, -34), palm(-15, 20), palm(-18, 36)]
-cfgs.append(dict(files=sta, cam=dict(pos=(-30, 10, 58), look=(2, 8.5, -6), lens=30), time="golden", ground="paving", res=[1920, 1080], samples=72, out=f"{O}/hero/04-viaduct-station-golden.png", exposure=-1.1))
+cfgs.append(dict(files=sta, cam=dict(pos=(-14, 7.5, 30), look=(3, 9.2, -8), lens=34), time="golden", ground="paving", res=[1920, 1080], samples=72, out=f"{O}/hero/04-viaduct-station-golden.png", exposure=-1.1))
 
 # 5. Five-foot way before / after (two matching shots, joined into one image by compose.py)
 for tag, nm in (("before", "KL_FiveFootWay_Before"), ("after", "KL_FiveFootWay_After")):

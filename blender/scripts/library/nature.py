@@ -31,11 +31,11 @@ def coconut_palm(h=9.0, seed=1):
         t = i / 8; pts.append((bend * t * t, h * t, 0.3 * t * t))
     for p, q in zip(pts[:-1], pts[1:]):
         k = 1 - (p[1] / h) * 0.4
-        a.link(m["bark_l"], p, q, 0.2 * k, 7, 0.2 * (1 - (q[1] / h) * 0.4))
+        a.link(m["bark_l"], p, q, 0.3 * k, 8, 0.3 * (1 - (q[1] / h) * 0.4))
     for k in range(9): a.cyl(m["bark"], pts[1 + k // 2][0] * 0 + pts[min(8, 1 + k // 2)][0], 0 if False else 0.0, 0, 0.0, 0.0) if False else None
     tx, ty, tz = top
-    for i in range(11):
-        ang = i * 33 + r.uniform(-8, 8)
+    for i in range(16):
+        ang = i * 23 + r.uniform(-8, 8)
         frond(a, m, tx, ty + 0.1, tz, ang, length=r.uniform(3.0, 3.8), droop=r.uniform(1.1, 1.6), mat_=m["leaf"] if i % 2 else m["leafd"], w=0.5)
     for i in range(3): a.sph(m["coco"], tx + math.sin(i * 2.1) * 0.25, ty - 0.15, tz + math.cos(i * 2.1) * 0.25, 0.17, seg=8)
     return a
@@ -60,7 +60,7 @@ def angsana(h=8.0):
         end = (math.sin(math.radians(ang)) * 3.0, h * 0.95 + r.uniform(-0.3, 0.3), math.cos(math.radians(ang)) * 3.0)
         a.link(m["bark"], (0, h * 0.55, 0), end, 0.13, 6, 0.07)
         for k in range(3):
-            a.sph(m["leafd"] if k % 2 else m["leaf"], end[0] * (0.7 + 0.2 * k) , end[1] + 0.25 * k, end[2] * (0.7 + 0.2 * k), 1.5, 0.8, 1.5, seg=9)
+            for q in range(3): a.sph((m["leafd"], m["leaf"], m["leafb"])[(k + q) % 3], end[0] * (0.7 + 0.2 * k) + math.sin(q * 2.1) * 0.9, end[1] + 0.25 * k + 0.1 * q, end[2] * (0.7 + 0.2 * k) + math.cos(q * 2.1) * 0.9, 1.25, 0.7, 1.25, seg=8)
             if r.random() < 0.7: a.sph(m["gold"], end[0] * (0.75 + 0.2 * k) + r.uniform(-.6, .6), end[1] + 0.8 * 0.3 + 0.25 * k, end[2] * (0.75 + 0.2 * k) + r.uniform(-.6, .6), 0.22, 0.12, 0.22, seg=6)
     return a
 

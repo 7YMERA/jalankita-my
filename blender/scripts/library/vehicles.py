@@ -53,6 +53,13 @@ def car(name, kind="hatch", color=COBALT, at=(0, 0, 0), ry=0, taxi=False):
     a.box(TAIL(), -W * 0.38, bh - 0.2, zr + 0.01, 0.38, 0.14, 0.05); a.box(TAIL(), W * 0.38, bh - 0.2, zr + 0.01, 0.38, 0.14, 0.05)
     a.box(trim, 0, g + 0.2, zf - 0.01, W * 0.5, 0.2, 0.05)
     a.box(mat("Plate_White", "#F4F4F0", 0.5), 0, g + 0.06, zf + 0.02, 0.4, 0.12, 0.02)
+    # bumpers, arches, door lines, skirts
+    for zz in (zf, zr): a.box(trim, 0, g - 0.02, zz, W + 0.02, 0.22, 0.12)
+    a.box(trim, 0, g, 0, W + 0.02, 0.09, L * 0.55)
+    for sx in (-1, 1):
+        for wz in (zf - (L - wb) / 2, zr + (L - wb) / 2): a.box(trim, sx * (W / 2 + 0.005), r * 1.35, wz, 0.02, 0.12, r * 2.4)
+        a.box(trim, sx * (W / 2 + 0.01), bh - 0.45, 0, 0.01, 0.4, 0.02); a.box(trim, sx * (W / 2 + 0.01), bh - 0.45, L * 0.18, 0.01, 0.4, 0.02)
+        for p in prof[1:-1]: a.box(trim, sx * (W / 2 - 0.1), bh, p[0], 0.05, max(0.05, p[1] - bh), 0.07)
     # mirrors
     for sx in (-1, 1): a.box(paint, sx * (W / 2 + 0.04), bh + 0.06, zf * 0.38, 0.1, 0.1, 0.16)
     # wheels
