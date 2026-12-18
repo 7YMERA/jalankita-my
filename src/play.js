@@ -1,9 +1,11 @@
 import '../styles.css';
+import { byId, qs, qsa, getRoot, setRoot } from './builder/dom.js';
 import './play.css';
 import './play-polish.css';
 import { createPolish, countTo, scoreStreet } from './play-polish.js';
 import { createExpansion } from './play-expand.js';
 import { createStreetStudio3D, computeLayout, ROW_TOTAL, WIDTHS } from './play3d.js';
+import { normalizeElements } from './play3d-elements.js';
 
 /**
  * Jalan Kita — 3D Malaysian Street Designer Controller & Blueprint Exporter (Slice R3-1)
@@ -22,7 +24,8 @@ const PRESETS = {
     bike: false,
     wall: false,
     walk: 1.75,
-    rain: false
+    rain: false,
+    stops: 0, tunnel: false, zebra: 0, bridge: false, bikepark: false
   },
   widen: {
     label: 'Add One More Car Lane',
@@ -32,7 +35,8 @@ const PRESETS = {
     bike: false,
     wall: false,
     walk: 1.5,
-    rain: false
+    rain: false,
+    stops: 0, tunnel: false, zebra: 0, bridge: false, bikepark: false
   },
   charter: {
     label: '2036 Jalan Kita Charter',
@@ -42,13 +46,14 @@ const PRESETS = {
     bike: true,
     wall: true,
     walk: 2.3,
-    rain: false
+    rain: false,
+    stops: 2, tunnel: true, zebra: 2, bridge: true, bikepark: true
   }
 };
 
-function parseInitialConfig() {
+function parseInitialConfig(forcePreset) {
   const sp = new URLSearchParams(window.location.search);
-  const presetKey = sp.get('preset');
+  const presetKey = sp.get('preset') || forcePreset;
   const base = PRESETS[presetKey] ? { ...PRESETS[presetKey] } : { ...PRESETS.charter };
 
   if (sp.has('cars')) base.cars = Math.max(1, Math.min(4, parseInt(sp.get('cars'), 10) || base.cars));
@@ -58,6 +63,9 @@ function parseInitialConfig() {
   if (sp.has('wall')) base.wall = sp.get('wall') === '1' || sp.get('wall') === 'true';
   if (sp.has('walk')) base.walk = Math.max(1.5, Math.min(6.0, Number(sp.get('walk')) || base.walk));
   if (sp.has('rain')) base.rain = sp.get('rain') === '1' || sp.get('rain') === 'true';
+  if (sp.has('stops')) base.stops = Math.max(0, Math.min(2, parseInt(sp.get('stops'), 10) || 0));
+  if (sp.has('zebra')) base.zebra = Math.max(0, Math.min(3, parseInt(sp.get('zebra'), 10) || 0));
+  ['tunnel', 'bridge', 'bikepark'].forEach((k) => { if (sp.has(k)) base[k] = sp.get(k) === '1' || sp.get(k) === 'true'; });
   base.tod = ['morning', 'noon', 'golden', 'night'].includes(sp.get('tod')) ? sp.get('tod') : 'noon';
   return base;
 }
@@ -67,6 +75,7 @@ function parseInitialConfig() {
  */
 export function evaluateStreet(cfg) {
   const L = computeLayout(cfg);
+  const E = normalizeElements(cfg, L);
 
   // Per-mode people/hour (both directions), grounded in NACTO/ITDP ranges + induced demand saturation
   const carPphDir = L.cars <= 3 ? L.cars * 1250 : 3 * 1250 + 950; // 4th lane suffers diminishing return
@@ -75,12 +84,18 @@ export function evaluateStreet(cfg) {
   const motoPph = L.moto ? 4800 : 1400; // Separated 50 km/h lane vs gutter weaving
   const bikePph = L.bike ? (L.walk >= 2.2 ? 2100 : 1800) : 150;
   const walkPph = Math.round(1100 + Math.max(0, L.walk - 1.5) * 900 + (L.walk >= 2.2 ? 500 : 0));
-  const totalPph = carPph + busPph + motoPph + bikePph + walkPph;
+  let totalPph = carPph + busPph + motoPph + bikePph + walkPph;
+  // Street elements (each only counts when its lane exists)
+  const motoPphE = motoPph + (E.tunnel ? 1200 : 0);
+  const bikePphE = bikePph + (E.bikepark ? 600 : 0);
+  const walkPphE = walkPph + (E.bridge ? 400 : 0) + E.zebra * 150;
+  const busPphE = busPph + E.stops * 500;
+  totalPph = carPph + busPphE + motoPphE + bikePphE + walkPphE;
 
   // 18 km morning bus time (measured 40 min baseline; 22-24 min* express bus lane projection)
   let busMin = 40;
   if (L.bus) {
-    busMin = L.wall || L.cars <= 2 ? 22 : 24;
+    busMin = (L.wall || L.cars <= 2 ? 22 : 24) + (E.stops ? 0 : 1);
   } else if (L.cars >= 4) {
     busMin = 41; // Induced demand fills widened road & lengthens signal queues
   } else if (L.cars === 1) {
@@ -104,6 +119,7 @@ export function evaluateStreet(cfg) {
   if (L.wall) shade += 4;
   if (L.overTotal > 0.1) shade -= 18; // Shophouse five-foot way encroached
   if (cfg.rain && !L.bus && L.walk < 2.2) shade -= 10; // Exposed puddle discomfort during Hujan
+  shade += Math.min(2, E.stops) * 3 + (E.bridge ? 2 : 0) + (E.bikepark ? 1 : 0);
   shade = Math.round(Math.max(5, Math.min(98, shade)));
 
   // Safety grade for pedestrians & motorcyclists (PDRM/MIROS + WHO)
@@ -115,6 +131,8 @@ export function evaluateStreet(cfg) {
   if (L.walk >= 2.2) score += 14;
   if (L.cars >= 4) score -= 14;
   if (L.overTotal > 0.1) score -= 12;
+  if (E.tunnel) score += 10;
+  score += Math.min(3, E.zebra) * 4 + (E.bridge ? 5 : 0) + E.stops * 3;
   const safetyGrade = score >= 82 ? 'A' : score >= 62 ? 'B' : score >= 42 ? 'C' : 'D';
 
   // Verdict text (honest trade-offs)
@@ -139,11 +157,12 @@ export function evaluateStreet(cfg) {
 
   return {
     layout: L,
+    elements: E,
     carPph,
-    busPph,
-    motoPph,
-    bikePph,
-    walkPph,
+    busPph: busPphE,
+    motoPph: motoPphE,
+    bikePph: bikePphE,
+    walkPph: walkPphE,
     totalPph,
     busMin,
     noiseDb,
@@ -155,49 +174,52 @@ export function evaluateStreet(cfg) {
 }
 
 // ── Boot 3D Studio & UI ───────────────────────────────────────────────────
-const state = parseInitialConfig();
-const canvas = document.getElementById('scene-canvas');
-const studio3d = createStreetStudio3D(canvas, state);
+export function startBuilder(rootEl, opts = {}) {
+setRoot(rootEl);
+const syncUrl = opts.syncUrl !== false;
+const state = parseInitialConfig(opts.preset);
+const canvas = qs('.builder-canvas');
+const studio3d = createStreetStudio3D(canvas, state, { captureWheel: opts.captureWheel !== false });
 
 if (!studio3d) {
-  const fb = document.getElementById('studio-fallback');
+  const fb = byId('studio-fallback');
   if (fb) fb.hidden = false;
 }
 
 const el = {
-  cars: document.getElementById('ctrl-cars'),
-  outCars: document.getElementById('out-cars'),
-  walk: document.getElementById('ctrl-walk'),
-  outWalk: document.getElementById('out-walk'),
-  toggles: Array.from(document.querySelectorAll('.lane-toggle')),
-  presets: Array.from(document.querySelectorAll('.preset-pill')),
-  cams: Array.from(document.querySelectorAll('.cam-pill')),
-  rainBtn: document.getElementById('tog-rain'),
-  rainLabel: document.getElementById('rain-btn-label'),
-  rowTotal: document.getElementById('row-total-readout'),
-  rowStatus: document.getElementById('row-budget-status'),
-  rowBar: document.getElementById('row-budget-bar'),
-  rowNote: document.getElementById('row-budget-note'),
-  pph: document.getElementById('m-pph'),
-  pphBar: document.getElementById('m-pph-bar'),
-  pphSplit: document.getElementById('m-pph-split'),
-  bus: document.getElementById('m-bus'),
-  busSub: document.getElementById('m-bus-sub'),
-  boxBus: document.getElementById('box-bus'),
-  noise: document.getElementById('m-noise'),
-  noiseSub: document.getElementById('m-noise-sub'),
-  boxNoise: document.getElementById('box-noise'),
-  shade: document.getElementById('m-shade'),
-  shadeSub: document.getElementById('m-shade-sub'),
-  boxShade: document.getElementById('box-shade'),
-  safety: document.getElementById('m-safety'),
-  safetySub: document.getElementById('m-safety-sub'),
-  boxSafety: document.getElementById('box-safety'),
-  verdict: document.getElementById('m-verdict'),
-  copyBtn: document.getElementById('btn-copy-link'),
-  exportBtn: document.getElementById('btn-export-png'),
-  toast: document.getElementById('studio-toast'),
-  mtabs: Array.from(document.querySelectorAll('.mobile-tab-btn'))
+  cars: byId('ctrl-cars'),
+  outCars: byId('out-cars'),
+  walk: byId('ctrl-walk'),
+  outWalk: byId('out-walk'),
+  toggles: Array.from(qsa('.lane-toggle')),
+  presets: Array.from(qsa('.preset-pill')),
+  cams: Array.from(qsa('.cam-pill')),
+  rainBtn: byId('tog-rain'),
+  rainLabel: byId('rain-btn-label'),
+  rowTotal: byId('row-total-readout'),
+  rowStatus: byId('row-budget-status'),
+  rowBar: byId('row-budget-bar'),
+  rowNote: byId('row-budget-note'),
+  pph: byId('m-pph'),
+  pphBar: byId('m-pph-bar'),
+  pphSplit: byId('m-pph-split'),
+  bus: byId('m-bus'),
+  busSub: byId('m-bus-sub'),
+  boxBus: byId('box-bus'),
+  noise: byId('m-noise'),
+  noiseSub: byId('m-noise-sub'),
+  boxNoise: byId('box-noise'),
+  shade: byId('m-shade'),
+  shadeSub: byId('m-shade-sub'),
+  boxShade: byId('box-shade'),
+  safety: byId('m-safety'),
+  safetySub: byId('m-safety-sub'),
+  boxSafety: byId('box-safety'),
+  verdict: byId('m-verdict'),
+  copyBtn: byId('btn-copy-link'),
+  exportBtn: byId('btn-export-png'),
+  toast: byId('studio-toast'),
+  mtabs: Array.from(qsa('.mobile-tab-btn'))
 };
 
 let toastTimer = 0;
@@ -212,6 +234,7 @@ function showToast(msg) {
 function buildShareUrl() {
   const url = new URL(window.location.href);
   url.search = '';
+  if (!syncUrl) url.hash = opts.hash || 'build-your-own';
   url.searchParams.set('cars', String(state.cars));
   url.searchParams.set('bus', state.bus ? '1' : '0');
   url.searchParams.set('moto', state.moto ? '1' : '0');
@@ -219,6 +242,9 @@ function buildShareUrl() {
   url.searchParams.set('wall', state.wall ? '1' : '0');
   url.searchParams.set('walk', Number(state.walk).toFixed(1));
   if (state.rain) url.searchParams.set('rain', '1');
+  if (state.stops) url.searchParams.set('stops', String(state.stops));
+  if (state.zebra) url.searchParams.set('zebra', String(state.zebra));
+  ['tunnel', 'bridge', 'bikepark'].forEach((k) => { if (state[k]) url.searchParams.set(k, '1'); });
   if (state.tod && state.tod !== 'noon') url.searchParams.set('tod', state.tod);
   return url.toString();
 }
@@ -231,7 +257,8 @@ function detectMatchingPreset() {
       p.moto === state.moto &&
       p.bike === state.bike &&
       p.wall === state.wall &&
-      Math.abs(p.walk - state.walk) < 0.08
+      Math.abs(p.walk - state.walk) < 0.08 &&
+      p.stops === state.stops && p.tunnel === state.tunnel && p.zebra === state.zebra && p.bridge === state.bridge && p.bikepark === state.bikepark
     ) {
       return key;
     }
@@ -380,9 +407,12 @@ function renderUI() {
   polish.update(ev, state);
   expansion.update(ev, state);
 
-  try {
-    window.history.replaceState(null, '', buildShareUrl());
-  } catch (_) {}
+  if (syncUrl) {
+    try {
+      window.history.replaceState(null, '', buildShareUrl());
+    } catch (_) {}
+  }
+  if (opts.onScore) opts.onScore(scoreStreet(ev), ev);
 }
 
 // ── Event Wiring ──────────────────────────────────────────────────────────
@@ -440,7 +470,7 @@ el.cams.forEach((btn) => {
 el.mtabs.forEach((btn) => {
   btn.addEventListener('click', () => {
     const tab = btn.dataset.mtab;
-    document.body.dataset.mobileTab = tab;
+    getRoot().dataset.mobileTab = tab;
     el.mtabs.forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
   });
 });
@@ -576,3 +606,14 @@ if (el.exportBtn) {
 
 // Initial paint
 renderUI();
+
+return {
+  state,
+  destroy() {
+    polish.destroy();
+    expansion.destroy && expansion.destroy();
+    if (studio3d) studio3d.destroy();
+  },
+  setActive(on) { if (studio3d) studio3d.setActive(on); polish.setActive(on); }
+};
+}

@@ -1,3 +1,4 @@
+import { byId, qs, qsa, getRoot } from './builder/dom.js';
 /**
  * Street Studio polish layer: score, goals, count-up numbers, deltas vs 2026,
  * undo/redo history, first-run coach and panel hiding.
@@ -60,7 +61,7 @@ export function countTo(node, to, fmt = (n) => String(Math.round(n))) {
 }
 
 export function createPolish({ baseline, getState, applyState, showToast }) {
-  const $ = (id) => document.getElementById(id);
+  const $ = (id) => byId(id);
   const baseScore = scoreStreet(baseline);
   const ui = {
     pillVal: $('score-pill-val'), pillTier: $('score-pill-tier'), pillBest: $('score-pill-best'), pill: $('score-pill'),
@@ -69,7 +70,7 @@ export function createPolish({ baseline, getState, applyState, showToast }) {
     undo: $('btn-undo'), redo: $('btn-redo'), reset: $('btn-reset'),
     panels: $('btn-panels'), help: $('btn-help'),
     coach: $('coach'), coachStep: $('coach-step'), coachTitle: $('coach-title'), coachBody: $('coach-body'),
-    coachDots: Array.from(document.querySelectorAll('#coach-dots i')), coachNext: $('coach-next'), coachSkip: $('coach-skip')
+    coachDots: Array.from(qsa('#coach-dots i')), coachNext: $('coach-next'), coachSkip: $('coach-skip')
   };
 
   // goals markup once
@@ -86,7 +87,7 @@ export function createPolish({ baseline, getState, applyState, showToast }) {
   // KPI delta chips vs 2026
   const deltas = {};
   [['pph', 'kpi-hero'], ['bus', 'box-bus'], ['noise', 'box-noise'], ['shade', 'box-shade']].forEach(([k, host]) => {
-    const h = $(host) || document.querySelector('.kpi-hero');
+    const h = $(host) || qs('.kpi-hero');
     if (!h) return;
     const s = document.createElement('span');
     s.className = 'kpi-delta';
@@ -105,7 +106,7 @@ export function createPolish({ baseline, getState, applyState, showToast }) {
   let idx = -1;
   let lastPush = 0;
   let restoring = false;
-  const snap = (s) => JSON.stringify({ cars: s.cars, bus: s.bus, moto: s.moto, bike: s.bike, wall: s.wall, walk: Number(s.walk.toFixed(1)), rain: s.rain, tod: s.tod });
+  const snap = (s) => JSON.stringify({ cars: s.cars, bus: s.bus, moto: s.moto, bike: s.bike, wall: s.wall, walk: Number(s.walk.toFixed(1)), rain: s.rain, tod: s.tod, stops: s.stops, tunnel: s.tunnel, zebra: s.zebra, bridge: s.bridge, bikepark: s.bikepark });
   function record(s) {
     if (restoring) return;
     const k = snap(s);
@@ -135,7 +136,7 @@ export function createPolish({ baseline, getState, applyState, showToast }) {
 
   // panels toggle
   ui.panels?.addEventListener('click', () => {
-    const hidden = document.body.classList.toggle('panels-hidden');
+    const hidden = getRoot().classList.toggle('panels-hidden');
     ui.panels.setAttribute('aria-pressed', String(hidden));
     ui.panels.textContent = hidden ? 'Show panels' : 'Hide panels';
   });
@@ -163,7 +164,9 @@ export function createPolish({ baseline, getState, applyState, showToast }) {
   if (!seen && !new URLSearchParams(location.search).has('cars')) openCoach();
 
   // keyboard: Z undo, Shift+Z redo, H hide panels, 1/2/3 presets, R rain
-  window.addEventListener('keydown', (e) => {
+  let kbActive = true;
+  const onKey = (e) => {
+    if (!kbActive) return;
     if (e.metaKey || e.ctrlKey || e.altKey) return;
     const tag = (e.target && e.target.tagName) || '';
     if (tag === 'INPUT' && e.target.type !== 'range' && e.target.type !== 'checkbox') return;
@@ -172,8 +175,9 @@ export function createPolish({ baseline, getState, applyState, showToast }) {
     else if (e.key === 'Z') redo();
     else if (e.key === 'h') ui.panels?.click();
     else if (e.key === 'r') $('tog-rain')?.click();
-    else if (['1', '2', '3'].includes(e.key)) document.querySelectorAll('.preset-pill')[Number(e.key) - 1]?.click();
-  });
+    else if (['1', '2', '3'].includes(e.key)) qsa('.preset-pill')[Number(e.key) - 1]?.click();
+  };
+  window.addEventListener('keydown', onKey);
 
   function update(ev, state) {
     record(state);
@@ -187,7 +191,7 @@ export function createPolish({ baseline, getState, applyState, showToast }) {
     if (ui.tier) ui.tier.textContent = tier;
     if (ui.ringFg) ui.ringFg.style.strokeDashoffset = String(100 - score);
     ui.pill?.setAttribute('data-tier', tier === 'Charter grade' ? 'top' : score >= 50 ? 'mid' : 'low');
-    document.querySelector('.score-card')?.setAttribute('data-tier', tier === 'Charter grade' ? 'top' : score >= 50 ? 'mid' : 'low');
+    qs('.score-card')?.setAttribute('data-tier', tier === 'Charter grade' ? 'top' : score >= 50 ? 'mid' : 'low');
     const d = score - baseScore;
     if (ui.vs) ui.vs.textContent = d === 0 ? 'Same as the 2026 highway' : `${d > 0 ? '+' : ''}${d} vs the 2026 highway`;
 
@@ -238,5 +242,5 @@ export function createPolish({ baseline, getState, applyState, showToast }) {
     setDelta('shade', dS === 0 ? '' : `${dS > 0 ? '+' : ''}${dS} pts vs 2026`, dS > 0);
   }
 
-  return { update };
+  return { update, setActive(on) { kbActive = on; }, destroy() { window.removeEventListener('keydown', onKey); } };
 }

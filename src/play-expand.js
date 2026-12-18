@@ -3,7 +3,10 @@
  * missions with stars, and saved designs with comparison.
  * play.js calls `update(ev, state, score)` after every render.
  */
+import { byId, qs, qsa, getRoot } from './builder/dom.js';
 import { scoreStreet } from './play-polish.js';
+import { computeLayout } from './play3d.js';
+import { normalizeElements } from './play3d-elements.js';
 
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const LS_MISSIONS = 'jk-street-missions';
@@ -14,13 +17,19 @@ const TODS = { morning: 'Morning rush', noon: 'Midday', golden: 'Golden hour', n
 const COST = { car: 1.4, bus: 2.2, moto: 1.8, bike: 1.6, wall: 0.9, walk: 0.7 };
 export function costStreet(state) {
   const L = state;
+  const E = normalizeElements(state, computeLayout(state));
   const rows = [
     ['Car lanes', L.cars * 2 * COST.car, '#526275'],
     ['Bus lanes and island stops', L.bus ? 2 * COST.bus : 0, '#0047ab'],
     ['Motorbike lanes', L.moto ? 2 * COST.moto : 0, '#d98218'],
     ['Protected bike tracks', L.bike ? 2 * COST.bike : 0, '#0e7c59'],
     ['Green noise walls', L.wall ? 2 * COST.wall : 0, '#1c6b48'],
-    ['Kaki lima and rain trees', L.walk * 2 * COST.walk, '#b9a98b']
+    ['Kaki lima and rain trees', L.walk * 2 * COST.walk, '#b9a98b'],
+    ['Island bus stops', E.stops * 2 * 0.4, '#0f6e6a'],
+    ['Raised zebra crossings', E.zebra * 0.3, '#f0a02a'],
+    ['Motorbike tunnel', E.tunnel ? 14 : 0, '#b9680e'],
+    ['Footbridge with lifts', E.bridge ? 3.4 : 0, '#6b7a8a'],
+    ['Bike and Ride hub', E.bikepark ? 0.7 : 0, '#2d8659']
   ];
   return { rows, total: rows.reduce((a, r) => a + r[1], 0) };
 }
@@ -38,14 +47,16 @@ export function personas(ev, st) {
   const siti = clamp((L.moto ? 86 : 30) + (L.wall ? 4 : 0) - (L.cars >= 4 ? 10 : 0) - (rainy && !L.moto ? 10 : 0), 5, 98);
   const ravi = clamp((L.bike ? 82 : 14) + (L.walk >= 2.2 ? 6 : 0) + (L.wall ? 4 : 0) - (L.cars >= 4 ? 8 : 0), 5, 98);
   const zainab = clamp(L.walk < 2 ? 18 + (L.walk - 1.5) * 40 : 48 + (L.walk - 2) * 45, 8, 96) - (L.overTotal > 0.1 ? 15 : 0) - (rainy && ev.shade < 55 ? 8 : 0);
+  const E = ev.elements || {};
   const pick = (v, g, o, b) => (v >= 75 ? g : v >= 45 ? o : b);
-  return [
-    ['Aminah, 9', 'walks to school', aminah, pick(aminah, 'I can cross with my friends and I stay in the shade.', 'The crossing is long, but there is a kerb to wait behind.', 'Cars are fast and the road is so wide.')],
-    ['Pak Ali, 58', 'takes the 18 km bus', ali, pick(ali, 'The bus comes on time and I am dry at the stop.', 'It moves, but it still queues at some junctions.', 'Forty minutes stuck behind cars again.')],
-    ['Siti, 24', 'rides a motorbike', siti, pick(siti, 'My own lane. Nobody squeezes me into the gutter.', 'I share the road and stay alert.', 'I weave between cars and trucks every day.')],
-    ['Ravi, 31', 'cycles to work', ravi, pick(ravi, 'A kerb-protected track, finally.', 'It is okay on a quiet day.', 'I would never take my kids on this road.')],
-    ['Mak Cik Zainab, 67', 'walks with a pram and a stick', clamp(zainab, 5, 96), pick(zainab, 'Wide, level and shaded all the way.', 'I manage, though it is tight at the bus stops.', 'The footpath is too narrow for the pram.')]
+  const rows = [
+    ['Aminah, 9', 'walks to school', clamp(aminah + (E.zebra || 0) * 5 + (E.bridge ? 8 : 0), 5, 98), E.zebra || E.bridge ? 'A raised zebra and a signal. My friends and I cross together.' : 'I can cross with my friends and I stay in the shade.', 'The crossing is long, but there is a kerb to wait behind.', 'Cars are fast and the road is so wide.'],
+    ['Pak Ali, 58', 'takes the 18 km bus', clamp(ali + (E.stops || 0) * 6, 5, 98), E.stops ? 'Level boarding on a shaded island. The board says three minutes.' : 'The bus comes on time and I am dry at the stop.', 'It moves, but it still queues at some junctions.', 'Forty minutes stuck behind cars again.'],
+    ['Siti, 24', 'rides a motorbike', clamp(siti + (E.tunnel ? 10 : 0), 5, 98), E.tunnel ? 'My lane dips under the junction. I never wait at the lights.' : 'My own lane. Nobody squeezes me into the gutter.', 'I share the road and stay alert.', 'I weave between cars and trucks every day.'],
+    ['Ravi, 31', 'cycles to work', clamp(ravi + (E.bikepark ? 8 : 0), 5, 98), E.bikepark ? 'Kerb-protected track, and a covered rack at the stop.' : 'A kerb-protected track, finally.', 'It is okay on a quiet day.', 'I would never take my kids on this road.'],
+    ['Mak Cik Zainab, 67', 'walks with a pram and a stick', clamp(zainab + (E.bridge ? 14 : 0) + (E.zebra || 0) * 4, 5, 96), E.bridge ? 'The lift takes me over the road. No stairs, and it is covered.' : 'Wide, level and shaded all the way.', 'I manage, though it is tight at the bus stops.', 'The footpath is too narrow for the pram.']
   ];
+  return rows.map(([n, r, v, g, o, b]) => [n, r, v, pick(v, g, o, b)]);
 }
 
 // ── Missions ──────────────────────────────────────────────────────────────
@@ -94,6 +105,33 @@ const MISSIONS = [
     ]
   },
   {
+    id: 'junction', title: 'The safe junction', start: 'federal',
+    brief: 'Riders and walkers both get hurt where the cross street meets the highway. Fix the junction.',
+    rules: [
+      ['Motorbike tunnel under the cross street', (c) => c.ev.elements.tunnel],
+      ['At least one raised zebra crossing', (c) => c.ev.elements.zebra >= 1],
+      ['Siti scores 75 or more', (c) => c.people[2][2] >= 75]
+    ]
+  },
+  {
+    id: 'lastmile', title: 'The last mile', start: 'widen',
+    brief: 'Make it easy to cycle to the bus: island stops, a covered bike hub and a safe track.',
+    rules: [
+      ['Island bus stops on both sides', (c) => c.ev.elements.stops >= 1],
+      ['Bike and Ride hub built', (c) => c.ev.elements.bikepark],
+      ['Ravi scores 80 or more', (c) => c.people[3][2] >= 80]
+    ]
+  },
+  {
+    id: 'zainab', title: 'Mak Cik Zainab\'s bridge', start: 'federal',
+    brief: 'A footbridge only works if it has lifts and is connected to the footpath. Build one she will actually use.',
+    rules: [
+      ['Footbridge with lifts', (c) => c.ev.elements.bridge],
+      ['Footpaths 2.3 m or wider', (c) => c.state.walk >= 2.3],
+      ['Mak Cik Zainab scores 85 or more', (c) => c.people[4][2] >= 85]
+    ]
+  },
+  {
     id: 'everyone', title: 'Everyone gets home', start: 'federal',
     brief: 'Design a street that works for all five of our neighbours at once.',
     rules: [
@@ -104,12 +142,12 @@ const MISSIONS = [
 ];
 
 export function createExpansion({ presets, getState, applyConfig, showToast, baselineEv }) {
-  const $ = (id) => document.getElementById(id);
+  const $ = (id) => byId(id);
   const baseCost = costStreet(presets.federal).total;
   const basePpl = baselineEv.totalPph;
 
   // tabs
-  document.querySelectorAll('.panel-tabs').forEach((bar) => {
+  qsa('.panel-tabs').forEach((bar) => {
     const group = bar.dataset.tabgroup;
     bar.addEventListener('click', (e) => {
       const b = e.target.closest('.panel-tab');
@@ -125,12 +163,21 @@ export function createExpansion({ presets, getState, applyConfig, showToast, bas
     });
   });
   function show(group, pane) {
-    document.querySelectorAll(`.panel-tabs[data-tabgroup="${group}"] .panel-tab`).forEach((t) => t.setAttribute('aria-selected', String(t.dataset.pane === pane)));
-    document.querySelectorAll(`.pane[data-group="${group}"]`).forEach((p) => { p.hidden = p.dataset.pane !== pane; });
+    qsa(`.panel-tabs[data-tabgroup="${group}"] .panel-tab`).forEach((t) => t.setAttribute('aria-selected', String(t.dataset.pane === pane)));
+    qsa(`.pane[data-group="${group}"]`).forEach((p) => { p.hidden = p.dataset.pane !== pane; });
   }
 
+  // element segments
+  qsa('.seg').forEach((seg) => {
+    seg.addEventListener('click', (e) => {
+      const b = e.target.closest('button');
+      if (!b || b.disabled) return;
+      applyConfig({ [seg.dataset.el]: Number(b.dataset.v) });
+    });
+  });
+
   // time of day
-  const todBtns = Array.from(document.querySelectorAll('.tod-pill'));
+  const todBtns = Array.from(qsa('.tod-pill'));
   todBtns.forEach((b) => b.addEventListener('click', () => { applyConfig({ tod: b.dataset.tod }); }));
 
   // missions state
@@ -217,6 +264,27 @@ export function createExpansion({ presets, getState, applyConfig, showToast, bas
 
     todBtns.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.tod === state.tod)));
     const o = $('out-tod'); if (o) o.textContent = TODS[state.tod] || 'Midday';
+
+    // element controls: reflect state and prerequisites
+    const E = ev.elements;
+    qsa('.seg').forEach((seg) => {
+      const key = seg.dataset.el;
+      seg.querySelectorAll('button').forEach((b) => {
+        b.setAttribute('aria-pressed', String(Number(b.dataset.v) === Number(state[key] || 0)));
+        b.disabled = key === 'stops' && !state.bus;
+      });
+    });
+    const sn = $('el-stops-note'); if (sn) sn.textContent = state.bus ? '' : 'Needs a bus lane';
+    const tg = (id, need, msg, key) => {
+      const b = $(id); if (!b) return;
+      b.disabled = !need;
+      b.classList.toggle('is-blocked', !need);
+      const sub = b.querySelector('.lane-toggle__sub');
+      if (sub) sub.dataset.base = sub.dataset.base || sub.textContent;
+      if (sub) sub.textContent = need ? sub.dataset.base : msg;
+    };
+    tg('tog-tunnel', state.moto, 'Turn on the motorbike lane to build a tunnel.');
+    tg('tog-bikepark', state.bike, 'Turn on the protected bike track first.');
 
     // people
     $('persona-list').innerHTML = people.map(([n, role, v, q]) => {

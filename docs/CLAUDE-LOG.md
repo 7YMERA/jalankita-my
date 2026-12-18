@@ -2,6 +2,12 @@
 
 > Read this first alongside `7YMERA/skills/project-skills/alif-manifesto/SKILL.md`. Update it in the same commit as any change. Keep under ~200 lines.
 
+## 2026-12-18 · Street Studio: placeable elements and mountable builder
+
+- **Elements (`src/play3d-elements.js`, `src/play3d.js`, `src/play.js`, `play.html`):** island bus stops (raised island, shelter, live board, glass, moto and bike lanes swing round it, buses slow and dwell), motorbike tunnel under a cross street (trench cut into the ground, ramps, portals, riders dip underground), raised zebra crossings with signals and a median refuge, footbridge with lifts, Bike and Ride hub. Each feeds score, cost, people lens and missions (3 new missions). Tunnel and Bike and Ride need their lane. New camera views: Tunnel, Bus Stop.
+- **Mount seam for the landing page (`src/builder/mount.js`):** `mountBuilder(el, { preset, onScore, syncUrl:false })` injects its own markup (`src/builder/markup.js`), sizes to the container (ResizeObserver), pauses offscreen (IntersectionObserver), leaves page scroll, header and URL alone (wheel zoom only after a click on the canvas), and cleans up on `destroy()`. `play.html` is now a thin page using the same mount (`src/play-page.js`). DOM lookups are root-scoped (`src/builder/dom.js`).
+- Open: the journey thread owns `index.html` and calls `mountBuilder`. Cost and persona numbers are illustrative. Transit-kit buses and trains not yet used.
+
 ## 2026-12-18 · Street Studio expansion: missions, people, cost, time of day, saved designs
 
 - **New (`src/play-expand.js`, `src/play-polish.css`, `play.html`, `src/play3d.js`):** panel tabs (Design / Missions / Saved; Outcome / Who it's for / Cost). Six missions with 1-3 stars (stored locally). Five-person lens (school child, bus commuter, rider, cyclist, elder with pram) with quotes. Illustrative RM-per-km build cost with a people-per-RM efficiency figure. Time of day (morning, midday, golden hour, night) with instanced street lamps at night (`tod` in the share URL). Six saved designs compared with the current street. Score now printed on the exported blueprint.

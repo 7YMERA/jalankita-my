@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { BufferGeometryUtils } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+import { buildElements, normalizeElements, makeElementMaterials, stopSwing, stopCentres, tunnelY, TUN } from './play3d-elements.js';
 
 /**
  * Jalan Kita — Live 3D 36-Metre Malaysian Street Designer (Slice R3-1)
@@ -84,9 +85,11 @@ export function computeLayout(cfg) {
 }
 
 const VIEWS = {
-  elevated: { yaw: 0.42, pitch: 0.46, dist: 56, targetY: 1.5, targetZ: -6 },
+  elevated: { yaw: 0.42, pitch: 0.46, dist: 66, targetY: 1.5, targetZ: -4 },
   street:   { yaw: 0.14, pitch: 0.12, dist: 32, targetY: 2.2, targetZ: -12 },
-  top:      { yaw: 0.0,  pitch: 1.24, dist: 54, targetY: 0.0, targetZ: 0 }
+  top:      { yaw: 0.0,  pitch: 1.24, dist: 62, targetY: 0.0, targetZ: 0 },
+  tunnel:   { yaw: 0.55, pitch: 0.5, dist: 30, targetY: 0.2, targetZ: 4 },
+  stop:     { yaw: -0.7, pitch: 0.3, dist: 30, targetY: 1.0, targetZ: 30 }
 };
 
 function makeRoadTextTexture(text, bgHex, fgHex) {
@@ -229,8 +232,16 @@ function mergeColoredParts(parts) {
   return merged;
 }
 
-export function createStreetStudio3D(canvas, initialConfig) {
+export function createStreetStudio3D(canvas, initialConfig, opts = {}) {
   if (!canvas) return null;
+  const host = canvas.parentElement;
+  const getSize = () => {
+    const w = host ? host.clientWidth : 0;
+    const h = host ? host.clientHeight : 0;
+    return { w: w > 20 ? w : window.innerWidth, h: h > 20 ? h : window.innerHeight };
+  };
+  const captureWheel = opts.captureWheel !== false;
+  let wheelArmed = false;
 
   let renderer;
   try {
@@ -250,9 +261,9 @@ export function createStreetStudio3D(canvas, initialConfig) {
     reducedQuery.addEventListener('change', (e) => { reducedMotion = e.matches; });
   }
 
-  const isPhone = window.innerWidth <= 820;
+  const isPhone = getSize().w <= 820;
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, isPhone ? 1.0 : 1.5));
-  renderer.setSize(window.innerWidth, window.innerHeight);
+  renderer.setSize(getSize().w, getSize().h, false);
   renderer.shadowMap.enabled = !isPhone;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -293,7 +304,7 @@ export function createStreetStudio3D(canvas, initialConfig) {
   scene.background = SUN_SKY.clone();
   scene.fog = new THREE.FogExp2(SUN_SKY.getHex(), 0.0052);
 
-  const camera = new THREE.PerspectiveCamera(44, window.innerWidth / window.innerHeight, 0.5, 450);
+  const camera = new THREE.PerspectiveCamera(44, getSize().w / getSize().h, 0.5, 450);
 
   const hemi = new THREE.HemisphereLight(0xd9ebff, 0x998162, 0.92);
   scene.add(hemi);
@@ -351,6 +362,8 @@ export function createStreetStudio3D(canvas, initialConfig) {
     carCab: new THREE.MeshStandardMaterial({ color: 0x263445, roughness: 0.24, metalness: 0.3 }),
     umbrellaMat: new THREE.MeshStandardMaterial({ color: 0x0047ab, roughness: 0.65 })
   };
+  const elMats = makeElementMaterials();
+  let curE = { stops: 0, tunnel: false, zebra: 0, bridge: false, bikepark: false };
 
   // Pre-merged instanced actor geometries (each actor class = 1 or 2 draw calls total!)
   const unitGeo = {
@@ -445,7 +458,7 @@ export function createStreetStudio3D(canvas, initialConfig) {
     if (inst.moto) {
       for (let i = 0; i < actors.motos.length; i++) {
         const a = actors.motos[i];
-        tmpDummy.position.set(a.x, 0.04, a.z);
+        tmpDummy.position.set(a.x + (a.lane ? a.sd * stopSwing(a.z, curE.stops, a.sd) : 0), 0.04 + (a.lane && curE.tunnel ? tunnelY(a.z) : 0), a.z);
         tmpDummy.rotation.set(0, a.dir < 0 ? Math.PI : 0, 0);
         tmpDummy.scale.set(1, 1, 1);
         tmpDummy.updateMatrix();
@@ -456,7 +469,7 @@ export function createStreetStudio3D(canvas, initialConfig) {
     if (inst.bike) {
       for (let i = 0; i < actors.bikes.length; i++) {
         const a = actors.bikes[i];
-        tmpDummy.position.set(a.x, 0.08, a.z);
+        tmpDummy.position.set(a.x + a.sd * stopSwing(a.z, curE.stops, a.sd), 0.08 + (stopSwing(a.z, curE.stops, a.sd) > 0.3 ? 0.17 : 0), a.z);
         tmpDummy.rotation.set(0, a.dir < 0 ? Math.PI : 0, 0);
         tmpDummy.scale.set(1, 1, 1);
         tmpDummy.updateMatrix();
@@ -487,6 +500,25 @@ export function createStreetStudio3D(canvas, initialConfig) {
     setTodTarget(currentCfg.tod);
     if (reducedMotion) stepTod(1);
 
+    curE = normalizeElements(currentCfg, L);
+    {
+      // ground with a hole over the tunnel trench so the ramps are visible
+      const shape = new THREE.Shape();
+      shape.moveTo(-260, -260); shape.lineTo(260, -260); shape.lineTo(260, 260); shape.lineTo(-260, 260); shape.lineTo(-260, -260);
+      if (curE.tunnel) {
+        for (const sd of [-1, 1]) {
+          const x0 = Math.min(sd * L.motoIn, sd * L.motoOut);
+          const x1 = Math.max(sd * L.motoIn, sd * L.motoOut);
+          const hole = new THREE.Path();
+          hole.moveTo(x0, -TUN.end); hole.lineTo(x0, TUN.end); hole.lineTo(x1, TUN.end); hole.lineTo(x1, -TUN.end); hole.lineTo(x0, -TUN.end);
+          shape.holes.push(hole);
+        }
+      }
+      const gg = new THREE.ShapeGeometry(shape);
+      ground.geometry.dispose();
+      ground.geometry = gg;
+    }
+
     clearGroup(streetGroup);
     clearGroup(actorsGroup);
     while (dynamicDisposables.length) dynamicDisposables.pop().dispose();
@@ -495,6 +527,7 @@ export function createStreetStudio3D(canvas, initialConfig) {
     actors.motos.length = 0;
     actors.bikes.length = 0;
     actors.peds.length = 0;
+    actors.busLane = L.bus;
     actors.inst = { carBody: null, carCab: null, bus: null, moto: null, bike: null, ped: null, umbrella: null };
 
     // Per-material static box batcher -> collapses ~150 boxes into ~18 merged draw calls!
@@ -508,8 +541,26 @@ export function createStreetStudio3D(canvas, initialConfig) {
       b.geos.push(g);
     };
 
-    // Base asphalt slab
-    pushBox(L.roadEdge * 2, 0.14, LENGTH, 0, -0.02, 0, mats.asphalt, false);
+    const addGeo = (g, mat, shadow = false) => {
+      let b = buckets.get(mat);
+      if (!b) { b = { mat, shadow: false, geos: [] }; buckets.set(mat, b); }
+      if (shadow) b.shadow = true;
+      b.geos.push(g);
+    };
+
+    // Base asphalt slab (split around the motorbike tunnel trench when present)
+    if (curE.tunnel) {
+      const te = TUN.end;
+      const tail = HALF_LEN - te;
+      pushBox(L.roadEdge * 2, 0.14, tail, 0, -0.02, -(te + tail / 2), mats.asphalt, false);
+      pushBox(L.roadEdge * 2, 0.14, tail, 0, -0.02, te + tail / 2, mats.asphalt, false);
+      const pieces = [[-L.roadEdge, -L.motoOut], [-L.motoIn, L.motoIn], [L.motoOut, L.roadEdge]];
+      for (const [a, b] of pieces) {
+        if (b - a > 0.02) pushBox(b - a, 0.14, te * 2, (a + b) / 2, -0.02, 0, mats.asphalt, false);
+      }
+    } else {
+      pushBox(L.roadEdge * 2, 0.14, LENGTH, 0, -0.02, 0, mats.asphalt, false);
+    }
 
     // 36.0 m Right-of-Way boundary markers on the foreground cut edge
     const rowLineMat = L.overTotal > 0 ? mats.redAlert : mats.amberGlow;
@@ -563,24 +614,33 @@ export function createStreetStudio3D(canvas, initialConfig) {
         streetGroup.add(tm);
 
         const stopZ = sd < 0 ? -8 : 14;
+        if (curE.stops === 0) {
         const stopX = sd * (L.walkIn + Math.min(1.1, L.walk * 0.45));
         pushBox(1.8, 0.16, 11.5, stopX, 3.1, stopZ, mats.shelterRoof, true);
         pushBox(0.14, 3.0, 0.14, stopX, 1.55, stopZ - 4.5, mats.metalDark, false);
         pushBox(0.14, 3.0, 0.14, stopX, 1.55, stopZ + 4.5, mats.metalDark, false);
         pushBox(0.12, 0.55, 2.2, stopX - sd * 0.72, 2.45, stopZ, mats.amberGlow, false);
         pushBox(0.08, 0.92, 8.6, sd * (L.walkIn + 0.12), 0.56, stopZ, mats.metalDark, false);
+        }
       }
 
       if (L.moto) {
-        pushBox(WIDTHS.moto - 0.12, 0.03, LENGTH, sd * L.motoC, 0.06, 0, mats.motoLane, false);
+        if (curE.tunnel) {
+          const tl = HALF_LEN - TUN.end;
+          pushBox(WIDTHS.moto - 0.12, 0.03, tl, sd * L.motoC, 0.06, -(TUN.end + tl / 2), mats.motoLane, false);
+          pushBox(WIDTHS.moto - 0.12, 0.03, tl, sd * L.motoC, 0.06, TUN.end + tl / 2, mats.motoLane, false);
+        } else {
+          pushBox(WIDTHS.moto - 0.12, 0.03, LENGTH, sd * L.motoC, 0.06, 0, mats.motoLane, false);
+        }
         const mPlane = new THREE.PlaneGeometry(WIDTHS.moto * 0.82, 4.8);
         dynamicDisposables.push(mPlane);
         const mm = new THREE.Mesh(mPlane, mats.motoText);
         mm.rotation.x = -Math.PI / 2;
         mm.rotation.z = sd < 0 ? 0 : Math.PI;
-        mm.position.set(sd * L.motoC, 0.085, sd < 0 ? -24 : 24);
+        mm.position.set(sd * L.motoC, 0.085, curE.tunnel ? (sd < 0 ? -33 : 33) : (sd < 0 ? -24 : 24));
         streetGroup.add(mm);
         for (let z = -66; z <= 66; z += 11) {
+          if (curE.tunnel && Math.abs(z) < TUN.end + 1) continue;
           bollardPositions.push([sd * (L.motoIn + 0.05), 0.42, z]);
         }
       }
@@ -613,6 +673,7 @@ export function createStreetStudio3D(canvas, initialConfig) {
       const shuttered = L.overTotal > 0.1 || (L.cars >= 4 && !L.bus && L.walk < 1.8);
       for (let row = 0; row < 5; row++) {
         const rz = -56 + row * 28;
+        if (curE.tunnel && rz === 0) continue; // the cross street runs here
         const mat = shuttered ? mats.shophouseDim : (row % 2 === 0 ? mats.shophouseA : mats.shophouseB);
         pushBox(shopDepth, 9.2, 24.5, shopX, 4.6, rz, mat, true);
         pushBox(shopDepth + 0.8, 1.3, 25.0, shopX, 9.85, rz, mats.shophouseRoof, false);
@@ -621,6 +682,8 @@ export function createStreetStudio3D(canvas, initialConfig) {
         }
       }
     }
+
+    buildElements({ L, E: curE, add: pushBox, addGeo, mats, em: elMats });
 
     // Flush merged static buckets (1 draw per material!)
     buckets.forEach((b) => {
@@ -714,6 +777,9 @@ export function createStreetStudio3D(canvas, initialConfig) {
           x: busX,
           z: -52 + b * 48 + (sd > 0 ? 18 : 0),
           dir,
+          sd,
+          dwell: 0,
+          lastStop: null,
           speed: L.bus ? 16.5 : (congested ? 2.4 : 8.0)
         });
       }
@@ -728,6 +794,8 @@ export function createStreetStudio3D(canvas, initialConfig) {
           dir,
           speed: L.moto ? 13.5 : 5.4,
           weave: !L.moto,
+          lane: L.moto,
+          sd,
           phase: m * 1.4
         });
       }
@@ -738,6 +806,7 @@ export function createStreetStudio3D(canvas, initialConfig) {
             x: sd * L.bikeC,
             z: -58 + c * 34 + (sd > 0 ? 9 : 0),
             dir,
+            sd,
             speed: 5.8 + (c % 2) * 0.9
           });
         }
@@ -904,21 +973,27 @@ export function createStreetStudio3D(canvas, initialConfig) {
   const endDrag = () => { dragging = false; };
   canvas.addEventListener('pointerup', endDrag);
   canvas.addEventListener('pointercancel', endDrag);
+  canvas.addEventListener('pointerenter', () => { if (!captureWheel) wheelArmed = false; });
+  canvas.addEventListener('pointerleave', () => { if (!captureWheel) wheelArmed = false; });
+  canvas.addEventListener('pointerdown', () => { wheelArmed = true; });
   canvas.addEventListener('wheel', (e) => {
+    if (!captureWheel && !wheelArmed && !e.ctrlKey && !e.metaKey) return; // let the page scroll
     e.preventDefault();
     cam.tDist = Math.max(24, Math.min(82, cam.tDist + e.deltaY * 0.03));
   }, { passive: false });
 
   function onResize() {
-    const w = window.innerWidth;
-    const h = window.innerHeight;
+    const { w, h } = getSize();
     camera.aspect = w / Math.max(1, h);
     camera.fov = w <= 720 ? 54 : 44;
     camera.updateProjectionMatrix();
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, w <= 820 ? 1.0 : 1.5));
-    renderer.setSize(w, h);
+    renderer.setSize(w, h, false);
+    if (reducedMotion) renderer.render(scene, camera);
   }
   window.addEventListener('resize', onResize);
+  let ro = null;
+  if (host && typeof ResizeObserver !== 'undefined') { ro = new ResizeObserver(() => onResize()); ro.observe(host); }
   onResize();
 
   rebuildStreet(currentCfg);
@@ -944,7 +1019,17 @@ export function createStreetStudio3D(canvas, initialConfig) {
     }
     for (let i = 0; i < actors.buses.length; i++) {
       const a = actors.buses[i];
-      a.z = wrapVal(a.z, a.dir * a.speed * dt);
+      let f = 1;
+      if (curE.stops && actors.busLane) {
+        if (a.dwell > 0) { a.dwell -= dt; continue; }
+        for (const zc of stopCentres(curE.stops, a.sd)) {
+          const d = Math.abs(a.z - zc);
+          if (d < 12) f = Math.min(f, Math.max(0.2, d / 12));
+          if (d < 1.4 && a.lastStop !== zc) { a.dwell = 2.4; a.lastStop = zc; }
+          else if (d > 4 && a.lastStop === zc) a.lastStop = null;
+        }
+      }
+      a.z = wrapVal(a.z, a.dir * a.speed * f * dt);
     }
     for (let i = 0; i < actors.motos.length; i++) {
       const a = actors.motos[i];
@@ -985,22 +1070,42 @@ export function createStreetStudio3D(canvas, initialConfig) {
   }
 
   function startLoop() {
-    if (raf || document.hidden) return;
+    if (raf || document.hidden || !onScreen || forcedOff) return;
     lastTs = performance.now();
     raf = requestAnimationFrame(frame);
   }
 
-  document.addEventListener('visibilitychange', () => {
-    if (document.hidden) {
-      if (raf) { cancelAnimationFrame(raf); raf = 0; }
-    } else {
-      startLoop();
-    }
-  });
+  let onScreen = true;
+  let forcedOff = false;
+  const stopLoop = () => { if (raf) { cancelAnimationFrame(raf); raf = 0; } };
+  const onVis = () => {
+    if (document.hidden || !onScreen || forcedOff) stopLoop();
+    else startLoop();
+  };
+  document.addEventListener('visibilitychange', onVis);
+  let io = null;
+  if (typeof IntersectionObserver !== 'undefined') {
+    io = new IntersectionObserver((ents) => {
+      onScreen = ents[ents.length - 1].isIntersecting;
+      onVis();
+    }, { threshold: 0.02 });
+    io.observe(canvas);
+  }
 
   startLoop();
 
   const api = {
+    setActive(on) { forcedOff = !on; onVis(); },
+    destroy() {
+      stopLoop();
+      forcedOff = true;
+      document.removeEventListener('visibilitychange', onVis);
+      window.removeEventListener('resize', onResize);
+      if (io) io.disconnect();
+      if (ro) ro.disconnect();
+      renderer.dispose();
+      if (window.__play3d === api) delete window.__play3d;
+    },
     setConfig(cfg) {
       rebuildStreet(cfg);
       if (reducedMotion) {
