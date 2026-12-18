@@ -86,12 +86,16 @@ def wheelchair():
         for f in range(0, N + 1, 6): key(fm, f + 1, rot=(math.radians(-720) * f / N, 0, 0))
         arm = Asset(f"Cute_WCArm{sx}"); arm.rbox(sh, 0, -0.35, 0, 0.12, 0.45, 0.12, 0.04); arm.sph(p["skin2"], 0, -0.6, 0, 0.1, 0.1, 0.1, seg=6)
         am = part(arm, g, (sx * 0.3, 0.0, 0)); am.location = blender_loc(sx * 0.31, 1.05, -0.05)
-        for f in range(0, N + 1, 3): key(am, f + 1, rot=(math.radians(-20 + 25 * math.sin(2 * math.pi * f / N)), 0, 0))
+        for f in range(0, N + 1, 3): key(am, f + 1, rot=(math.radians(-25 + 50 * math.sin(2 * math.pi * f / N * 2)), 0, 0))
+    bd = r
+    for f in range(0, N + 1, 3):
+        a = 2 * math.pi * f / N * 2
+        key(bd, f + 1, loc=blender_loc(0, 0.02 * abs(math.sin(a)), 0), rot=(math.radians(-3 * math.sin(a)), 0, 0))
     return g
 
 CAST = [
- lambda: figure("Cute_School_Boy", dict(tag="SchB", top="#F7F4EE", bottom="#1F4FA0", head="hair", bag="#E8333F", scale=0.85, tie="#E8333F")),
- lambda: figure("Cute_School_Girl", dict(tag="SchG", top="#F7F4EE", bottom="#1F4FA0", head="tudung", tudung="#F7F4EE", bag="#FFB259", scale=0.85, skirt=False)),
+ lambda: figure("Cute_School_Boy", dict(tag="SchB", top="#F7F4EE", bottom="#1F4FA0", head="hair", bag="#E8333F", scale=0.62, tie="#E8333F")),
+ lambda: figure("Cute_School_Girl", dict(tag="SchG", top="#F7F4EE", bottom="#1F4FA0", head="tudung", tudung="#F7F4EE", bag="#FFB259", scale=0.62, skirt=False)),
  lambda: figure("Cute_Kurung_Girl", dict(tag="Kur", top="#3FA7C4", bottom="#F2C230", head="tudung", tudung="#3FA7C4", skirt=True)),
  lambda: figure("Cute_Office_Man", dict(tag="OffM", top="#EAF1F7", bottom="#2B3037", head="hair", tie="#1F66D1", lanyard=True, bag="#2B3037", skin="skin2")),
  lambda: figure("Cute_Office_Woman", dict(tag="OffW", top="#F2C230", bottom="#2B3037", head="hair", lanyard=True, bag="#8E5B3A", skirt=False)),
