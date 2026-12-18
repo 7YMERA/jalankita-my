@@ -1041,6 +1041,7 @@ function initV2App() {
       });
     }
     if (planCounterEl) planCounterEl.textContent = `${idx + 1} / ${PLAN_CHAPTERS.length}`;
+    updateCommuteLine(idx);
     if (planPrevBtn) planPrevBtn.disabled = idx === 0;
     if (planNextBtn) planNextBtn.textContent = idx === PLAN_CHAPTERS.length - 1 ? 'Take Action →' : 'Next →';
 
@@ -1138,7 +1139,37 @@ function initV2App() {
     planBodyEl.scrollTop = 0;
   }
 
+  // Commute Line: the plan as one transit line, chapters as stations, "Build yours" as the terminus.
+  let lineEl = null;
+  function buildCommuteLine() {
+    const head = document.querySelector('.v2-plan__head');
+    if (!head || lineEl) return;
+    lineEl = document.createElement('div');
+    lineEl.className = 'v2-cline';
+    lineEl.innerHTML = `<div class="v2-cline__now" aria-live="polite"><span class="v2-cline__kicker">[ now at ]</span><b class="v2-cline__name"></b><span class="v2-cline__next"></span></div>
+      <ol class="v2-cline__track"><span class="v2-cline__bar" aria-hidden="true"><i class="v2-cline__fill"></i></span>${PLAN_CHAPTERS.map((c, i) => `<li><button type="button" class="v2-cline__stop" data-i="${i}" aria-label="${c.title}"><i></i><span>${c.number}</span></button></li>`).join('')}<li><button type="button" class="v2-cline__stop v2-cline__stop--end" data-i="end" aria-label="Build your own street"><i></i><span>Build</span></button></li></ol>`;
+    head.after(lineEl);
+    lineEl.addEventListener('click', (e) => {
+      const b = e.target.closest('.v2-cline__stop');
+      if (!b) return;
+      if (b.dataset.i === 'end') setMainTab('studio'); else renderPlanChapter(+b.dataset.i);
+    });
+  }
+  function updateCommuteLine(idx) {
+    if (!lineEl) return;
+    const n = PLAN_CHAPTERS.length;
+    lineEl.querySelectorAll('.v2-cline__stop').forEach((b, k) => {
+      b.classList.toggle('is-past', k < idx);
+      b.classList.toggle('is-here', k === idx);
+      if (k === idx) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current');
+    });
+    lineEl.querySelector('.v2-cline__name').textContent = PLAN_CHAPTERS[idx].title;
+    lineEl.querySelector('.v2-cline__next').textContent = idx + 1 < n ? `Next stop · ${PLAN_CHAPTERS[idx + 1].title}` : 'Next stop · Build your own street';
+    lineEl.querySelector('.v2-cline__fill').style.transform = `scaleX(${idx / n})`;
+  }
+
   function buildPlanPills() {
+    buildCommuteLine();
     if (!planPillsEl) return;
     planPillsEl.innerHTML = '';
     PLAN_CHAPTERS.forEach((ch, idx) => {
