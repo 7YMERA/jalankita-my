@@ -220,3 +220,8 @@
 .ctrl-note { margin: 6px 0 0; font: 500 .78rem/1.4 var(--f-body); color: #526275; }
 .ctrl-note:empty { display: none; }
 .gallery-row { grid-template-columns: repeat(3, 1fr); }
+
+.challenge-hud { position: absolute; left: 50%; top: 270px; transform: translateX(-50%); z-index: 6; margin: 0; padding: 9px 18px; border-radius: 999px; background: #D92332; color: #fff; font: 800 15px/1 "JetBrains Mono", monospace; letter-spacing: .04em; box-shadow: 0 8px 24px rgba(120,10,20,.3); pointer-events: none; }
+.challenge-hud[hidden] { display: none !important; }
+#btn-challenge[aria-pressed="true"] { background: var(--signal, #D92332); color: #fff; }
+@media (max-width: 760px) { .challenge-hud { top: 150px; font-size: 13px; } }

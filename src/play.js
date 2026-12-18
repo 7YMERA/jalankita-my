@@ -7,6 +7,7 @@ import { createExpansion } from './play-expand.js';
 import { createSound } from './play-sound.js';
 import { createTour } from './play-tour.js';
 import { createPostcard } from './play-postcard.js';
+import { createChallenge } from './play-challenge.js';
 import { tierFor } from './play-polish.js';
 import { createStreetStudio3D, computeLayout, ROW_TOTAL, WIDTHS } from './play3d.js';
 import { normalizeElements } from './play3d-elements.js';
@@ -293,6 +294,7 @@ function setBoxTone(box, tone) {
 
 const sound = createSound();
 const tour = createTour(() => state);
+const challenge = createChallenge({ start: () => { Object.assign(state, PRESETS.federal); renderUI(); }, toast: (m) => showToast(m) });
 const postcard = createPostcard({ getCanvas: () => (studio3d ? studio3d.renderNow() : null), getState: () => state, getEval: () => evaluateStreet(state), scoreOf: scoreStreet, tierOf: (n) => { const t = tierFor(n); return (t && (t.label || t.name)) || String(t || ''); }, toast: (m) => showToast(m) });
 const polish = createPolish({
   baseline: evaluateStreet(PRESETS.federal),
@@ -417,6 +419,7 @@ function renderUI() {
   polish.update(ev, state);
   expansion.update(ev, state);
   sound.update(ev, state);
+  challenge.update(scoreStreet(ev));
 
   if (syncUrl) {
     try {
@@ -625,6 +628,7 @@ return {
     polish.destroy();
     sound.destroy();
     tour.destroy();
+    challenge.destroy();
     expansion.destroy && expansion.destroy();
     if (studio3d) studio3d.destroy();
   },
