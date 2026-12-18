@@ -2,6 +2,11 @@
 
 > Read this first alongside `7YMERA/skills/project-skills/alif-manifesto/SKILL.md`. Update it in the same commit as any change. Keep under ~200 lines.
 
+## 2026-12-18 · Pole fix and smaller loops (branch claude/share-trailer)
+
+- Story trailer re-filmed for the two island-stop clips with a higher, side-on camera (`off: [[9,3.0,-7],[10,2.4,-2]]`, set at runtime in the capture rig on the story branch, not committed there), so no palm trunk crosses the child or the wheelchair user. `story-trailer.mp4` 33 s, 6.4 MB.
+- `docs/hero` loops are now WebP only (1.5 MB city, 0.7 MB story, both under 2 MB, 480 px). GIF versions (2 to 4 MB) were taken out of git; they live in the project files folder `kakilima-trailer/gif/`. README uses the WebP.
+
 ## 2026-12-18 · Story trailer, loops and README hero (branch claude/share-trailer)
 
 - `assets/share/story-trailer.mp4`: 33 s, 1280x720, 6.4 MB, with the ambience soundtrack. Aina and Pak Hassan, today then with the idea in (island bus stop, five-foot way), captured frame by frame from the story branch `claude/project-thread-p6yiad` (not merged here; a throwaway worktree ran it) via `CITY.story.seek` and auto mode.

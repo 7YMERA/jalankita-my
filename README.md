@@ -13,8 +13,8 @@
 
 <table align="center">
   <tr>
-    <td align="center"><img src="docs/hero/loop-city.gif" alt="Flying down the Kota Kita boulevard at golden hour" width="360"><br><sub>Kota Kita: one continuous Malaysian city</sub></td>
-    <td align="center"><img src="docs/hero/loop-story.gif" alt="Pak Hassan boards a bus: today, then with the island bus stop" width="360"><br><sub>Story mode: Pak Hassan, today and with the idea in</sub></td>
+    <td align="center"><img src="docs/hero/loop-city.webp" alt="Flying down the Kota Kita boulevard at golden hour" width="360"><br><sub>Kota Kita: one continuous Malaysian city</sub></td>
+    <td align="center"><img src="docs/hero/loop-story.webp" alt="Pak Hassan boards a bus: today, then with the island bus stop" width="360"><br><sub>Story mode: Pak Hassan, today and with the idea in</sub></td>
   </tr>
 </table>
 
