@@ -178,3 +178,12 @@
   .tkn-stage { flex: 0 0 auto; height: 340px; }
   .tkn-hint { padding: 6px 16px 14px; }
 }
+
+/* The track picker stays reachable on phones: the music pill keeps its small chevron inside the cluster */
+@media (max-width: 780px) {
+  .v2-top-right .v2-music-pill { display: inline-flex; gap: 2px; }
+  .v2-top-right .v2-music-pill__menu { display: inline-flex; min-width: 32px; min-height: 40px; border-radius: 12px; align-items: center; justify-content: center; }
+  .v2-top-right .v2-music-pill__play { min-width: 44px; }
+  .v2-music-pop { top: calc(var(--v2-topbar-h) + 68px); }
+  .amb-row small { display: block; }
+}

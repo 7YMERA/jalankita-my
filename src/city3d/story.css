@@ -44,3 +44,16 @@ body.story .sm-hud{display:flex}
 #sm-exit{background:#fff;color:var(--red)}
 @media (max-width:820px){.sm-people{grid-template-columns:1fr 1fr}.sm-person{padding:12px}.sm-person span:not(.av){font-size:.84rem}.sm-pick .lead{font-size:.92rem}.sm-seg button{padding:0 16px;min-height:42px}.sm-ctl button{padding:0 14px;min-height:42px}.sm-cap p{font-size:.95rem}#sm-skip{display:none}}
 @media (prefers-reduced-motion:reduce){.sm-bars i,.sm-flash{transition:none}}
+
+/* Phones: keep the district label and map clear of the letterbox bars, and give the caption card room */
+@media (max-width:640px){
+  body.story .title{top:calc(clamp(22px,5.5vh,56px) + 8px);padding:6px 10px}
+  body.story #mini{display:none}
+  .sm-hud{width:calc(100vw - 16px);gap:8px}
+  .sm-cap{padding:12px 14px 14px;border-radius:18px}
+  .sm-cap h3{font-size:1.2rem}
+  .sm-ctl{border-radius:20px;gap:6px}
+  .sm-ctl .gap{display:none}
+  .sm-pick{place-items:end center;padding:0}
+  .sm-pick .card{border-radius:24px 24px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom));max-height:92svh;overflow:auto}
+}
