@@ -2,6 +2,10 @@
 
 > Read this first alongside `7YMERA/skills/project-skills/alif-manifesto/SKILL.md`. Update it in the same commit as any change. Keep under ~200 lines.
 
+## 2026-12-18 Plan ideas that change the scene (aligned with docs/HANDOFF.md)
+- `ideas.js` + `traffic.setIdea`: six switches in the City stats panel, default ON (the 2036 plan); untick to see today. Goal 1 lanes (reserved lanes vs grey road, buses and cars share lane and slow when off), bike track, Goal 2 shaded five-foot ways and MRT every 3 min (2 vs 4 trains), Goal 3 car parks become green decks with trees, car-free pasar street (paving, stalls, no cars).
+- Stats are now measured against "today" (all off). Island-stop modules keep their baked paint when lanes are switched off. Draw calls aerial about 1020.
+
 ## 2026-12-18 Diverse cast, perf pass, city stats
 - `cute_anim_people` (8 characters) now walks the promenades and loops around both stations; animated pieces are hidden and frozen beyond 150 m and do not cast shadows.
 - Perf: instanced chunks only cast shadows within ~190 m of the camera. Draw calls (all passes, headless count): aerial 1607 -> 1053, boulevard 1359 -> 972, station 697 -> 636. Triangles down about 40% in the aerial view.

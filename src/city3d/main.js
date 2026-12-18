@@ -18,6 +18,7 @@ import { buildAnimated } from './animated.js';
 import { buildRiver } from './river.js';
 import { Drive } from './drive.js';
 import { buildStats } from './stats.js';
+import { buildIdeas } from './ideas.js';
 import { XS, ZS, XHW, ZHW, GRID, WORLD, blocks, districtAt, BLVD, STATIONS } from './layout.js';
 
 const $ = (id) => document.getElementById(id);
@@ -96,6 +97,7 @@ async function boot() {
   buildDistantHills();
   signals = buildSignals();
   traffic = new Traffic(scene, lib, lite ? 0.55 : 1);
+  ideas = buildIdeas(scene, dist, traffic, animated);
   env = new Environment(scene, renderer);
   env.sun.shadow.mapSize.set(lite ? 1024 : 2048, lite ? 1024 : 2048);
   for (const a of Object.values(lib)) for (const p of a.parts) for (const m of Array.isArray(p.material) ? p.material : [p.material]) if (m.userData.emissive && !emissiveMats.includes(m)) emissiveMats.push(m);
@@ -195,9 +197,9 @@ $('b-cycle').onclick = () => { cycleOn = !cycleOn; cycleT = 0; $('b-cycle').text
 let shoot = false;
 function photo(on) { document.body.classList.toggle('photo', on); }
 $('b-photo').onclick = () => photo(true);
-let statsTouched = false;
-const stats = buildStats((on) => { animated?.setCyclists(on.bike || !statsTouched); });
-$('b-stats').onclick = () => { statsTouched = true; animated?.setCyclists(stats.on.bike); const o = stats.toggle(); $('b-stats').classList.toggle('on', o); };
+let ideas = null;
+const stats = buildStats((on) => { if (ideas) for (const k in on) ideas.set(k, on[k]); });
+$('b-stats').onclick = () => { const o = stats.toggle(); $('b-stats').classList.toggle('on', o); };
 $('b-fire').onclick = () => { const on = !fireworks.on; fireworks.set(on); $('b-fire').classList.toggle('on', on); $('b-fire').textContent = 'Fireworks: ' + (on ? 'on' : 'off'); if (on) setMood('night'); };
 $('photo-snap').onclick = () => { shoot = true; };
 $('photo-exit').onclick = () => photo(false);
