@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { icon, ICON_NAMES, lineBadge, stopMarker, routeStrip, arrivalBoard, tripChips, LINES } from './index.js';
+import { createMotorbike, createCyclist, createBusLaneStop, createMotoUnderpass, createBikeLane, createViaduct, createViaductStation } from './street.js';
 import { createBus, createTrain, createTrack, createBusStop, createStation } from './models.js';
 
 const $ = (s) => document.querySelector(s);
@@ -31,8 +32,10 @@ const defs = {
   bus: () => createBus(),
   train: () => createTrain({ cars: 2 }),
   station: () => createStation(),
+  moto: () => createMotorbike(),
+  cyclist: () => createCyclist(),
 };
-const dist = { stop: 17, bus: 20, train: 38, station: 44 };
+const dist = { stop: 17, bus: 20, train: 38, station: 44, moto: 5.2, cyclist: 5 };
 const live = [];
 document.querySelectorAll('canvas[data-model]').forEach((c) => {
   const k = c.dataset.model; const s = stage(c);
@@ -44,7 +47,7 @@ document.querySelectorAll('canvas[data-model]').forEach((c) => {
 });
 function frame(o, t) {
   const a = o.a + (reduce || still ? 0 : t * 0.0004);
-  const d = dist[o.k]; o.s.cam.position.set(Math.cos(a) * d, d * 0.42, Math.sin(a) * d); o.s.cam.lookAt(0, o.k === 'station' ? 3 : 1.4, 0);
+  const d = dist[o.k]; o.s.cam.position.set(Math.cos(a) * d, d * 0.42, Math.sin(a) * d); o.s.cam.lookAt(0, o.k === 'station' ? 3 : o.k === 'moto' || o.k === 'cyclist' ? 0.8 : 1.4, 0);
   o.s.r.render(o.s.scene, o.s.cam);
 }
 
@@ -77,3 +80,44 @@ function loop(now) {
   if (!still && !reduce) requestAnimationFrame(loop);
 }
 requestAnimationFrame(loop);
+
+/* street scenes */
+const mk = (m, x, y, z, ry = 0, sc = 1) => { m.position.set(x, y, z); m.rotation.y = ry; m.scale.setScalar(sc); return m; };
+const scenes = {
+  stop: (S) => {
+    S.add(createBusLaneStop());
+    S.add(mk(createBus(), -27, 0, 4.2)); S.add(mk(createBus({ line: 'BRT', dest: 'SUBANG' }), -60, 0, 4.2));
+    const ml = (x) => -5.4 * (smoothstep((x + 24) / 12) - smoothstep((x - 12) / 12));
+    [[-30, 'red'], [-14, 'cobalt'], [18, 'red'], [30, 'gold']].forEach(([x, c]) => S.add(mk(createMotorbike({ body: c }), x, 0, ml(x))));
+    return { pos: [-16, 8, 21], look: [4, 0.5, -1], fov: 36 };
+  },
+  under: (S) => {
+    const u = createMotoUnderpass(); S.add(u);
+    S.add(mk(createMotorbike({ body: 'red' }), -44, -0.7, 0)); S.add(mk(createMotorbike({ body: 'cobalt', helmet: 'gold' }), -2, -3.45, 0));
+    const gm = new THREE.MeshStandardMaterial({ color: 0xcfe0c4, roughness: 1 });
+    [[0, 33.5, 260, 60], [0, -33.5, 260, 60]].forEach(([x, z, w, d]) => { const g = new THREE.Mesh(new THREE.PlaneGeometry(w, d), gm); g.rotation.x = -Math.PI / 2; g.position.set(x, -0.03, z); S.add(g); });
+    [[-1], [1]].forEach(([s]) => { const g = new THREE.Mesh(new THREE.PlaneGeometry(120, 7.6), new THREE.MeshStandardMaterial({ color: 0x3d484e, roughness: 1 })); g.rotation.x = -Math.PI / 2; g.position.set(s * (49 + 60), -0.02, 0); S.add(g); });
+    return { pos: [-58, 8, 13], look: [-12, -2, 0], fov: 42, noGround: true };
+  },
+  bike: (S) => {
+    S.add(createBikeLane());
+    [-18, -3, 14].forEach((x, i) => S.add(mk(createCyclist({ frame: i % 2 ? 'gold' : 'emerald' }), x, 0, i % 2 ? 0.8 : -0.8, i % 2 ? Math.PI : 0)));
+    return { pos: [-14, 6.5, 15], look: [-1, 0.5, -1], fov: 40 };
+  },
+  viaduct: (S) => {
+    const v = createViaductStation(); v.position.z = -6; S.add(v);
+    const t = createTrain({ cars: 2 }); t.position.set(0, 8, -6 + 1.75); S.add(t);
+    return { pos: [-34, 11, 54], look: [-2, 4.5, 0], fov: 40 };
+  },
+};
+function smoothstep(t) { t = Math.min(1, Math.max(0, t)); return t * t * (3 - 2 * t); }
+document.querySelectorAll('canvas[data-scene]').forEach((c) => {
+  const s = stage(c); s.scene.fog = new THREE.Fog(0xe4eff9, 120, 300);
+  const cfg = scenes[c.dataset.scene](s.scene);
+  if (!cfg.noGround) { const g = new THREE.Mesh(new THREE.PlaneGeometry(500, 300), new THREE.MeshStandardMaterial({ color: 0xcfe0c4, roughness: 1 })); g.rotation.x = -Math.PI / 2; g.position.y = -0.22; s.scene.add(g); }
+  s.cam.fov = cfg.fov; s.cam.updateProjectionMatrix(); s.cam.position.set(...cfg.pos); s.cam.lookAt(...cfg.look);
+  const o = { on: true };
+  new IntersectionObserver((e) => { o.on = e[0].isIntersecting; if (o.on) s.r.render(s.scene, s.cam); }).observe(c);
+  addEventListener('resize', () => s.r.render(s.scene, s.cam));
+  s.r.render(s.scene, s.cam);
+});

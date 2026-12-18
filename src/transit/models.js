@@ -27,6 +27,12 @@ export const materials = {
   lamp:   () => mat('lamp',   () => new THREE.MeshBasicMaterial({ color: 0xfff1c8 })),
   tail:   () => mat('tail',   () => new THREE.MeshBasicMaterial({ color: 0xff3b3b })),
   leaf:   () => mat('leaf',   () => std(0x3f9a5f, { roughness: 0.9 })),
+  laneGold: () => mat('laneGold', () => std(0xe9a23b, { roughness: 0.9 })),
+  hedge: () => mat('hedge', () => std(0x2f7d4f, { roughness: 1 })),
+  asphalt: () => mat('asphalt', () => std(0x3d484e, { roughness: 1 })),
+  jacket: () => mat('jacket', () => std(0xffb259, { roughness: 0.7 })),
+  skin: () => mat('skin', () => std(0xc58c63, { roughness: 0.8 })),
+  tyre: () => mat('tyre', () => std(0x12181c, { roughness: 0.95 })),
   canopy: () => mat('canopy', () => std(hex(PAL.paper), { roughness: 0.4, side: THREE.DoubleSide })),
   timber: () => mat('timber', () => std(0xb98b5e, { roughness: 0.8 })),
 };
@@ -34,7 +40,7 @@ const lineMat = (id) => mat('line' + id, () => std(hex(LINES[id].color), { rough
 
 /* ---------- geometry helpers ---------- */
 
-class Parts {
+export class Parts {
   constructor() { this.by = new Map(); }
   add(geo, key, x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0) {
     const g = geo.index ? geo.toNonIndexed() : geo;
@@ -48,6 +54,32 @@ class Parts {
   rbox(w, h, d, r, key, x, y, z, rx, ry, rz) { return this.add(roundedBox(w, h, d, r), key, x, y, z, rx, ry, rz); }
   /** cylinder with its axis along Z (wheels) */
   wheel(r, w, key, x, y, z) { return this.add(new THREE.CylinderGeometry(r, r, w, 20), key, x, y, z, Math.PI / 2, 0, 0); }
+  /** cylinder between two points (a, b are [x,y,z]) */
+  rod(a, b, r, key, seg = 8) {
+    const A = new THREE.Vector3(...a), B = new THREE.Vector3(...b), d = B.clone().sub(A), len = d.length();
+    const g = new THREE.CylinderGeometry(r, r, len, seg);
+    g.applyMatrix4(new THREE.Matrix4().compose(A.clone().add(B).multiplyScalar(0.5), new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize()), new THREE.Vector3(1, 1, 1)));
+    (this.by.get(key) || this.by.set(key, []).get(key)).push(g.toNonIndexed());
+    return this;
+  }
+  /** flat ribbon along a polyline [[x,z],...] of given width at height y */
+  ribbon(pts, width, y, key) {
+    const pos = [], idx = [];
+    pts.forEach((p, i) => {
+      const a = pts[Math.max(0, i - 1)], b = pts[Math.min(pts.length - 1, i + 1)];
+      let tx = b[0] - a[0], tz = b[1] - a[1]; const l = Math.hypot(tx, tz) || 1; tx /= l; tz /= l;
+      pos.push(p[0] - tz * width / 2, y, p[1] + tx * width / 2, p[0] + tz * width / 2, y, p[1] - tx * width / 2);
+      if (i) { const k = i * 2; idx.push(k - 2, k - 1, k, k - 1, k + 1, k); }
+    });
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+    g.setIndex(idx); g.computeVertexNormals();
+    const ng = g.toNonIndexed(); const n = ng.attributes.normal;
+    for (let i = 0; i < n.count; i++) n.setXYZ(i, 0, 1, 0);
+    ng.setAttribute('uv', new THREE.Float32BufferAttribute(new Float32Array(n.count * 2), 2));
+    (this.by.get(key) || this.by.set(key, []).get(key)).push(ng);
+    return this;
+  }
   build() {
     const g = new THREE.Group();
     this.by.forEach((list, key) => {
@@ -61,7 +93,7 @@ class Parts {
   }
 }
 
-function rrShape(w, h, r) {
+export function rrShape(w, h, r) {
   const s = new THREE.Shape();
   const x = -w / 2, y = -h / 2;
   s.moveTo(x + r, y); s.lineTo(x + w - r, y); s.quadraticCurveTo(x + w, y, x + w, y + r);
@@ -70,7 +102,7 @@ function rrShape(w, h, r) {
   s.lineTo(x, y + r); s.quadraticCurveTo(x, y, x + r, y);
   return s;
 }
-function extrudeCentered(shape, depth, bevel) {
+export function extrudeCentered(shape, depth, bevel) {
   const g = new THREE.ExtrudeGeometry(shape, { depth: Math.max(0.001, depth - 2 * bevel), bevelEnabled: bevel > 0, bevelThickness: bevel, bevelSize: bevel, bevelSegments: 2, curveSegments: 8 });
   g.translate(0, 0, -(depth - 2 * bevel) / 2);
   return g;
@@ -89,12 +121,12 @@ export function labelTexture(draw, w = 512, h = 128) {
   t.userData = { canvas: c, ctx: g, draw, w, h };
   return t;
 }
-const ledSign = (text, color = '#ffb259') => labelTexture((g, w, h) => {
+export const ledSign = (text, color = '#ffb259') => labelTexture((g, w, h) => {
   g.fillStyle = '#0a1218'; g.fillRect(0, 0, w, h);
   g.fillStyle = color; g.font = `700 ${h * 0.58}px "JetBrains Mono", ui-monospace, monospace`;
   g.textBaseline = 'middle'; g.textAlign = 'center'; g.fillText(text, w / 2, h / 2 + 3);
 });
-const plane = (w, h, tex) => new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: tex, toneMapped: false }));
+export const plane = (w, h, tex) => new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: tex, toneMapped: false }));
 
 /* ---------- Bus (about 12 m, faces +X) ---------- */
 
