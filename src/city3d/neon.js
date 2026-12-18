@@ -8,12 +8,14 @@ import { BufferGeometryUtils } from 'three/examples/jsm/utils/BufferGeometryUtil
  * districts.js records every row into SHOP_ROWS; buildNeon() runs after that.
  * Row-local frame (cute_shophouse_row): width x -6.2..6.2, front wall +z = 2.97 with a 3.9 m deep arcade in front.
  */
+export const neonMats = []; // emissive materials, scaled by the time of day in main.js
 export const SHOP_ROWS = []; // { x, z, yaw, s, cz }: row centre, yaw, x scale, asset centre z
 
 const BASE = import.meta.env?.BASE_URL ?? './';
 const BLADES = ['Cute_Sign_Jawi', 'Cute_Sign_Chinese', 'Cute_Sign_Tamil', 'Cute_Sign_Mamak', 'Cute_Sign_Sundry'];
 const FASCIAS = ['Cute_Fascia_NasiLemak', 'Cute_Fascia_Biriyani', 'Cute_Fascia_Restoran'];
 const BAYS = [-4.2, 0, 4.2];
+const INTERIORS = ['Cute_Interior_Kopitiam', 'Cute_Interior_Sundry', 'Cute_Interior_Tailor'];
 const PIERS = [-2.1, 2.1];
 
 function bake(root) {
@@ -43,8 +45,8 @@ export async function buildNeon(scene, reduced = false) {
   const mixers = [];
   if (details) {
     const kit = {};
-    details.scene.children.forEach((c) => { if (/^Cute_(Sign|Fascia)_/.test(c.name)) { c.position.set(0, 0, 0); c.rotation.set(0, 0, 0); kit[c.name] = bake(c); } });
-    Object.values(kit).forEach((parts) => parts.forEach((p) => { if (p.material.emissiveMap) p.material.emissiveIntensity = 1.3; }));
+    details.scene.children.forEach((c) => { if (/^Cute_(Sign|Fascia|Interior)_/.test(c.name)) { c.position.set(0, 0, 0); c.rotation.set(0, 0, 0); kit[c.name] = bake(c); } });
+    Object.values(kit).forEach((parts) => parts.forEach((p) => { if (p.material.emissiveMap || (p.material.emissive && p.material.emissive.getHex() > 0)) { p.material.userData.base = 1.3; p.material.emissiveIntensity = 1.3; neonMats.push(p.material); } }));
     const items = {};
     const rowM = new THREE.Matrix4(), local = new THREE.Matrix4(), q = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0);
     const world = (r, lx, ly, lz, ry, sc) => {
@@ -56,6 +58,8 @@ export async function buildNeon(scene, reduced = false) {
       const push = (name, lx, ly, lz, ry, sc = 1) => (items[name] = items[name] || []).push(world(r, lx, ly, lz, ry, sc));
       BAYS.forEach((bx, b) => push(FASCIAS[(i + b) % FASCIAS.length], bx, 2.85, 3.95, 0, 0.9));
       push(BLADES[i % BLADES.length], PIERS[i % 2], 1.9, 4.35, Math.PI / 2);
+      // lit interiors set into the arcade bays, in front of the dark shutters
+      BAYS.forEach((bx, b) => { if ((i + b) % 3 !== 2) push(INTERIORS[(i + 2 * b) % 3], bx, 0.3, 4.35, 0); });
     });
     for (const [name, mats] of Object.entries(items)) {
       for (const part of kit[name]) {
@@ -85,10 +89,10 @@ export async function buildNeon(scene, reduced = false) {
   return {
     group,
     update(dt, cam) {
-      if (reduced) return;
+      // the laundry poles are separate meshes: hide and freeze the ones far from the camera (draw-call budget)
       for (const mx of mixers) {
-        const o = mx.getRoot();
-        if (!cam || Math.hypot(o.position.x - cam.x, o.position.z - cam.z) < 120) mx.update(dt);
+        const o = mx.getRoot(); const near = !cam || Math.hypot(o.position.x - cam.x, o.position.z - cam.z) < 110;
+        o.visible = near; if (near && !reduced) mx.update(dt);
       }
     },
   };

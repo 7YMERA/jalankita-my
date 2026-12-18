@@ -4,7 +4,7 @@ import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
 import { ShaderPass } from 'three/examples/jsm/postprocessing/ShaderPass.js';
 import { loadLibrary, Stamper, splitAssetX, styleLibrary } from './assets.js';
-import { makeMaterials, U } from './materials.js';
+import { makeMaterials, U, bakedGlass } from './materials.js';
 import { buildGround, C } from './ground.js';
 import { makeProcAssets } from './proc.js';
 import { populate } from './districts.js';
@@ -18,7 +18,7 @@ import { buildSignage } from './signage.js';
 import { Fireworks, Lightning } from './fx.js';
 import { buildAnimated } from './animated.js';
 import { initStory } from './story.js';
-import { buildNeon } from './neon.js';
+import { buildNeon, neonMats } from './neon.js';
 import { buildRiver } from './river.js';
 import { Drive } from './drive.js';
 import { buildStats } from './stats.js';
@@ -29,6 +29,8 @@ const $ = (id) => document.getElementById(id);
 const params = new URLSearchParams(location.search);
 const coarse = matchMedia('(pointer:coarse)').matches;
 const lite = coarse || innerWidth <= 820 || params.has('lite');
+// frame-cost limits: chunks farther than this are not drawn at all (the fog has swallowed them), shadows only near the camera
+const FAR_CULL = lite ? 520 : 1100, SHADOW_DIST = lite ? 110 : 190;
 const canvas = $('c');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: !lite, powerPreference: 'high-performance', preserveDrawingBuffer: params.has('shot') });
 let dprMax = Math.min(window.devicePixelRatio || 1, lite ? 1.25 : 1.75), dpr = dprMax;
@@ -85,7 +87,7 @@ async function boot() {
   S = new Stamper(scene, 200);
   dist = populate(lib, proc, S, mats, tw);
   fireworks = new Fireworks(scene, lite ? 8 : 14); lightning = new Lightning(scene);
-  try { animated = await buildAnimated(scene, REDUCED); } catch (e) { console.warn('animated', e); }
+  try { animated = await buildAnimated(scene, REDUCED, lite); } catch (e) { console.warn('animated', e); }
   try { neon = await buildNeon(scene, REDUCED); } catch (e) { console.warn('neon', e); }
   river = buildRiver(scene, REDUCED);
   if (animated?.bike) drv = new Drive(scene, $('hud'), animated.bike, lib.Bus || raw.Cute_Bus);
@@ -331,13 +333,15 @@ function frame(dt) {
   signals.zR.visible = phase !== 'z'; signals.zG.visible = phase === 'z'; signals.xR.visible = phase !== 'x'; signals.xG.visible = phase === 'x';
   env.update(sdt, simTime, camera.position);
   for (const m of emissiveMats) m.emissiveIntensity = m.userData.base * (0.35 + U.emit.value * 2.0);
+  for (const m of neonMats) m.emissiveIntensity = m.userData.base * (0.15 + U.emit.value * 1.7);
+  bakedGlass.opacity = 0.86 - 0.34 * Math.min(1, env.cur.emit); // shopfront glass turns clearer at night so the lit interiors show
   for (const m of glassMats) { m.emissive.copy(WINDOW).multiplyScalar(U.emit.value * 0.55); }
   mats.lampGlow.opacity = 0.05 + env.cur.lamp * 0.85;
   mats.asphalt.roughness = 0.92 - U.wet.value * 0.5; mats.paving.roughness = 0.85 - U.wet.value * 0.4;
   rain.visible = env.cur.wet > 0.02; rain.material.uniforms.uWet.value = env.cur.wet; rain.material.uniforms.uTime.value = simTime; rain.material.uniforms.uCam.value.copy(cam.pos);
   // manual culling for instanced chunks (distance keeps shadow casters behind the camera)
   const cp = camera.position;
-  for (const m of S.meshes) { const s = m.userData.sphere, d = s.center.distanceTo(cp); m.visible = frustum.intersectsSphere(s) || d < s.radius + 140; m.castShadow = m.userData.casts !== false && d < s.radius + 190; } // shadow map only covers the area around the camera
+  for (const m of S.meshes) { const s = m.userData.sphere, d = s.center.distanceTo(cp); m.visible = (frustum.intersectsSphere(s) || d < s.radius + 140) && d < s.radius + FAR_CULL; m.castShadow = m.userData.casts !== false && d < s.radius + SHADOW_DIST; } // shadow map only covers the area around the camera
   bloom.strength = env.cur.bloom; gradePass.uniforms.uExp.value = env.cur.exp + lightning.flash * 2.2;
   if (cycleOn) { cycleT += dt; if (cycleT > 28) { cycleT = 0; cycleI = (cycleI + 1) % CYCLE.length; setMood(CYCLE[cycleI]); } }
   animated?.update(dt, cam.pos); neon?.update(dt, cam.pos); river?.update(dt, clock.elapsedTime); fireworks.update(dt, cam.pos); lightning.update(dt, env.mood === 'storm' && !REDUCED, cam.pos);
