@@ -2,6 +2,9 @@
 
 > Read this first alongside `7YMERA/skills/project-skills/alif-manifesto/SKILL.md`. Update it in the same commit as any change. Keep under ~200 lines.
 
+## 2026-12-18 (night): asset catalogue
+Added `docs/ASSETS.md` (every GLB: roots, clips, size, suggested use) and four contact sheets in the project files (`library-contact-sheet-*.jpg`).
+
 ## 2026-12-18 (night): station kit, e-hail wheels
 `station_kit.py` builds PSD, escalator, lift, benches, wayfinding pillar and kiosk (`assets/models/cute/station/`). The e-hail car in `transit_life.py` has separate spinning wheels. Verified in three r128.
 
