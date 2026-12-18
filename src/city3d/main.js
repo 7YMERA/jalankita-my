@@ -109,7 +109,7 @@ async function boot() {
   const q = params.get('mood'); if (q && MOODS.includes(q)) setMood(q, true);
   $('loading').classList.add('done');
   window.CITY = { get drv() { return drv; }, ready: true, camera, cam, setPose, setMood, frame, stats: dist.stats, S, traffic, env, renderer, scene, paused: false, setMode: (m) => setMode(m) };
-  story = initStory({ scene, cam, lib, S, mats, setMode, setMood, env }); window.CITY.story = story; // Story mode: follow a person through the city
+  story = initStory({ scene, cam, lib, S, mats, setMode, setMood, env, traffic, audio }); window.CITY.story = story; // Story mode: follow a person through the city
   if (params.has('shot')) window.CITY.paused = true;
   requestAnimationFrame(loop);
 }
