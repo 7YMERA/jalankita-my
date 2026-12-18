@@ -20,7 +20,27 @@ def lin(h):
     return [(x / 12.92 if x <= 0.04045 else ((x + 0.055) / 1.055) ** 2.4) for x in c] + [1.0]
 
 _mats = {}
-def mat(name, hexcol, rough=0.7, metal=0.0, emit=None, es=1.0, alpha=None, double=False):
+TEXDIR = "/tmp/kl_tex"
+def _tex(kind, hexcol):
+    import random
+    from PIL import Image
+    os.makedirs(TEXDIR, exist_ok=True)
+    p = f"{TEXDIR}/{kind}_{hexcol.lstrip('#')}.png"
+    if os.path.exists(p): return p
+    n = 128; r = random.Random(hash(kind) & 0xffff); base = [int(hexcol.lstrip('#')[i:i + 2], 16) for i in (0, 2, 4)]
+    im = Image.new("RGB", (n, n)); px = im.load()
+    for y in range(n):
+        for x in range(n):
+            v = 1.0 + r.uniform(-0.06, 0.06)
+            if kind == "tile":
+                if x % 64 < 3 or y % 64 < 3: v *= 0.72
+                v *= 1.0 + 0.05 * ((x // 64 + y // 64) % 2)
+            elif kind == "stucco" and y % 32 < 1: v *= 0.94
+            elif kind == "asphalt": v *= 1.0 + r.uniform(-0.08, 0.08)
+            px[x, y] = tuple(max(0, min(255, int(c * v))) for c in base)
+    im.save(p); return p
+
+def mat(name, hexcol, rough=0.7, metal=0.0, emit=None, es=1.0, alpha=None, double=False, tex=None):
     key = (name, hexcol, emit)
     if key in _mats and _mats[key].name in bpy.data.materials:
         return _mats[key]
@@ -30,6 +50,9 @@ def mat(name, hexcol, rough=0.7, metal=0.0, emit=None, es=1.0, alpha=None, doubl
     m.use_nodes = True
     b = m.node_tree.nodes["Principled BSDF"]
     b.inputs["Base Color"].default_value = lin(hexcol)
+    if tex:
+        nt = m.node_tree; im = nt.nodes.new("ShaderNodeTexImage"); im.image = bpy.data.images.load(_tex(tex, hexcol)); im.image.pack()
+        nt.links.new(im.outputs["Color"], b.inputs["Base Color"])
     b.inputs["Roughness"].default_value = rough
     b.inputs["Metallic"].default_value = metal
     if emit:
@@ -157,6 +180,13 @@ class Asset:
         for name, bm in self.bms.items():
             if not bm.faces:
                 continue
+            uv = bm.loops.layers.uv.verify()
+            for f in bm.faces:
+                n = f.normal; ax = max(range(3), key=lambda i: abs(n[i]))
+                for l in f.loops:
+                    c = l.vert.co; l[uv].uv = ((c.x, c.z), (c.z, c.y), (c.x, c.y))[ax] if ax != 0 else (c.z * 0.5, c.y * 0.5)
+                    if ax == 1: l[uv].uv = (c.x * 0.5, c.z * 0.5)
+                    elif ax == 2: l[uv].uv = (c.x * 0.5, c.y * 0.5)
             bmesh.ops.transform(bm, matrix=_TO_BLENDER, verts=bm.verts)
             me = bpy.data.meshes.new(f"{self.name}__{name}")
             bm.to_mesh(me); bm.free()

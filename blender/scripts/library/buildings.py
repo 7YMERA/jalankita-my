@@ -4,7 +4,7 @@ import kl; from kl import *
 
 def flats():
     a = Asset("KL_Flat_Block_PPR"); r = random.Random(12)
-    cream = mat("Stucco_Cream", CREAM, 0.9); sand = mat("Stucco_Sandstone", SAND, 0.9); blue = mat("Cobalt_Blue", COBALT, 0.7)
+    cream = mat("Stucco_Cream", CREAM, 0.9, tex="stucco"); sand = mat("Stucco_Sandstone", SAND, 0.9, tex="stucco"); blue = mat("Cobalt_Blue", COBALT, 0.7)
     dark = mat("Glass_Dark", "#18242F", 0.1, 0.4); conc = mat("Concrete", CONC, 0.9); roof = mat("Terracotta", TERRA, 0.8)
     red = mat("Signal_Red", RED, 0.7); gold = mat("Golden_Amber", GOLD, 0.7); em = mat("Emerald", EMERALD, 0.7); steel = mat("Metal_Silver", STEEL, 0.3, 0.9)
     warm = mat("Emissive_Warm", "#FFD9A0", 0.5, emit="#FFC878", es=1.1); wh = mat("Laundry_White", "#F4F1EA", 0.9)
@@ -34,7 +34,7 @@ def flats():
 
 def terrace_row():
     a = Asset("KL_Rumah_Teres_Row"); r = random.Random(5)
-    walls = [mat("Stucco_Cream", CREAM, 0.9), mat("Stucco_Ochre", OCHRE, 0.9), mat("Stucco_Sage", SAGE, 0.9), mat("Stucco_Sandstone", SAND, 0.9)]
+    walls = [mat("Stucco_Cream", CREAM, 0.9, tex="stucco"), mat("Stucco_Ochre", OCHRE, 0.9, tex="stucco"), mat("Stucco_Sage", SAGE, 0.9, tex="stucco"), mat("Stucco_Sandstone", SAND, 0.9, tex="stucco")]
     roof = mat("Terracotta", TERRA, 0.8); dark = mat("Glass_Dark", "#18242F", 0.1, 0.4); wood = mat("Timber_Warm", WOOD, 0.6)
     steel = mat("Metal_Silver", STEEL, 0.3, 0.9); conc = mat("Concrete", CONC, 0.9); warm = mat("Emissive_Warm", "#FFD9A0", 0.5, emit="#FFC878", es=1.1)
     green = mat("Foliage_Emerald", LEAF_M, 0.8); car = mat("Car_Porch", "#E6E1D6", 0.5)

@@ -5,15 +5,15 @@ import vehicles as V
 
 def M():
     return dict(
-        asph=mat("Asphalt", ASPHALT, 0.9), cob=mat("Bus_Lane_Cobalt", "#2A62B8", 0.85), amber=mat("Moto_Lane_Amber", "#E8A33C", 0.85),
-        green=mat("Bike_Track_Green", "#2E9467", 0.85), conc=mat("Concrete", CONC, 0.9), concl=mat("Concrete_Light", "#C9C6BF", 0.9),
+        asph=mat("Asphalt", ASPHALT, 0.9, tex="asphalt"), cob=mat("Bus_Lane_Cobalt", "#2A62B8", 0.85), amber=mat("Moto_Lane_Amber", "#E8A33C", 0.85),
+        green=mat("Bike_Track_Green", "#2E9467", 0.85), conc=mat("Concrete", CONC, 0.9, tex="asphalt"), concl=mat("Concrete_Light", "#C9C6BF", 0.9),
         white=mat("Road_Marking", "#F1EFE8", 0.7), kerb=mat("Kerb", "#BDB9B0", 0.9), tact=mat("Tactile_Yellow", "#F2C230", 0.7),
-        tile=mat("Paving_Terracotta", "#C97B55", 0.8), tile2=mat("Paving_Sand", "#D8CDB6", 0.85), steel=mat("Metal_Silver", STEEL, 0.3, 0.9),
+        tile=mat("Paving_Terracotta", "#C97B55", 0.8, tex="tile"), tile2=mat("Paving_Sand", "#D8CDB6", 0.85, tex="tile"), steel=mat("Metal_Silver", STEEL, 0.3, 0.9),
         dark=mat("Metal_Dark", "#2A2E33", 0.5, 0.6), roof=mat("Roof_Emerald", EMERALD, 0.5, 0.1), glass=mat("Glass_Tint", "#9CC3D6", 0.05, 0.1, alpha=None),
         wood=mat("Timber_Warm", WOOD, 0.6), cobp=mat("Paint_Cobalt", COBALT, 0.4, 0.2), redp=mat("Paint_Red", RED, 0.45),
         amberE=mat("Emissive_Amber", GOLD, 0.5, emit=GOLD, es=1.6), cabE=mat("Emissive_Cabin", "#FFF1D0", 0.5, emit="#FFE9B8", es=1.0),
         leaf=mat("Foliage_Emerald", LEAF_M, 0.8), leafd=mat("Foliage_Deep", LEAF_D, 0.85), leafb=mat("Foliage_Bright", LEAF_B, 0.8),
-        bark=mat("Bark_Warm", WOOD_D, 0.85), cream=mat("Stucco_Cream", CREAM, 0.9), ochre=mat("Stucco_Ochre", OCHRE, 0.9),
+        bark=mat("Bark_Warm", WOOD_D, 0.85), cream=mat("Stucco_Cream", CREAM, 0.9, tex="stucco"), ochre=mat("Stucco_Ochre", OCHRE, 0.9),
         flower=mat("Flower_Gold", GOLD, 0.7), red_f=mat("Flower_Crimson", RED, 0.7))
 
 def ring(a, m, x, y, z, r, t, seg=16, axis="y"):

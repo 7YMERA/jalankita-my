@@ -1,5 +1,5 @@
 """Malaysian road vehicles: cars, MPV, pickup, taxi, bus variants, motorbikes, cargo bikes."""
-import sys, os, random; sys.path.insert(0, os.path.dirname(__file__))
+import sys, os, random, math; sys.path.insert(0, os.path.dirname(__file__))
 import kl; from kl import *
 
 TYRE = lambda: mat("Tyre_Rubber", "#17191B", 0.9)
@@ -91,6 +91,13 @@ def motorbike(a, x=0, z=0, ry=0, color=RED, rider=None, box=False):
     a.box(HEAD(), 0, 0.88, 0.5, 0.18, 0.14, 0.08)
     a.box(TAIL(), 0, 0.62, -0.74, 0.14, 0.07, 0.04)
     a.link(metal, (0.12, 0.28, -0.1), (0.14, 0.2, -0.62), 0.03)   # exhaust
+    for wz, ww in ((0.62, 0.17), (-0.62, 0.17)): a.box(body, 0, 0.5, wz, 0.12, 0.03, 0.42, rx=0)   # fenders
+    for sx in (-1, 1):
+        a.link(metal, (sx * 0.33, 0.96, 0.34), (sx * 0.36, 1.2, 0.3), 0.01, 4); a.box(metal, sx * 0.36, 1.18, 0.3, 0.1, 0.06, 0.02)   # mirrors
+        a.cyl(metal, sx * 0.06, 0.27, 0.62, 0.012, 0.0, seg=4) if False else None
+    for k in range(6): a.link(metal, (0.0, 0.27, 0.62), (0.0, 0.27 + 0.23 * math.cos(k * 1.047), 0.62 + 0.23 * math.sin(k * 1.047)), 0.006, 4)
+    a.box(metal, 0, 0.66, -0.55, 0.04, 0.04, 0.5)                    # grab rail
+    a.box(body, 0.0, 0.2, 0.05, 0.3, 0.12, 0.5)                      # floorboard
     if box:
         a.box(mat("Delivery_Box", EMERALD, 0.5), 0, 0.82, -0.62, 0.48, 0.5, 0.45)
         a.box(mat("Delivery_Lid", "#0A5F44", 0.5), 0, 1.3, -0.62, 0.5, 0.05, 0.47)
@@ -101,14 +108,22 @@ def motorbike(a, x=0, z=0, ry=0, color=RED, rider=None, box=False):
 def person(a, x, y, z, shirt=COBALT, helmet=GOLD, skin="#B7835B", lean=0, jeans="#2D3A52"):
     """Seated person: y = seat height, z = hips."""
     cloth = mat("Rider_Clothes", shirt, 0.8); sk = mat("Rider_Skin", skin, 0.7); hm = mat("Helmet", helmet, 0.3, 0.1)
-    pants = mat("Rider_Jeans", jeans, 0.85)
-    a.box(cloth, x, y, z + 0.1 * lean, 0.34, 0.5, 0.2, rx=-12 * lean, c=False)
-    a.sph(sk, x, y + 0.64 + 0.1 * lean, z + 0.15 * lean + 0.03, 0.1, 0.12, 0.11)
-    a.sph(hm, x, y + 0.68 + 0.1 * lean, z + 0.15 * lean + 0.03, 0.14, 0.14, 0.15)
+    pants = mat("Rider_Jeans", jeans, 0.85); shoe = mat("Shoes", "#1B1D20", 0.8); visor = mat("Visor", "#18242F", 0.05, 0.5)
+    tz = z + 0.1 * lean
+    a.sph(cloth, x, y + 0.5, tz, 0.19, 0.3, 0.13, seg=10)                         # torso
+    a.sph(cloth, x, y + 0.6, tz - 0.02 * lean, 0.23, 0.12, 0.12, seg=8)           # shoulders
+    a.sph(pants, x, y + 0.08, z, 0.2, 0.1, 0.14, seg=8)                            # hips
+    a.cyl(sk, x, y + 0.72, tz + 0.02, 0.045, 0.07, seg=8)                          # neck
+    a.sph(sk, x, y + 0.84, tz + 0.04, 0.1, 0.12, 0.11, seg=10)                     # head
+    a.sph(hm, x, y + 0.88, tz + 0.03, 0.135, 0.12, 0.14, seg=10)                   # helmet
+    a.box(visor, x, y + 0.82, tz + 0.15, 0.17, 0.07, 0.03)
     for sx in (-1, 1):
-        a.link(pants, (x + sx * 0.12, y + 0.05, z), (x + sx * 0.2, y - 0.1, z + 0.38), 0.065)
-        a.link(pants, (x + sx * 0.2, y - 0.1, z + 0.38), (x + sx * 0.2, y - 0.5, z + 0.34), 0.055)
-        a.link(cloth, (x + sx * 0.18, y + 0.45, z + 0.12), (x + sx * 0.3, y + 0.3, z + 0.42), 0.045)
+        a.link(pants, (x + sx * 0.12, y + 0.05, z), (x + sx * 0.2, y - 0.08, z + 0.38), 0.07)
+        a.link(pants, (x + sx * 0.2, y - 0.08, z + 0.38), (x + sx * 0.19, y - 0.48, z + 0.34), 0.055)
+        a.box(shoe, x + sx * 0.19, y - 0.55, z + 0.38, 0.1, 0.07, 0.22)
+        a.link(cloth, (x + sx * 0.22, y + 0.62, tz), (x + sx * 0.28, y + 0.42, tz + 0.2), 0.05)
+        a.link(cloth, (x + sx * 0.28, y + 0.42, tz + 0.2), (x + sx * 0.25, y + 0.32, tz + 0.42), 0.04)
+        a.sph(sk, x + sx * 0.25, y + 0.31, tz + 0.45, 0.04, seg=6)
 
 def parked_motorbikes(n=5):
     a = Asset("KL_Motorbike_Row")
