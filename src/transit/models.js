@@ -147,6 +147,16 @@ export function createBus({ line = '750', dest = 'KL SENTRAL', scale = 1 } = {})
   P.box(0.3, 0.14, 0.35, 'lamp', 6.02, 1.0, 0.85); P.box(0.3, 0.14, 0.35, 'lamp', 6.02, 1.0, -0.85);
   P.box(0.3, 0.14, 0.35, 'tail', -6.02, 1.0, 0.85); P.box(0.3, 0.14, 0.35, 'tail', -6.02, 1.0, -0.85);
   P.box(0.12, 0.2, 1.5, 'dark', 6.05, 0.62, 0);                  // bumper plate
+  // premium details: mirrors, grille, bumpers, door seams, rear glass, wipers, roof vents, side skirts
+  [1.3, -1.3].forEach((z) => { P.rod([5.7, 2.9, z * 0.97], [5.55, 2.7, z * 1.3], 0.025, 'dark'); P.rbox(0.1, 0.42, 0.16, 0.04, 'dark', 5.55, 2.55, z * 1.34); });
+  P.rbox(0.14, 0.5, 1.6, 0.05, 'dark', 6.04, 0.6, 0); P.box(0.04, 0.3, 1.2, 'steel', 6.1, 0.82, 0);
+  for (let i = -3; i <= 3; i++) P.box(0.03, 0.04, 1.2, 'dark', 6.1, 0.72 + i * 0.03, 0);
+  P.box(0.3, 0.9, 1.6, 'glass', -5.99, 2.5, 0);
+  P.rod([5.95, 1.95, -0.7], [5.95, 2.2, 0.5], 0.015, 'dark'); P.rod([5.95, 1.95, 0.1], [5.95, 2.25, 1.0], 0.015, 'dark');
+  [-3, -1.6, 0.2].forEach((x) => P.rbox(0.9, 0.12, 0.7, 0.05, 'steel', x - 0.6, 3.67, 0));
+  P.box(8.6, 0.12, 2.56, 'dark', -0.9, 0.62, 0);                                             // side skirts
+  P.box(0.03, 1.9, 2.58, 'dark', 2.55, 1.95, 0); P.box(0.03, 1.9, 2.58, 'dark', 3.75, 1.95, 0); // door seams
+  P.rbox(0.1, 0.22, 0.4, 0.04, 'gold', -2.0, 1.95, 1.28); P.rbox(0.1, 0.22, 0.4, 0.04, 'gold', -2.0, 1.95, -1.28);  // accessibility ramp door
   // wheels and arches
   [3.7, -3.3].forEach((x) => {
     P.wheel(0.52, 0.42, 'dark', x, 0.52, 1.02); P.wheel(0.52, 0.42, 'dark', x, 0.52, -1.02);
@@ -196,6 +206,10 @@ export function createTrain({ cars = 3, line = 'LRT', scale = 1 } = {}) {
     if (c === Math.floor((cars - 1) / 2)) { P.box(0.1, 0.1, 2.2, 'steel', cx, y0 + h + 0.55, 0); P.box(0.1, 0.9, 0.1, 'steel', cx - 0.5, y0 + h + 0.35, 0.5, 0, 0, 0.5); P.box(0.1, 0.9, 0.1, 'steel', cx - 0.5, y0 + h + 0.35, -0.5, 0, 0, 0.5); }
   }
   const noseX = total / 2 + 0.1;
+  for (let c = 0; c < cars; c++) { const cx = -total / 2 + len / 2 + c * (len + gap); [1.38, -1.38].forEach((z) => P.box(len - 1.2, 0.4, 0.06, 'dark', cx, 0.78, z)); }  // skirts
+  P.rbox(0.2, 1.0, 2.0, 0.08, 'dark', noseX - 0.12, 1.55, 0); P.rbox(0.18, 0.3, 1.5, 0.05, 'steel', noseX - 0.05, 0.95, 0); // nose mask + coupler cover
+  P.box(0.05, 0.28, 0.6, 'white', noseX + 0.02, 1.62, 0);
+  [1.3, -1.3].forEach((z) => { P.rod([noseX - 1.0, 3.4, z * 0.95], [noseX - 1.1, 3.25, z * 1.18], 0.02, 'dark'); P.rbox(0.1, 0.3, 0.1, 0.03, 'dark', noseX - 1.1, 3.1, z * 1.2); });
   P.box(0.3, 1.35, 2.2, 'glass', noseX - 0.5, 2.9, 0, 0, 0, -0.2);                               // windscreen
   P.box(0.2, 0.18, 0.4, 'lamp', noseX - 0.1, 1.45, 0.85); P.box(0.2, 0.18, 0.4, 'lamp', noseX - 0.1, 1.45, -0.85);
   P.box(0.2, 0.14, 0.4, L, noseX - 0.05, 1.8, 0);

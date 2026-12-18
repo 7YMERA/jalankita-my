@@ -36,14 +36,17 @@ export function createMotorbike({ rider = true, body = 'red', helmet = 'white' }
   P.rod([-0.55, 0.3, 0.17], [-0.95, 0.46, 0.17], 0.04, 'steel');           // exhaust
   P.rod([-0.72, 0.36, 0], [0.0, 0.5, 0], 0.035, 'steel');                  // swing arm
   if (rider) {
-    P.rbox(0.25, 0.14, 0.2, 0.05, 'jacket', -0.2, 1.4, 0, 0, 0, 0);
-    P.add(new THREE.CylinderGeometry(0.2, 0.17, 0.62, 10), 'jacket', -0.14, 1.28, 0, 0, 0, -0.32);   // torso
+    P.add(new THREE.SphereGeometry(0.22, 12, 9), 'jacket', -0.05, 1.5, 0);                          // shoulders
+    P.add(new THREE.CylinderGeometry(0.2, 0.18, 0.62, 14), 'jacket', -0.14, 1.26, 0, 0, 0, -0.3);    // torso
+    P.add(new THREE.SphereGeometry(0.19, 12, 9), 'jacket', -0.26, 1.0, 0);                          // hips
+    P.rbox(0.46, 0.4, 0.46, 0.05, 'cobalt', -0.52, 1.28, 0); P.box(0.4, 0.05, 0.4, 'white', -0.52, 1.5, 0);  // delivery box
+    P.box(0.14, 0.05, 0.34, 'gold', -0.28, 1.5, 0);
     P.add(new THREE.SphereGeometry(0.17, 14, 10), helmet, -0.03, 1.72, 0);                          // helmet
     P.box(0.1, 0.1, 0.24, 'glass', 0.1, 1.7, 0);                                                    // visor
     [-0.17, 0.17].forEach((z) => {
-      P.rod([-0.1, 1.5, z * 1.1], [0.42, 1.06, z * 1.2], 0.045, 'jacket');                          // arms
+      P.rod([-0.08, 1.5, z * 1.25], [0.2, 1.3, z * 1.9], 0.05, 'jacket'); P.rod([0.2, 1.3, z * 1.9], [0.44, 1.06, z * 1.6], 0.045, 'jacket'); P.add(new THREE.SphereGeometry(0.05, 8, 6), 'tyre', 0.44, 1.06, z * 1.6);                          // arms
       P.rod([-0.18, 1.0, z], [0.18, 0.86, z * 1.05], 0.075, 'cobaltDeep');                          // thigh
-      P.rod([0.18, 0.86, z * 1.05], [0.1, 0.38, z * 1.2], 0.06, 'cobaltDeep');                      // shin
+      P.rod([0.2, 0.84, z * 1.4], [0.08, 0.42, z * 1.45], 0.062, 'cobaltDeep'); P.rbox(0.24, 0.07, 0.11, 0.03, 'dark', 0.14, 0.36, z * 1.45);
     });
   }
   const g = P.build(); g.userData.kit = { kind: 'motorbike', length: 2 }; return g;
@@ -59,7 +62,7 @@ export function createCyclist({ rider = true, frame = 'emerald' } = {}) {
   P.rod(head, front, 0.018, 'steel'); P.box(0.04, 0.04, 0.5, 'steel', 0.34, 0.97, 0); P.rbox(0.24, 0.05, 0.12, 0.02, 'dark', -0.34, 0.92, 0);
   P.rbox(0.4, 0.04, 0.3, 0.02, frame, -0.56, 0.68, 0);                                                  // rear rack
   if (rider) {
-    P.add(new THREE.CylinderGeometry(0.17, 0.15, 0.58, 10), 'cobalt', -0.12, 1.28, 0, 0, 0, -0.55);
+    P.add(new THREE.CylinderGeometry(0.17, 0.15, 0.58, 14), 'cobalt', -0.12, 1.28, 0, 0, 0, -0.55); P.add(new THREE.SphereGeometry(0.2, 10, 8), 'cobalt', 0.05, 1.5, 0); P.rbox(0.28, 0.3, 0.3, 0.07, 'gold', -0.3, 1.34, 0, 0, 0, -0.55);
     P.add(new THREE.SphereGeometry(0.15, 12, 9), 'white', 0.12, 1.66, 0);
     P.box(0.09, 0.04, 0.2, 'gold', 0.2, 1.7, 0);
     [-0.17, 0.17].forEach((z, i) => {
@@ -104,7 +107,7 @@ export function createBusLaneStop({ length = 90, line = '750', name = 'Section 1
 
 /* ---------- Motorbike underpass (open ramps, covered middle; runs along X, deck on top) ---------- */
 
-export function createMotoUnderpass({ ramp = 36, covered = 26, depth = 3.5, width = 4.5 } = {}) {
+export function createMotoUnderpass({ ramp = 36, covered = 26, depth = 3.5, width = 4.5, cutaway = false } = {}) {
   const P = new Parts(); const half = covered / 2, L = ramp * 2 + covered;
   const prof = (x) => { const a = Math.abs(x); return a <= half ? depth : depth * (1 - Math.min(1, (a - half) / ramp)); };
   const xs = []; for (let i = 0; i <= 24; i++) xs.push(-L / 2 + (L * i) / 24);
@@ -123,7 +126,9 @@ export function createMotoUnderpass({ ramp = 36, covered = 26, depth = 3.5, widt
   // road paint, lane edges follow the ramp (approximate with segments)
   for (let i = 0; i < 12; i++) { const x0 = -L / 2 + (L * i) / 12, x1 = -L / 2 + (L * (i + 1)) / 12, xm = (x0 + x1) / 2, a = Math.atan2(-(prof(x1) - prof(x0)), x1 - x0); [-1, 1].forEach((s) => P.box(Math.hypot(x1 - x0, prof(x1) - prof(x0)), 0.02, 0.12, 'white', xm, -prof(xm) + 0.02, s * (width / 2 - 0.25), 0, 0, a)); }
   // cover slab with ground on top, headroom 3.2 under the slab
-  P.box(covered, 0.35, width + 3.0, 'concrete', 0, -0.17, 0);
+  if (!cutaway) P.box(covered, 0.35, width + 3.0, 'concrete', 0, -0.17, 0);
+  else { P.box(covered, 0.35, 0.3, 'concrete', 0, -0.17, width / 2 + 0.8); P.box(covered, 0.35, 0.3, 'concrete', 0, -0.17, -width / 2 - 0.8); for (let x = -half; x <= half; x += 4.3) P.box(0.3, 0.35, width + 3.0, 'concrete', x, -0.17, 0); }
+  [-half, half].forEach((x) => { P.box(0.5, 0.7, width + 2.4, 'white', x, -0.35, 0); P.box(0.52, 0.12, width + 1.2, 'gold', x, -0.78, 0); P.box(0.3, 0.9, 0.1, 'red', x + (x < 0 ? -0.1 : 0.1), -0.2, width / 2 + 1.0); });
   P.box(covered, 1.0, 0.18, 'cobalt', 0, -1.35, width / 2 + 0.28); P.box(covered, 1.0, 0.18, 'cobalt', 0, -1.35, -width / 2 - 0.28);   // cobalt band
   for (let x = -half + 2; x < half; x += 4) { P.box(1.6, 0.06, 0.18, 'lamp', x, -0.38, 0.0); P.box(0.04, 0.5, 0.04, 'steel', x, -0.1, 0); }
   P.box(covered, 0.05, 0.14, 'lamp', 0, -0.4, width / 2 - 0.2); P.box(covered, 0.05, 0.14, 'lamp', 0, -0.4, -width / 2 + 0.2); // LED strips

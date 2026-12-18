@@ -92,7 +92,7 @@ const scenes = {
     return { pos: [-16, 8, 21], look: [4, 0.5, -1], fov: 36 };
   },
   under: (S) => {
-    const u = createMotoUnderpass(); S.add(u);
+    const u = createMotoUnderpass({ cutaway: true }); S.add(u);
     S.add(mk(createMotorbike({ body: 'red' }), -44, -0.7, 0)); S.add(mk(createMotorbike({ body: 'cobalt', helmet: 'gold' }), -2, -3.45, 0));
     const gm = new THREE.MeshStandardMaterial({ color: 0xcfe0c4, roughness: 1 });
     [[0, 33.5, 260, 60], [0, -33.5, 260, 60]].forEach(([x, z, w, d]) => { const g = new THREE.Mesh(new THREE.PlaneGeometry(w, d), gm); g.rotation.x = -Math.PI / 2; g.position.set(x, -0.03, z); S.add(g); });
