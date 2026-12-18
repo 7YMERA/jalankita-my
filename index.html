@@ -51,6 +51,10 @@
           <span class="v2-tab__full">Klang Valley</span>
           <span class="v2-tab__short" aria-hidden="true">Map</span>
         </button>
+        <button type="button" class="v2-tab" role="tab" id="tab-btn-network" data-main-tab="network" aria-selected="false" aria-controls="v2-network-panel">
+          <span class="v2-tab__full">Network</span>
+          <span class="v2-tab__short" aria-hidden="true">Lines</span>
+        </button>
         <button type="button" class="v2-tab" role="tab" id="tab-btn-plan" data-main-tab="plan" aria-selected="false" aria-controls="v2-plan-panel">
           <span class="v2-tab__full">The Plan</span>
           <span class="v2-tab__short" aria-hidden="true">Plan</span>
@@ -368,6 +372,9 @@
         <span>Share</span>
       </button>
     </div>
+
+    <!-- TAB: Network - interactive transit network diagram (src/transit/network.js) -->
+    <section class="tkn" id="v2-network-panel" role="tabpanel" aria-labelledby="tab-btn-network" hidden></section>
 
     <!-- TAB 2: The Plan — Zero-Scroll 6-Chapter Sliding Deck -->
     <section class="v2-plan" id="v2-plan-panel" role="tabpanel" aria-labelledby="tab-btn-plan" hidden>

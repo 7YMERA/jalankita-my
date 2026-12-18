@@ -7,7 +7,7 @@
 
   /* ── Top bar: brand · evenly spread tabs · two utilities ── */
   .v2-topbar__inner { padding: 0 8px; gap: 6px; }
-  .v2-tabs { flex: 1 1 auto; min-width: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 0; padding: 3px; }
+  .v2-tabs { flex: 1 1 auto; min-width: 0; display: grid; grid-template-columns: repeat(5, 1fr); gap: 0; padding: 3px; }
   .v2-tab { min-width: 0; padding: 0 2px; font-size: .78rem; letter-spacing: 0; justify-content: center; }
   .v2-top-right { flex: 0 0 auto; gap: 6px; }
   .v2-music-pill__menu { display: none; }
