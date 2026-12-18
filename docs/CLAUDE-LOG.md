@@ -4,6 +4,11 @@
 
 
 
+
+## 2026-12-18 · Festival dressing
+- `festival.js` + "Festival" button cycles off / Hari Raya / Chinese New Year / Deepavali. Raya: pelita rows at shophouse kerbs and mosque courtyards, ketupat strings; CNY: gold and red lions with a drummer; Deepavali: kolam and diya rows. Flame materials join `neonMats`, so they glow with the night.
+- Open: the ketupat strings (hung at y 3.7, 4.5 m out from the row) were not seen in my night shot, check their height; lions walk through traffic on the heritage street.
+
 ## 2026-12-18 · Weekend mode and idle clips
 - Mood bar button "Weekend: on/off": no cars or motorbikes on the boulevard (buses keep running), 12 extra cyclists, 18 joggers (walk clip at 1.7x) and 38 pop-up stalls (two instanced meshes). `traffic.setWeekend`, `animated.setWeekend`.
 - People moments use the real clips from `claude/city-night-details`: idle for prayer crowd and parents, fidget for school kids, umbrella for rain huddles (the pram mum keeps idle, no umbrella).
