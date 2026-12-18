@@ -15,7 +15,7 @@ import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
  *   life.clear();                                                 // before a rebuild
  */
 const BASE = (import.meta.env && import.meta.env.BASE_URL ? import.meta.env.BASE_URL : '/') + 'assets/models/cute/anim/';
-const FILES = ['walkers', 'cyclist', 'satay_seller', 'cats', 'birds', 'wau', 'flag'];
+const FILES = ['walkers', 'people', 'cyclist', 'satay_seller', 'cats', 'birds', 'wau', 'flag'];
 
 let loadPromise = null;
 let kit = null;
@@ -43,7 +43,7 @@ export function loadAnimKit() {
     for (const [f, g] of list) {
       if (!g) continue;
       stripTextures(g.scene);
-      const split = f === 'walkers' || f === 'cats';
+      const split = f === 'walkers' || f === 'people' || f === 'cats';
       out[f] = split
         ? g.scene.children.map((c) => { c.position.set(0, 0, 0); return makeTemplate(c, g.animations); })
         : [makeTemplate(g.scene, g.animations)];
@@ -100,11 +100,12 @@ export class AnimatedLife {
 
     // Walkers on both kaki lima, some each way, slightly different speeds
     if (kit.walkers && L.walk > 0.8) {
-      const n = phone ? 4 : 8;
+      const n = phone ? 6 : 14;
       for (let i = 0; i < n; i += 1) {
         const side = i % 2 ? 1 : -1;
         const dir = (i >> 1) % 2 ? 1 : -1;
-        const o = spawn(pick(kit.walkers, i), this.group, this.mixers, shadow);
+        const pool = kit.people ? kit.walkers.concat(kit.people) : kit.walkers;
+        const o = spawn(pick(pool, i), this.group, this.mixers, shadow);
         const lane = (i % 3) - 1;
         o.scale.setScalar(0.62);
         this.walkers.push({ o, x: side * (L.walkC + lane * Math.min(0.5, L.walk * 0.18)), z: -half + ((i * 37) % length), dir, v: 0.9 + (i % 4) * 0.12 });
