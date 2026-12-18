@@ -2,6 +2,11 @@
 
 > Read this first alongside `7YMERA/skills/project-skills/alif-manifesto/SKILL.md`. Update it in the same commit as any change. Keep under ~200 lines.
 
+## 2026-12-18 Diverse cast, perf pass, city stats
+- `cute_anim_people` (8 characters) now walks the promenades and loops around both stations; animated pieces are hidden and frozen beyond 150 m and do not cast shadows.
+- Perf: instanced chunks only cast shadows within ~190 m of the camera. Draw calls (all passes, headless count): aerial 1607 -> 1053, boulevard 1359 -> 972, station 697 -> 636. Triangles down about 40% in the aerial view.
+- City stats overlay (`stats.js`): modal share, average commute and CO2 per commuter reacting to five switchable ideas. Illustrative what-if model with round assumptions, not data. The bike-track idea also shows or hides the animated cyclists.
+
 ## 2026-12-18 Playtest, leaderboard, crowd, LRT halts
 - `tools/city-playtest.js`: scripted end-to-end check (bus boards and alights, throttle moves, courier drop, time-up saves score, R restarts, bus best saved on exit, no page errors). All 9 checks passed headless.
 - Leaderboard: localStorage `kk-city-scores` (top 5 courier by RM, best bus fare), shown in the HUD.
