@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { BufferGeometryUtils } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { loadKit, getKit, ModelSet, VariantSet, GLOW } from './builder/cuteKit.js';
-import { buildElements, normalizeElements, makeElementMaterials, stopSwing, stopCentres, tunnelY, TUN, LRT } from './play3d-elements.js';
+import { buildElements, normalizeElements, makeElementMaterials, stopSwing, stopCentres, tunnelY, zebraZs, TUN, LRT } from './play3d-elements.js';
 
 /**
  * Jalan Kita — Live 3D 36-Metre Malaysian Street Designer (Slice R3-1)
@@ -715,7 +715,7 @@ export function createStreetStudio3D(canvas, initialConfig, opts = {}) {
       }
     }
 
-    buildElements({ L, E: curE, add: pushBox, addGeo, mats, em: elMats, useKitBridge: Boolean(getKit() && getKit().footbridge) });
+    buildElements({ L, E: curE, add: pushBox, addGeo, mats, em: elMats, useKitBridge: Boolean(getKit() && getKit().footbridge), useKitZebra: Boolean(getKit() && getKit().raised_zebra) });
 
     // Flush merged static buckets (1 draw per material!)
     buckets.forEach((b) => {
@@ -768,6 +768,15 @@ export function createStreetStudio3D(canvas, initialConfig, opts = {}) {
         place(set, 0, 0, -22, 0, 1, 0);
         tmpDummy.scale.set((edgeX * 2 + 2) / 27.4, 1, 1.5); tmpDummy.position.set(0, 0, -22); tmpDummy.rotation.set(0, 0, 0); tmpDummy.updateMatrix();
         set.setMatrixAt(0, tmpDummy.matrix);
+        set.instanceMatrix.needsUpdate = true;
+      }
+      if (KK && KK.raised_zebra && curE.zebra > 0) {
+        const zz = zebraZs(curE.zebra);
+        const set = addSet(new ModelSet(KK.raised_zebra.parts, zz.length, { shadow: false }));
+        zz.forEach((z, i) => {
+          tmpDummy.scale.set((edgeX * 2) / 12.98, 0.4, 1); tmpDummy.position.set(0, 0, z); tmpDummy.rotation.set(0, 0, 0); tmpDummy.updateMatrix();
+          set.setMatrixAt(i, tmpDummy.matrix);
+        });
         set.instanceMatrix.needsUpdate = true;
       }
       if (KK && KK.station && curE.lrt) {
@@ -1024,6 +1033,71 @@ export function createStreetStudio3D(canvas, initialConfig, opts = {}) {
       }
       lampGlow.renderOrder = 2;
       if (useKitLamp) actorsGroup.add(posts.group, lampGlow); else actorsGroup.add(posts, lampMesh, lampGlow);
+    }
+
+    // Festive season: strings of lanterns across the street plus lights along the kerb
+    {
+      const FEST = {
+        raya: { cols: [0x0e7c59, 0xffd36b, 0xffffff, 0x2fb585], ground: 0xffa53a, shape: 'ketupat' },
+        cny: { cols: [0xd92332, 0xff4a3a, 0xffc94a], ground: 0xff3b30, shape: 'lantern' },
+        deepavali: { cols: [0xff9a1f, 0xffc23a, 0xffe08a, 0xe8590c], ground: 0xffb259, shape: 'diya' },
+      };
+      const F = FEST[cfg.festive];
+      if (F) {
+        const xa = L.walkOut - 0.5;
+        const perLine = 9;
+        const zsF = [];
+        for (let z = -84; z <= 84; z += 15) zsF.push(z);
+        const nHang = zsF.length * perLine;
+        const hangGeo = F.shape === 'ketupat' ? new THREE.OctahedronGeometry(0.34, 0)
+          : F.shape === 'diya' ? new THREE.SphereGeometry(0.26, 8, 6) : new THREE.SphereGeometry(0.36, 10, 8);
+        const hangMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
+        const hang = new THREE.InstancedMesh(hangGeo, hangMat, nHang);
+        const col = new THREE.Color();
+        let k = 0;
+        for (const z of zsF) {
+          for (let j = 0; j < perLine; j++) {
+            const t = (j + 0.5) / perLine;
+            const x = -xa + t * 2 * xa;
+            const sag = 1 - Math.pow(2 * t - 1, 2);
+            tmpDummy.rotation.set(0, 0, 0);
+            tmpDummy.scale.set(1, F.shape === 'lantern' ? 1.25 : 1, 1);
+            tmpDummy.position.set(x, 5.6 - 0.55 * sag, z);
+            tmpDummy.updateMatrix();
+            hang.setMatrixAt(k, tmpDummy.matrix);
+            col.setHex(F.cols[(k + j) % F.cols.length]);
+            hang.setColorAt(k, col);
+            k++;
+          }
+        }
+        hang.instanceMatrix.needsUpdate = true;
+        if (hang.instanceColor) hang.instanceColor.needsUpdate = true;
+        // kerb lights (pelita / diyas / red lamps) every 3 m on both footpaths
+        const gz = [];
+        for (let z = -84; z <= 84; z += 3) gz.push(z);
+        const gGeo = new THREE.SphereGeometry(0.13, 6, 5);
+        const gMat = new THREE.MeshBasicMaterial({ color: F.ground });
+        const gl = new THREE.InstancedMesh(gGeo, gMat, gz.length * 2);
+        let g = 0;
+        for (const side of [-1, 1]) for (const z of gz) {
+          tmpDummy.scale.set(1, 1, 1); tmpDummy.position.set(side * (L.walkOut - 0.25), 0.16, z);
+          tmpDummy.updateMatrix(); gl.setMatrixAt(g++, tmpDummy.matrix);
+        }
+        gl.instanceMatrix.needsUpdate = true;
+        dynamicDisposables.push(hangGeo, hangMat, gGeo, gMat);
+        actorsGroup.add(hang, gl);
+        // Deepavali kolam: concentric rings on the footpath
+        if (cfg.festive === 'deepavali' && L.walk >= 2.4) {
+          const rings = [[0.9, 0xffffff], [0.65, 0xff9a1f], [0.4, 0xffe08a], [0.18, 0xd92332]];
+          for (const side of [-1, 1]) for (const z of [-30, 6, 42]) for (const [r, c] of rings) {
+            const rg = new THREE.CircleGeometry(r, 24); rg.rotateX(-Math.PI / 2);
+            const rm = new THREE.MeshBasicMaterial({ color: c });
+            const m = new THREE.Mesh(rg, rm);
+            m.position.set(side * (L.walkIn + L.walk / 2), 0.1 + (1 - r) * 0.02, z);
+            actorsGroup.add(m); dynamicDisposables.push(rg, rm);
+          }
+        }
+      }
     }
 
     syncActorMatrices();

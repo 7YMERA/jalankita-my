@@ -51,6 +51,35 @@
 
 - Branch `claude/landing-combined` = round-4 base + builder branch + `city3d.html` branch. The Build Street tab now calls `mountBuilder` (`src/builder/mount.js`) instead of an iframe; "3D City" link in the tab bar. The scroll story (Commute Line rail, `src/journey.*`) lives on `claude/project-thread-e1cps5` (main base) and is not in this tabbed page. The Plan tab now has a Commute Line (chapters as stations, "Build" as terminus, now/next stop; `buildCommuteLine` in `src/v2/app.js`, styles at the end of `src/v2/v2.css`). The full scroll story is still only on `claude/project-thread-e1cps5`.
 
+## 2026-12-18 · Street Studio: street gallery, lighter stamp, share sheet
+
+- **Street gallery** (Design panel): one-tap Jalan Petaling (night market, CNY lanterns), Bangsar (bus lane, bike track, golden hour) and Brickfields (LRT, footbridge, Deepavali) setups. Loose illustrative takes, not surveyed. Petaling scores 66 thanks to the people-first rule below.
+- **People-first scoring:** one car lane each way and a 4.5 m+ walkway is not judged on bus speed (fixed 17.5 of the 25 bus points, and the bus goal counts as met) and earns +12 walking bonus (`ev.peopleFirst` in `evaluateStreet`, used in `scoreStreet`).
+- **Postcard:** light greeting stamp so it reads at night; on phones it opens the Web Share sheet (falls back to a download).
+- Open: before/after slider, timed challenge mode.
+
+## 2026-12-18 · Street Studio: postcard export
+
+- **Postcard button** (`src/play-postcard.js`): saves a 1080x1350 JPEG of the current 3D view with a season greeting, score badge, tier and the street's key features. Separate from the 1200x630 blueprint export.
+- Open: greeting stamp is dark and blends into night scenes; no share-sheet integration, download only.
+
+## 2026-12-18 · Street Studio: cute raised zebra
+
+- Raised zebra crossings now use `cute_raised_zebra.glb` (scaled to the road width, 0.4 high); the box version is the fallback. Signals and the median refuge stay as built geometry.
+- Not swapped, on purpose: `cute_island_bus_stop` bundles its own lanes (our stop sits on the user's lane layout), `cute_tunnel_portal` has its own ramp walls that clash with our trench, and `cute_bike_lane_kit` is a fixed 5.7 m module. Files for these are not copied. Postcard export is still open.
+
+## 2026-12-18 · Street Studio: festive seasons
+
+- **Festive season** group in the Design panel (`fest=raya|cny|deepavali` in the share URL, saved in undo): lantern strings across the street every 15 m (green and gold ketupat for Hari Raya, red lanterns for CNY, marigold diyas for Deepavali), glowing kerb lights every 3 m, and Deepavali kolam rings on the footpath when it is 2.4 m or wider. Basic (unlit) materials so they glow at night. ~152 draw calls, 150k tris.
+- Fix: the time-of-day pill selector now needs `[data-tod]`, since the season pills reuse the `.tod-pill` style.
+- Open: postcard export not built; no festive sound or tour captions.
+
+## 2026-12-18 · Street Studio: guided tour
+
+- **Tour button** (`src/play-tour.js`): hides the panels and runs a 7-step cinematic camera sequence (overview, top-down, bus stop, tunnel, ride the bus, ride a bike, back) with a caption per step. Drives the existing camera pills; clicking the 3D view or "Stop tour" ends it.
+- Captions react to the street: they say whether you built a bus lane, island stops, a tunnel or the LRT. On phones the tour switches to the 3D Street tab so the captions are not hidden by the sheet.
+- Open: festive modes and a postcard export are not built.
+
 ## 2026-12-18 · Street Studio: ambient sound
 
 - **Sound button** (`src/play-sound.js`, off by default, starts only on tap): procedural Web Audio, no files. Rain hiss, traffic hum that grows with car lanes, cicadas by day and crickets at night, and a passing LRT rumble every 14 s when the LRT is built. Suspends when the builder is offscreen.

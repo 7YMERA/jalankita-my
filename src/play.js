@@ -5,6 +5,9 @@ import './play-polish.css';
 import { createPolish, countTo, scoreStreet } from './play-polish.js';
 import { createExpansion } from './play-expand.js';
 import { createSound } from './play-sound.js';
+import { createTour } from './play-tour.js';
+import { createPostcard } from './play-postcard.js';
+import { tierFor } from './play-polish.js';
 import { createStreetStudio3D, computeLayout, ROW_TOTAL, WIDTHS } from './play3d.js';
 import { normalizeElements } from './play3d-elements.js';
 
@@ -67,6 +70,7 @@ function parseInitialConfig(forcePreset) {
   if (sp.has('stops')) base.stops = Math.max(0, Math.min(2, parseInt(sp.get('stops'), 10) || 0));
   if (sp.has('zebra')) base.zebra = Math.max(0, Math.min(3, parseInt(sp.get('zebra'), 10) || 0));
   ['tunnel', 'bridge', 'bikepark', 'lrt', 'haze'].forEach((k) => { if (sp.has(k)) base[k] = sp.get(k) === '1' || sp.get(k) === 'true'; });
+  base.festive = ['raya', 'cny', 'deepavali'].includes(sp.get('fest')) ? sp.get('fest') : 'none';
   base.tod = ['morning', 'noon', 'golden', 'night'].includes(sp.get('tod')) ? sp.get('tod') : 'noon';
   return base;
 }
@@ -165,6 +169,7 @@ export function evaluateStreet(cfg) {
     bikePph: bikePphE,
     walkPph: walkPphE,
     totalPph,
+    peopleFirst: Number(cfg.cars) <= 1 && Number(cfg.walk) >= 4.5,
     busMin,
     noiseDb,
     shade,
@@ -246,6 +251,7 @@ function buildShareUrl() {
   if (state.stops) url.searchParams.set('stops', String(state.stops));
   if (state.zebra) url.searchParams.set('zebra', String(state.zebra));
   ['tunnel', 'bridge', 'bikepark', 'lrt', 'haze'].forEach((k) => { if (state[k]) url.searchParams.set(k, '1'); });
+  if (state.festive && state.festive !== 'none') url.searchParams.set('fest', state.festive);
   if (state.tod && state.tod !== 'noon') url.searchParams.set('tod', state.tod);
   return url.toString();
 }
@@ -286,6 +292,8 @@ function setBoxTone(box, tone) {
 }
 
 const sound = createSound();
+const tour = createTour(() => state);
+const postcard = createPostcard({ getCanvas: () => (studio3d ? studio3d.renderNow() : null), getState: () => state, getEval: () => evaluateStreet(state), scoreOf: scoreStreet, tierOf: (n) => { const t = tierFor(n); return (t && (t.label || t.name)) || String(t || ''); }, toast: (m) => showToast(m) });
 const polish = createPolish({
   baseline: evaluateStreet(PRESETS.federal),
   getState: () => state,
@@ -616,9 +624,10 @@ return {
   destroy() {
     polish.destroy();
     sound.destroy();
+    tour.destroy();
     expansion.destroy && expansion.destroy();
     if (studio3d) studio3d.destroy();
   },
-  setActive(on) { if (studio3d) studio3d.setActive(on); polish.setActive(on); sound.setActive(on); }
+  setActive(on) { if (studio3d) studio3d.setActive(on); polish.setActive(on); sound.setActive(on); tour.setActive(on); }
 };
 }

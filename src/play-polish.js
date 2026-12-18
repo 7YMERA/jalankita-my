@@ -13,12 +13,14 @@ const COACH_KEY = 'jk-street-coach-done';
 export function scoreStreet(ev) {
   const L = ev.layout;
   const people = clamp((ev.totalPph - 9000) / 16000, 0, 1) * 25;
-  const bus = clamp((40 - ev.busMin) / 18, 0, 1) * 25;
+  // People-first streets (one car lane, 4.5 m+ walkway) are not judged on bus speed: they earn a fixed share plus a walking bonus
+  const bus = ev.peopleFirst ? 17.5 : clamp((40 - ev.busMin) / 18, 0, 1) * 25;
+  const walkBonus = ev.peopleFirst ? 12 : 0;
   const noise = clamp((89 - ev.noiseDb) / 28, 0, 1) * 15;
   const shade = (ev.shade / 100) * 15;
   const safety = { A: 20, B: 13, C: 6, D: 0 }[ev.safetyGrade] || 0;
   const over = L.overTotal > 0.05 ? Math.min(15, L.overTotal * 5) : 0;
-  return Math.round(clamp(people + bus + noise + shade + safety - over, 0, 100));
+  return Math.round(clamp(people + bus + noise + shade + safety + walkBonus - over, 0, 100));
 }
 
 export function tierFor(score) {
@@ -31,7 +33,7 @@ export function tierFor(score) {
 
 const GOALS = [
   ['fit', 'Fits inside 36.0 m', (ev) => ev.layout.overTotal <= 0.05],
-  ['bus', '18 km bus in 25 min or less', (ev) => ev.busMin <= 25],
+  ['bus', '18 km bus in 25 min or less', (ev) => ev.busMin <= 25 || ev.peopleFirst],
   ['noise', 'Street noise 66 dB or lower', (ev) => ev.noiseDb <= 66],
   ['dry', 'Dry and shaded for 80%+', (ev) => ev.shade >= 80],
   ['safe', 'Safety grade A', (ev) => ev.safetyGrade === 'A']
@@ -106,7 +108,7 @@ export function createPolish({ baseline, getState, applyState, showToast }) {
   let idx = -1;
   let lastPush = 0;
   let restoring = false;
-  const snap = (s) => JSON.stringify({ cars: s.cars, bus: s.bus, moto: s.moto, bike: s.bike, wall: s.wall, walk: Number(s.walk.toFixed(1)), rain: s.rain, tod: s.tod, stops: s.stops, tunnel: s.tunnel, zebra: s.zebra, bridge: s.bridge, bikepark: s.bikepark, lrt: s.lrt, haze: s.haze });
+  const snap = (s) => JSON.stringify({ cars: s.cars, bus: s.bus, moto: s.moto, bike: s.bike, wall: s.wall, walk: Number(s.walk.toFixed(1)), rain: s.rain, tod: s.tod, stops: s.stops, tunnel: s.tunnel, zebra: s.zebra, bridge: s.bridge, bikepark: s.bikepark, lrt: s.lrt, haze: s.haze, festive: s.festive });
   function record(s) {
     if (restoring) return;
     const k = snap(s);
