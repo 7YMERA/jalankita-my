@@ -69,3 +69,4 @@ body.story .sm-hud{display:flex}
   .sm-ctl{padding:4px;gap:6px;border-radius:16px}
   .sm-seg button,.sm-ctl button{min-height:38px}
 }
+@media (prefers-reduced-motion:reduce){.sm-hud,.sm-cap,.sm-pick{transition:none!important;animation:none!important}}

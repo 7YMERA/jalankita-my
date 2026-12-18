@@ -15,6 +15,11 @@ function copyAssetsPlugin() {
           filter: (p) => !/assets[\\/]models[\\/]library[\\/][^\\/]+\.glb$/.test(p)
         });
       }
+      // Offline fallback for the home-screen app (see sw.js)
+      for (const f of ['sw.js', 'offline.html']) {
+        const from = path.resolve(process.cwd(), f);
+        if (fs.existsSync(from)) fs.copyFileSync(from, path.resolve(process.cwd(), 'dist', f));
+      }
     }
   };
 }

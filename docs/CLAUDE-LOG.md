@@ -2,6 +2,13 @@
 
 > Read this first alongside `7YMERA/skills/project-skills/alif-manifesto/SKILL.md`. Update it in the same commit as any change. Keep under ~200 lines.
 
+## 2026-12-18 · Mobile round 8: swipe-to-close, offline page, reduced motion (on `claude/mobile-builder`)
+
+- **Swipe down to close:** every bottom sheet (Plan, Take Action, Network, builder Design and Metrics) has a 30 px grip zone (`.m-grip`, injected by `initSheetDismiss` in `src/v2/swipe.js`). The sheet follows the finger and closes past 90 px (Plan, Action and Network go to Map; builder panels go to 3D Street). Sheet entry animations now use `backwards` fill so the drag transform works.
+- **Offline:** `sw.js` + `offline.html` (copied into `dist` by `vite.config.js`). The worker caches only the offline page and shows it when a page load fails; nothing else is cached, so deploys show up straight away. Registered from `src/v2/app.js` on https and localhost. Tested with the preview build and the browser set offline.
+- **Reduced motion:** a phone-wide rule in `mobile.css`, `city3d.css` and `story.css` collapses animation and transition time when the phone asks for reduced motion (the 3D engines already honoured the setting). No in-app toggle; it follows the system setting only.
+- Open: the Vercel `cleanUrls` redirect on `/offline.html` is handled by re-wrapping the cached copy; not tested on the live host.
+
 ## 2026-12-18 · Mobile round 7: touch feel (on `claude/mobile-builder`)
 
 - **Tap targets:** every button, pill, tab and slider on phones is now at least 44 px tall (checked by script on all five tabs at 390 px). Left at 40 px wide: the Plan chapter pills and Commute Line stops (44 tall).

@@ -110,3 +110,4 @@ body.driving .dock,body.driving .jump{display:none!important}
 #dr-again{bottom:calc(max(14px,env(safe-area-inset-bottom)) + 108px)}
 @media (max-width:640px){ body.driving .hint{bottom:230px} }
 @media (pointer:fine) and (min-width:641px){ #dr-brake,#dr-tilt{display:none} }
+@media (prefers-reduced-motion:reduce){ *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important} }
