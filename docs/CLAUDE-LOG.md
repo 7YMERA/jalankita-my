@@ -4,7 +4,8 @@
 
 ## 2026-12-18 · Street Studio: street gallery, lighter stamp, share sheet
 
-- **Street gallery** (Design panel): one-tap Jalan Petaling (night market, CNY lanterns), Bangsar (bus lane, bike track, golden hour) and Brickfields (LRT, footbridge, Deepavali) setups. Loose illustrative takes, not surveyed. Petaling scores 42 because the score rewards bus/bike/noise goals that a pedestrian market street does not chase.
+- **Street gallery** (Design panel): one-tap Jalan Petaling (night market, CNY lanterns), Bangsar (bus lane, bike track, golden hour) and Brickfields (LRT, footbridge, Deepavali) setups. Loose illustrative takes, not surveyed. Petaling scores 66 thanks to the people-first rule below.
+- **People-first scoring:** one car lane each way and a 4.5 m+ walkway is not judged on bus speed (fixed 17.5 of the 25 bus points, and the bus goal counts as met) and earns +12 walking bonus (`ev.peopleFirst` in `evaluateStreet`, used in `scoreStreet`).
 - **Postcard:** light greeting stamp so it reads at night; on phones it opens the Web Share sheet (falls back to a download).
 - Open: before/after slider, timed challenge mode.
 

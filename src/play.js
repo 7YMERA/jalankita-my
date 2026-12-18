@@ -169,6 +169,7 @@ export function evaluateStreet(cfg) {
     bikePph: bikePphE,
     walkPph: walkPphE,
     totalPph,
+    peopleFirst: Number(cfg.cars) <= 1 && Number(cfg.walk) >= 4.5,
     busMin,
     noiseDb,
     shade,
