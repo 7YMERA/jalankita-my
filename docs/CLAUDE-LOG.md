@@ -2,6 +2,13 @@
 
 > Read this first alongside `7YMERA/skills/project-skills/alif-manifesto/SKILL.md`. Update it in the same commit as any change. Keep under ~200 lines.
 
+## 2026-12-18 · Mobile pass on the release candidate (branch `claude/mobile-rc`)
+
+- **Top bar at phone width:** five tabs (Map, Lines, Plan, Build, Act) now share one row. The tab-pill element injected by `epic.js` was a 6th grid cell and wrapped the bar; hidden under 900 px. Ambience, music and Sources moved into one small floating cluster under the bar (top left), which also keeps the Ambience drawer on-screen.
+- **Network tab:** now a bottom sheet that scrolls as one page (plan card no longer scrolls inside itself).
+- **city3d:** Photo, Day-night, Storm, Motion and Sound controls fit in three tidy rows; hint and stick moved clear of them.
+- All in `src/v2/mobile.css` and `src/city3d/city3d.css`, phone-only. Checked 390 and 430 px, no sideways scroll.
+
 ## 2026-12-18 · Release candidate (`claude/release-candidate`)
 
 - Merged into `claude/landing-epic`: `transit-network`, `mobile-clean`, `project-thread-kl8t6a` (ambience), `-wkdxs8` (map), `-2rjp8m` (builder), `-0lkg3d` (city), `audit-fixes`. Re-merge periodically.

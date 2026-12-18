@@ -50,3 +50,14 @@ body.photo .dock,body.photo .title,body.photo #mini,body.photo .jump,body.photo 
 .skip{position:fixed;left:8px;top:-60px;z-index:50;background:#fff;color:#0b1b33;padding:10px 14px;border-radius:8px;font:700 14px system-ui}
 .skip:focus{top:8px}
 #b-motion[aria-pressed=false]{opacity:.8}
+
+/* Phones, with the extra Motion and Sound groups: they share one row under the two scrolling chip rows */
+@media (max-width:640px){
+  .dock{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .dock .group:nth-child(-n+2){grid-column:1 / -1}
+  .dock .group:nth-child(n+3){justify-content:center;overflow:visible}
+  .dock .group:nth-child(n+3) button{width:100%;justify-content:center;padding:0 10px}
+  .hint{bottom:calc(max(10px,env(safe-area-inset-bottom)) + 206px)}
+  #stick{bottom:230px}
+}
+@media (max-width:640px){ .dock .group .amb{display:block;width:100%} .dock .group .amb-main{width:100%;justify-content:center} }
