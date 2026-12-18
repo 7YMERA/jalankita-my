@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { BufferGeometryUtils } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { loadKit, getKit, ModelSet, VariantSet, GLOW } from './builder/cuteKit.js';
-import { buildElements, normalizeElements, makeElementMaterials, stopSwing, stopCentres, tunnelY, TUN, LRT } from './play3d-elements.js';
+import { buildElements, normalizeElements, makeElementMaterials, stopSwing, stopCentres, tunnelY, zebraZs, TUN, LRT } from './play3d-elements.js';
 
 /**
  * Jalan Kita — Live 3D 36-Metre Malaysian Street Designer (Slice R3-1)
@@ -715,7 +715,7 @@ export function createStreetStudio3D(canvas, initialConfig, opts = {}) {
       }
     }
 
-    buildElements({ L, E: curE, add: pushBox, addGeo, mats, em: elMats, useKitBridge: Boolean(getKit() && getKit().footbridge) });
+    buildElements({ L, E: curE, add: pushBox, addGeo, mats, em: elMats, useKitBridge: Boolean(getKit() && getKit().footbridge), useKitZebra: Boolean(getKit() && getKit().raised_zebra) });
 
     // Flush merged static buckets (1 draw per material!)
     buckets.forEach((b) => {
@@ -768,6 +768,15 @@ export function createStreetStudio3D(canvas, initialConfig, opts = {}) {
         place(set, 0, 0, -22, 0, 1, 0);
         tmpDummy.scale.set((edgeX * 2 + 2) / 27.4, 1, 1.5); tmpDummy.position.set(0, 0, -22); tmpDummy.rotation.set(0, 0, 0); tmpDummy.updateMatrix();
         set.setMatrixAt(0, tmpDummy.matrix);
+        set.instanceMatrix.needsUpdate = true;
+      }
+      if (KK && KK.raised_zebra && curE.zebra > 0) {
+        const zz = zebraZs(curE.zebra);
+        const set = addSet(new ModelSet(KK.raised_zebra.parts, zz.length, { shadow: false }));
+        zz.forEach((z, i) => {
+          tmpDummy.scale.set((edgeX * 2) / 12.98, 0.4, 1); tmpDummy.position.set(0, 0, z); tmpDummy.rotation.set(0, 0, 0); tmpDummy.updateMatrix();
+          set.setMatrixAt(i, tmpDummy.matrix);
+        });
         set.instanceMatrix.needsUpdate = true;
       }
       if (KK && KK.station && curE.lrt) {

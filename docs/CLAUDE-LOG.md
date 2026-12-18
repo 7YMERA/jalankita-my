@@ -2,6 +2,11 @@
 
 > Read this first alongside `7YMERA/skills/project-skills/alif-manifesto/SKILL.md`. Update it in the same commit as any change. Keep under ~200 lines.
 
+## 2026-12-18 · Street Studio: cute raised zebra
+
+- Raised zebra crossings now use `cute_raised_zebra.glb` (scaled to the road width, 0.4 high); the box version is the fallback. Signals and the median refuge stay as built geometry.
+- Not swapped, on purpose: `cute_island_bus_stop` bundles its own lanes (our stop sits on the user's lane layout), `cute_tunnel_portal` has its own ramp walls that clash with our trench, and `cute_bike_lane_kit` is a fixed 5.7 m module. Files for these are not copied. Postcard export is still open.
+
 ## 2026-12-18 · Street Studio: festive seasons
 
 - **Festive season** group in the Design panel (`fest=raya|cny|deepavali` in the share URL, saved in undo): lantern strings across the street every 15 m (green and gold ketupat for Hari Raya, red lanterns for CNY, marigold diyas for Deepavali), glowing kerb lights every 3 m, and Deepavali kolam rings on the footpath when it is 2.4 m or wider. Basic (unlit) materials so they glow at night. ~152 draw calls, 150k tris.
