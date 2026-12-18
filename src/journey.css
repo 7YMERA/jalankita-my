@@ -28,7 +28,7 @@
 .jrail__stop:hover .jrail__tip, .jrail__stop:focus-visible .jrail__tip { opacity: 1; transform: translate3d(0,-50%,0); }
 .jrail__stop:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; border-radius: 6px; }
 @media (max-width: 1100px) { .jrail__now { display: none; } }
-@media (max-width: 720px) { .jrail { display: none; } }
+
 @media (prefers-reduced-motion: reduce) { .jrail, .jrail__fill, .jrail__dot, .jrail__tip { transition: none; } }
 
 .byo { position: relative; z-index: 2; background: var(--bg); padding: clamp(56px, 9vw, 120px) clamp(16px, 4vw, 56px) 64px; }
@@ -40,3 +40,21 @@
 .byo__loading { place-self: center; font-family: var(--f-mono); font-size: .8rem; letter-spacing: .06em; color: var(--muted); text-align: center; padding: 24px; }
 .tour-cta--build { display: inline-flex; align-items: center; gap: 8px; background: #fff; color: var(--blue); border: 2px solid var(--blue); font-weight: 700; text-decoration: none; }
 body.in-byo .year-hud-wrap, body.in-byo #acoustic-pill, body.in-byo .goal-hold { display: none !important; }
+
+/* Phones: the line runs horizontally just under the top bar; the goal head clears it. */
+@media (max-width: 720px) {
+  .jrail { right: 0; left: 0; top: calc(var(--nav-h) + 2px); transform: translate3d(0,-8px,0); flex-direction: row; justify-content: center; }
+  .jrail.is-on { transform: none; }
+  .jrail__now { display: none; }
+  .jrail__line { flex-direction: row; gap: 0; width: calc(100% - 24px); justify-content: space-between; padding: 5px 10px; border-radius: 999px; }
+  .jrail__bar { left: 18px; right: 18px; top: 50%; bottom: auto; width: auto; height: 3px; margin: -1.5px 0 0; }
+  .jrail__fill { transform-origin: left; transform: scaleX(0); }
+  .jrail__stop { width: 14px; height: 18px; }
+  .jrail__dot { width: 7px; height: 7px; border-width: 1.5px; }
+  .jrail__tip { display: none; }
+  .goal-stage__head { padding-top: 98px; padding-bottom: 40px; }
+  .goal-stage__title { font-size: clamp(26px, 7.6vw, 34px); }
+  .goal-stage__sub { font-size: 0.84rem; line-height: 1.32; }
+  .stage-share-group { gap: 6px; }
+  .stage-share-btn { padding: 6px 10px; }
+}

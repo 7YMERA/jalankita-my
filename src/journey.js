@@ -41,7 +41,8 @@ export function initJourneyRail() {
     });
     name.textContent = items[i].label;
     next.textContent = items[i + 1] ? `Next stop · ${items[i + 1].label}` : 'Terminus';
-    fill.style.transform = `scaleY(${items.length > 1 ? i / (items.length - 1) : 0})`;
+    const f = items.length > 1 ? i / (items.length - 1) : 0;
+    fill.style.transform = matchMedia('(max-width: 720px)').matches ? `scaleX(${f})` : `scaleY(${f})`;
   }
 
   let ticking = false;
