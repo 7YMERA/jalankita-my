@@ -84,8 +84,8 @@ def lion(name, main, trim, n=96):
     dm = mat("Cute_LionPants", "#2B3037", 0.8)
     for z, ph in ((0.55, 0.0), (-1.5, math.pi)):
         for sx in (-1, 1):
-            leg = Asset(f"{name}_Leg{z}_{sx}"); leg.rbox(dm, 0, -0.4, 0, 0.2, 0.8, 0.22, 0.06); leg.rbox(p["white"], 0, -0.82, 0.06, 0.22, 0.1, 0.32, 0.05)
-            lp = part(leg, g, (sx * 0.25, 0.85, z)); keys(lp, n, 4, lambda t, ph=ph, sx=sx: (math.radians(28 * math.sin(2 * math.pi * t * 4 + ph + (0 if sx < 0 else math.pi))), 0, 0))
+            leg = Asset(f"{name}_Leg{z}_{sx}"); leg.rbox(dm, 0, -0.4, 0, 0.34, 0.8, 0.36, 0.1); leg.rbox(p["white"], 0, -0.82, 0.08, 0.38, 0.12, 0.5, 0.06)
+            lp = part(leg, g, (sx * 0.28, 0.85, z)); keys(lp, n, 4, lambda t, ph=ph, sx=sx: (math.radians(28 * math.sin(2 * math.pi * t * 4 + ph + (0 if sx < 0 else math.pi))), 0, 0))
     return g
 
 def drummer(n=96):
@@ -104,6 +104,7 @@ def drummer(n=96):
     for sx, ph in ((-1, 0), (1, math.pi)):
         arm = Asset(f"Cute_Drummer_Arm{sx}"); arm.rbox(tm, 0, -0.42, 0, 0.12, 0.5, 0.12, 0.04); arm.sph(sk, 0, -0.7, 0, 0.1, 0.1, 0.1, seg=6); arm.cyl(p["bark"], 0, -0.7, 0.0, 0.025, 0.4, seg=5, rx=90)
         am = part(arm, g, (sx * 0.31, 1.25, 0)); keys(am, n, 3, lambda t, ph=ph: (math.radians(-70 + 28 * math.sin(2 * math.pi * t * 8 + ph)), 0, 0))
+    g.scale = (1.35, 1.35, 1.35)
     return g
 
 if __name__ == "__main__":
