@@ -156,6 +156,8 @@ function initHero() {
   document.addEventListener('keydown', onKey);
   $('#epic-enter').addEventListener('click', () => close());
   $('#epic-plan').addEventListener('click', () => close('plan'));
+  // Tapping any main tab (or the brand) also dismisses the welcome, so it never sits over a panel on tablets
+  document.querySelectorAll('.v2-tabs .v2-tab, #v2-brand-home').forEach((b) => b.addEventListener('click', () => close(), { once: true }));
   $('#epic-enter').focus({ preventScroll: true });
 }
 

@@ -5,6 +5,20 @@
 
 
 
+## 2026-12-18 · Mobile round 9: Plan pills and tablets (on `claude/mobile-builder`)
+
+- **Plan chapter pills** are 44 px wide in a row that scrolls sideways with snap, and the current chapter scrolls into view (`initPillScroll` in `swipe.js`). Commute Line stops are 44 wide too. The tap-target script now finds nothing under 44 px on any tab at 390.
+- **Tablets (`mobile.css`):** portrait iPad (600 to 780 px) keeps the phone layout but sheets, builder panels and the dock sit centred at 640 px instead of stretching. At 781 to 1200 px (iPad landscape, small laptops) the top bar drops the brand sub-line, text labels and KakiLima so it stays on one line, and the builder panels are centred at 640 px (the builder switches to its phone-style tabs below 1080 px).
+- **Welcome hero (`epic.js`):** tapping any main tab or the brand now dismisses it; before, on iPad landscape it stayed over the tabs.
+- Checked at 768x1024 and 1024x768: landing tabs, Network, builder and city, no sideways scroll.
+
+## 2026-12-18 · Mobile round 8: swipe-to-close, offline page, reduced motion (on `claude/mobile-builder`)
+
+- **Swipe down to close:** every bottom sheet (Plan, Take Action, Network, builder Design and Metrics) has a 30 px grip zone (`.m-grip`, injected by `initSheetDismiss` in `src/v2/swipe.js`). The sheet follows the finger and closes past 90 px (Plan, Action and Network go to Map; builder panels go to 3D Street). Sheet entry animations now use `backwards` fill so the drag transform works.
+- **Offline:** `sw.js` + `offline.html` (copied into `dist` by `vite.config.js`). The worker caches only the offline page and shows it when a page load fails; nothing else is cached, so deploys show up straight away. Registered from `src/v2/app.js` on https and localhost. Tested with the preview build and the browser set offline.
+- **Reduced motion:** a phone-wide rule in `mobile.css`, `city3d.css` and `story.css` collapses animation and transition time when the phone asks for reduced motion (the 3D engines already honoured the setting). No in-app toggle; it follows the system setting only.
+- Open: the Vercel `cleanUrls` redirect on `/offline.html` is handled by re-wrapping the cached copy; not tested on the live host.
+
 ## 2026-12-18 · Mobile round 7: touch feel (on `claude/mobile-builder`)
 
 - **Tap targets:** every button, pill, tab and slider on phones is now at least 44 px tall (checked by script on all five tabs at 390 px). Left at 40 px wide: the Plan chapter pills and Commute Line stops (44 tall).

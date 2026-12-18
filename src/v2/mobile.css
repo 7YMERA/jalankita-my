@@ -126,7 +126,7 @@
   .builder-root .panel-tab:active, .builder-root .cam-pill:active, .builder-root .studio-btn:active { transform: scale(.96); }
 
   /* sheets rise into place when a tab opens */
-  .v2-plan:not([hidden]), .v2-action:not([hidden]) { animation: m-sheet-in .32s cubic-bezier(.2, .8, .2, 1) both; }
+  .v2-plan:not([hidden]), .v2-action:not([hidden]) { animation: m-sheet-in .32s cubic-bezier(.2, .8, .2, 1) backwards; }
   .v2-studio:not([hidden]) { animation: m-fade-in .22s ease both; }
   .builder-root .studio-controls, .builder-root .studio-metrics { transition: transform .3s cubic-bezier(.2, .8, .2, 1), opacity .2s ease; }
 }
@@ -165,7 +165,7 @@
     inset: auto 0 0 0; top: calc(var(--v2-topbar-h) + 64px);
     border-radius: var(--m-radius) var(--m-radius) 0 0; border-width: 1px 0 0;
     overflow-y: auto; overscroll-behavior: contain; padding-bottom: env(safe-area-inset-bottom, 0px);
-    animation: m-sheet-in .32s cubic-bezier(.2, .8, .2, 1) both;
+    animation: m-sheet-in .32s cubic-bezier(.2, .8, .2, 1) backwards;
   }
   body.v2-body .tkn[hidden] { display: none; }
   .tkn-head { padding: 14px 16px 8px; gap: 8px 16px; }
@@ -233,4 +233,57 @@
   body.v2-body .v2-top-right .v2-music-pill__play, body.v2-body .v2-top-right .v2-top-btn, body.v2-body .v2-top-right .amb--down .amb-main,
   body.v2-body .v2-top-right .v2-music-pill__menu { min-width: 44px; min-height: 44px; }
   body.v2-body .v2-studio__bar .v2-mini-btn { min-height: 44px; }
+}
+
+/* Drag handle zone on every bottom sheet (swipe down to close). Hidden on desktop widths. */
+.m-grip { display: none; }
+@media (max-width: 780px), (max-width: 1080px) and (pointer: coarse) {
+  .m-grip { display: block; position: sticky; top: 0; z-index: 5; flex: 0 0 30px; height: 30px; min-height: 30px; margin: -14px 0 -16px; width: 100%; touch-action: none; cursor: grab; }
+  .builder-root .studio-controls > .m-grip, .builder-root .studio-metrics > .m-grip { position: absolute; top: 0; left: 0; right: 0; margin: 0; flex: none; }
+}
+
+/* ── Reduced motion: follow the phone's setting everywhere on the phone layouts ── */
+@media (prefers-reduced-motion: reduce) {
+  body.v2-body *, body.v2-body *::before, body.v2-body *::after,
+  .builder-root *, .builder-root *::before, .builder-root *::after {
+    animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important;
+  }
+  .v2-viz i { animation: none !important; }
+}
+
+/* Plan chapter pills: 44 px wide, one row that scrolls sideways and snaps; Explore Map stays put */
+@media (max-width: 780px) {
+  .v2-plan__head { gap: 10px; padding-left: 12px; padding-right: 12px; }
+  .v2-plan__pills { flex: 1 1 auto; min-width: 0; overflow-x: auto; scroll-snap-type: x proximity; scrollbar-width: none; gap: 6px; padding: 2px; margin: -2px; overscroll-behavior-x: contain; touch-action: pan-x; }
+  .v2-plan__pills::-webkit-scrollbar { display: none; }
+  .v2-plan-pill { flex: 0 0 auto; min-width: 44px; min-height: 44px; scroll-snap-align: center; }
+  .v2-plan-to-map, #v2-plan-to-map { flex: 0 0 auto; }
+  .v2-cline__stop { min-width: 44px; }
+}
+
+/* ── Tablets ───────────────────────────────────────────────────────────── */
+/* Portrait iPads (up to 780 px use the phone layout): centre the bottom sheets at a readable width instead of stretching them edge to edge. */
+@media (min-width: 600px) and (max-width: 780px) {
+  .v2-plan, .v2-action, body.v2-body .tkn, .v2-drawer {
+    left: 0; right: 0; margin-left: auto; margin-right: auto; width: min(640px, 100%); max-width: 640px;
+  }
+  .v2-plan, .v2-action { border-width: 1px; max-height: 70svh; }
+  .v2-dock { left: 50%; right: auto; transform: translateX(-50%); width: max-content; max-width: calc(100% - 20px); }
+  .builder-root .studio-controls, .builder-root .studio-metrics { left: 50%; right: auto; width: min(640px, 100%); margin-left: calc(min(640px, 100%) / -2); border-left-width: 1px; border-right-width: 1px; }
+  .builder-root .studio-mobile-tabs { padding-left: calc(50% - 320px); padding-right: calc(50% - 320px); }
+  .builder-root .coach__card { max-width: 480px; }
+}
+/* iPad landscape and small laptops: keep the top bar on one line. */
+@media (min-width: 781px) and (max-width: 1200px) {
+  .v2-brand__sub, .v2-top-btn__label, .v2-music-pill__label, .v2-top-right .amb-lbl { display: none; }
+  .v2-top-btn--kakilima { display: none; }
+  .v2-top-right .amb--down .amb-main { min-width: 44px; padding: 0 10px; }
+  .v2-top-right .v2-music-pill__play, .v2-top-right .v2-top-btn, .v2-top-right .v2-music-pill__menu { min-width: 44px; min-height: 44px; }
+  .v2-tab { min-height: 44px; }
+  .v2-drawer__handle, .v2-subtab, .v2-dist-pill, .v2-plan-pill, .v2-dock-btn, .v2-year-seg__btn { min-height: 44px; }
+}
+@media (min-width: 781px) and (max-width: 1080px) {
+  .builder-root .studio-controls, .builder-root .studio-metrics { left: 50%; right: auto; width: min(640px, 100%); margin-left: calc(min(640px, 100%) / -2); border-left-width: 1px; border-right-width: 1px; }
+  .builder-root .studio-mobile-tabs { padding-left: calc(50% - 320px); padding-right: calc(50% - 320px); }
+  .builder-root .coach__card { max-width: 480px; }
 }

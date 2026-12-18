@@ -30,7 +30,7 @@ import { initCommuteCalculator, initEvidenceDrawer, getCommuteState } from '../e
 import { exportStagePostcard, exportCommuterPass } from '../postcard.js';
 import { initCivicCursor } from '../cursor.js';
 import { initHaptics } from './haptics.js';
-import { initTabSwipe } from './swipe.js';
+import { initTabSwipe, initSheetDismiss, initPillScroll } from './swipe.js';
 
 const PINS_KEY = 'jalan-kita-v2-pins';
 const WITNESS_KEY = 'jalan-kita-witness-v2';
@@ -92,6 +92,11 @@ function initV2App() {
   initCivicCursor();
   initHaptics();
   initTabSwipe();
+  initSheetDismiss();
+  initPillScroll();
+  if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
+    window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}), { once: true });
+  }
 
   // ── Application State ─────────────────────────────────────────────────────
   const state = {
