@@ -200,3 +200,12 @@
   .studio-cam-bar::-webkit-scrollbar { display: none; }
   .studio-cam-bar .cam-pill { flex: 0 0 auto; }
 }
+
+.builder-root.is-riding .studio-hero { opacity: 0; transform: translateY(-12px); pointer-events: none; }
+.studio-hero { transition: opacity .3s ease, transform .3s var(--ease); }
+.cam-pill--ride { color: var(--gold); }
+
+@media (min-width: 1081px) {
+  .studio-cam-bar { grid-column: auto; grid-row: auto; position: absolute; left: 50%; bottom: 16px; transform: translateX(-50%); width: max-content; max-width: calc(100% - 720px); flex-wrap: wrap; justify-content: center; border-radius: 22px; }
+  .cam-pill { padding: 0 11px; }
+}

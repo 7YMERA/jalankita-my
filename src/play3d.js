@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { BufferGeometryUtils } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+import { loadKit, getKit, ModelSet, VariantSet, GLOW } from './builder/cuteKit.js';
 import { buildElements, normalizeElements, makeElementMaterials, stopSwing, stopCentres, tunnelY, TUN } from './play3d-elements.js';
 
 /**
@@ -280,7 +281,7 @@ export function createStreetStudio3D(canvas, initialConfig, opts = {}) {
     morning: { sky: 0xe9dcc6, sun: 0xffd6a0, sunI: 1.25, hemiI: 0.82, pos: [-46, 30, 36], night: 0 },
     noon:    { sky: 0xc8e0f2, sun: 0xffe7c2, sunI: 1.65, hemiI: 0.92, pos: [42, 62, 34], night: 0 },
     golden:  { sky: 0xf5d9b5, sun: 0xffb259, sunI: 1.45, hemiI: 0.74, pos: [58, 20, 18], night: 0 },
-    night:   { sky: 0x0d1b2e, sun: 0x9db8dc, sunI: 0.32, hemiI: 0.34, pos: [30, 50, 20], night: 1 }
+    night:   { sky: 0x0d1b2e, sun: 0x9db8dc, sunI: 0.42, hemiI: 0.62, pos: [30, 50, 20], night: 1 }
   };
   const todCur = { sky: new THREE.Color(TOD.noon.sky), sun: new THREE.Color(TOD.noon.sun), sunI: 1.65, hemiI: 0.92, pos: new THREE.Vector3(42, 62, 34), night: 0 };
   const todTgt = { sky: new THREE.Color(), sun: new THREE.Color(), sunI: 0, hemiI: 0, pos: new THREE.Vector3(), night: 0 };
@@ -424,6 +425,8 @@ export function createStreetStudio3D(canvas, initialConfig, opts = {}) {
   stepTod(1);
   let lampMesh = null;
   let lampGlow = null;
+  let lampMats = [];
+  let kitRequested = false;
 
   function clearGroup(group) {
     while (group.children.length) group.remove(group.children[0]);
@@ -501,6 +504,7 @@ export function createStreetStudio3D(canvas, initialConfig, opts = {}) {
     if (reducedMotion) stepTod(1);
 
     curE = normalizeElements(currentCfg, L);
+    GLOW.length = 0;
     {
       // ground with a hole over the tunnel trench so the ramps are visible
       const shape = new THREE.Shape();
@@ -584,6 +588,8 @@ export function createStreetStudio3D(canvas, initialConfig, opts = {}) {
     }
 
     const treePositions = [];
+    const kitShops = [];
+    const stallZs = [];
     const bollardPositions = [];
     const benchPositions = [];
 
@@ -671,9 +677,18 @@ export function createStreetStudio3D(canvas, initialConfig, opts = {}) {
       const shopDepth = 9.0;
       const shopX = sd * (Math.max(ROW_HALF, L.usedHalf) + shopDepth * 0.5 + 0.6);
       const shuttered = L.overTotal > 0.1 || (L.cars >= 4 && !L.bus && L.walk < 1.8);
+      const KS = getKit();
       for (let row = 0; row < 5; row++) {
         const rz = -56 + row * 28;
         if (curE.tunnel && rz === 0) continue; // the cross street runs here
+        if (KS && KS.shophouse_row) {
+          const fx = sd * (Math.max(ROW_HALF, L.usedHalf) + 0.6 + 3.9);
+          for (const off of [-6.4, 6.4]) {
+            if (sd > 0 && row === 0 && KS.surau) continue; // surau stands here
+            kitShops.push({ x: fx, z: rz + off, sd, dim: shuttered });
+          }
+          continue;
+        }
         const mat = shuttered ? mats.shophouseDim : (row % 2 === 0 ? mats.shophouseA : mats.shophouseB);
         pushBox(shopDepth, 9.2, 24.5, shopX, 4.6, rz, mat, true);
         pushBox(shopDepth + 0.8, 1.3, 25.0, shopX, 9.85, rz, mats.shophouseRoof, false);
@@ -697,8 +712,74 @@ export function createStreetStudio3D(canvas, initialConfig, opts = {}) {
       streetGroup.add(mesh);
     });
 
+    // Cute Malaysian kit: shophouse rows, street life, landmarks, skyline
+    {
+      const KK = getKit();
+      const addSet = (set) => { streetGroup.add(set.group); return set; };
+      const place = (set, i, x, z, ry, sc = 1, y = 0) => {
+        tmpDummy.position.set(x, y, z); tmpDummy.rotation.set(0, ry, 0); tmpDummy.scale.set(sc, sc, sc); tmpDummy.updateMatrix();
+        set.setMatrixAt(i, tmpDummy.matrix);
+      };
+      if (KK && KK.shophouse_row && kitShops.length) {
+        const lit = kitShops.filter((k) => !k.dim);
+        const dim = kitShops.filter((k) => k.dim);
+        [[lit, false], [dim, true]].forEach(([arr, tint]) => {
+          if (!arr.length) return;
+          const set = addSet(new ModelSet(KK.shophouse_row.parts, arr.length, { shadow: !isPhone, tint: tint ? 0.55 : 0 }));
+          arr.forEach((k, i) => place(set, i, k.x, k.z, k.sd < 0 ? Math.PI / 2 : -Math.PI / 2));
+          set.instanceMatrix.needsUpdate = true;
+        });
+      }
+      const edgeX = Math.max(ROW_HALF, L.usedHalf);
+      // Mamak stalls and wakaf appear when the kaki lima is wide enough to hold them
+      if (KK && KK.mamak_stall && L.walk >= 3.2) {
+        const spots = [[-1, -30], [-1, 12], [1, -40], [1, 28]];
+        const set = addSet(new ModelSet(KK.mamak_stall.parts, spots.length, { shadow: !isPhone }));
+        spots.forEach(([sd, z], i) => place(set, i, sd * (L.walkOut - 1.5), z, sd < 0 ? Math.PI / 2 : -Math.PI / 2, 0.62, 0.2));
+        set.instanceMatrix.needsUpdate = true;
+        stallZs.push(...spots);
+      }
+      if (KK && KK.wakaf && L.walk >= 4.4) {
+        const spots = [[-1, -8], [1, -8]];
+        const set = addSet(new ModelSet(KK.wakaf.parts, spots.length, { shadow: !isPhone }));
+        spots.forEach(([sd, z], i) => place(set, i, sd * (L.walkOut - 1.6), z, 0, 0.7, 0.2));
+        set.instanceMatrix.needsUpdate = true;
+        stallZs.push(...spots);
+      }
+      // Surau landmark replaces one shophouse block, tower skyline behind the rows
+      if (KK && KK.surau) {
+        const set = addSet(new ModelSet(KK.surau.parts, 1, { shadow: !isPhone }));
+        place(set, 0, edgeX + 0.6 + 5.2, -56, -Math.PI / 2, 1.5);
+        set.instanceMatrix.needsUpdate = true;
+      }
+      if (KK && KK.tower_block) {
+        const spots = [];
+        for (const sd of [-1, 1]) {
+          [[-66, 0], [-30, 1], [8, 0], [44, 1], [80, 0]].forEach(([z, far], k) => spots.push([sd, edgeX + 24 + far * 16 + (k % 2) * 4, z, 1.1 + ((k + (sd > 0 ? 1 : 0)) % 3) * 0.35]));
+        }
+        const set = addSet(new ModelSet(KK.tower_block.parts, spots.length, { shadow: false }));
+        spots.forEach(([sd, ax, z, sc], i) => place(set, i, sd * ax, z, sd < 0 ? Math.PI / 2 : -Math.PI / 2, sc));
+        set.instanceMatrix.needsUpdate = true;
+      }
+    }
+
     // Instanced Rain Trees (3 draws total)
-    if (treePositions.length) {
+    if (getKit() && getKit().rain_tree && getKit().coconut_palm && treePositions.length) {
+      const KT = getKit();
+      const pts = treePositions.filter(([, , tz]) => !stallZs.some(([, sz]) => Math.abs(sz - tz) < 6));
+      const nA = pts.filter((_, i) => i % 2 === 0).length;
+      const nB = pts.length - nA;
+      const sa = nA ? new ModelSet(KT.rain_tree.parts, nA, { shadow: !isPhone }) : null;
+      const sb = nB ? new ModelSet(KT.coconut_palm.parts, nB, { shadow: !isPhone }) : null;
+      let ia = 0; let ib = 0;
+      pts.forEach(([tx, , tz], i) => {
+        const set = i % 2 === 0 ? sa : sb;
+        const sc = i % 2 === 0 ? 0.5 + (i % 3) * 0.05 : 0.62 + (i % 3) * 0.06;
+        tmpDummy.position.set(tx, 0.2, tz); tmpDummy.rotation.set(0, i * 1.3, 0); tmpDummy.scale.set(sc, sc, sc); tmpDummy.updateMatrix();
+        set.setMatrixAt(i % 2 === 0 ? ia++ : ib++, tmpDummy.matrix);
+      });
+      [sa, sb].forEach((st) => { if (st) { st.instanceMatrix.needsUpdate = true; streetGroup.add(st.group); } });
+    } else if (treePositions.length) {
       const trunks = new THREE.InstancedMesh(unitGeo.treeTrunk, mats.trunk, treePositions.length);
       const crownsA = new THREE.InstancedMesh(unitGeo.treeCrownA, mats.foliageA, treePositions.length);
       const crownsB = new THREE.InstancedMesh(unitGeo.treeCrownB, mats.foliageB, treePositions.length);
@@ -823,7 +904,12 @@ export function createStreetStudio3D(canvas, initialConfig, opts = {}) {
       }
     }
 
-    if (actors.cars.length) {
+    const K = getKit();
+    const putSet = (set) => { actorsGroup.add(set.group); return set; };
+    if (K && K.cars && actors.cars.length) {
+      actors.inst.carBody = putSet(new VariantSet(K.cars.variants, actors.cars.length, { shadow: !isPhone }));
+      actors.inst.carCab = { setMatrixAt() {}, instanceMatrix: { set needsUpdate(v) {} } };
+    } else if (actors.cars.length) {
       const carBody = new THREE.InstancedMesh(unitGeo.carBody, mats.carBody, actors.cars.length);
       const carCab = new THREE.InstancedMesh(unitGeo.carCab, mats.carCab, actors.cars.length);
       carBody.castShadow = !isPhone;
@@ -835,23 +921,35 @@ export function createStreetStudio3D(canvas, initialConfig, opts = {}) {
       actors.inst.carCab = carCab;
       actorsGroup.add(carBody, carCab);
     }
-    if (actors.buses.length) {
+    if (K && K.bus && actors.buses.length) {
+      actors.inst.bus = putSet(new ModelSet(K.bus.parts, actors.buses.length, { shadow: !isPhone }));
+    } else if (actors.buses.length) {
       const bm = new THREE.InstancedMesh(unitGeo.bus, mats.actorVCol, actors.buses.length);
       bm.castShadow = !isPhone;
       actors.inst.bus = bm;
       actorsGroup.add(bm);
     }
-    if (actors.motos.length) {
+    if (K && K.moto_rider && actors.motos.length) {
+      actors.inst.moto = putSet(new ModelSet(K.moto_rider.parts, actors.motos.length));
+    } else if (actors.motos.length) {
       const mm = new THREE.InstancedMesh(unitGeo.moto, mats.actorVCol, actors.motos.length);
       actors.inst.moto = mm;
       actorsGroup.add(mm);
     }
-    if (actors.bikes.length) {
+    if (K && K.cyclist && actors.bikes.length) {
+      actors.inst.bike = putSet(new ModelSet(K.cyclist.parts, actors.bikes.length));
+    } else if (actors.bikes.length) {
       const km = new THREE.InstancedMesh(unitGeo.bike, mats.actorVCol, actors.bikes.length);
       actors.inst.bike = km;
       actorsGroup.add(km);
     }
-    if (actors.peds.length) {
+    if (K && K.people && actors.peds.length) {
+      const um = new THREE.InstancedMesh(unitGeo.umbrella, mats.umbrellaMat, actors.peds.length);
+      um.visible = false;
+      actors.inst.ped = putSet(new VariantSet(K.people.variants, actors.peds.length));
+      actors.inst.umbrella = um;
+      actorsGroup.add(um);
+    } else if (actors.peds.length) {
       const pm = new THREE.InstancedMesh(unitGeo.ped, mats.actorVCol, actors.peds.length);
       const um = new THREE.InstancedMesh(unitGeo.umbrella, mats.umbrellaMat, actors.peds.length);
       um.visible = false;
@@ -872,22 +970,27 @@ export function createStreetStudio3D(canvas, initialConfig, opts = {}) {
       dynamicDisposables.push(postGeo, headGeo, glowGeo);
       const glowMat = new THREE.MeshBasicMaterial({ color: 0xffb259, transparent: true, opacity: 0, depthWrite: false });
       dynamicDisposables.push(glowMat);
-      const posts = new THREE.InstancedMesh(postGeo, mats.metalDark, n);
-      lampMesh = new THREE.InstancedMesh(headGeo, mats.amberGlow, n);
+      const useKitLamp = Boolean(K && K.lamp_post);
+      const posts = useKitLamp ? new ModelSet(K.lamp_post.parts, n) : new THREE.InstancedMesh(postGeo, mats.metalDark, n);
+      lampMesh = useKitLamp ? { visible: true } : new THREE.InstancedMesh(headGeo, mats.amberGlow, n);
+      lampMats = useKitLamp ? posts.meshes.map((m) => m.material).filter((m) => /lamp/i.test(m.name || '')) : [];
       lampGlow = new THREE.InstancedMesh(glowGeo, glowMat, n);
       let i = 0;
       for (const side of [-1, 1]) {
         for (const z of zs) {
           const x = side * (L.walkOut - 0.5);
           tmpDummy.rotation.set(0, 0, 0); tmpDummy.scale.set(1, 1, 1);
+          if (useKitLamp) { tmpDummy.rotation.set(0, side > 0 ? Math.PI : 0, 0); tmpDummy.position.set(x, 0, z); tmpDummy.updateMatrix(); posts.setMatrixAt(i, tmpDummy.matrix); tmpDummy.rotation.set(0, 0, 0); }
+          else {
           tmpDummy.position.set(x, 2.6, z); tmpDummy.updateMatrix(); posts.setMatrixAt(i, tmpDummy.matrix);
           tmpDummy.position.set(x - side * 0.4, 5.25, z); tmpDummy.updateMatrix(); lampMesh.setMatrixAt(i, tmpDummy.matrix);
+          }
           tmpDummy.position.set(x - side * 0.4, 0.07, z); tmpDummy.updateMatrix(); lampGlow.setMatrixAt(i, tmpDummy.matrix);
           i++;
         }
       }
       lampGlow.renderOrder = 2;
-      actorsGroup.add(posts, lampMesh, lampGlow);
+      if (useKitLamp) actorsGroup.add(posts.group, lampGlow); else actorsGroup.add(posts, lampMesh, lampGlow);
     }
 
     syncActorMatrices();
@@ -905,9 +1008,11 @@ export function createStreetStudio3D(canvas, initialConfig, opts = {}) {
     sun.position.copy(todCur.pos);
     sun.intensity = todCur.sunI - r * 0.72 * (todCur.sunI / 1.65);
     hemi.intensity = todCur.hemiI - r * 0.24 * (todCur.hemiI / 0.92);
-    groundMat.color.setHex(0x7b985f).multiplyScalar(1 - todCur.night * 0.7);
+    groundMat.color.setHex(0x7b985f).multiplyScalar(1 - todCur.night * 0.5);
     if (lampGlow) lampGlow.material.opacity = todCur.night * 0.32;
-    if (lampMesh) lampMesh.visible = todCur.night > 0.05;
+    if (lampMesh && lampMesh.isMesh) lampMesh.visible = todCur.night > 0.05;
+    for (const gm of GLOW) { gm.emissive.setHex(0xffd89a); gm.emissiveIntensity = todCur.night * 0.85; }
+    for (const lm of lampMats) { if (lm.emissive) { lm.emissive.copy(lm.color); lm.emissiveIntensity = todCur.night * 1.4; } }
     if (lampGlow) lampGlow.visible = todCur.night > 0.05;
 
     mats.asphalt.roughness = 0.88 - r * 0.62;
@@ -935,7 +1040,29 @@ export function createStreetStudio3D(canvas, initialConfig, opts = {}) {
     tZ: VIEWS.elevated.targetZ
   };
 
+  let ride = null; // 'bus' | 'moto'
+  const rideLook = new THREE.Vector3();
+  const rideTo = new THREE.Vector3();
+  function rideActor() {
+    if (ride === 'bus') return actors.buses.find((a) => a.dir > 0) || actors.buses[0];
+    return actors.motos.find((a) => a.lane && a.dir > 0) || actors.motos.find((a) => a.dir > 0) || actors.motos[0];
+  }
+  function updateRide(damp) {
+    const a = rideActor();
+    if (!a) return false;
+    const x = a.x + (a.lane ? a.sd * stopSwing(a.z, curE.stops, a.sd) : 0);
+    const y = (a.lane && curE.tunnel ? tunnelY(a.z) : 0);
+    const back = ride === 'bus' ? 16 : 6.5;
+    const up = ride === 'bus' ? 6.2 : 2.7;
+    rideTo.set(x - a.dir * 0.0 + (ride === 'bus' ? -2.2 * Math.sign(x) : 0), y + up, a.z - a.dir * back);
+    camera.position.lerp(rideTo, Math.min(1, damp * 1.4));
+    rideLook.set(x, y + 1.4, a.z + a.dir * 14);
+    camera.lookAt(rideLook);
+    return true;
+  }
+
   function updateCamera(damp) {
+    if (ride && updateRide(damp)) return;
     cam.yaw += (cam.tYaw - cam.yaw) * damp;
     cam.pitch += (cam.tPitch - cam.pitch) * damp;
     cam.dist += (cam.tDist - cam.dist) * damp;
@@ -998,7 +1125,13 @@ export function createStreetStudio3D(canvas, initialConfig, opts = {}) {
 
   rebuildStreet(currentCfg);
   updateCamera(1);
+  loadKit().then(() => {
+    if (disposed) return;
+    rebuildStreet(currentCfg);
+    if (reducedMotion) { updateCamera(1); renderer.render(scene, camera); }
+  }).catch(() => {});
 
+  let disposed = false;
   let raf = 0;
   let elapsed = 0;
   let lastTs = performance.now();
@@ -1097,6 +1230,7 @@ export function createStreetStudio3D(canvas, initialConfig, opts = {}) {
   const api = {
     setActive(on) { forcedOff = !on; onVis(); },
     destroy() {
+      disposed = true;
       stopLoop();
       forcedOff = true;
       document.removeEventListener('visibilitychange', onVis);
@@ -1114,6 +1248,8 @@ export function createStreetStudio3D(canvas, initialConfig, opts = {}) {
       }
     },
     setView(name) {
+      ride = name === 'ride-bus' ? 'bus' : name === 'ride-moto' ? 'moto' : null;
+      if (ride) { if (reducedMotion) { updateRide(1); renderer.render(scene, camera); } return; }
       const v = VIEWS[name] || VIEWS.elevated;
       cam.tYaw = v.yaw;
       cam.tPitch = v.pitch;

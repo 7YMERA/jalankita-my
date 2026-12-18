@@ -283,11 +283,13 @@ export const BUILDER_HTML = `
 
     <!-- Bottom-Centre 3D Camera Angle Bar -->
     <div class="studio-cam-bar" role="group" aria-label="3D camera view">
-      <button type="button" class="cam-pill" data-view="elevated" aria-pressed="true">Elevated 3/4</button>
+      <button type="button" class="cam-pill" data-view="elevated" aria-pressed="true">Overview</button>
       <button type="button" class="cam-pill" data-view="street" aria-pressed="false">Eye-Level</button>
       <button type="button" class="cam-pill" data-view="top" aria-pressed="false">Top-Down</button>
       <button type="button" class="cam-pill" data-view="tunnel" aria-pressed="false">Tunnel</button>
       <button type="button" class="cam-pill" data-view="stop" aria-pressed="false">Bus Stop</button>
+      <button type="button" class="cam-pill cam-pill--ride" data-view="ride-bus" aria-pressed="false">Ride the bus</button>
+      <button type="button" class="cam-pill cam-pill--ride" data-view="ride-moto" aria-pressed="false">Ride a bike</button>
       <span class="cam-hint">Drag to orbit · Scroll to zoom</span>
       <button type="button" class="cam-pill cam-pill--tool" id="btn-panels" aria-pressed="false">Hide panels</button>
       <button type="button" class="cam-pill cam-pill--tool" id="btn-help">How it works</button>

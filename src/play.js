@@ -193,7 +193,7 @@ const el = {
   outWalk: byId('out-walk'),
   toggles: Array.from(qsa('.lane-toggle')),
   presets: Array.from(qsa('.preset-pill')),
-  cams: Array.from(qsa('.cam-pill')),
+  cams: qsa('.cam-pill[data-view]'),
   rainBtn: byId('tog-rain'),
   rainLabel: byId('rain-btn-label'),
   rowTotal: byId('row-total-readout'),
@@ -463,6 +463,7 @@ el.cams.forEach((btn) => {
     const view = btn.dataset.view;
     el.cams.forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
     if (studio3d) studio3d.setView(view);
+    getRoot().classList.toggle('is-riding', String(view).startsWith('ride'));
   });
 });
 

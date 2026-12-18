@@ -2,6 +2,13 @@
 
 > Read this first alongside `7YMERA/skills/project-skills/alif-manifesto/SKILL.md`. Update it in the same commit as any change. Keep under ~200 lines.
 
+## 2026-12-18 · Street Studio: cute Malaysian kit and ride cameras
+
+- **Cute kit (`src/builder/cuteKit.js`, `assets/models/cute/*.glb` from `claude/lowpoly-lite`):** the street now uses the cute low-poly set: shophouse rows, buses, four car types, riders, cyclists, five people, rain trees and coconut palms, lamp posts, mamak stalls and wakaf (appear when the kaki lima is 3.2 m / 4.4 m or wider), a surau landmark and a tower skyline. One `ModelSet` per model (one InstancedMesh per sub-mesh); falls back to the old boxes until the GLBs load. About 145 draw calls, 135k tris.
+- **Night:** windows and lamp heads glow (shared `GLOW` materials), brighter night sky. **Ride cameras:** Ride the bus and Ride a bike (the bike goes through the tunnel).
+- Fixed: tool pills no longer reset the camera view; camera bar no longer squeezes the side panels.
+- Open: shophouse rows are fixed length; weather and the other `cute` models (station, LRT, footbridge) are not used yet.
+
 ## 2026-12-18 · Street Studio: placeable elements and mountable builder
 
 - **Elements (`src/play3d-elements.js`, `src/play3d.js`, `src/play.js`, `play.html`):** island bus stops (raised island, shelter, live board, glass, moto and bike lanes swing round it, buses slow and dwell), motorbike tunnel under a cross street (trench cut into the ground, ramps, portals, riders dip underground), raised zebra crossings with signals and a median refuge, footbridge with lifts, Bike and Ride hub. Each feeds score, cost, people lens and missions (3 new missions). Tunnel and Bike and Ride need their lane. New camera views: Tunnel, Bus Stop.
