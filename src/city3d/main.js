@@ -4,7 +4,7 @@ import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
 import { ShaderPass } from 'three/examples/jsm/postprocessing/ShaderPass.js';
 import { loadLibrary, Stamper, splitAssetX, styleLibrary } from './assets.js';
-import { makeMaterials, U } from './materials.js';
+import { makeMaterials, U, bakedGlass } from './materials.js';
 import { buildGround, C } from './ground.js';
 import { makeProcAssets } from './proc.js';
 import { populate } from './districts.js';
@@ -15,7 +15,7 @@ import { CityAudio } from './cityaudio.js';
 import { buildSignage } from './signage.js';
 import { Fireworks, Lightning } from './fx.js';
 import { buildAnimated } from './animated.js';
-import { buildNeon } from './neon.js';
+import { buildNeon, neonMats } from './neon.js';
 import { buildRiver } from './river.js';
 import { Drive } from './drive.js';
 import { buildStats } from './stats.js';
@@ -300,6 +300,8 @@ function frame(dt) {
   signals.zR.visible = phase !== 'z'; signals.zG.visible = phase === 'z'; signals.xR.visible = phase !== 'x'; signals.xG.visible = phase === 'x';
   env.update(dt, clock.elapsedTime, camera.position);
   for (const m of emissiveMats) m.emissiveIntensity = m.userData.base * (0.35 + U.emit.value * 2.0);
+  for (const m of neonMats) m.emissiveIntensity = m.userData.base * (0.15 + U.emit.value * 1.7);
+  bakedGlass.opacity = 0.86 - 0.34 * Math.min(1, env.cur.emit); // shopfront glass turns clearer at night so the lit interiors show
   for (const m of glassMats) { m.emissive.copy(WINDOW).multiplyScalar(U.emit.value * 0.55); }
   mats.lampGlow.opacity = 0.05 + env.cur.lamp * 0.85;
   mats.asphalt.roughness = 0.92 - U.wet.value * 0.5; mats.paving.roughness = 0.85 - U.wet.value * 0.4;
