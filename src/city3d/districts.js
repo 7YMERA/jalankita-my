@@ -197,6 +197,7 @@ export function populate(lib, proc, S, mats, towers) {
   };
   const stop = lib.Cute_Bus_Stop;
   for (const b of blocks()) { const r0 = rng(7000 + b.j * 8 + b.i); fill[b.type]?.(b, r0); if (stop && 'TREKCPH'.includes(b.type)) { put(stop, b.x0 + 16 + r0() * 10, b.z1 - 1.9, 0); put(stop, b.x1 - 16 - r0() * 10, b.z0 + 1.9, Math.PI); } }
+  if (proc.klTower) { put(proc.klTower, 80, -455, 0, 1, 0); put(proc.klTower, -520, 120, 0, 0.7, 0); }
   // Jalur Gemilang flag poles along the promenade
   if (lib.Cute_Flag_Pole) for (const z of [-300, -200, -60, 60, 200, 300]) for (const sx of [-1, 1]) put(lib.Cute_Flag_Pole, sx * 35.2, z, 0, 1);
   // footbridges (jejantas) from the promenade to the green median, over each carriageway

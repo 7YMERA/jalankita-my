@@ -13,6 +13,7 @@ import { Environment, MOODS } from './env.js';
 import { Mesher } from './mesher.js';
 import { CityAudio } from './cityaudio.js';
 import { buildSignage } from './signage.js';
+import { Fireworks, Lightning } from './fx.js';
 import { XS, ZS, XHW, ZHW, GRID, WORLD, blocks, districtAt, BLVD, STATIONS } from './layout.js';
 
 const $ = (id) => document.getElementById(id);
@@ -57,7 +58,8 @@ const setBar = (p, msg) => { $('bar').style.width = Math.round(p * 100) + '%'; i
 let lib, S, env, traffic, mats, dist, cute = true;
 const emissiveMats = [], glassMats = [];
 const WINDOW = new THREE.Color('#5E8FC4');
-let rain, signals;
+let rain, signals, fireworks, lightning;
+const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 async function boot() {
   setBar(0.02, 'Loading the asset library');
@@ -72,6 +74,7 @@ async function boot() {
   buildGround(scene, mats);
   S = new Stamper(scene, 200);
   dist = populate(lib, proc, S, mats, tw);
+  fireworks = new Fireworks(scene, lite ? 8 : 14); lightning = new Lightning(scene);
   try { buildSignage(scene); } catch (e) { console.warn('signage', e); }
   const solidMesh = new THREE.Mesh(dist.solid.toGeometry(), mats.solid); solidMesh.castShadow = true; solidMesh.receiveShadow = true; scene.add(solidMesh);
   const waterMat = new THREE.MeshPhongMaterial({ vertexColors: true, specular: 0xffffff, shininess: 120, transparent: true, opacity: 0.92 });
@@ -166,6 +169,8 @@ function setMood(m, instant) {
   env.set(m, instant);
   for (const k of MOODS) $('m-' + k).classList.toggle('on', k === m);
 }
+// reduced motion: no tour, no auto cycle, no lightning flashes, gentler rain
+if (REDUCED) { setTimeout(() => { setMode('fly'); }, 0); for (const id of ['b-cycle', 'b-fire']) { $(id).disabled = true; $(id).title = 'Off because reduced motion is on'; } }
 for (const k of MOODS) $('m-' + k).onclick = () => setMood(k);
 $('b-tour').onclick = () => setMode('tour');
 $('b-walk').onclick = () => { setMode('walk'); };
@@ -178,6 +183,7 @@ $('b-cycle').onclick = () => { cycleOn = !cycleOn; cycleT = 0; $('b-cycle').text
 let shoot = false;
 function photo(on) { document.body.classList.toggle('photo', on); }
 $('b-photo').onclick = () => photo(true);
+$('b-fire').onclick = () => { const on = !fireworks.on; fireworks.set(on); $('b-fire').classList.toggle('on', on); $('b-fire').textContent = 'Fireworks: ' + (on ? 'on' : 'off'); if (on) setMood('night'); };
 $('photo-snap').onclick = () => { shoot = true; };
 $('photo-exit').onclick = () => photo(false);
 addEventListener('keydown', (e) => { if (e.code === 'KeyP') photo(!document.body.classList.contains('photo')); if (e.code === 'Escape') photo(false); });
@@ -268,8 +274,9 @@ function frame(dt) {
   const cp = camera.position;
   for (const m of S.meshes) { const s = m.userData.sphere; m.visible = frustum.intersectsSphere(s) || s.center.distanceTo(cp) < s.radius + 140; }
   { let td = 1e9; for (const tr of traffic.trains) td = Math.min(td, Math.hypot(tr.x - cam.pos.x, tr.s - cam.pos.z, 8.7 - cam.pos.y)); audio.update(dt, { night: env.cur.stars, wet: env.cur.wet }, cam.pos.y, td); }
-  bloom.strength = env.cur.bloom; gradePass.uniforms.uExp.value = env.cur.exp;
+  bloom.strength = env.cur.bloom; gradePass.uniforms.uExp.value = env.cur.exp + lightning.flash * 2.2;
   if (cycleOn) { cycleT += dt; if (cycleT > 28) { cycleT = 0; cycleI = (cycleI + 1) % CYCLE.length; setMood(CYCLE[cycleI]); } }
+  fireworks.update(dt, cam.pos); lightning.update(dt, env.mood === 'storm' && !REDUCED, cam.pos);
   composer.render(); if (window.CITY?.paused) drawMini();
   if (shoot) { shoot = false; const a = document.createElement('a'); a.download = 'kota-kita.png'; a.href = renderer.domElement.toDataURL('image/png'); a.click(); }
 }
