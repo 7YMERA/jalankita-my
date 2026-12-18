@@ -89,10 +89,10 @@ export async function buildNeon(scene, reduced = false) {
   return {
     group,
     update(dt, cam) {
-      if (reduced) return;
+      // the laundry poles are separate meshes: hide and freeze the ones far from the camera (draw-call budget)
       for (const mx of mixers) {
-        const o = mx.getRoot();
-        if (!cam || Math.hypot(o.position.x - cam.x, o.position.z - cam.z) < 120) mx.update(dt);
+        const o = mx.getRoot(); const near = !cam || Math.hypot(o.position.x - cam.x, o.position.z - cam.z) < 110;
+        o.visible = near; if (near && !reduced) mx.update(dt);
       }
     },
   };

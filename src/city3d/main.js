@@ -28,6 +28,8 @@ const $ = (id) => document.getElementById(id);
 const params = new URLSearchParams(location.search);
 const coarse = matchMedia('(pointer:coarse)').matches;
 const lite = coarse || params.has('lite');
+// frame-cost limits: chunks farther than this are not drawn at all (the fog has swallowed them), shadows only near the camera
+const FAR_CULL = lite ? 520 : 1100, SHADOW_DIST = lite ? 110 : 190;
 const canvas = $('c');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: !lite, powerPreference: 'high-performance', preserveDrawingBuffer: params.has('shot') });
 renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, lite ? 1.25 : 1.75));
@@ -83,7 +85,7 @@ async function boot() {
   S = new Stamper(scene, 200);
   dist = populate(lib, proc, S, mats, tw);
   fireworks = new Fireworks(scene, lite ? 8 : 14); lightning = new Lightning(scene);
-  try { animated = await buildAnimated(scene, REDUCED); } catch (e) { console.warn('animated', e); }
+  try { animated = await buildAnimated(scene, REDUCED, lite); } catch (e) { console.warn('animated', e); }
   try { neon = await buildNeon(scene, REDUCED); } catch (e) { console.warn('neon', e); }
   river = buildRiver(scene, REDUCED);
   if (animated?.bike) drv = new Drive(scene, $('hud'), animated.bike, lib.Bus || raw.Cute_Bus);
@@ -308,7 +310,7 @@ function frame(dt) {
   rain.visible = env.cur.wet > 0.02; rain.material.uniforms.uWet.value = env.cur.wet; rain.material.uniforms.uTime.value = clock.elapsedTime; rain.material.uniforms.uCam.value.copy(cam.pos);
   // manual culling for instanced chunks (distance keeps shadow casters behind the camera)
   const cp = camera.position;
-  for (const m of S.meshes) { const s = m.userData.sphere, d = s.center.distanceTo(cp); m.visible = frustum.intersectsSphere(s) || d < s.radius + 140; m.castShadow = m.userData.casts !== false && d < s.radius + 190; } // shadow map only covers the area around the camera
+  for (const m of S.meshes) { const s = m.userData.sphere, d = s.center.distanceTo(cp); m.visible = (frustum.intersectsSphere(s) || d < s.radius + 140) && d < s.radius + FAR_CULL; m.castShadow = m.userData.casts !== false && d < s.radius + SHADOW_DIST; } // shadow map only covers the area around the camera
   { let td = 1e9; for (const tr of traffic.trains) td = Math.min(td, Math.hypot(tr.x - cam.pos.x, tr.s - cam.pos.z, 8.7 - cam.pos.y)); audio.update(dt, { night: env.cur.stars, wet: env.cur.wet }, cam.pos.y, td); }
   bloom.strength = env.cur.bloom; gradePass.uniforms.uExp.value = env.cur.exp + lightning.flash * 2.2;
   if (cycleOn) { cycleT += dt; if (cycleT > 28) { cycleT = 0; cycleI = (cycleI + 1) % CYCLE.length; setMood(CYCLE[cycleI]); } }
