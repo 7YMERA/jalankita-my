@@ -96,7 +96,7 @@ function schedule(line) {
   } };
 }
 
-export function mountNetwork(root, { onOpenMap } = {}) {
+export function mountNetwork(root, { onOpenMap, onTour } = {}) {
   root.classList.add('tkn');
   const hidden = new Set(); let sel = null, active = true, raf = 0, stopBoard = null;
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -116,7 +116,7 @@ export function mountNetwork(root, { onOpenMap } = {}) {
       <button type="button" class="tkn-swap" aria-label="Swap start and end">${icon('transfer', { size: 22 })}</button>
       <label>To<select data-to>${Object.entries(STATIONS).map(([k, v]) => `<option value="${k}"${k === 'klcc' ? ' selected' : ''}>${v.name}</option>`).join('')}</select></label>
       <div class="tkn-opts">
-        <div class="tkn-seg" role="radiogroup" aria-label="First and last mile">${Object.entries(ACCESS).map(([k, v], i) => `<button type="button" role="radio" class="tkn-seg-b${i === 0 ? ' is-on' : ''}" data-access="${k}" aria-checked="${i === 0}">${icon(v.icon, { size: 18 })}${v.label}</button>`).join('')}</div>
+        <div class="tkn-seg" role="radiogroup" aria-label="First and last mile">${Object.entries(ACCESS).map(([k, v], i) => `<button type="button" role="radio" class="tkn-seg-b" data-access="${k}" aria-checked="false">${icon(v.icon, { size: 18 })}${v.label}</button>`).join('')}</div>
         <button type="button" class="tkn-seg-b tkn-sf" data-stepfree aria-pressed="false">${icon('access', { size: 18 })}Step-free</button>
       </div>
       <div class="tkn-result" aria-live="polite"></div>
@@ -125,7 +125,8 @@ export function mountNetwork(root, { onOpenMap } = {}) {
       <aside class="tkn-card" hidden aria-live="polite"></aside></div>
     </div>
     <p class="tkn-hint">Tap a station for live departures. Vehicles are illustrative of the 2036 plan.</p>`;
-  let accessMode = 'walk', stepFree = false;
+  const qp = new URLSearchParams(location.search);
+  let accessMode = ACCESS[qp.get('mode')] ? qp.get('mode') : 'walk', stepFree = qp.get('sf') === '1';
   const planEl = root.querySelector('.tkn-plan'), selFrom = planEl.querySelector('[data-from]'), selTo = planEl.querySelector('[data-to]'), resEl = planEl.querySelector('.tkn-result');
   const svg = root.querySelector('.tkn-svg'), card = root.querySelector('.tkn-card');
 
@@ -206,6 +207,7 @@ export function mountNetwork(root, { onOpenMap } = {}) {
   function drawRoute() {
     routeG.innerHTML = ''; routePath = null; you = null;
     const from = selFrom.value, to = selTo.value, r = planRoute(from, to, { stepFree });
+    try { const u = new URL(location.href); u.searchParams.set('from', from); u.searchParams.set('to', to); u.searchParams.set('mode', accessMode); stepFree ? u.searchParams.set('sf', '1') : u.searchParams.delete('sf'); history.replaceState(null, '', u); } catch (e) { /* ignore */ }
     Object.values(laneEls).forEach((g) => g.classList.toggle('is-dim', !!r && !r.error));
     if (r && r.error) { resEl.innerHTML = `<span class="tkn-warn">${icon('access', { size: 18 })} ${STATIONS[r.station].name} has no lift yet, so there is no step-free way to board or alight there. Pick another station or turn Step-free off.</span>`; return; }
     if (!r) { resEl.innerHTML = from === to ? '<span class="tkn-muted">Pick two different stations.</span>' : ''; return; }
@@ -229,7 +231,10 @@ export function mountNetwork(root, { onOpenMap } = {}) {
       ${r.stepFree ? `<div class="tkn-sfnote">${icon('lift', { size: 16 })} Step-free all the way. Lifts at ${r.lifts.map((id) => STATIONS[id].name).join(', ')}. Low-floor buses and gap-free boarding.</div>` : ''}
       <div class="tkn-cmp"><div class="tkn-cmp-h"><span><i class="tkn-b tkn-b-me"></i> Jalan Kita</span><span><i class="tkn-b tkn-b-car"></i> Car at peak</span></div>
         ${bar('Time', C.minutes, C.car.minutes, (v) => Math.round(v) + ' min')}${bar('Cost', C.fare, C.car.cost, (v) => 'RM ' + v.toFixed(2))}${bar('CO\u2082', C.co2, C.car.co2, (v) => v.toFixed(1) + ' kg')}
-        <p class="tkn-note">Illustrative: fares capped at RM 6, 2036 electric fleet, car includes fuel, toll and parking.</p></div>`;
+        <p class="tkn-note">Illustrative: fares capped at RM 6, 2036 electric fleet, car includes fuel, toll and parking.</p></div>
+      <div class="tkn-share"><button type="button" class="tkn-btn" data-tour>Fly the route in 3D</button><button type="button" class="tkn-btn tkn-btn--ghost" data-copy>Copy trip link</button><span class="tkn-copied" role="status"></span></div>`;
+    resEl.querySelector('[data-tour]').onclick = () => { const ids = []; r.legs.forEach((l) => l.stops.forEach((id) => { const d = DISTRICT_OF[id]; if (ids[ids.length - 1] !== d) ids.push(d); })); onTour && onTour(ids); };
+    resEl.querySelector('[data-copy]').onclick = async () => { const u = new URL(location.href); u.search = ''; u.searchParams.set('tab', 'network'); u.searchParams.set('from', from); u.searchParams.set('to', to); u.searchParams.set('mode', accessMode); if (stepFree) u.searchParams.set('sf', '1'); const msg = resEl.querySelector('.tkn-copied'); try { await navigator.clipboard.writeText(u.href); msg.textContent = 'Link copied'; } catch (e) { msg.textContent = u.href; } };
   }
   const animateRoute = (now) => { if (!routePath) return; const t = (now - routeStart) / 1000, draw = Math.min(1, t / 1.6); routePath.style.strokeDashoffset = routeLen * (1 - draw);
     const k = reduce ? 1 : ((t % 7) / 6); const p = routePath.getPointAtLength(routeLen * Math.min(1, Math.max(0, k))); you.setAttribute('transform', `translate(${p.x},${p.y})`); you.classList.toggle('is-done', k >= 1); };
@@ -238,6 +243,9 @@ export function mountNetwork(root, { onOpenMap } = {}) {
   selFrom.onchange = selTo.onchange = drawRoute;
   planEl.querySelector('.tkn-swap').onclick = () => { const a = selFrom.value; selFrom.value = selTo.value; selTo.value = a; drawRoute(); };
   planEl.addEventListener('submit', (e) => e.preventDefault());
+  if (STATIONS[qp.get('from')]) selFrom.value = qp.get('from'); if (STATIONS[qp.get('to')]) selTo.value = qp.get('to');
+  planEl.querySelectorAll('[data-access]').forEach((x) => { const on = x.dataset.access === accessMode; x.classList.toggle('is-on', on); x.setAttribute('aria-checked', String(on)); });
+  const sfb = planEl.querySelector('[data-stepfree]'); sfb.classList.toggle('is-on', stepFree); sfb.setAttribute('aria-pressed', String(stepFree));
   drawRoute();
 
   let last = 0;

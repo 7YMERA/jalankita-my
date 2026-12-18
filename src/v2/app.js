@@ -428,7 +428,17 @@ function initV2App() {
   });
 
   // ── Main 4-Tab Router ─────────────────────────────────────────────────────
+  // Fly the 3D map through a list of district ids (used by the network journey planner).
+  let tourTimer = 0;
+  function flyTour(ids) {
+    clearTimeout(tourTimer);
+    setMainTab('map');
+    let i = 0;
+    const step = () => { if (state.mainTab !== 'map' || i >= ids.length) return; selectDistrict(ids[i++]); tourTimer = setTimeout(step, 4200); };
+    step();
+  }
   function setMainTab(tabId) {
+    if (tabId !== 'map') clearTimeout(tourTimer);
     const valid = ['map', 'network', 'plan', 'studio', 'action'].includes(tabId) ? tabId : 'map';
     const prevTab = state.mainTab;
     state.mainTab = valid;
@@ -468,7 +478,7 @@ function initV2App() {
       if (state.builder && state.builder.setActive) state.builder.setActive(false);
       if (networkPanel && !state.network) {
         state.network = 'loading';
-        import('../transit/network.js').then((m) => { state.network = m.mountNetwork(networkPanel, { onOpenMap: (sid) => { setMainTab('map'); selectDistrict(m.DISTRICT_OF[sid] || 'section-13'); } }); if (state.mainTab !== 'network') state.network.setActive(false); }).catch(() => { state.network = null; networkPanel.innerHTML = '<p class="v2-studio__loading">The network diagram could not load.</p>'; });
+        import('../transit/network.js').then((m) => { state.network = m.mountNetwork(networkPanel, { onOpenMap: (sid) => { setMainTab('map'); selectDistrict(m.DISTRICT_OF[sid] || 'section-13'); }, onTour: (ids) => flyTour(ids) }); if (state.mainTab !== 'network') state.network.setActive(false); }).catch(() => { state.network = null; networkPanel.innerHTML = '<p class="v2-studio__loading">The network diagram could not load.</p>'; });
       } else if (state.network && state.network.setActive) state.network.setActive(true);
     } else if (state.network && state.network.setActive) state.network.setActive(false);
 
