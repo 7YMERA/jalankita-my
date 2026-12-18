@@ -2,6 +2,11 @@
 
 > Read this first alongside `7YMERA/skills/project-skills/alif-manifesto/SKILL.md`. Update it in the same commit as any change. Keep under ~200 lines.
 
+## 2026-12-18 · Street Studio: postcard export
+
+- **Postcard button** (`src/play-postcard.js`): saves a 1080x1350 JPEG of the current 3D view with a season greeting, score badge, tier and the street's key features. Separate from the 1200x630 blueprint export.
+- Open: greeting stamp is dark and blends into night scenes; no share-sheet integration, download only.
+
 ## 2026-12-18 · Street Studio: cute raised zebra
 
 - Raised zebra crossings now use `cute_raised_zebra.glb` (scaled to the road width, 0.4 high); the box version is the fallback. Signals and the median refuge stay as built geometry.

@@ -6,6 +6,8 @@ import { createPolish, countTo, scoreStreet } from './play-polish.js';
 import { createExpansion } from './play-expand.js';
 import { createSound } from './play-sound.js';
 import { createTour } from './play-tour.js';
+import { createPostcard } from './play-postcard.js';
+import { tierFor } from './play-polish.js';
 import { createStreetStudio3D, computeLayout, ROW_TOTAL, WIDTHS } from './play3d.js';
 import { normalizeElements } from './play3d-elements.js';
 
@@ -290,6 +292,7 @@ function setBoxTone(box, tone) {
 
 const sound = createSound();
 const tour = createTour(() => state);
+const postcard = createPostcard({ getCanvas: () => (studio3d ? studio3d.renderNow() : null), getState: () => state, getEval: () => evaluateStreet(state), scoreOf: scoreStreet, tierOf: (n) => { const t = tierFor(n); return (t && (t.label || t.name)) || String(t || ''); }, toast: (m) => showToast(m) });
 const polish = createPolish({
   baseline: evaluateStreet(PRESETS.federal),
   getState: () => state,

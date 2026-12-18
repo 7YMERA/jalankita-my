@@ -319,6 +319,7 @@ export const BUILDER_HTML = `
       <button type="button" class="cam-pill cam-pill--tool" id="btn-help">How it works</button>
       <button type="button" class="cam-pill cam-pill--tool" id="btn-sound" aria-pressed="false">Sound</button>
       <button type="button" class="cam-pill cam-pill--tool" id="btn-tour" aria-pressed="false">Tour</button>
+      <button type="button" class="cam-pill cam-pill--tool" id="btn-postcard">Postcard</button>
     </div>
 
     <!-- Mobile 390px Thumb-First Switcher -->
