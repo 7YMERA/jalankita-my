@@ -187,3 +187,11 @@
   .v2-music-pop { top: calc(var(--v2-topbar-h) + 68px); }
   .amb-row small { display: block; }
 }
+
+/* Builder challenge, toast and postcard feedback on phones */
+@media (max-width: 780px) {
+  .builder-root .challenge-hud { top: 196px; max-width: calc(100% - 24px); padding: 7px 14px; font-size: 12px; white-space: nowrap; }
+  .builder-root .studio-toast { bottom: calc(76px + env(safe-area-inset-bottom, 0px)); max-width: calc(100% - 32px); text-align: center; z-index: 60; }
+  .builder-root .gallery-row, .builder-root .tod-row { gap: 6px; }
+  .builder-root #btn-postcard, .builder-root #btn-challenge { flex: 0 0 auto; }
+}

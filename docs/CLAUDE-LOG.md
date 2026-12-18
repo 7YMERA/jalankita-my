@@ -2,6 +2,12 @@
 
 > Read this first alongside `7YMERA/skills/project-skills/alif-manifesto/SKILL.md`. Update it in the same commit as any change. Keep under ~200 lines.
 
+## 2026-12-18 · Mobile round 5: builder challenge, postcard, gallery (branch `claude/mobile-builder`)
+
+- Branch = `claude/mobile-games` + `claude/project-thread-2rjp8m` merged (conflict: `cute_anim_people.glb`, took the builder branch's newer file; log kept both).
+- Checked the Challenge timer, Postcard export, Street gallery and Festive/Time-of-day rows on `play.html` at 390 px: all usable, no sideways scroll. Tuned: challenge pill sits below the preset card, toast clears the bottom tab bar.
+- Open: the challenge timer and postcard were run in software rendering only.
+
 ## 2026-12-18 · Mobile round 4: driving games and time-lapse on phones (branch `claude/mobile-games`)
 
 - Branch = `claude/mobile-story` + `claude/project-thread-0lkg3d` (motorbike, bus and delivery games, stats, time-lapse). Conflicts in `city3d.html`, `city3d.css` and `main.js` resolved by keeping both; the older `CityAudio` and its Sound button were dropped in favour of the shared ambience engine.
