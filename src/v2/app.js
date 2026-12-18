@@ -10,7 +10,6 @@
  *  - Desktop Civic Cursor (src/cursor.js)
  */
 
-import { createKlangValleyEngine } from './engine.js';
 import { MusicEngine, TRACKS } from './music.js';
 import { sharedAmbience } from '../ambience/engine.js';
 import { mountSoundPanel } from '../ambience/panel.js';
@@ -79,13 +78,9 @@ function initV2App() {
   const reducedMq = window.matchMedia('(prefers-reduced-motion: reduce)');
 
   // ── Boot 3D Floating Diamond Engine ───────────────────────────────────────
+  // The engine (and with it three.js, ~130 kB gzip) is imported after the UI is built,
+  // so the story panel paints first. Until it arrives `engine` is null and every call is guarded.
   let engine = null;
-  try {
-    engine = createKlangValleyEngine(canvas);
-  } catch (err) {
-    console.warn('WebGL engine unavailable:', err);
-    if (webglNotice) webglNotice.hidden = false;
-  }
 
   if (webglReload) {
     webglReload.addEventListener('click', () => window.location.reload());
@@ -1428,6 +1423,7 @@ function initV2App() {
   }
 
   // ── Calm Pointer, Pinch & Keyboard Controls on Floating Diamond Canvas ────
+  function attachCanvasControls() {
   if (canvas && engine) {
     const pointers = new Map();
     let dragging = false;
@@ -1511,6 +1507,7 @@ function initV2App() {
       engine.setCameraDelta({ zoomDelta: e.deltaY * 0.16 });
     }, { passive: false });
   }
+  }
 
   // Keyboard shortcuts
   window.addEventListener('keydown', (e) => {
@@ -1592,14 +1589,35 @@ function initV2App() {
     setSplitWipe(Number(splitParam));
   }
 
-  // Optional ?perf=1 Live HUD
-  if (params.get('perf') === '1' && perfHud && engine) {
-    perfHud.hidden = false;
-    window.setInterval(() => {
-      const p = engine.getPerf();
-      perfHud.textContent = `${p.calls} calls · ${(p.tris / 1000).toFixed(1)}k tris`;
-    }, 350);
+  // ── Boot the 3D engine lazily, then replay the state set while it loaded ──
+  function bootEngine() {
+    import('./engine.js').then(({ createKlangValleyEngine }) => {
+      engine = createKlangValleyEngine(canvas);
+      attachCanvasControls();
+      engine.setYear(state.year);
+      engine.setTimeOfDay(TIME_OF_DAY_OPTIONS[state.todIndex].id);
+      engine.setRain(state.rain);
+      engine.setXray(state.xray);
+      engine.setLayers(state.layers);
+      if (state.pins) engine.setPins(state.pins);
+      if (state.personaId) engine.setPersona(state.personaId);
+      if (state.splitRatio !== null) engine.setSplitWipe(state.splitRatio);
+      if (state.rideBus) engine.setView('ride-bus');
+      if (state.districtId && state.districtId !== 'overview' && (params.get('district') || stageAlias)) engine.flyToDistrict(state.districtId);
+      if (params.get('perf') === '1' && perfHud) {
+        perfHud.hidden = false;
+        window.setInterval(() => {
+          const p = engine.getPerf();
+          perfHud.textContent = `${p.calls} calls · ${(p.tris / 1000).toFixed(1)}k tris`;
+        }, 350);
+      }
+      document.documentElement.classList.add('v2-engine-ready');
+    }).catch((err) => {
+      console.warn('WebGL engine unavailable:', err);
+      if (webglNotice) webglNotice.hidden = false;
+    });
   }
+  bootEngine();
 }
 
 if (document.readyState === 'loading') {
