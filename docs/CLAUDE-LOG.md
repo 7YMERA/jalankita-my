@@ -4,7 +4,7 @@
 
 ## 2026-12-18 · Cute models, branch `claude/lowpoly-lite`
 
-- **New:** `assets/models/cute/` (39 GLBs, incl. temple, gopuram, flats, road tiles, trishaw, lanterns, mamak, wakaf, surau, footbridge, cyclist, lamp, pasar malam, durian, kopitiam, delivery rider, monsoon drain, `cute.py`): chunky redesigns of bus, LRT, cars, shophouses, people, rider, trees, station, tower, bus stop. Not wired into `src/`; known nits: LRT noses hard to see, shophouse roof joins show slits.
+- **New:** `assets/models/cute/` (46 GLBs, incl. masjid, kampung house, food trucks, clock tower, temple, gopuram, flats, road tiles, trishaw, lanterns, mamak, wakaf, surau, footbridge, cyclist, lamp, pasar malam, durian, kopitiam, delivery rider, monsoon drain, `cute.py`): chunky redesigns of bus, LRT, cars, shophouses, people, rider, trees, station, tower, bus stop. Not wired into `src/`; known nits: LRT noses hard to see, shophouse roof joins show slits.
 
 ## 2026-12-18 · Lite models, branch `claude/lowpoly-lite`
 
