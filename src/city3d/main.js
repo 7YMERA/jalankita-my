@@ -98,6 +98,7 @@ async function boot() {
   $('loading').classList.add('done');
   window.CITY = { ready: true, camera, cam, setPose, setMood, frame, stats: dist.stats, S, traffic, env, renderer, scene, paused: false, amb, updateSound, setMode: (m) => setMode(m) };
   if (params.has('shot')) window.CITY.paused = true;
+  if (!motion) setPose([22, 5, 270], [0, 9, 120], 'fly');
   requestAnimationFrame(loop);
 }
 
@@ -137,6 +138,9 @@ function buildRain() {
 }
 
 // ---------------------------------------------------------------- camera system
+// reduced motion: no auto tour, traffic and weather start still; the dock button turns them on
+const reduceMq = matchMedia('(prefers-reduced-motion: reduce)');
+let motion = !reduceMq.matches, simTime = 0;
 const cam = { mode: 'tour', pos: new THREE.Vector3(120, 90, 480), yaw: Math.PI, pitch: -0.3, tourT: 0, mrt: 0, goal: null };
 const KEYS = new Set(); let drag = null, stick = { x: 0, y: 0 }, speedMul = 1;
 const TOUR = [
@@ -168,6 +172,10 @@ function setMood(m, instant) {
 }
 for (const k of MOODS) $('m-' + k).onclick = () => setMood(k);
 $('b-tour').onclick = () => setMode('tour');
+const bMotion = $('b-motion');
+function syncMotion() { bMotion.textContent = motion ? 'Motion: on' : 'Motion: off'; bMotion.setAttribute('aria-pressed', String(motion)); }
+bMotion.onclick = () => { motion = !motion; syncMotion(); };
+syncMotion();
 $('b-walk').onclick = () => { setMode('walk'); };
 $('b-fly').onclick = () => { setMode('fly'); if (cam.pos.y < 12) cam.pos.y = 24; };
 $('b-mrt').onclick = () => setMode('mrt');
@@ -255,14 +263,15 @@ function frame(dt) {
   updateCamera(dt);
   camera.updateMatrixWorld(); pv.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse); frustum.setFromProjectionMatrix(pv);
   const phase = phaseAt(traffic.t);
-  traffic.update(dt, phase, cam.pos);
+  const sdt = motion ? dt : 0; simTime += sdt;
+  traffic.update(sdt, phase, cam.pos);
   signals.zR.visible = phase !== 'z'; signals.zG.visible = phase === 'z'; signals.xR.visible = phase !== 'x'; signals.xG.visible = phase === 'x';
-  env.update(dt, clock.elapsedTime, camera.position);
+  env.update(sdt, simTime, camera.position);
   for (const m of emissiveMats) m.emissiveIntensity = m.userData.base * (0.35 + U.emit.value * 2.0);
   for (const m of glassMats) { m.emissive.copy(WINDOW).multiplyScalar(U.emit.value * 0.55); }
   mats.lampGlow.opacity = 0.05 + env.cur.lamp * 0.85;
   mats.asphalt.roughness = 0.92 - U.wet.value * 0.5; mats.paving.roughness = 0.85 - U.wet.value * 0.4;
-  rain.visible = env.cur.wet > 0.02; rain.material.uniforms.uWet.value = env.cur.wet; rain.material.uniforms.uTime.value = clock.elapsedTime; rain.material.uniforms.uCam.value.copy(cam.pos);
+  rain.visible = env.cur.wet > 0.02; rain.material.uniforms.uWet.value = env.cur.wet; rain.material.uniforms.uTime.value = simTime; rain.material.uniforms.uCam.value.copy(cam.pos);
   // manual culling for instanced chunks (distance keeps shadow casters behind the camera)
   const cp = camera.position;
   for (const m of S.meshes) { const s = m.userData.sphere; m.visible = frustum.intersectsSphere(s) || s.center.distanceTo(cp) < s.radius + 140; }
