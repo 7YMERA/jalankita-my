@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { BufferGeometryUtils } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { loadKit, getKit, ModelSet, VariantSet, GLOW } from './builder/cuteKit.js';
-import { buildElements, normalizeElements, makeElementMaterials, stopSwing, stopCentres, tunnelY, TUN } from './play3d-elements.js';
+import { buildElements, normalizeElements, makeElementMaterials, stopSwing, stopCentres, tunnelY, TUN, LRT } from './play3d-elements.js';
 
 /**
  * Jalan Kita — Live 3D 36-Metre Malaysian Street Designer (Slice R3-1)
@@ -414,13 +414,17 @@ export function createStreetStudio3D(canvas, initialConfig, opts = {}) {
     motos: [],
     bikes: [],
     peds: [],
-    inst: { carBody: null, carCab: null, bus: null, moto: null, bike: null, ped: null, umbrella: null }
+    lrt: [],
+    inst: { carBody: null, lrt: null, carCab: null, bus: null, moto: null, bike: null, ped: null, umbrella: null }
   };
 
   let currentCfg = { cars: 2, bus: true, moto: true, bike: true, walk: 2.3, wall: true, rain: false, ...initialConfig };
   let currentLayout = computeLayout(currentCfg);
   let rainTarget = currentCfg.rain ? 1 : 0;
   let rainNow = rainTarget;
+  let hazeTarget = currentCfg.haze ? 1 : 0;
+  let hazeNow = hazeTarget;
+  const HAZE_SKY = new THREE.Color(0xd8cdb4);
   setTodTarget(currentCfg.tod);
   stepTod(1);
   let lampMesh = null;
@@ -446,6 +450,17 @@ export function createStreetStudio3D(canvas, initialConfig, opts = {}) {
       }
       inst.carBody.instanceMatrix.needsUpdate = true;
       inst.carCab.instanceMatrix.needsUpdate = true;
+    }
+    if (inst.lrt) {
+      for (let i = 0; i < actors.lrt.length; i++) {
+        const a = actors.lrt[i];
+        tmpDummy.position.set(a.x, LRT.y + 0.05, LRT.z + (a.dir > 0 ? -1.5 : 1.5));
+        tmpDummy.rotation.set(0, a.dir > 0 ? Math.PI / 2 : -Math.PI / 2, 0);
+        tmpDummy.scale.set(1, 1, 1);
+        tmpDummy.updateMatrix();
+        inst.lrt.setMatrixAt(i, tmpDummy.matrix);
+      }
+      inst.lrt.instanceMatrix.needsUpdate = true;
     }
     if (inst.bus) {
       for (let i = 0; i < actors.buses.length; i++) {
@@ -501,7 +516,8 @@ export function createStreetStudio3D(canvas, initialConfig, opts = {}) {
     currentLayout = L;
     rainTarget = currentCfg.rain ? 1 : 0;
     setTodTarget(currentCfg.tod);
-    if (reducedMotion) stepTod(1);
+    hazeTarget = currentCfg.haze ? 1 : 0;
+    if (reducedMotion) { stepTod(1); hazeNow = hazeTarget; }
 
     curE = normalizeElements(currentCfg, L);
     GLOW.length = 0;
@@ -531,6 +547,7 @@ export function createStreetStudio3D(canvas, initialConfig, opts = {}) {
     actors.motos.length = 0;
     actors.bikes.length = 0;
     actors.peds.length = 0;
+    actors.lrt.length = 0;
     actors.busLane = L.bus;
     actors.inst = { carBody: null, carCab: null, bus: null, moto: null, bike: null, ped: null, umbrella: null };
 
@@ -698,7 +715,7 @@ export function createStreetStudio3D(canvas, initialConfig, opts = {}) {
       }
     }
 
-    buildElements({ L, E: curE, add: pushBox, addGeo, mats, em: elMats });
+    buildElements({ L, E: curE, add: pushBox, addGeo, mats, em: elMats, useKitBridge: Boolean(getKit() && getKit().footbridge) });
 
     // Flush merged static buckets (1 draw per material!)
     buckets.forEach((b) => {
@@ -745,6 +762,18 @@ export function createStreetStudio3D(canvas, initialConfig, opts = {}) {
         spots.forEach(([sd, z], i) => place(set, i, sd * (L.walkOut - 1.6), z, 0, 0.7, 0.2));
         set.instanceMatrix.needsUpdate = true;
         stallZs.push(...spots);
+      }
+      if (KK && KK.footbridge && curE.bridge) {
+        const set = addSet(new ModelSet(KK.footbridge.parts, 1, { shadow: !isPhone }));
+        place(set, 0, 0, -22, 0, 1, 0);
+        tmpDummy.scale.set((edgeX * 2 + 2) / 27.4, 1, 1.5); tmpDummy.position.set(0, 0, -22); tmpDummy.rotation.set(0, 0, 0); tmpDummy.updateMatrix();
+        set.setMatrixAt(0, tmpDummy.matrix);
+        set.instanceMatrix.needsUpdate = true;
+      }
+      if (KK && KK.station && curE.lrt) {
+        const set = addSet(new ModelSet(KK.station.parts, 1, { shadow: !isPhone }));
+        place(set, 0, edgeX + 0.6 + 6.5, LRT.z + 1, -Math.PI / 2, 1.0);
+        set.instanceMatrix.needsUpdate = true;
       }
       // Surau landmark replaces one shophouse block, tower skyline behind the rows
       if (KK && KK.surau) {
@@ -906,6 +935,10 @@ export function createStreetStudio3D(canvas, initialConfig, opts = {}) {
 
     const K = getKit();
     const putSet = (set) => { actorsGroup.add(set.group); return set; };
+    if (K && K.lrt && curE.lrt) {
+      actors.lrt.push({ x: -62, dir: 1, speed: LRT.speed }, { x: 62, dir: -1, speed: LRT.speed });
+      actors.inst.lrt = putSet(new ModelSet(K.lrt.parts, actors.lrt.length, { shadow: !isPhone }));
+    }
     if (K && K.cars && actors.cars.length) {
       actors.inst.carBody = putSet(new VariantSet(K.cars.variants, actors.cars.length, { shadow: !isPhone }));
       actors.inst.carCab = { setMatrixAt() {}, instanceMatrix: { set needsUpdate(v) {} } };
@@ -998,15 +1031,15 @@ export function createStreetStudio3D(canvas, initialConfig, opts = {}) {
   }
 
   function applyAtmosphere(r) {
-    tmpColor.copy(todCur.sky).lerp(RAIN_SKY, r * (1 - todCur.night * 0.6));
+    tmpColor.copy(todCur.sky).lerp(RAIN_SKY, r * (1 - todCur.night * 0.6)).lerp(HAZE_SKY, hazeNow * 0.78 * (1 - todCur.night * 0.7));
     scene.background.copy(tmpColor);
     scene.fog.color.copy(tmpColor);
-    scene.fog.density = 0.0052 + r * 0.0044;
+    scene.fog.density = 0.0052 + r * 0.0044 + hazeNow * 0.0125;
 
     tmpColor.copy(todCur.sun).lerp(RAIN_LIGHT, r * (1 - todCur.night));
     sun.color.copy(tmpColor);
     sun.position.copy(todCur.pos);
-    sun.intensity = todCur.sunI - r * 0.72 * (todCur.sunI / 1.65);
+    sun.intensity = (todCur.sunI - r * 0.72 * (todCur.sunI / 1.65)) * (1 - hazeNow * 0.38);
     hemi.intensity = todCur.hemiI - r * 0.24 * (todCur.hemiI / 0.92);
     groundMat.color.setHex(0x7b985f).multiplyScalar(1 - todCur.night * 0.5);
     if (lampGlow) lampGlow.material.opacity = todCur.night * 0.32;
@@ -1150,6 +1183,12 @@ export function createStreetStudio3D(canvas, initialConfig, opts = {}) {
       const pulse = a.baseSpeed < 4 ? (0.45 + 0.55 * Math.max(0, Math.sin(elapsed * 1.4 + a.phase))) : 1.0;
       a.z = wrapVal(a.z, a.dir * a.baseSpeed * pulse * dt);
     }
+    for (let i = 0; i < actors.lrt.length; i++) {
+      const a = actors.lrt[i];
+      a.x += a.dir * a.speed * dt;
+      if (a.x > 82) a.x = -82;
+      else if (a.x < -82) a.x = 82;
+    }
     for (let i = 0; i < actors.buses.length; i++) {
       const a = actors.buses[i];
       let f = 1;
@@ -1192,6 +1231,7 @@ export function createStreetStudio3D(canvas, initialConfig, opts = {}) {
       rainNow += (rainTarget - rainNow) * (reducedMotion ? 1 : Math.min(1, dt * 4.5));
       atmo = true;
     }
+    if (Math.abs(hazeTarget - hazeNow) > 0.004) { hazeNow += (hazeTarget - hazeNow) * Math.min(1, dt * 2.5); atmo = true; }
     if (!todSettled()) { stepTod(reducedMotion ? 1 : Math.min(1, dt * 3.2)); atmo = true; }
     if (atmo) applyAtmosphere(rainNow);
     if (rainSys.mesh.visible) rainSys.uniforms.uTime.value = elapsed;

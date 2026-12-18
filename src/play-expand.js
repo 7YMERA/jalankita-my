@@ -29,7 +29,8 @@ export function costStreet(state) {
     ['Raised zebra crossings', E.zebra * 0.3, '#f0a02a'],
     ['Motorbike tunnel', E.tunnel ? 14 : 0, '#b9680e'],
     ['Footbridge with lifts', E.bridge ? 3.4 : 0, '#6b7a8a'],
-    ['Bike and Ride hub', E.bikepark ? 0.7 : 0, '#2d8659']
+    ['Bike and Ride hub', E.bikepark ? 0.7 : 0, '#2d8659'],
+    ['Elevated LRT and station', E.lrt ? 38 : 0, '#0b4f9c']
   ];
   return { rows, total: rows.reduce((a, r) => a + r[1], 0) };
 }
@@ -51,7 +52,7 @@ export function personas(ev, st) {
   const pick = (v, g, o, b) => (v >= 75 ? g : v >= 45 ? o : b);
   const rows = [
     ['Aminah, 9', 'walks to school', clamp(aminah + (E.zebra || 0) * 5 + (E.bridge ? 8 : 0), 5, 98), E.zebra || E.bridge ? 'A raised zebra and a signal. My friends and I cross together.' : 'I can cross with my friends and I stay in the shade.', 'The crossing is long, but there is a kerb to wait behind.', 'Cars are fast and the road is so wide.'],
-    ['Pak Ali, 58', 'takes the 18 km bus', clamp(ali + (E.stops || 0) * 6, 5, 98), E.stops ? 'Level boarding on a shaded island. The board says three minutes.' : 'The bus comes on time and I am dry at the stop.', 'It moves, but it still queues at some junctions.', 'Forty minutes stuck behind cars again.'],
+    ['Pak Ali, 58', 'takes the 18 km bus', clamp(ali + (E.stops || 0) * 6 + (E.lrt ? 6 : 0), 5, 98), E.lrt ? 'I change to the LRT in two minutes. The platform is right there.' : E.stops ? 'Level boarding on a shaded island. The board says three minutes.' : 'The bus comes on time and I am dry at the stop.', 'It moves, but it still queues at some junctions.', 'Forty minutes stuck behind cars again.'],
     ['Siti, 24', 'rides a motorbike', clamp(siti + (E.tunnel ? 10 : 0), 5, 98), E.tunnel ? 'My lane dips under the junction. I never wait at the lights.' : 'My own lane. Nobody squeezes me into the gutter.', 'I share the road and stay alert.', 'I weave between cars and trucks every day.'],
     ['Ravi, 31', 'cycles to work', clamp(ravi + (E.bikepark ? 8 : 0), 5, 98), E.bikepark ? 'Kerb-protected track, and a covered rack at the stop.' : 'A kerb-protected track, finally.', 'It is okay on a quiet day.', 'I would never take my kids on this road.'],
     ['Mak Cik Zainab, 67', 'walks with a pram and a stick', clamp(zainab + (E.bridge ? 14 : 0) + (E.zebra || 0) * 4, 5, 96), E.bridge ? 'The lift takes me over the road. No stairs, and it is covered.' : 'Wide, level and shaded all the way.', 'I manage, though it is tight at the bus stops.', 'The footpath is too narrow for the pram.']
@@ -129,6 +130,15 @@ const MISSIONS = [
       ['Footbridge with lifts', (c) => c.ev.elements.bridge],
       ['Footpaths 2.3 m or wider', (c) => c.state.walk >= 2.3],
       ['Mak Cik Zainab scores 85 or more', (c) => c.people[4][2] >= 85]
+    ]
+  },
+  {
+    id: 'rail',  title: 'Bus meets rail', start: 'widen',
+    brief: 'The LRT passes right over this street. Connect it: island stops, an LRT station and a safe crossing.',
+    rules: [
+      ['Elevated LRT and station', (c) => c.ev.elements.lrt],
+      ['Island bus stops', (c) => c.ev.elements.stops >= 1],
+      ['Pak Ali scores 85 or more', (c) => c.people[1][2] >= 85]
     ]
   },
   {

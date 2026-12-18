@@ -106,7 +106,7 @@ export function createPolish({ baseline, getState, applyState, showToast }) {
   let idx = -1;
   let lastPush = 0;
   let restoring = false;
-  const snap = (s) => JSON.stringify({ cars: s.cars, bus: s.bus, moto: s.moto, bike: s.bike, wall: s.wall, walk: Number(s.walk.toFixed(1)), rain: s.rain, tod: s.tod, stops: s.stops, tunnel: s.tunnel, zebra: s.zebra, bridge: s.bridge, bikepark: s.bikepark });
+  const snap = (s) => JSON.stringify({ cars: s.cars, bus: s.bus, moto: s.moto, bike: s.bike, wall: s.wall, walk: Number(s.walk.toFixed(1)), rain: s.rain, tod: s.tod, stops: s.stops, tunnel: s.tunnel, zebra: s.zebra, bridge: s.bridge, bikepark: s.bikepark, lrt: s.lrt, haze: s.haze });
   function record(s) {
     if (restoring) return;
     const k = snap(s);

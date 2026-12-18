@@ -18,7 +18,8 @@ export function normalizeElements(cfg, L) {
     tunnel: Boolean(cfg.tunnel) && L.moto,
     zebra: Math.max(0, Math.min(3, Math.round(cfg.zebra || 0))),
     bridge: Boolean(cfg.bridge),
-    bikepark: Boolean(cfg.bikepark) && L.bike
+    bikepark: Boolean(cfg.bikepark) && L.bike,
+    lrt: Boolean(cfg.lrt)
   };
 }
 
@@ -52,6 +53,8 @@ export function tunnelY(z) {
 export function zebraZs(n) {
   return [0, -24, 24].slice(0, n);
 }
+
+export const LRT = { z: -40, y: 6.6, speed: 15 };
 
 export function makeElementMaterials() {
   return {
@@ -180,7 +183,7 @@ export function buildElements(ctx) {
   }
 
   // ── Footbridge with lifts (jejantas) ─────────────────────────────────
-  if (E.bridge) {
+  if (E.bridge && !ctx.useKitBridge) {
     const zb = -22;
     const hw = L.usedHalf + 0.9;
     add(hw * 2 + 3.6, 0.3, 2.6, 0, 5.5, zb, em.concrete, true);
@@ -204,6 +207,18 @@ export function buildElements(ctx) {
       g.translate(tx, 2.7, zb - 3.0 - run / 2 + 1.0);
       add(1.8, 0.1, 0.4, tx, 5.6, zb - 3.0 - run + 1.0, em.concrete, false);
       addGeo(g, em.concrete, true);
+    }
+  }
+
+  // ── Elevated LRT viaduct across the street, with station piers ─────────
+  if (E.lrt) {
+    const zl = LRT.z;
+    add(220, 0.9, 6.4, 0, LRT.y - 0.45, zl, em.concrete, true);
+    add(220, 0.5, 0.35, 0, LRT.y + 0.1, zl - 3.1, mats.busLane, false);
+    add(220, 0.5, 0.35, 0, LRT.y + 0.1, zl + 3.1, mats.busLane, false);
+    for (const x of [-L.usedHalf - 4, L.usedHalf + 4, -L.usedHalf - 34, L.usedHalf + 34, -L.usedHalf - 64, L.usedHalf + 64]) {
+      add(2.0, LRT.y - 0.9, 2.4, x, (LRT.y - 0.9) / 2, zl, em.concrete, true);
+      add(4.4, 0.7, 3.2, x, LRT.y - 1.0, zl, em.concrete, false);
     }
   }
 

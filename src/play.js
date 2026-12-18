@@ -25,7 +25,7 @@ const PRESETS = {
     wall: false,
     walk: 1.75,
     rain: false,
-    stops: 0, tunnel: false, zebra: 0, bridge: false, bikepark: false
+    stops: 0, tunnel: false, zebra: 0, bridge: false, bikepark: false, lrt: false, haze: false
   },
   widen: {
     label: 'Add One More Car Lane',
@@ -36,7 +36,7 @@ const PRESETS = {
     wall: false,
     walk: 1.5,
     rain: false,
-    stops: 0, tunnel: false, zebra: 0, bridge: false, bikepark: false
+    stops: 0, tunnel: false, zebra: 0, bridge: false, bikepark: false, lrt: false, haze: false
   },
   charter: {
     label: '2036 Jalan Kita Charter',
@@ -47,7 +47,7 @@ const PRESETS = {
     wall: true,
     walk: 2.3,
     rain: false,
-    stops: 2, tunnel: true, zebra: 2, bridge: true, bikepark: true
+    stops: 2, tunnel: true, zebra: 2, bridge: true, bikepark: true, lrt: true, haze: false
   }
 };
 
@@ -65,7 +65,7 @@ function parseInitialConfig(forcePreset) {
   if (sp.has('rain')) base.rain = sp.get('rain') === '1' || sp.get('rain') === 'true';
   if (sp.has('stops')) base.stops = Math.max(0, Math.min(2, parseInt(sp.get('stops'), 10) || 0));
   if (sp.has('zebra')) base.zebra = Math.max(0, Math.min(3, parseInt(sp.get('zebra'), 10) || 0));
-  ['tunnel', 'bridge', 'bikepark'].forEach((k) => { if (sp.has(k)) base[k] = sp.get(k) === '1' || sp.get(k) === 'true'; });
+  ['tunnel', 'bridge', 'bikepark', 'lrt', 'haze'].forEach((k) => { if (sp.has(k)) base[k] = sp.get(k) === '1' || sp.get(k) === 'true'; });
   base.tod = ['morning', 'noon', 'golden', 'night'].includes(sp.get('tod')) ? sp.get('tod') : 'noon';
   return base;
 }
@@ -89,7 +89,7 @@ export function evaluateStreet(cfg) {
   const motoPphE = motoPph + (E.tunnel ? 1200 : 0);
   const bikePphE = bikePph + (E.bikepark ? 600 : 0);
   const walkPphE = walkPph + (E.bridge ? 400 : 0) + E.zebra * 150;
-  const busPphE = busPph + E.stops * 500;
+  const busPphE = busPph + E.stops * 500 + (E.lrt ? 3200 : 0);
   totalPph = carPph + busPphE + motoPphE + bikePphE + walkPphE;
 
   // 18 km morning bus time (measured 40 min baseline; 22-24 min* express bus lane projection)
@@ -119,7 +119,7 @@ export function evaluateStreet(cfg) {
   if (L.wall) shade += 4;
   if (L.overTotal > 0.1) shade -= 18; // Shophouse five-foot way encroached
   if (cfg.rain && !L.bus && L.walk < 2.2) shade -= 10; // Exposed puddle discomfort during Hujan
-  shade += Math.min(2, E.stops) * 3 + (E.bridge ? 2 : 0) + (E.bikepark ? 1 : 0);
+  shade += (E.lrt ? 3 : 0) + Math.min(2, E.stops) * 3 + (E.bridge ? 2 : 0) + (E.bikepark ? 1 : 0);
   shade = Math.round(Math.max(5, Math.min(98, shade)));
 
   // Safety grade for pedestrians & motorcyclists (PDRM/MIROS + WHO)
@@ -244,7 +244,7 @@ function buildShareUrl() {
   if (state.rain) url.searchParams.set('rain', '1');
   if (state.stops) url.searchParams.set('stops', String(state.stops));
   if (state.zebra) url.searchParams.set('zebra', String(state.zebra));
-  ['tunnel', 'bridge', 'bikepark'].forEach((k) => { if (state[k]) url.searchParams.set(k, '1'); });
+  ['tunnel', 'bridge', 'bikepark', 'lrt', 'haze'].forEach((k) => { if (state[k]) url.searchParams.set(k, '1'); });
   if (state.tod && state.tod !== 'noon') url.searchParams.set('tod', state.tod);
   return url.toString();
 }
@@ -258,7 +258,7 @@ function detectMatchingPreset() {
       p.bike === state.bike &&
       p.wall === state.wall &&
       Math.abs(p.walk - state.walk) < 0.08 &&
-      p.stops === state.stops && p.tunnel === state.tunnel && p.zebra === state.zebra && p.bridge === state.bridge && p.bikepark === state.bikepark
+      p.stops === state.stops && p.tunnel === state.tunnel && p.zebra === state.zebra && p.bridge === state.bridge && p.bikepark === state.bikepark && p.lrt === state.lrt
     ) {
       return key;
     }
@@ -373,7 +373,7 @@ function renderUI() {
       .join('');
   }
   if (el.pphSplit) {
-    el.pphSplit.innerHTML = `<span>Cars ${ev.carPph.toLocaleString()}</span><span>Bus ${ev.busPph.toLocaleString()}</span><span>Moto ${ev.motoPph.toLocaleString()}</span><span>Bike+Walk ${(ev.bikePph + ev.walkPph).toLocaleString()}</span>`;
+    el.pphSplit.innerHTML = `<span>Cars ${ev.carPph.toLocaleString()}</span><span>Transit ${ev.busPph.toLocaleString()}</span><span>Moto ${ev.motoPph.toLocaleString()}</span><span>Bike+Walk ${(ev.bikePph + ev.walkPph).toLocaleString()}</span>`;
   }
 
   if (el.bus) el.bus.textContent = state.bus ? `${ev.busMin} min*` : `${ev.busMin} min`;

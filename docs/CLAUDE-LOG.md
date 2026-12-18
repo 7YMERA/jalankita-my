@@ -2,6 +2,13 @@
 
 > Read this first alongside `7YMERA/skills/project-skills/alif-manifesto/SKILL.md`. Update it in the same commit as any change. Keep under ~200 lines.
 
+## 2026-12-18 · Street Studio: elevated LRT, station, kit footbridge and Jerebu haze
+
+- **Elevated LRT:** new toggle (`lrt` in the share URL; on in the Charter preset). Viaduct with piers at z -40, two animated cute LRT trains, and a cute station beside the street. Adds 3,200 people/hour to transit, +3 shade, a cost row, a Pak Ali boost and a "Bus meets rail" mission.
+- **Footbridge** now uses the cute kit model (box version only as a fallback).
+- **Weather:** Jerebu (haze) toggle (`haze`): warmer sky, denser fog, dimmer sun. Saved in undo history and the share link.
+- Open: trains hold still under reduced motion; no sound yet.
+
 ## 2026-12-18 · Street Studio: cute Malaysian kit and ride cameras
 
 - **Cute kit (`src/builder/cuteKit.js`, `assets/models/cute/*.glb` from `claude/lowpoly-lite`):** the street now uses the cute low-poly set: shophouse rows, buses, four car types, riders, cyclists, five people, rain trees and coconut palms, lamp posts, mamak stalls and wakaf (appear when the kaki lima is 3.2 m / 4.4 m or wider), a surau landmark and a tower skyline. One `ModelSet` per model (one InstancedMesh per sub-mesh); falls back to the old boxes until the GLBs load. About 145 draw calls, 135k tris.

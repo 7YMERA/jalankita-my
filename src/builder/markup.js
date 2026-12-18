@@ -140,12 +140,25 @@ export const BUILDER_HTML = `
             <span class="lane-toggle__text"><span class="lane-toggle__title">Footbridge with lifts</span><span class="lane-toggle__sub">Low, covered, step-free for prams and wheelchairs.</span></span>
             <span class="lane-toggle__state">Off</span>
           </button>
+          <button type="button" class="lane-toggle" id="tog-lrt" data-key="lrt" aria-pressed="false" style="--sw: #0b4f9c;">
+            <span class="lane-toggle__swatch" aria-hidden="true"></span>
+            <span class="lane-toggle__text"><span class="lane-toggle__title">Elevated LRT and station</span><span class="lane-toggle__sub">A viaduct over the street, trains every few minutes.</span></span>
+            <span class="lane-toggle__state">Off</span>
+          </button>
           <button type="button" class="lane-toggle" id="tog-bikepark" data-key="bikepark" aria-pressed="false" style="--sw: #0e7c59;">
             <span class="lane-toggle__swatch" aria-hidden="true"></span>
             <span class="lane-toggle__text"><span class="lane-toggle__title">Bike &amp; Ride hub</span><span class="lane-toggle__sub" id="sub-bikepark">Covered bike parking at the stop. Needs a bike track.</span></span>
             <span class="lane-toggle__state">Off</span>
           </button>
         </div>
+      </div>
+
+      <div class="lane-toggles" role="group" aria-label="Weather">
+        <button type="button" class="lane-toggle" id="tog-haze" data-key="haze" aria-pressed="false" style="--sw: #b8ae96;">
+          <span class="lane-toggle__swatch" aria-hidden="true"></span>
+          <span class="lane-toggle__text"><span class="lane-toggle__title">Jerebu (haze)</span><span class="lane-toggle__sub">A hazy, dusty-gold day. Tests how the street feels.</span></span>
+          <span class="lane-toggle__state">Off</span>
+        </button>
       </div>
 
       <div class="ctrl-group">
