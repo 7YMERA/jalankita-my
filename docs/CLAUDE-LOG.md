@@ -5,6 +5,10 @@
 ## 2026-12-18 (late): animated life in Street Studio
 New `src/builder/animatedLife.js` (self-contained) plus 5 lines in `src/play3d.js` (import, `life` instance, `life.populate` after the mamak block, `life.update(dt)` in `frame`, load alongside `loadKit`). Walkers on the kaki lima, cyclists on the track, satay seller or cat at each stall, birds overhead; node animation via AnimationMixer, ~14 actors, `assets/models/cute/anim/*.glb`. Verified in the real builder with Playwright (no console errors). Drop the play3d.js hunk to disable.
 
+## 2026-12-18 · Street Studio: animated life merged
+
+- Merged `claude/animated-life-builder` (fast-forward): `src/builder/animatedLife.js` + `assets/models/cute/anim/*` plus the small hook in `play3d.js` (walkers, cyclists, satay sellers, cats, birds). Draw calls rise from ~152 to ~247 at 1440 px, so check fps with CPU throttling x4 on phones before shipping.
+
 ## 2026-12-18 · Street Studio: street gallery, lighter stamp, share sheet
 
 - **Street gallery** (Design panel): one-tap Jalan Petaling (night market, CNY lanterns), Bangsar (bus lane, bike track, golden hour) and Brickfields (LRT, footbridge, Deepavali) setups. Loose illustrative takes, not surveyed. Petaling scores 66 thanks to the people-first rule below.
