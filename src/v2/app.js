@@ -147,7 +147,7 @@ function initV2App() {
   const dockEl = $('#v2-dock');
   const planPanel = $('#v2-plan-panel');
   const studioPanel = $('#v2-studio-panel');
-  const studioIframe = $('#v2-studio-iframe');
+  const studioMount = $('#v2-studio-mount');
   const actionPanel = $('#v2-action-panel');
 
   const modeBanner = $('#v2-mode-banner');
@@ -463,12 +463,16 @@ function initV2App() {
 
     if (valid === 'studio') {
       if (engine && engine.setPaused) engine.setPaused(true);
-      if (studioIframe && !state.studioLoaded) {
+      if (studioMount && !state.studioLoaded) {
         state.studioLoaded = true;
-        studioIframe.src = './play.html';
+        import('../builder/mount.js')
+          .then((m) => { studioMount.innerHTML = ''; state.builder = m.mountBuilder(studioMount); })
+          .catch(() => { studioMount.innerHTML = '<p class="v2-studio__loading">The builder could not load. <a href="./play.html">Open it on its own page</a>.</p>'; state.studioLoaded = false; });
       }
+      if (state.builder && state.builder.setActive) state.builder.setActive(true);
     } else {
       if (engine && engine.setPaused) engine.setPaused(false);
+      if (state.builder && state.builder.setActive) state.builder.setActive(false);
     }
 
     if (valid === 'plan') {

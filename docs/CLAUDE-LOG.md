@@ -2,6 +2,10 @@
 
 > Read this first alongside `7YMERA/skills/project-skills/alif-manifesto/SKILL.md`. Update it in the same commit as any change. Keep under ~200 lines.
 
+## 2026-12-18 · Combined landing: round-4 tabs + Street Studio mounted + 3D City link
+
+- Branch `claude/landing-combined` = round-4 base + builder branch + `city3d.html` branch. The Build Street tab now calls `mountBuilder` (`src/builder/mount.js`) instead of an iframe; "3D City" link in the tab bar. The scroll story (Commute Line rail, `src/journey.*`) lives on `claude/project-thread-e1cps5` (main base) and is not in this tabbed page. Open: decide whether to port the rail to The Plan tab.
+
 ## 2026-12-18 · Street Studio: ambient sound
 
 - **Sound button** (`src/play-sound.js`, off by default, starts only on tap): procedural Web Audio, no files. Rain hiss, traffic hum that grows with car lanes, cicadas by day and crickets at night, and a passing LRT rumble every 14 s when the LRT is built. Suspends when the builder is offscreen.

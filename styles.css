@@ -3744,3 +3744,7 @@ body.is-story-riding .finale-overlay {
   .ctrl-btn[aria-pressed="true"] .sound-bars i:nth-child(3),
   .bus-intro-sound[aria-pressed="true"] .sound-bars i:nth-child(3) { transform: scaleY(0.7); }
 }
+
+/* Build tab: the street builder mounts straight into the page */
+.v2-studio__mount { overflow: auto; display: block; }
+.v2-studio__loading { text-align: center; padding: 48px 16px; font-family: var(--f-mono); font-size: .8rem; letter-spacing: .06em; color: var(--muted); }
