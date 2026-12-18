@@ -16,11 +16,13 @@
   <link rel="stylesheet" href="./src/city3d/city3d.css">
 </head>
 <body>
-  <canvas id="c" aria-label="Interactive 3D Malaysian city"></canvas>
+  <a class="skip" href="#dock">Skip to controls</a>
+  <canvas id="c" role="img" aria-label="Interactive 3D Malaysian city, a continuous street scene. Use the controls below, or W A S D and the mouse, to move."></canvas>
   <div id="loading" role="status"><div class="load-card"><h1>Kota Kita</h1><p>Building the city</p><div class="bar"><i id="bar"></i></div><small id="loadmsg">Loading models</small></div></div>
   <header class="title"><b>Kota Kita</b><span id="district">Jalan Kita Boulevard</span></header>
-  <canvas id="mini" width="220" height="220" aria-label="City map. Tap to jump."></canvas>
-  <nav class="dock" aria-label="City controls">
+  <canvas id="mini" width="220" height="220" role="img" aria-label="City map. Tap to jump."></canvas>
+  <main id="main">
+  <nav class="dock" id="dock" aria-label="City controls">
     <div class="group" role="group" aria-label="Camera">
       <button id="b-tour" class="on">Cinematic tour</button>
       <button id="b-walk">Walk the streets</button>
@@ -38,12 +40,14 @@
       <button id="m-storm">Storm</button>
       <button id="b-fire">Fireworks: off</button>
     </div>
+    <div class="group" role="group" aria-label="Motion"><button id="b-motion" aria-pressed="true">Motion: on</button></div>
     <div class="group" id="sound-slot" role="group" aria-label="Sound"></div>
   </nav>
   <div class="photobar"><button id="photo-snap">Save photo</button><button id="photo-exit">Exit photo mode</button></div>
   <div class="jump" role="group" aria-label="Jump to a district">
     <button data-go="blvd">Boulevard</button><button data-go="heritage">Shophouses</button><button data-go="market">Night market</button><button data-go="towers">Towers</button><button data-go="kampung">Kampung</button><button data-go="lake">Lake</button>
   </div>
+  </main>
   <div id="stick" aria-hidden="true"><i></i></div>
   <p class="hint" id="hint">Drag to look · W A S D to move · Shift to run · Q / E down / up</p>
   <script type="module" src="./src/city3d/main.js"></script>

@@ -9,7 +9,11 @@ function copyAssetsPlugin() {
       const src = path.resolve(process.cwd(), 'assets');
       const dest = path.resolve(process.cwd(), 'dist', 'assets');
       if (fs.existsSync(src)) {
-        fs.cpSync(src, dest, { recursive: true });
+        fs.cpSync(src, dest, {
+          recursive: true,
+          // the uncompressed library GLBs are Blender exports; the pages load the meshopt copies
+          filter: (p) => !/assets[\\/]models[\\/]library[\\/][^\\/]+\.glb$/.test(p)
+        });
       }
     }
   };
@@ -23,6 +27,7 @@ export default defineConfig({
     outDir: 'dist',
     emptyOutDir: true,
     assetsInlineLimit: 0,
+    chunkSizeWarningLimit: 560, // three 0.128 alone is ~515 kB and is shared by every page
     rollupOptions: {
       input: { main: 'index.html', play: 'play.html', city3d: 'city3d.html', transit: 'transit.html', city: 'city.html' },
       output: {

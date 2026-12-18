@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
 
 /**
  * Cute low-poly Malaysian kit (assets/models/cute). Loads GLBs once, bakes each mesh's
@@ -32,6 +33,7 @@ export function loadKit() {
   if (kit) return Promise.resolve(kit);
   if (kitPromise) return kitPromise;
   const loader = new GLTFLoader();
+  loader.setMeshoptDecoder(MeshoptDecoder);
   kitPromise = Promise.all(FILES.map((f) => new Promise((res) => {
     loader.load(`${BASE}cute_${f}.glb`, (gltf) => res([f, gltf.scene]), undefined, () => res([f, null]));
   }))).then((list) => {
