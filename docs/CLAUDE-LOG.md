@@ -33,6 +33,7 @@
 - Fixed in the merge: epic tab pill followed stale widths once the Network tab and Ambience button appeared (now a ResizeObserver); an empty selector on the Build tab.
 - Open: at 390 px the top bar wraps the tab row onto a second line now that there are five tabs plus the Ambience button.
 - Re-merge 2 (also `mobile-rc`, `mobile-games` incl. story mode, `city-night-details`, `share-trailer`, latest builder/city/audit-fixes): kept the shared ambience engine over the city's older `CityAudio`; builder and city both shipped `cute_anim_*.glb` with different contents, so the builder's copies are now `life_anim_*.glb` (loader in `src/builder/animatedLife.js` updated). Tab switches now slide panels in from the tab's side, settle the map and run a route light across the top bar (`epic.js`, `epic.css`).
+- First-visit hint `src/v2/onboard.js` (+ `.onb` rules at the end of `epic.css`): a card "Three places to start" with Open Build, Open 3D City and a Sound pointer (ring around the Ambience button). Shows once (`localStorage` key `jk-onboard-v1`), after the desktop hero closes or ~2.5 s after load on phones; skipped for deep links; Esc or Got it closes it. Re-merged city (LOD pass), mobile-games and builder; kept the city's `lite` limit for widths up to 820 px plus its far-cull constants.
 
 ## 2026-12-18 · Epic landing pass (desktop only, branch `claude/landing-epic` off `claude/landing-combined`)
 
