@@ -31,6 +31,7 @@
 - Conflicts: CLAUDE-LOG (kept both), `city3d.html`, `city3d.css`, `city3d/main.js` (kept the shared ambience engine and its Sound panel; dropped the city branch's older `CityAudio` and its Sound button; kept photo mode, fireworks, storm, signage, animated props), `transit/palette.js` (kept the version with `teal` for BRT).
 - Fixed in the merge: epic tab pill followed stale widths once the Network tab and Ambience button appeared (now a ResizeObserver); an empty selector on the Build tab.
 - Open: at 390 px the top bar wraps the tab row onto a second line now that there are five tabs plus the Ambience button.
+- Re-merge 2 (also `mobile-rc`, `mobile-games` incl. story mode, `city-night-details`, `share-trailer`, latest builder/city/audit-fixes): kept the shared ambience engine over the city's older `CityAudio`; builder and city both shipped `cute_anim_*.glb` with different contents, so the builder's copies are now `life_anim_*.glb` (loader in `src/builder/animatedLife.js` updated). Tab switches now slide panels in from the tab's side, settle the map and run a route light across the top bar (`epic.js`, `epic.css`).
 
 ## 2026-12-18 · Epic landing pass (desktop only, branch `claude/landing-epic` off `claude/landing-combined`)
 
