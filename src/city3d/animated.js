@@ -3,6 +3,7 @@ import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { STATIONS, ISLAND_STOPS } from './layout.js';
 
 const BASE = import.meta.env?.BASE_URL ?? './';
+const loadWk = (n) => new GLTFLoader().loadAsync(`${BASE}assets/models/cute/weekend/${n}.glb`);
 const load = (n) => new GLTFLoader().loadAsync(`${BASE}assets/models/cute/anim/cute_anim_${n}.glb`);
 
 // Hero animated pieces (keyframed node transforms, played with AnimationMixer): spinning wau,
@@ -25,6 +26,7 @@ export async function buildAnimated(scene, reduced, lite = false, spots = {}) {
   const walkersObjs = [];
   if (walk) for (let k = 0; k < 6; k++) { const o = add(walk, (k % 2 ? 1 : -1) * 32.8, 0.2, -300 + k * 90, k % 2 ? 0 : Math.PI, 1, 1); walkers.push({ o, dir: k % 2 ? 1 : -1, speed: 1.3 + (k % 3) * 0.25 }); walkersObjs.push(o); }
   // diverse cast: split the people file by root, each root with its own clips
+  const [wkCyc, wkJog, wkBusk, wkBub, wkStalls] = await Promise.all(['cute_anim_cyclists_weekend', 'cute_anim_joggers', 'cute_anim_busker', 'cute_anim_bubbles', 'cute_popup_stalls'].map((n) => loadWk(n).catch(() => null)));
   const castOf = (g) => (g ? g.scene.children.map((r) => ({ name: r.name, scene: r, animations: g.animations.filter((c) => c.name.startsWith(r.name + '_')) })) : []);
   const idleCast = castOf(pIdle), fidgetCast = castOf(pFidget), umbCast = castOf(pUmb);
   const cast = people ? people.scene.children.map((r) => ({ scene: r, animations: people.animations.filter((c) => c.name.startsWith(r.name + '_')) })) : [];
@@ -80,15 +82,30 @@ export async function buildAnimated(scene, reduced, lite = false, spots = {}) {
   let bike = null; if (moto) { bike = moto.scene.clone(true); bike.traverse((m) => { if (m.isMesh) m.castShadow = true; }); bike.position.set(25.6, 0.2, -20); scene.add(bike); const mx = new THREE.AnimationMixer(bike); moto.animations.forEach((c) => mx.clipAction(c, bike).play()); mx.timeScale = reduced ? 0 : 1; mixers.push(mx); }
   // Weekend: car-free boulevard with extra cyclists, joggers and pop-up stalls (toggled by the mood bar)
   const weekend = { crowd: [], stalls: [] };
-  if (cyc) for (let k = 0; k < (lite ? 6 : 12); k++) {
-    const sd = k % 2 ? 1 : -1, o = add(cyc, sd * (12.1 + (k % 3) * 1.7), 0.2, -280 + k * 50, sd > 0 ? 0 : Math.PI, 1, 1);
+  // each root of a multi-root file gets only the clips whose nodes live under it
+  const rootsOf = (g) => (g ? g.scene.children.map((r) => ({ name: r.name, scene: r, animations: g.animations.filter((c) => c.tracks.some((t) => r.getObjectByName(THREE.PropertyBinding.parseTrackName(t.name).nodeName))) })) : []);
+  const wkCycs = rootsOf(wkCyc), wkJogs = rootsOf(wkJog);
+  const wkRiders = wkCycs.length ? wkCycs : (cyc ? [cyc] : []);
+  for (let k = 0; wkRiders.length && k < (lite ? 6 : 12); k++) {
+    const sd = k % 2 ? 1 : -1, o = add(wkRiders[k % wkRiders.length], sd * (12.1 + (k % 3) * 1.7), 0.2, -280 + k * 50, sd > 0 ? 0 : Math.PI, 1, 1);
     o.userData.off = true; riders.push({ o, dir: sd, speed: 3.8 + (k % 4) * 0.5, weekend: true }); weekend.crowd.push(o);
   }
-  if (cast.length) for (let k = 0; k < (lite ? 8 : 18); k++) {
-    const sd = k % 2 ? 1 : -1, o = add(cast[(k + 5) % cast.length], sd * (12.6 + (k % 4) * 1.0), 0.2, -300 + k * 34, sd > 0 ? 0 : Math.PI, 1, 1.7);
-    o.userData.off = true; walkers.push({ o, dir: sd, speed: 2.4 + (k % 3) * 0.4 }); weekend.crowd.push(o);
+  for (let k = 0; k < (lite ? 8 : 18); k++) {
+    const sd = k % 2 ? 1 : -1, src = wkJogs.length ? wkJogs[k % wkJogs.length] : cast[(k + 5) % (cast.length || 1)]; if (!src) break;
+    const o = add(src, sd * (12.6 + (k % 4) * 1.0), 0.2, -300 + k * 34, sd > 0 ? 0 : Math.PI, 1, wkJogs.length ? 1 : 1.7);
+    o.userData.off = true; walkers.push({ o, dir: sd, speed: 2.8 + (k % 3) * 0.4 }); weekend.crowd.push(o);
   }
-  { // pop-up stalls: striped canopies on tables, two instanced meshes
+  for (const [g, pts] of [[wkBusk, [[-14.2, -96], [14.2, 118], [-14.2, 205]]], [wkBub, [[14.2, -150], [-14.2, 36], [14.2, 262]]]]) {
+    if (!g) continue; const src = { scene: g.scene.children.length > 1 ? g.scene : g.scene.children[0], animations: g.animations };
+    for (const [x, z] of pts.slice(0, lite ? 1 : 3)) { const o = add({ scene: g.scene.children[0], animations: g.animations }, x, 0.2, z, x > 0 ? -Math.PI / 2 : Math.PI / 2, 1, 1); o.userData.off = true; weekend.crowd.push(o); }
+  }
+  if (wkStalls) { // the artist's pop-up stalls (fruit, craft, kopi, balloons), a few on each side
+    const kinds = wkStalls.scene.children.filter((c) => !/Bunting/.test(c.name)), bunting = wkStalls.scene.children.find((c) => /Bunting/.test(c.name));
+    let i = 0; for (let z = -250; z <= 250; z += lite ? 100 : 62) for (const sd of [-1, 1]) {
+      const o = kinds[i++ % kinds.length].clone(true); o.position.set(sd * 14.7, 0.2, z + (sd > 0 ? 14 : 0)); o.rotation.y = sd > 0 ? -Math.PI / 2 : Math.PI / 2; o.visible = false; o.traverse((m) => { if (m.isMesh) m.castShadow = false; }); scene.add(o); weekend.stalls.push(o);
+      if (bunting && !lite) { const bt = bunting.clone(true); bt.position.copy(o.position); bt.rotation.copy(o.rotation); bt.visible = false; scene.add(bt); weekend.stalls.push(bt); }
+    }
+  } else { // fallback: striped canopies on tables, two instanced meshes
     const zs = []; for (let z = -270; z <= 270; z += 30) zs.push(z);
     const n = zs.length * 2, canopy = new THREE.InstancedMesh(new THREE.BoxGeometry(3.2, 0.18, 2.6), new THREE.MeshLambertMaterial({ color: 0xffffff }), n), table = new THREE.InstancedMesh(new THREE.BoxGeometry(2.7, 1, 1.3), new THREE.MeshLambertMaterial({ color: 0x8a5a33 }), n);
     const cols = [0xd92332, 0x0047ab, 0xf4f1e8, 0x0e7c59, 0xffb259], m = new THREE.Matrix4(), c = new THREE.Color(); let i = 0;
