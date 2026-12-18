@@ -83,10 +83,14 @@
   @keyframes epic-rise { from { opacity: 0; transform: translateY(22px); } to { opacity: 1; transform: none; } }
   .epic-wait { opacity: 0; transform: translateY(26px); }
   .epic-wait.epic-in { opacity: 1; transform: none; transition: opacity 0.7s var(--epic-ease), transform 0.7s var(--epic-ease); }
-  .v2-plan, .v2-action, .v2-drawer { animation: epic-panel 0.6s var(--epic-ease) both; }
-  @keyframes epic-panel { from { opacity: 0; transform: translateX(-18px) scale(0.985); } to { opacity: 1; transform: none; } }
-  .v2-action { animation-name: epic-panel-r; }
-  @keyframes epic-panel-r { from { opacity: 0; transform: translateX(18px) scale(0.985); } to { opacity: 1; transform: none; } }
+  /* Every tab panel enters from the side the tab is on (--epic-dir is +1 moving right, -1 moving left). */
+  .v2-plan, .v2-action, .v2-drawer, .v2-studio, #v2-network-panel { animation: epic-panel 0.65s var(--epic-ease) both; }
+  @keyframes epic-panel { from { opacity: 0; transform: translateX(calc(var(--epic-dir, 1) * 28px)) scale(0.985); } to { opacity: 1; transform: none; } }
+  /* The map itself breathes on every switch: a quick settle so the scene feels part of the same move. */
+  .epic-switch .v2-canvas { animation: epic-settle 0.9s var(--epic-ease); }
+  @keyframes epic-settle { from { opacity: 0.55; } to { opacity: 1; } }
+  .epic-switch .v2-topbar::before { animation-duration: 1.1s; animation-iteration-count: 1; animation-timing-function: var(--epic-ease); animation-name: epic-route-once; }
+  @keyframes epic-route-once { from { transform: translateX(-30vw); } to { transform: translateX(110vw); } }
 }
 
 /* ---- Hero ----------------------------------------------------------------- */
