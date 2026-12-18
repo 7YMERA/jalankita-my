@@ -12,10 +12,24 @@ const STEPS = [
   { view: 'elevated', ms: 4500, text: 'Your turn. Change the street and watch the score move.' },
 ];
 
-export function createTour() {
+// Captions that notice what the visitor actually built.
+function reactive(view, st) {
+  if (!st) return null;
+  const n = (c, a, b) => (c ? a : b);
+  switch (view) {
+    case 'top': return n(st.bus && st.moto && st.bike, 'From above: bus lane, motorbike lane and bike track all sit beside your car lanes. Every one moves more people per metre.', st.bus ? 'From above: you have a bus lane, but no protected lane for motorbikes or bikes yet.' : 'From above: no bus lane. Buses share the jam with every car.');
+    case 'stop': return n(st.stops > 0, `You built ${st.stops} island bus stop${st.stops > 1 ? 's' : ''}. Passengers wait on an island, safe from the motorbikes.`, 'No island bus stops yet. Add one in Street elements and passengers get a safe place to wait.');
+    case 'tunnel': return n(st.tunnel, 'Your motorbike tunnel lets riders skip the junction, where most crashes happen.', 'You have not built a motorbike tunnel. Riders cross the junction at street level.');
+    case 'ride-bus': return n(st.bus, st.lrt ? 'Ride the bus. It glides in its own lane, and the LRT above carries even more.' : 'Ride the bus. With your bus lane it glides past the jam.', 'Ride the bus. With no bus lane, you sit in the same jam as everyone.');
+    case 'ride-moto': return n(st.tunnel, 'Ride a bike through your tunnel, under the junction.', n(st.moto, 'Ride a bike in its own lane. Does it feel safe enough?', 'Ride a bike in the traffic. Would you do this every day?'));
+    default: return null;
+  }
+}
+export function createTour(getState) {
   const btn = byId('btn-tour');
   const cap = byId('tour-caption');
   let i = -1, timer = 0;
+  const caption = (s) => { let st = null; try { st = getState && getState(); } catch (e) {} return reactive(s.view, st) || s.text; };
   const pill = (v) => qs(`.cam-pill[data-view="${v}"]`);
 
   function stop() {
@@ -28,14 +42,18 @@ export function createTour() {
     if (i >= STEPS.length) { stop(); return; }
     const s = STEPS[i];
     const p = pill(s.view); if (p) p.click();
-    if (cap) { cap.hidden = false; cap.textContent = `${i + 1}/${STEPS.length}  ${s.text}`; }
+    if (cap) { cap.hidden = false; cap.textContent = `${i + 1}/${STEPS.length}  ${caption(s)}`; }
     timer = setTimeout(next, s.ms);
   }
   function start() {
     stop();
     if (btn) { btn.setAttribute('aria-pressed', 'true'); btn.textContent = 'Stop tour'; }
-    const hide = byId('btn-panels');
-    if (hide && hide.getAttribute('aria-pressed') !== 'true') hide.click();
+    const m3d = qs('.mobile-tab-btn[data-mtab="none"]');
+    if (m3d && m3d.offsetParent !== null) m3d.click(); // phone: the 3D Street tab hides the sheet
+    else {
+      const hide = byId('btn-panels');
+      if (hide && hide.getAttribute('aria-pressed') !== 'true') hide.click();
+    }
     next();
   }
   if (btn) btn.addEventListener('click', () => (timer ? stop() : start()));

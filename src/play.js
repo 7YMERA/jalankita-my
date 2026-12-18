@@ -287,7 +287,7 @@ function setBoxTone(box, tone) {
 }
 
 const sound = createSound();
-const tour = createTour();
+const tour = createTour(() => state);
 const polish = createPolish({
   baseline: evaluateStreet(PRESETS.federal),
   getState: () => state,

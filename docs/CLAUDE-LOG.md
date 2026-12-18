@@ -5,7 +5,8 @@
 ## 2026-12-18 · Street Studio: guided tour
 
 - **Tour button** (`src/play-tour.js`): hides the panels and runs a 7-step cinematic camera sequence (overview, top-down, bus stop, tunnel, ride the bus, ride a bike, back) with a caption per step. Drives the existing camera pills; clicking the 3D view or "Stop tour" ends it.
-- Open: captions are static text, not tied to the street the visitor built.
+- Captions react to the street: they say whether you built a bus lane, island stops, a tunnel or the LRT. On phones the tour switches to the 3D Street tab so the captions are not hidden by the sheet.
+- Open: festive modes and a postcard export are not built.
 
 ## 2026-12-18 · Street Studio: ambient sound
 

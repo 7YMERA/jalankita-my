@@ -215,4 +215,4 @@
 .tour-caption { position: absolute; left: 50%; bottom: 112px; transform: translateX(-50%); z-index: 6; margin: 0; max-width: min(640px, calc(100% - 32px)); padding: 12px 18px; border-radius: 14px; background: rgba(13,27,52,.92); color: #fff; font: 600 15px/1.4 "Inter", system-ui, sans-serif; text-align: center; box-shadow: 0 10px 30px rgba(0,20,60,.25); pointer-events: none; }
 .tour-caption[hidden] { display: none !important; }
 #btn-tour[aria-pressed="true"] { background: var(--signal, #D92332); color: #fff; }
-@media (max-width: 760px) { .tour-caption { bottom: 150px; font-size: 13px; } }
+@media (max-width: 760px) { .tour-caption { bottom: 140px; width: calc(100% - 32px); font-size: 13px; } }
