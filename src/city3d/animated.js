@@ -18,13 +18,15 @@ export async function buildAnimated(scene, reduced, lite = false, spots = {}) {
     src.animations.forEach((c) => mx.clipAction(c, o).play());
     mixers.push(mx); return o;
   };
-  const [wau, flag, doors, walk, cyc, moto, satay, cats, birds, people] = await Promise.all(['wau', 'flag', 'bus_doors', 'walkers', 'cyclist', 'moto', 'satay_seller', 'cats', 'birds', 'people'].map((n) => load(n).catch(() => null)));
+  const [wau, flag, doors, walk, cyc, moto, satay, cats, birds, people, pIdle, pFidget, pUmb] = await Promise.all(['wau', 'flag', 'bus_doors', 'walkers', 'cyclist', 'moto', 'satay_seller', 'cats', 'birds', 'people', 'people_idle', 'people_fidget', 'people_umbrella'].map((n) => load(n).catch(() => null)));
   if (wau) for (const [x, y, z] of [[65, 40, -20], [-60, 34, 60], [75, 46, -70]]) add(wau, x, y, z, Math.random() * 6, 2.6, 0.9 + Math.random() * 0.3);
   if (flag) for (const z of [-300, -60, 60, 300]) for (const sx of [-1, 1]) add(flag, sx * 36.6, 6.2, z, sx > 0 ? -Math.PI / 2 : Math.PI / 2, 1.4);
   if (doors) for (const z of ISLAND_STOPS.slice(0, 2)) add(doors, 17.3, 0.2, z + 14, Math.PI / 2, 1);
   const walkersObjs = [];
   if (walk) for (let k = 0; k < 6; k++) { const o = add(walk, (k % 2 ? 1 : -1) * 32.8, 0.2, -300 + k * 90, k % 2 ? 0 : Math.PI, 1, 1); walkers.push({ o, dir: k % 2 ? 1 : -1, speed: 1.3 + (k % 3) * 0.25 }); walkersObjs.push(o); }
   // diverse cast: split the people file by root, each root with its own clips
+  const castOf = (g) => (g ? g.scene.children.map((r) => ({ name: r.name, scene: r, animations: g.animations.filter((c) => c.name.startsWith(r.name + '_')) })) : []);
+  const idleCast = castOf(pIdle), fidgetCast = castOf(pFidget), umbCast = castOf(pUmb);
   const cast = people ? people.scene.children.map((r) => ({ scene: r, animations: people.animations.filter((c) => c.name.startsWith(r.name + '_')) })) : [];
   if (cast.length) {
     walkers.length = 0;
@@ -37,14 +39,19 @@ export async function buildAnimated(scene, reduced, lite = false, spots = {}) {
   const moments = { prayer: [], school: [], rain: [] };
   if (cast.length) {
     let ci = 0;
-    const person = (grp, x, z, yaw, sc = 1) => {
-      const o = add(cast[ci++ % cast.length], x, 0.2, z, yaw, sc, 0.12);
+    const kidsCast = fidgetCast.filter((c) => /School/.test(c.name));
+    // real standing clips where they exist; the walk file at near-zero speed is the fallback
+    const pick = (list, i) => (list.length ? list[i % list.length] : null);
+    const person = (grp, x, z, yaw, sc = 1, list = null) => {
+      const i = ci++; let src = list && pick(list, i); if (src && list === umbCast && src.name === 'Cute_Mum_Pram') src = idleCast.find((c) => c.name === src.name) || src; // no umbrella for the pram mum
+      const real = !!src;
+      const o = add(src || cast[i % cast.length], x, 0.2, z, yaw, sc, real ? 1 : 0.12);
       mixers[mixers.length - 1].setTime(Math.random() * 1.2); o.userData.off = true; grp.push(o); return o;
     };
     const rot = (r, lx, lz) => [r.x + lx * Math.cos(r.yaw) + lz * Math.sin(r.yaw), r.z - lx * Math.sin(r.yaw) + lz * Math.cos(r.yaw)];
     // Friday prayer: rows of worshippers on the courtyard in front of each mosque, facing it (mosque front is +z)
     (spots.masjid || []).slice(0, lite ? 3 : 6).forEach((m) => {
-      for (let row = 0; row < 3; row++) for (let k = 0; k < 9; k++) person(moments.prayer, m.x + (k - 4) * 1.3, m.z + 10.8 + row * 1.5, Math.PI, 0.95);
+      for (let row = 0; row < 3; row++) for (let k = 0; k < 9; k++) person(moments.prayer, m.x + (k - 4) * 1.3, m.z + 10.8 + row * 1.5, Math.PI, 0.95, idleCast);
     });
     const sc = spots.school; // { x, z }: its own school building, gate and yard
     if (sc) {
@@ -58,11 +65,11 @@ export async function buildAnimated(scene, reduced, lite = false, spots = {}) {
       for (const sx of [-1, 1]) for (let k = 0; k < 7; k++) box(steel, 0.1, 1.6, 0.1, sx * (5 + k * 2), 0.8, 11.5); // railings
       box(steel, 28, 0.1, 0.1, 0, 1.5, 11.5).scale.set(1, 1, 1);
       grp.position.set(sc.x, 0.2, sc.z); grp.userData.school = true; scene.add(grp);
-      for (let k = 0; k < 16; k++) { const kid = k % 4 !== 0, a = (k / 16) * 6.28, rr = 1.6 + (k % 4) * 0.9; person(moments.school, sc.x + Math.cos(a) * rr * 1.7, sc.z + 14.2 + Math.sin(a) * rr, a + 1.2, kid ? 0.62 : 1); }
+      for (let k = 0; k < 16; k++) { const kid = k % 4 !== 0, a = (k / 16) * 6.28, rr = 1.6 + (k % 4) * 0.9; person(moments.school, sc.x + Math.cos(a) * rr * 1.7, sc.z + 14.2 + Math.sin(a) * rr, a + 1.2, kid ? 0.62 : 1, kid ? kidsCast : idleCast); }
     }
     const rows = spots.shops || [];
     rows.filter((_, i) => i % 3 === 0).slice(0, lite ? 4 : 8).forEach((r) => {
-      for (let k = 0; k < 6; k++) { const [x, z] = rot({ x: r.x, z: r.z, yaw: r.yaw }, (k - 2.5) * 1.6 * r.s, 4.7 - r.cz); person(moments.rain, x, z, r.yaw + (k % 2 ? 0.3 : -0.3), 1); }
+      for (let k = 0; k < 6; k++) { const [x, z] = rot({ x: r.x, z: r.z, yaw: r.yaw }, (k - 2.5) * 1.6 * r.s, 4.7 - r.cz); person(moments.rain, x, z, r.yaw + (k % 2 ? 0.3 : -0.3), 1, k === 2 ? idleCast : umbCast); }
     });
   }
   const riders = [];
@@ -71,6 +78,28 @@ export async function buildAnimated(scene, reduced, lite = false, spots = {}) {
   if (cats) for (const [x, z] of [[-60, -12], [-34, -2], [-60, 72], [150, 40]]) add(cats, x, 0.2, z, Math.random() * 6, 1.3);
   if (birds) for (const [x, z] of [[65, -43], [-65, 45], [-65, -43]]) add(birds, x, 30, z, 0, 3);
   let bike = null; if (moto) { bike = moto.scene.clone(true); bike.traverse((m) => { if (m.isMesh) m.castShadow = true; }); bike.position.set(25.6, 0.2, -20); scene.add(bike); const mx = new THREE.AnimationMixer(bike); moto.animations.forEach((c) => mx.clipAction(c, bike).play()); mx.timeScale = reduced ? 0 : 1; mixers.push(mx); }
+  // Weekend: car-free boulevard with extra cyclists, joggers and pop-up stalls (toggled by the mood bar)
+  const weekend = { crowd: [], stalls: [] };
+  if (cyc) for (let k = 0; k < (lite ? 6 : 12); k++) {
+    const sd = k % 2 ? 1 : -1, o = add(cyc, sd * (12.1 + (k % 3) * 1.7), 0.2, -280 + k * 50, sd > 0 ? 0 : Math.PI, 1, 1);
+    o.userData.off = true; riders.push({ o, dir: sd, speed: 3.8 + (k % 4) * 0.5, weekend: true }); weekend.crowd.push(o);
+  }
+  if (cast.length) for (let k = 0; k < (lite ? 8 : 18); k++) {
+    const sd = k % 2 ? 1 : -1, o = add(cast[(k + 5) % cast.length], sd * (12.6 + (k % 4) * 1.0), 0.2, -300 + k * 34, sd > 0 ? 0 : Math.PI, 1, 1.7);
+    o.userData.off = true; walkers.push({ o, dir: sd, speed: 2.4 + (k % 3) * 0.4 }); weekend.crowd.push(o);
+  }
+  { // pop-up stalls: striped canopies on tables, two instanced meshes
+    const zs = []; for (let z = -270; z <= 270; z += 30) zs.push(z);
+    const n = zs.length * 2, canopy = new THREE.InstancedMesh(new THREE.BoxGeometry(3.2, 0.18, 2.6), new THREE.MeshLambertMaterial({ color: 0xffffff }), n), table = new THREE.InstancedMesh(new THREE.BoxGeometry(2.7, 1, 1.3), new THREE.MeshLambertMaterial({ color: 0x8a5a33 }), n);
+    const cols = [0xd92332, 0x0047ab, 0xf4f1e8, 0x0e7c59, 0xffb259], m = new THREE.Matrix4(), c = new THREE.Color(); let i = 0;
+    for (const z of zs) for (const sd of [-1, 1]) {
+      const zz = z + (sd > 0 ? 9 : 0);
+      m.makeTranslation(sd * 14.7, 2.55, zz); canopy.setMatrixAt(i, m); canopy.setColorAt(i, c.setHex(cols[i % cols.length]));
+      m.makeTranslation(sd * 14.7, 0.7, zz); table.setMatrixAt(i, m); i++;
+    }
+    for (const im of [canopy, table]) { im.frustumCulled = false; im.visible = false; im.instanceMatrix.needsUpdate = true; scene.add(im); weekend.stalls.push(im); }
+    canopy.instanceColor.needsUpdate = true;
+  }
   // wau bob is in the clip; walkers also drift along the promenade
   return {
     bike,
@@ -80,7 +109,8 @@ export async function buildAnimated(scene, reduced, lite = false, spots = {}) {
       const on = { prayer: mood === 'golden', school: mood === 'golden', rain: mood === 'rain' || mood === 'storm' };
       for (const k of ['prayer', 'school', 'rain']) for (const o of moments[k]) o.userData.off = !on[k];
     },
-    setCyclists(on) { for (const r of riders) r.o.userData.off = !on; },
+    setWeekend(on) { for (const o of weekend.crowd) o.userData.off = !on; for (const im of weekend.stalls) im.visible = on; },
+    setCyclists(on) { for (const r of riders) if (!r.weekend) r.o.userData.off = !on; },
     update(dt, cam) {
       // distance culling: far pieces are hidden and not animated (keeps draw calls and CPU down)
       for (let i = 0; i < mixers.length; i++) { const o = mixers[i].getRoot(); if (o === bike) { if (!reduced) mixers[i].update(dt); continue; } const far = cam && Math.hypot(o.position.x - cam.x, o.position.z - cam.z) > (lite ? 90 : 150); const hide = far || o.userData.off; if (o.visible === hide) o.visible = !hide; if (!far && !reduced) mixers[i].update(dt); }

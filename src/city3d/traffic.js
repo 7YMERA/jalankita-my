@@ -120,6 +120,8 @@ export class Traffic {
     if (id === 'mrt') this.fastRail = on;
     if (id === 'pasar') for (const l of this.lanes) if (l.pasar) l.carfree = on ? [7, 83] : null;
   }
+  /** weekend: no cars or motorbikes on the boulevard (buses keep running) */
+  setWeekend(on) { for (const l of this.lanes) if (l.axis === 'z' && (l.carLane || l.motoLane)) l.carfree = on ? [-1e5, 1e5] : (l.pasar ? l.carfree : null); }
   update(dt, phase, camPos) {
     dt = Math.min(dt, 0.05); this.t += dt;
     for (const g of this.groups.values()) g.reset();
