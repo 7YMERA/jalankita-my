@@ -213,3 +213,24 @@
   .builder-root .coach { place-items: center; padding: 8px; }
   .v2-plan, .v2-action { max-height: 78svh; }
 }
+
+/* ── Touch targets: everything tappable is at least 44 px on phones ── */
+@media (max-width: 780px) {
+  .v2-top-right .v2-music-pill__play, .v2-top-right .v2-top-btn, .v2-top-right .amb--down .amb-main,
+  .v2-top-right .v2-music-pill__menu { min-height: 44px; min-width: 44px; }
+  .v2-top-right .v2-music-pill__menu { min-width: 36px; }
+  .v2-year-seg__btn, .v2-legend__head { min-height: 44px; }
+  .v2-subtab, .v2-dist-pill, .v2-dist-reset, .v2-plan-pill, .v2-plan-to-map, .v2-mini-btn, .v2-pass-prio,
+  .builder-root .panel-tab, .builder-root #btn-undo, .builder-root #btn-redo, .builder-root #btn-reset, .builder-root .cam-pill { min-height: 44px; }
+  .v2-plan-pill { min-width: 40px; }
+  input[type="range"] { min-height: 44px; touch-action: pan-y; }
+  .builder-root input[type="range"] { touch-action: pan-y; }
+  .v2-subtabs, .v2-dist-pills { gap: 6px; }
+}
+/* horizontal swipes on the tab strip belong to the tab swiper, not the browser */
+@media (max-width: 780px) { body.v2-body .v2-tabs, body.v2-body .v2-tabs .v2-tab { touch-action: pan-y; } }
+@media (max-width: 780px) {
+  body.v2-body .v2-top-right .v2-music-pill__play, body.v2-body .v2-top-right .v2-top-btn, body.v2-body .v2-top-right .amb--down .amb-main,
+  body.v2-body .v2-top-right .v2-music-pill__menu { min-width: 44px; min-height: 44px; }
+  body.v2-body .v2-studio__bar .v2-mini-btn { min-height: 44px; }
+}

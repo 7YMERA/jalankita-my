@@ -30,6 +30,7 @@ import { initCommuteCalculator, initEvidenceDrawer, getCommuteState } from '../e
 import { exportStagePostcard, exportCommuterPass } from '../postcard.js';
 import { initCivicCursor } from '../cursor.js';
 import { initHaptics } from './haptics.js';
+import { initTabSwipe } from './swipe.js';
 
 const PINS_KEY = 'jalan-kita-v2-pins';
 const WITNESS_KEY = 'jalan-kita-witness-v2';
@@ -90,6 +91,7 @@ function initV2App() {
   const evidence = initEvidenceDrawer();
   initCivicCursor();
   initHaptics();
+  initTabSwipe();
 
   // ── Application State ─────────────────────────────────────────────────────
   const state = {

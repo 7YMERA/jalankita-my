@@ -5,6 +5,14 @@
 
 
 
+## 2026-12-18 · Mobile round 7: touch feel (on `claude/mobile-builder`)
+
+- **Tap targets:** every button, pill, tab and slider on phones is now at least 44 px tall (checked by script on all five tabs at 390 px). Left at 40 px wide: the Plan chapter pills and Commute Line stops (44 tall).
+- **Swipe:** `src/v2/swipe.js`, left or right on the tab strip moves between tabs (phones only, touch only; the strip uses `touch-action: pan-y`).
+- **Pinch:** builder (`play3d.js`): two fingers zoom the orbit camera; city (`city3d/main.js`): two fingers move the camera forward and back in fly and walk. The landing map already had pinch.
+- Open: swipe from the top strip of a sheet was not wired (only the tab strip); pinch tested with synthetic touches only.
+- To pull everything mobile: merge `claude/mobile-builder` (it contains `mobile-rc`, `mobile-story` and `mobile-games`).
+
 ## 2026-12-18 · Mobile round 6: 360 px, landscape, story mode (on `claude/mobile-builder`)
 
 - Checked the landing (map, drawer, plan, build) at 360x640 and story mode with the updated animated people at 390, 360 and sideways: no sideways scroll, no errors.

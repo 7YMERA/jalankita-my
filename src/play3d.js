@@ -1194,14 +1194,21 @@ export function createStreetStudio3D(canvas, initialConfig, opts = {}) {
   let dragging = false;
   let lastX = 0;
   let lastY = 0;
+  // Two fingers pinch to zoom; one finger orbits.
+  const touches = new Map();
+  let pinchD = 0;
+  const pinchDist = () => { const [a, b] = [...touches.values()]; return Math.hypot(a.x - b.x, a.y - b.y); };
   canvas.addEventListener('pointerdown', (e) => {
     if (e.button !== 0) return;
-    dragging = true;
-    lastX = e.clientX;
-    lastY = e.clientY;
+    if (e.pointerType === 'touch') { touches.set(e.pointerId, { x: e.clientX, y: e.clientY }); if (touches.size === 2) { pinchD = pinchDist(); dragging = false; } }
+    if (touches.size < 2) { dragging = true; lastX = e.clientX; lastY = e.clientY; }
     try { canvas.setPointerCapture(e.pointerId); } catch (_) {}
   });
   canvas.addEventListener('pointermove', (e) => {
+    if (touches.has(e.pointerId)) {
+      touches.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      if (touches.size === 2) { const d = pinchDist(); cam.tDist = Math.max(24, Math.min(82, cam.tDist - (d - pinchD) * 0.12)); pinchD = d; return; }
+    }
     if (!dragging) return;
     const dx = e.clientX - lastX;
     const dy = e.clientY - lastY;
@@ -1210,7 +1217,7 @@ export function createStreetStudio3D(canvas, initialConfig, opts = {}) {
     cam.tYaw = Math.max(-1.45, Math.min(1.45, cam.tYaw - dx * 0.0055));
     cam.tPitch = Math.max(0.09, Math.min(1.32, cam.tPitch + dy * 0.0045));
   });
-  const endDrag = () => { dragging = false; };
+  const endDrag = (e) => { touches.delete(e.pointerId); dragging = false; };
   canvas.addEventListener('pointerup', endDrag);
   canvas.addEventListener('pointercancel', endDrag);
   canvas.addEventListener('pointerenter', () => { if (!captureWheel) wheelArmed = false; });

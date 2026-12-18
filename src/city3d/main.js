@@ -268,18 +268,23 @@ document.querySelectorAll('[data-go]').forEach((b) => b.onclick = () => { const 
 
 addEventListener('keydown', (e) => { if (e.metaKey || e.ctrlKey) return; KEYS.add(e.code); if (['KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'KeyQ', 'KeyE', 'Space'].includes(e.code)) { if (cam.mode === 'tour' || cam.mode === 'mrt') setMode('fly'); e.preventDefault(); } });
 addEventListener('keyup', (e) => KEYS.delete(e.code));
+// Pinch with two fingers to move forward and back (fly and walk)
+const fingers = new Map(); let pinchPrev = 0;
+const pinchNow = () => { const [a, b] = [...fingers.values()]; return Math.hypot(a.x - b.x, a.y - b.y); };
 canvas.addEventListener('pointerdown', (e) => {
+  if (e.pointerType === 'touch') { fingers.set(e.pointerId, { x: e.clientX, y: e.clientY }); if (fingers.size === 2) { pinchPrev = pinchNow(); if (drag && !drag.stick) drag = null; if (cam.mode === 'tour') setMode('fly'); return; } }
   canvas.setPointerCapture(e.pointerId);
   const inStick = e.pointerType === 'touch' && e.clientX < innerWidth * 0.42 && e.clientY > innerHeight * 0.5 && (cam.mode === 'walk' || cam.mode === 'fly' || cam.mode === 'drive');
   drag = { id: e.pointerId, x: e.clientX, y: e.clientY, stick: inStick, sx: e.clientX, sy: e.clientY };
   if (cam.mode === 'tour' && !inStick) { /* first drag takes the wheel */ setMode('fly'); if (cam.pos.y < 6) cam.pos.y = 6; }
 });
 canvas.addEventListener('pointermove', (e) => {
+  if (fingers.has(e.pointerId)) { fingers.set(e.pointerId, { x: e.clientX, y: e.clientY }); if (fingers.size === 2 && (!drag || !drag.stick) && (cam.mode === 'fly' || cam.mode === 'walk')) { const d = pinchNow(); forward(cam.yaw, cam.mode === 'walk' ? 0 : cam.pitch, _f); cam.pos.addScaledVector(_f, (d - pinchPrev) * 0.35 * speedMul); pinchPrev = d; return; } }
   if (!drag || drag.id !== e.pointerId) return;
   if (drag.stick) { const dx = e.clientX - drag.sx, dy = e.clientY - drag.sy, m = Math.min(1, Math.hypot(dx, dy) / 55); const a = Math.atan2(dy, dx); stick.x = Math.cos(a) * m; stick.y = Math.sin(a) * m; $('stick').firstElementChild.style.transform = `translate(${stick.x * 34}px,${stick.y * 34}px)`; return; }
   cam.yaw -= (e.clientX - drag.x) * 0.0042; cam.pitch = THREE.MathUtils.clamp(cam.pitch - (e.clientY - drag.y) * 0.0042, -1.45, 1.45); drag.x = e.clientX; drag.y = e.clientY;
 });
-const endDrag = (e) => { if (drag && drag.id === e.pointerId) { if (drag.stick) { stick = { x: 0, y: 0 }; $('stick').firstElementChild.style.transform = ''; } drag = null; } };
+const endDrag = (e) => { fingers.delete(e.pointerId); if (drag && drag.id === e.pointerId) { if (drag.stick) { stick = { x: 0, y: 0 }; $('stick').firstElementChild.style.transform = ''; } drag = null; } };
 canvas.addEventListener('pointerup', endDrag); canvas.addEventListener('pointercancel', endDrag);
 canvas.addEventListener('wheel', (e) => { speedMul = THREE.MathUtils.clamp(speedMul * (e.deltaY < 0 ? 1.15 : 0.87), 0.3, 6); e.preventDefault(); }, { passive: false });
 
