@@ -2,6 +2,11 @@
 
 > Read this first alongside `7YMERA/skills/project-skills/alif-manifesto/SKILL.md`. Update it in the same commit as any change. Keep under ~200 lines.
 
+## 2026-12-18 · Lite models, branch `claude/lowpoly-lite`
+
+- **New:** `assets/models/lite/` (+ `meshopt/`), decimated drop-in copies of all old and library GLBs, see its CATALOG.md. Pipeline: `blender/scripts/library/lite.py`.
+- **Open:** these are decimations, not a restyle; no chunkier 'cute' redesign yet. Not wired into `src/`.
+
 ## 2026-12-18 · KL asset library (headless Blender), branch `claude/blender-asset-library`
 
 - **New:** 15 GLB packs in `assets/models/library/` (MRT/LRT trains, viaduct station, island bus stop, protected bike lane, five-foot-way before/after, cars, motorbikes, cargo/scooter/bike-share, hawker carts, kopitiam, tropical flora, flats/terrace/towers, rain FX). Catalog: `assets/models/library/CATALOG.md`. `meshopt/` copies are 3-4x smaller (~0.7 MB total) and need `MeshoptDecoder`.
