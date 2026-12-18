@@ -218,7 +218,7 @@ def export(roots, path, draco=False):
         for ch in r.children_recursive: ch.select_set(True)
     kw = dict(filepath=path, export_format="GLB", use_selection=True, export_yup=True, export_apply=True,
               export_cameras=False, export_lights=False, export_normals=True,
-              export_draco_mesh_compression_enable=draco)
+              export_draco_mesh_compression_enable=draco, export_animations=True)
     if draco:
         kw.update(export_draco_mesh_compression_level=7, export_draco_position_quantization=14,
                   export_draco_normal_quantization=10, export_draco_texcoord_quantization=12)

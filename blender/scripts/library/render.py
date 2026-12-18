@@ -113,6 +113,7 @@ def setup(cfg):
     sky(cfg.get("time", "day"))
     ground(cfg.get("ground", "studio"), cfg.get("ground_size", 1500))
     objs = load(cfg["files"])
+    if 'anim_frame' in cfg: sc.frame_set(int(cfg['anim_frame']))
     for l in cfg.get("lights", []):  # [{pos, color, power, size}]
         ld = bpy.data.lights.new("L", "POINT"); ld.energy = l.get("power", 800); ld.color = kl.lin(l.get("color", "#FFD9A0"))[:3]
         ld.shadow_soft_size = l.get("size", 0.2)
