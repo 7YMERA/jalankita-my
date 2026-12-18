@@ -12,6 +12,8 @@
 
 import { createKlangValleyEngine } from './engine.js';
 import { MusicEngine, TRACKS } from './music.js';
+import { sharedAmbience } from '../ambience/engine.js';
+import { mountSoundPanel } from '../ambience/panel.js';
 import {
   DISTRICTS,
   PROPOSALS,
@@ -354,6 +356,17 @@ function initV2App() {
     syncModeBanner();
   }
 
+  // ── Street ambience (shared engine: rain, traffic, mamak, MRT chimes, UI cues). Music is the track player's job here.
+  const amb = sharedAmbience(); amb.setMusic(false);
+  const ambHost = document.querySelector('.v2-top-right');
+  if (ambHost) { const slot = document.createElement('span'); slot.className = 'v2-amb-slot'; ambHost.insertBefore(slot, ambHost.firstChild); mountSoundPanel(slot, amb, { label: 'Ambience', musicRow: false, down: true }); }
+  const TAB_ZONE = { map: { zone: 'blvd', station: false, crowd: 0.35, traffic: 0.55 }, plan: { zone: 'P', station: false, crowd: 0.15, traffic: 0.2 }, action: { zone: 'S', station: false, crowd: 0.6, traffic: 0.4 } };
+  function syncAmbience() {
+    if (state.mainTab === 'studio') return; // the Street Studio drives the scene itself
+    const z = TAB_ZONE[state.mainTab] || TAB_ZONE.map, tod = TIME_OF_DAY_OPTIONS[state.todIndex]?.id;
+    amb.setScene({ tod: tod === 'midday' ? 'noon' : tod, rain: state.rain ? 1 : 0, lrt: state.mainTab === 'map', cabin: false, altitude: 0.35, ...z });
+  }
+
   function setTimeOfDayById(todId) {
     const idx = TIME_OF_DAY_OPTIONS.findIndex((o) => o.id === todId);
     state.todIndex = idx >= 0 ? idx : 0;
@@ -361,6 +374,7 @@ function initV2App() {
     if (dockTodLabel) dockTodLabel.textContent = cur.label;
     if (engine) engine.setTimeOfDay(cur.id);
     MusicEngine.setTimeOfDay(cur.id);
+    syncAmbience();
     syncMusicUI();
   }
 
@@ -369,6 +383,7 @@ function initV2App() {
     if (dockRainBtn) dockRainBtn.setAttribute('aria-pressed', String(state.rain));
     if (engine) engine.setRain(state.rain);
     MusicEngine.setRain(state.rain ? 0.75 : 0);
+    syncAmbience();
     syncMusicUI();
   }
 
@@ -445,6 +460,7 @@ function initV2App() {
     const prevTab = state.mainTab;
     state.mainTab = valid;
     document.body.dataset.activeTab = valid;
+    syncAmbience();
     setMusicPopover(false);
     setSharePopover(false);
 

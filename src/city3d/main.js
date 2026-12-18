@@ -12,7 +12,7 @@ import { Traffic, phaseAt } from './traffic.js';
 import { Environment, MOODS } from './env.js';
 import { Mesher } from './mesher.js';
 import { XS, ZS, XHW, ZHW, GRID, WORLD, blocks, districtAt, zoneAt, BLVD, STATIONS } from './layout.js';
-import { createAmbience } from '../ambience/engine.js';
+import { sharedAmbience } from '../ambience/engine.js';
 import { mountSoundPanel } from '../ambience/panel.js';
 
 const $ = (id) => document.getElementById(id);
@@ -240,7 +240,7 @@ function drawMini() {
 mini.addEventListener('pointerdown', (e) => { const r = mini.getBoundingClientRect(); const u = (e.clientX - r.left) / r.width, v = (e.clientY - r.top) / r.height; const x = u * (WORLD.maxX - WORLD.minX + 20) + WORLD.minX - 10, z = v * (WORLD.maxZ - WORLD.minZ + 20) + WORLD.minZ - 10; if (cam.mode === 'tour' || cam.mode === 'mrt') setMode('fly'); cam.pos.set(x, cam.mode === 'walk' ? 2 : Math.max(cam.pos.y, 30), z); e.stopPropagation(); });
 
 // ---------------------------------------------------------------- sound (off until the visitor taps)
-const amb = createAmbience();
+const amb = sharedAmbience();
 mountSoundPanel($('sound-slot'), amb);
 amb.onChange(() => updateSound());
 function updateSound() {
