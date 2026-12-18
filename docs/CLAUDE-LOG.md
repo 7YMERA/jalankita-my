@@ -2,6 +2,9 @@
 
 > Read this first alongside `7YMERA/skills/project-skills/alif-manifesto/SKILL.md`. Update it in the same commit as any change. Keep under ~200 lines.
 
+## 2026-12-18 (night): weekend set
+`blender/scripts/library/weekend.py` builds cyclists, joggers, busker, bubble seller and pop-up canopy stalls (`assets/models/cute/weekend/`). `characters.py` gained a `jog` mode. Verified in three r128; not wired into any scene.
+
 ## 2026-12-18 (night): standing crowd poses
 `characters.py OUT MODE` now builds `cute_anim_people_idle`, `_umbrella` and `_fidget` (48 frame loops) next to the walk file, same roots and clip names so crowds can swap files. Verified in three r128.
 

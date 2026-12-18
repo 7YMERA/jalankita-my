@@ -45,14 +45,16 @@ def figure(name, o):
             a = 2 * math.pi * f / N
             if MODE == "walk": lr = 35 * amp * math.sin(a + ph); ar = -70 if hold else -30 * amp * math.sin(a + ph)
             elif MODE == "idle": lr = 2 * math.sin(a + ph); ar = -70 if hold else -4 * math.sin(a + ph)
+            elif MODE == "jog": lr = 55 * amp * 0.7 * math.sin(a + ph); ar = -95 + 38 * math.sin(a + ph + math.pi)
             elif MODE == "umbrella": lr = 9 * max(0, math.sin(2 * a)) if sx == 1 else 0; ar = -85 if sx == 1 else -3 * math.sin(a)
             else: lr = 18 * math.sin(2 * a + ph); ar = -70 if hold else -50 * math.sin(2 * a + ph)
             key(lg, f + 1, rot=(math.radians(lr), 0, 0)); key(am, f + 1, rot=(math.radians(ar), 0, 0))
-    yaw = {"walk": 0, "idle": 5, "umbrella": 3, "fidget": 12}[MODE]
+    yaw = {"walk": 0, "idle": 5, "umbrella": 3, "fidget": 12, "jog": 3}[MODE]
     for f in range(0, N + 1, STEP):
         a = 2 * math.pi * f / N
         if MODE == "walk": y = 0.7 + 0.03 * abs(math.sin(a * 2))
         elif MODE == "fidget": y = 0.7 + 0.09 * abs(math.sin(a))
+        elif MODE == "jog": y = 0.7 + 0.07 * abs(math.sin(a))
         else: y = 0.7 + 0.012 * math.sin(a)
         key(tr, f + 1, loc=blender_loc(0, y, 0), rot=(math.radians(lean), 0, math.radians(yaw) * math.sin(a * (2 if MODE == "fidget" else 1))))
     if MODE == "umbrella":
