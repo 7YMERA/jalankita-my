@@ -18,6 +18,7 @@ import { buildSignage } from './signage.js';
 import { Fireworks, Lightning } from './fx.js';
 import { buildAnimated } from './animated.js';
 import { initStory } from './story.js';
+import { buildNeon } from './neon.js';
 import { buildRiver } from './river.js';
 import { Drive } from './drive.js';
 import { buildStats } from './stats.js';
@@ -67,7 +68,7 @@ const setBar = (p, msg) => { $('bar').style.width = Math.round(p * 100) + '%'; i
 let lib, S, env, traffic, mats, dist, cute = true;
 const emissiveMats = [], glassMats = [];
 const WINDOW = new THREE.Color('#5E8FC4');
-let rain, signals, fireworks, lightning, animated, river, drv, story;
+let rain, signals, fireworks, lightning, animated, river, drv, story, neon;
 const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 async function boot() {
@@ -85,6 +86,7 @@ async function boot() {
   dist = populate(lib, proc, S, mats, tw);
   fireworks = new Fireworks(scene, lite ? 8 : 14); lightning = new Lightning(scene);
   try { animated = await buildAnimated(scene, REDUCED); } catch (e) { console.warn('animated', e); }
+  try { neon = await buildNeon(scene, REDUCED); } catch (e) { console.warn('neon', e); }
   river = buildRiver(scene, REDUCED);
   if (animated?.bike) drv = new Drive(scene, $('hud'), animated.bike, lib.Bus || raw.Cute_Bus);
   try { buildSignage(scene); } catch (e) { console.warn('signage', e); }
@@ -338,7 +340,7 @@ function frame(dt) {
   for (const m of S.meshes) { const s = m.userData.sphere, d = s.center.distanceTo(cp); m.visible = frustum.intersectsSphere(s) || d < s.radius + 140; m.castShadow = m.userData.casts !== false && d < s.radius + 190; } // shadow map only covers the area around the camera
   bloom.strength = env.cur.bloom; gradePass.uniforms.uExp.value = env.cur.exp + lightning.flash * 2.2;
   if (cycleOn) { cycleT += dt; if (cycleT > 28) { cycleT = 0; cycleI = (cycleI + 1) % CYCLE.length; setMood(CYCLE[cycleI]); } }
-  animated?.update(dt, cam.pos); river?.update(dt, clock.elapsedTime); fireworks.update(dt, cam.pos); lightning.update(dt, env.mood === 'storm' && !REDUCED, cam.pos);
+  animated?.update(dt, cam.pos); neon?.update(dt, cam.pos); river?.update(dt, clock.elapsedTime); fireworks.update(dt, cam.pos); lightning.update(dt, env.mood === 'storm' && !REDUCED, cam.pos);
   composer.render(); if (window.CITY?.paused) drawMini();
   if (shoot) { shoot = false; const a = document.createElement('a'); a.download = 'kota-kita.png'; a.href = renderer.domElement.toDataURL('image/png'); a.click(); }
 }
