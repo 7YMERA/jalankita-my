@@ -209,3 +209,5 @@
   .studio-cam-bar { grid-column: auto; grid-row: auto; position: absolute; left: 50%; bottom: 16px; transform: translateX(-50%); width: max-content; max-width: calc(100% - 720px); flex-wrap: wrap; justify-content: center; border-radius: 22px; }
   .cam-pill { padding: 0 11px; }
 }
+
+#btn-sound[aria-pressed="true"] { background: var(--cobalt, #0047AB); color: #fff; }

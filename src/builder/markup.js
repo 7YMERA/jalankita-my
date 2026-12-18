@@ -306,6 +306,7 @@ export const BUILDER_HTML = `
       <span class="cam-hint">Drag to orbit · Scroll to zoom</span>
       <button type="button" class="cam-pill cam-pill--tool" id="btn-panels" aria-pressed="false">Hide panels</button>
       <button type="button" class="cam-pill cam-pill--tool" id="btn-help">How it works</button>
+      <button type="button" class="cam-pill cam-pill--tool" id="btn-sound" aria-pressed="false">Sound</button>
     </div>
 
     <!-- Mobile 390px Thumb-First Switcher -->

@@ -2,6 +2,12 @@
 
 > Read this first alongside `7YMERA/skills/project-skills/alif-manifesto/SKILL.md`. Update it in the same commit as any change. Keep under ~200 lines.
 
+## 2026-12-18 · Street Studio: ambient sound
+
+- **Sound button** (`src/play-sound.js`, off by default, starts only on tap): procedural Web Audio, no files. Rain hiss, traffic hum that grows with car lanes, cicadas by day and crickets at night, and a passing LRT rumble every 14 s when the LRT is built. Suspends when the builder is offscreen.
+- Phone check of the LRT and haze: no sideways scroll at 390 px, no errors.
+- Open: no per-vehicle positional sound; sound is not saved in the share link.
+
 ## 2026-12-18 · Street Studio: elevated LRT, station, kit footbridge and Jerebu haze
 
 - **Elevated LRT:** new toggle (`lrt` in the share URL; on in the Charter preset). Viaduct with piers at z -40, two animated cute LRT trains, and a cute station beside the street. Adds 3,200 people/hour to transit, +3 shade, a cost row, a Pak Ali boost and a "Bus meets rail" mission.

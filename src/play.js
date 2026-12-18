@@ -4,6 +4,7 @@ import './play.css';
 import './play-polish.css';
 import { createPolish, countTo, scoreStreet } from './play-polish.js';
 import { createExpansion } from './play-expand.js';
+import { createSound } from './play-sound.js';
 import { createStreetStudio3D, computeLayout, ROW_TOTAL, WIDTHS } from './play3d.js';
 import { normalizeElements } from './play3d-elements.js';
 
@@ -284,6 +285,7 @@ function setBoxTone(box, tone) {
   if (tone) box.classList.add(`kpi-box--${tone}`);
 }
 
+const sound = createSound();
 const polish = createPolish({
   baseline: evaluateStreet(PRESETS.federal),
   getState: () => state,
@@ -406,6 +408,7 @@ function renderUI() {
   if (studio3d) studio3d.setConfig(state);
   polish.update(ev, state);
   expansion.update(ev, state);
+  sound.update(ev, state);
 
   if (syncUrl) {
     try {
@@ -612,9 +615,10 @@ return {
   state,
   destroy() {
     polish.destroy();
+    sound.destroy();
     expansion.destroy && expansion.destroy();
     if (studio3d) studio3d.destroy();
   },
-  setActive(on) { if (studio3d) studio3d.setActive(on); polish.setActive(on); }
+  setActive(on) { if (studio3d) studio3d.setActive(on); polish.setActive(on); sound.setActive(on); }
 };
 }
