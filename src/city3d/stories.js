@@ -107,7 +107,7 @@ export const STORIES = [
         after: 'A shaded promenade with benches and trees runs straight to the station, with homes and shops around it. The station is the middle of the neighbourhood.' },
       { scene: null, cue: 'ride', ride: true, title: 'A train every three minutes', dur: 14, y: 0, walk: [[0, 0], [0, 0]], cam: {},
         save: 3, stress: [5, 2],
-        before: 'Ride.', after: 'The elevated line glides over the boulevard. A frequent train means no timetable to plan around, and no traffic to sit in.' },
+        before: 'Trains only every ten minutes or so. The wait is long enough that driving all the way looks easier.', after: 'The elevated line glides over the boulevard. A frequent train means no timetable to plan around, and no traffic to sit in.' },
     ],
   },
 ];

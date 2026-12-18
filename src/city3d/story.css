@@ -84,3 +84,12 @@ body.sm-fixed .sm-seg{display:none}
   .sm-pick{place-items:end center;padding:0}
   .sm-pick .card{border-radius:24px 24px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom));max-height:92svh;overflow:auto}
 }
+
+/* make your own story */
+.sm-make h3{margin:1rem 0 .5rem;font:800 1.05rem "Bricolage Grotesque",sans-serif;color:#33505e}
+.mk-who,.mk-ideas{display:flex;flex-wrap:wrap;gap:8px}
+.mk-chip{min-height:48px;border-radius:999px;background:#eef4ff;color:var(--cobalt);box-shadow:none;border:2px solid transparent;white-space:normal;text-align:left}
+.mk-chip.on{background:var(--cobalt);color:#fff}
+.mk-idea{background:#fbe5e7;color:var(--red)}.mk-idea.on{background:var(--emerald);color:#fff}
+.mk-chip.dim{opacity:.55}
+.sm-make .row{gap:8px;flex-wrap:wrap}

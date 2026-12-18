@@ -174,7 +174,14 @@ export function initStory(ctx) {
     <section class="sm-pick" role="dialog" aria-modal="true" aria-label="Choose a story">
       <div class="card"><h2>Follow someone through their day</h2>
         <p class="lead">Pick a person. We follow them through the city, then flip each place between <b>how it is today</b> and <b>how the KakiLima ideas change it</b>: five-foot ways, island bus stops, protected bike lanes and motorbike tunnels.</p>
-        <div class="sm-people"></div><div class="row"><button id="sm-close">Back to the city</button></div></div>
+        <div class="sm-people"></div><div class="row"><button id="sm-make-open">Make your own story</button><button id="sm-close">Back to the city</button></div></div>
+    </section>
+    <section class="sm-pick sm-make" role="dialog" aria-modal="true" aria-label="Make your own story">
+      <div class="card"><h2>Make your own story</h2>
+        <p class="lead">Pick a commuter, then switch on the KakiLima ideas you want. We replay their day: places with an idea switched on get the new design, the rest stay as they are today.</p>
+        <h3>1. Who is commuting?</h3><div class="mk-who"></div>
+        <h3>2. Which ideas are on?</h3><div class="mk-ideas"></div>
+        <div class="row"><button id="mk-all">All on</button><button id="mk-none">All off</button><button id="mk-back">Back</button><button id="mk-go" class="on">Play my story</button></div></div>
     </section>
     <section class="sm-sum" role="dialog" aria-modal="true" aria-label="Day summary"><div class="card">
       <p class="eyebrow" id="sum-eyebrow"></p><h2 id="sum-title"></h2><p class="lead" id="sum-lead"></p>
@@ -182,7 +189,7 @@ export function initStory(ctx) {
         <div class="sum-box"><span>Stress</span><div class="meter"><i id="sum-m-b"></i></div><small id="sum-sb"></small><div class="meter ok"><i id="sum-m-a"></i></div><small id="sum-sa"></small></div></div>
       <ul id="sum-list"></ul>
       <p class="note">Round-number what-if estimates from this model, not measured data.</p>
-      <div class="row"><button id="sum-replay">Replay</button><button id="sum-next">Next story</button><button id="sum-close" class="on">Back to the city</button></div></div></section>
+      <div class="row"><button id="sum-replay">Replay</button><button id="sum-make">Make your own</button><button id="sum-next">Next story</button><button id="sum-close" class="on">Back to the city</button></div></div></section>
     <div class="sm-hud" role="region" aria-label="Story controls">
       <div class="sm-cap" id="sm-cap" aria-live="polite"><div class="who"><span class="tag" id="sm-tag">Today</span><span id="sm-who"></span><span class="dots" id="sm-dots"></span></div><h3 id="sm-title"></h3><p id="sm-text"></p></div>
       <div class="sm-ctl">
@@ -244,15 +251,33 @@ export function initStory(ctx) {
     showScene(beat().scene, v); caption();
   }
   function caption() {
-    const b = beat(); $('#sm-cap').classList.toggle('after', st.view === 'after'); document.body.classList.toggle('sm-fixed', !!(b.fixed || b.ride));
+    const b = beat(); $('#sm-cap').classList.toggle('after', st.view === 'after'); document.body.classList.toggle('sm-fixed', !!(b.fixed || b.ride || (st.custom && ideaOf(b))));
     $('#sm-tag').textContent = st.view === 'after' ? 'With KakiLima ideas' : 'Today';
     $('#sm-who').textContent = `${st.story.name} · ${st.i + 1} of ${st.story.beats.length}`;
     $('#sm-title').textContent = b.title; $('#sm-text').textContent = st.view === 'after' ? b.after : b.before;
     $('#sm-dots').innerHTML = st.story.beats.map((_, k) => `<i class="${k < st.i ? 'done' : k === st.i ? 'cur' : ''}"></i>`).join('');
     document.querySelectorAll('.sm-seg button').forEach((x) => x.classList.toggle('on', x.dataset.v === st.view));
   }
+  // ---- make your own: pick a commuter and which ideas are on; places with an idea off stay as they are today
+  const IDEAS = [['fivefoot', 'Clear five-foot ways'], ['island', 'Island bus stops'], ['promenade', 'Shaded promenades and bike tracks'], ['lane', 'Motorbike lane'], ['tunnel', 'Motorbike tunnels'], ['mrt', 'Frequent MRT']];
+  const IDEA_OF = { fivefoot: 'fivefoot', island: 'island', bike: 'promenade', station: 'promenade', motolane: 'lane', tunnel: 'tunnel' };
+  const ideaOf = (b) => (b.ride ? 'mrt' : IDEA_OF[b.scene]);
+  const make = $('.sm-make'); const own = { who: STORIES[0].id, on: new Set(IDEAS.map((x) => x[0])) };
+  const mkWho = $('.mk-who'), mkIdeas = $('.mk-ideas');
+  const mkDraw = () => {
+    mkWho.innerHTML = STORIES.map((x) => `<button class="mk-chip${x.id === own.who ? ' on' : ''}" data-id="${x.id}">${x.name}</button>`).join('');
+    const used = new Set(STORIES.find((x) => x.id === own.who).beats.map(ideaOf));
+    mkIdeas.innerHTML = IDEAS.map(([k, n]) => `<button class="mk-chip mk-idea${own.on.has(k) ? ' on' : ''}${used.has(k) ? '' : ' dim'}" data-k="${k}" aria-pressed="${own.on.has(k)}">${own.on.has(k) ? 'On' : 'Off'} · ${n}${used.has(k) ? '' : ' (not on this commute)'}</button>`).join('');
+    mkWho.querySelectorAll('button').forEach((b) => b.onclick = () => { own.who = b.dataset.id; mkDraw(); });
+    mkIdeas.querySelectorAll('button').forEach((b) => b.onclick = () => { own.on.has(b.dataset.k) ? own.on.delete(b.dataset.k) : own.on.add(b.dataset.k); mkDraw(); });
+  };
+  const openMake = (who) => { if (who) own.who = who; sum.classList.remove('open'); pick.classList.remove('open'); mkDraw(); make.classList.add('open'); };
+  $('#sm-make-open').onclick = () => openMake(); $('#mk-back').onclick = () => { make.classList.remove('open'); pick.classList.add('open'); };
+  $('#mk-all').onclick = () => { IDEAS.forEach(([k]) => own.on.add(k)); mkDraw(); }; $('#mk-none').onclick = () => { own.on.clear(); mkDraw(); };
+  $('#mk-go').onclick = () => { make.classList.remove('open'); start(own.who, new Set(own.on)); };
   let prevMood = null;
-  async function start(id) {
+  async function start(id, custom = null) {
+    st.custom = custom; make.classList.remove('open');
     await Promise.race([animReady, new Promise((r) => setTimeout(r, 2500))]); personKind = '';
     st.story = STORIES.find((s) => s.id === id); if (!st.story) return;
     pick.classList.remove('open'); sum.classList.remove('open'); st.on = true; document.body.classList.add('story');
@@ -263,6 +288,7 @@ export function initStory(ctx) {
   function go(i) {
     if (i < 0) i = 0; if (i >= st.story.beats.length) return finish();
     st.i = i; st.t = 0; st.manual = false; const b = beat(); st.flipped = !!(b.fixed || b.ride); st.view = st.flipped ? 'after' : 'before';
+    if (st.custom && ideaOf(b)) { st.flipped = true; st.view = st.custom.has(ideaOf(b)) ? 'after' : 'before'; } // your choices decide what each place looks like
     showScene(b.scene, st.view); caption(); if (b.mood) setMood(b.mood, false);
     root.visible = true; person.visible = pin.visible = !b.ride; cue(st.view, b.cue || b.scene); say(`${b.title}. ${st.view === 'after' ? b.after : b.before}`);
   }
@@ -276,13 +302,14 @@ export function initStory(ctx) {
   const sum = $('.sm-sum');
   function finish() {
     const S0 = st.story, bs = S0.beats; exit();
-    const saved = bs.reduce((a, b) => a + (b.save || 0), 0), sb = bs.reduce((a, b) => a + b.stress[0], 0) / bs.length, sa = bs.reduce((a, b) => a + b.stress[1], 0) / bs.length;
-    $('#sum-eyebrow').textContent = 'Day summary'; $('#sum-title').textContent = `${S0.name}'s day`; $('#sum-lead').textContent = S0.summary;
+    const C0 = st.custom, rel = new Set(bs.map(ideaOf).filter(Boolean)), nOn = C0 ? [...rel].filter((k) => C0.has(k)).length : 0, onB = (b) => !C0 || !ideaOf(b) || C0.has(ideaOf(b)); // in your own story only the ideas that are on count
+    const saved = bs.reduce((a, b) => a + (onB(b) ? b.save || 0 : 0), 0), sb = bs.reduce((a, b) => a + b.stress[0], 0) / bs.length, sa = bs.reduce((a, b) => a + b.stress[onB(b) ? 1 : 0], 0) / bs.length;
+    $('#sum-eyebrow').textContent = 'Day summary'; $('#sum-title').textContent = C0 ? `Your version of ${S0.name}'s day` : `${S0.name}'s day`; $('#sum-lead').textContent = C0 ? `You switched on ${nOn} of the ${rel.size} ideas on this commute. ${nOn === rel.size ? S0.summary : 'Places where an idea is off stay as they are today, so the gains are smaller.'}` : S0.summary;
     $('#sum-time').textContent = `${saved} min`; $('#sum-m-b').style.width = sb * 10 + '%'; $('#sum-m-a').style.width = sa * 10 + '%';
     $('#sum-sb').textContent = `Today: ${sb.toFixed(1)} out of 10`; $('#sum-sa').textContent = `With KakiLima ideas: ${sa.toFixed(1)} out of 10`;
-    $('#sum-list').innerHTML = bs.map((b) => `<li><b>${b.title}</b><span>${b.save ? '−' + b.save + ' min' : 'no change'} · stress ${b.stress[0]} → ${b.stress[1]}</span></li>`).join('');
-    const nx = STORIES[(STORIES.indexOf(S0) + 1) % STORIES.length]; $('#sum-next').textContent = `Next: ${nx.name}`;
-    $('#sum-replay').onclick = () => start(S0.id); $('#sum-next').onclick = () => start(nx.id); $('#sum-close').onclick = () => sum.classList.remove('open');
+    $('#sum-list').innerHTML = bs.map((b) => `<li><b>${b.title}</b><span>${onB(b) && b.save ? '−' + b.save + ' min' : 'no change'} · stress ${b.stress[0]} → ${b.stress[onB(b) ? 1 : 0]}</span></li>`).join('');
+    if (false) 0; const nx = STORIES[(STORIES.indexOf(S0) + 1) % STORIES.length]; $('#sum-next').textContent = `Next: ${nx.name}`;
+    $('#sum-replay').onclick = () => start(S0.id, C0); $('#sum-make').onclick = () => openMake(S0.id); $('#sum-next').onclick = () => start(nx.id); $('#sum-close').onclick = () => sum.classList.remove('open');
     sum.classList.add('open'); say(`${S0.name}'s day. ${S0.summary}`);
   }
 
