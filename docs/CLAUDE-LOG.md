@@ -5,6 +5,11 @@
 
 
 
+
+## 2026-12-18 · Transit life, CNY lions on the pavement
+- `animated.js`: phone commuters at the first four island stops, phone walkers on the promenade, parked feeder buses (not in lite) at z +-160, an e-hail car pulling over beside each station (moto lane), delivery riders on the moto lane. Lions and drummer now stand in the five-foot way (`festival.js`) instead of on the street. Ketupat strings hang at the upper-floor window line (checked).
+- Open: ticket gantries NOT placed, the station platform geometry is not known well enough to set them without sitting on the track; the feeder bus is static apart from its doors and blinkers.
+
 ## 2026-12-18 · Festival dressing
 - `festival.js` + "Festival" button cycles off / Hari Raya / Chinese New Year / Deepavali. Raya: pelita rows at shophouse kerbs and mosque courtyards, ketupat strings; CNY: gold and red lions with a drummer; Deepavali: kolam and diya rows. Flame materials join `neonMats`, so they glow with the night.
 - Open: the ketupat strings (hung at y 3.7, 4.5 m out from the row) were not seen in my night shot, check their height; lions walk through traffic on the heritage street.

@@ -5,6 +5,7 @@ import { STATIONS, ISLAND_STOPS } from './layout.js';
 
 const BASE = import.meta.env?.BASE_URL ?? './';
 const loadWk = (n) => new GLTFLoader().loadAsync(`${BASE}assets/models/cute/weekend/${n}.glb`);
+const loadT = (n) => new GLTFLoader().loadAsync(`${BASE}assets/models/cute/transit/cute_anim_${n}.glb`);
 const load = (n) => new GLTFLoader().loadAsync(`${BASE}assets/models/cute/anim/cute_anim_${n}.glb`);
 
 // Hero animated pieces (keyframed node transforms, played with AnimationMixer): spinning wau,
@@ -28,6 +29,7 @@ export async function buildAnimated(scene, reduced, lite = false, spots = {}) {
   if (walk) for (let k = 0; k < 6; k++) { const o = add(walk, (k % 2 ? 1 : -1) * 32.8, 0.2, -300 + k * 90, k % 2 ? 0 : Math.PI, 1, 1); walkers.push({ o, dir: k % 2 ? 1 : -1, speed: 1.3 + (k % 3) * 0.25 }); walkersObjs.push(o); }
   // diverse cast: split the people file by root, each root with its own clips
   const [wkCyc, wkJog, wkBusk, wkBub, wkStalls] = await Promise.all(['cute_anim_cyclists_weekend', 'cute_anim_joggers', 'cute_anim_busker', 'cute_anim_bubbles', 'cute_popup_stalls'].map((n) => loadWk(n).catch(() => null)));
+  const [tPhone, tWalk, tRider, tEhail, tFeeder] = await Promise.all(['commuter_phone', 'commuter_walk_phone', 'delivery_rider', 'ehail_car', 'feeder_bus'].map((n) => loadT(n).catch(() => null)));
   const castOf = (g) => (g ? g.scene.children.map((r) => ({ name: r.name, scene: r, animations: g.animations.filter((c) => c.name.startsWith(r.name + '_')) })) : []);
   const idleCast = castOf(pIdle), fidgetCast = castOf(pFidget), umbCast = castOf(pUmb);
   const cast = people ? people.scene.children.map((r) => ({ scene: r, animations: people.animations.filter((c) => c.name.startsWith(r.name + '_')) })) : [];
@@ -122,6 +124,13 @@ export async function buildAnimated(scene, reduced, lite = false, spots = {}) {
     for (const im of [canopy, table]) { im.frustumCulled = false; im.visible = false; im.instanceMatrix.needsUpdate = true; scene.add(im); weekend.stalls.push(im); }
     canopy.instanceColor.needsUpdate = true;
   }
+  // Transit life: phone commuters waiting at the island stops, phone walkers on the promenade, a parked feeder bus,
+  // an e-hail car pulling over beside each station, delivery riders on the motorbike lane, ticket gantries on the platforms
+  if (tPhone) ISLAND_STOPS.slice(0, lite ? 2 : 4).forEach((z, i) => { for (const [dx, dz] of [[0, 5], [1.1, 7.5], [-0.8, 9.5]]) { const sd = i % 2 ? 1 : -1; add(tPhone, sd * 21.2 + dx * sd, 0.2, z + dz, sd > 0 ? -Math.PI / 2 : Math.PI / 2, 1, 0.5); } });
+  if (tWalk) for (let k = 0; k < (lite ? 3 : 7); k++) { const sd = k % 2 ? 1 : -1, o = add(tWalk, sd * (33.6 + (k % 2) * 0.7), 0.2, -240 + k * 70, sd > 0 ? 0 : Math.PI, 1, 1); walkers.push({ o, dir: sd, speed: 1.1 + (k % 3) * 0.15 }); }
+  if (tFeeder && !lite) for (const sd of [-1, 1]) add(tFeeder, sd * 26.2, 0.2, sd * 160, sd > 0 ? Math.PI : 0, 1, 1);
+  if (tEhail) for (const [i, z] of STATIONS.entries()) add(tEhail, (i ? 1 : -1) * 26.2, 0.2, z + (i ? -20 : 20), i ? Math.PI : 0, 1, 1);
+  if (tRider) for (let k = 0; k < (lite ? 2 : 5); k++) { const sd = k % 2 ? 1 : -1, o = add(tRider, sd * 25.6, 0.2, -280 + k * 110, sd > 0 ? 0 : Math.PI, 1, 1); riders.push({ o, dir: sd, speed: 7.5 + (k % 3) }); }
   { // chalk drawings on the carriageway (one merged mesh) and families strolling in groups
     const geos = [], col = new THREE.Color(), push = (g, hex, x, z, ry = 0) => { g.rotateX(-Math.PI / 2); g.rotateY(ry); g.translate(x, 0.29, z); const n = g.attributes.position.count, c = new Float32Array(n * 3); col.setHex(hex); for (let i = 0; i < n; i++) { c[i * 3] = col.r; c[i * 3 + 1] = col.g; c[i * 3 + 2] = col.b; } g.setAttribute('color', new THREE.BufferAttribute(c, 3)); geos.push(g.index ? g.toNonIndexed() : g); };
     const P = [0xffffff, 0xffe08a, 0x8fd3f4, 0xffb259, 0x7fd6a4];

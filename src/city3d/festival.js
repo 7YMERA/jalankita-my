@@ -37,9 +37,10 @@ export async function buildFestival(scene, rows, masjids, reduced = false, lite 
   if (pelita) pick(heritage, nRows).forEach((r) => { const [x, z] = world(r, 0, 5.6); put(sets.raya, pelita, x, 0.25, z, r.yaw, 1); });
   if (ketupat) pick(heritage.slice(1), nRows).forEach((r) => { const [x, z] = world(r, 0, 4.5); put(sets.raya, ketupat, x, 3.7, z, r.yaw, 1); });
   if (pelita) masjids.slice(0, lite ? 2 : 4).forEach((m) => { for (const dx of [-12, 12]) put(sets.raya, pelita, m.x + dx, 0.25, m.z + 8.2, 0, 1.3); });
-  // Chinese New Year: lion dances in front of heritage shophouses
-  if (lionRoots.length) pick(heritage.slice(2), lite ? 1 : 3).forEach((r, i) => {
-    const [x, z] = world(r, 0, 9.4); put(sets.cny, by(L, /Lion_Gold/) || L[0], x - 1.2, 0.2, z, r.yaw, 1); put(sets.cny, by(L, /Lion_Red/) || L[0], x + 1.6, 0.2, z, r.yaw, 1); put(sets.cny, by(L, /Drummer/) || L[0], x + 5, 0.2, z, r.yaw + 0.3, 1);
+  // Chinese New Year: lion dances on the pavement in the five-foot way, so no traffic passes through them
+  if (lionRoots.length) pick(heritage.slice(2), lite ? 1 : 3).forEach((r) => {
+    const [x, z] = world(r, -2.2, 5.5), [x2, z2] = world(r, 0.6, 5.5), [x3, z3] = world(r, 4.6, 5.5);
+    put(sets.cny, by(L, /Lion_Gold/) || L[0], x, 0.2, z, r.yaw, 0.8); put(sets.cny, by(L, /Lion_Red/) || L[0], x2, 0.2, z2, r.yaw, 0.8); put(sets.cny, by(L, /Drummer/) || L[0], x3, 0.2, z3, r.yaw + 0.3, 0.9);
   });
   // Deepavali: kolam on the pavement, diya lamps along the shopfront
   if (kolams.length) pick(heritage, nRows).forEach((r, i) => { const [x, z] = world(r, i % 2 ? 4 : -4, 6.4); put(sets.deepavali, kolams[i % kolams.length], x, 0.26, z, r.yaw, 1); });
