@@ -118,9 +118,9 @@ export function buildElements(ctx) {
   // ── Raised zebra crossings ──────────────────────────────────────────
   for (const z of zebraZs(E.zebra)) {
     const w = edge * 2;
-    add(w, 0.12, 4.0, 0, 0.12, z, mats.sandstone, false);
+    if (!ctx.useKitZebra) add(w, 0.12, 4.0, 0, 0.12, z, mats.sandstone, false);
     for (const sd of [-1, 1]) {
-      for (let x = L.carIn + 0.5; x < L.carOut - 0.3; x += 1.0) {
+      if (!ctx.useKitZebra) for (let x = L.carIn + 0.5; x < L.carOut - 0.3; x += 1.0) {
         add(0.5, 0.02, 3.2, sd * x, 0.19, z, em.zebra, false);
       }
       // signal head at each footpath edge

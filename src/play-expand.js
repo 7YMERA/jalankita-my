@@ -187,8 +187,25 @@ export function createExpansion({ presets, getState, applyConfig, showToast, bas
   });
 
   // time of day
-  const todBtns = Array.from(qsa('.tod-pill'));
+  const todBtns = Array.from(qsa('.tod-pill[data-tod]'));
   todBtns.forEach((b) => b.addEventListener('click', () => { applyConfig({ tod: b.dataset.tod }); }));
+
+  // street gallery: loose, illustrative takes on well-known KL streets
+  const GALLERY = {
+    petaling: { cars: 1, bus: false, moto: true, bike: false, wall: false, walk: 5, rain: false, stops: 0, tunnel: false, zebra: 3, bridge: false, bikepark: false, lrt: false, haze: false, festive: 'cny', tod: 'night', note: 'Jalan Petaling style: a night-market street. One car lane each way, a wide walkway, three raised crossings, lanterns.' },
+    bangsar: { cars: 2, bus: true, moto: true, bike: true, wall: false, walk: 3.2, rain: false, stops: 1, tunnel: false, zebra: 2, bridge: false, bikepark: true, lrt: false, haze: false, festive: 'none', tod: 'golden', note: 'Bangsar style: cafe-and-cycle street. A bus lane, a bike track with Bike & Ride, a wide kaki lima for tables.' },
+    brickfields: { cars: 2, bus: true, moto: false, bike: true, wall: false, walk: 3.6, rain: false, stops: 2, tunnel: false, zebra: 1, bridge: true, bikepark: false, lrt: true, haze: false, festive: 'deepavali', tod: 'night', note: 'Brickfields style: rail on stilts, a footbridge and Deepavali lights. Transit first, with two island stops.' },
+  };
+  Array.from(qsa('.gal-pill')).forEach((b) => b.addEventListener('click', () => {
+    const { note, ...cfg } = GALLERY[b.dataset.gal];
+    applyConfig(cfg);
+    const n = $('gal-note'); if (n) n.textContent = note;
+    showToast(note.split(':')[0]);
+  }));
+
+  // festive season
+  const festBtns = Array.from(qsa('.fest-pill'));
+  festBtns.forEach((b) => b.addEventListener('click', () => { applyConfig({ festive: b.dataset.fest }); }));
 
   // missions state
   let done = {};
@@ -273,6 +290,7 @@ export function createExpansion({ presets, getState, applyConfig, showToast, bas
     lastCtx = { ev, state, score, cost, people };
 
     todBtns.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.tod === state.tod)));
+    festBtns.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.fest === (state.festive || 'none'))));
     const o = $('out-tod'); if (o) o.textContent = TODS[state.tod] || 'Midday';
 
     // element controls: reflect state and prerequisites

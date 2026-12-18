@@ -16,6 +16,12 @@
   <meta property="og:image:alt" content="Jalan Kita: Alif Najmi’s plan for 2026–2036. Selamat, bukan nasib (safe, not lucky).">
   <link rel="canonical" href="https://jalankita-my.vercel.app/">
   <meta name="theme-color" content="#0047ab">
+  <link rel="manifest" href="./assets/pwa/manifest.webmanifest">
+  <link rel="apple-touch-icon" href="./assets/pwa/apple-touch-icon.png">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Jalan Kita">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Jalan Kita · Selamat, bukan nasib">
   <meta name="twitter:description" content="Three signature goals for 2036: own lanes for buses and motorbikes, a city around every station, and car parks turned into places for people, all joined end to end.">
@@ -27,6 +33,7 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Albert+Sans:wght@400;500;600;700&family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600&display=swap">
   <link rel="stylesheet" href="./src/v2/v2.css">
   <link rel="stylesheet" href="./src/v2/mobile.css">
+  <link rel="stylesheet" href="./src/v2/epic.css">
 </head>
 <body class="v2-body" data-active-tab="map">
   <noscript>
@@ -49,6 +56,10 @@
         <button type="button" class="v2-tab is-active" role="tab" id="tab-btn-map" data-main-tab="map" aria-selected="true" aria-controls="v2-drawer">
           <span class="v2-tab__full">Klang Valley</span>
           <span class="v2-tab__short" aria-hidden="true">Map</span>
+        </button>
+        <button type="button" class="v2-tab" role="tab" id="tab-btn-network" data-main-tab="network" aria-selected="false" aria-controls="v2-network-panel">
+          <span class="v2-tab__full">Network</span>
+          <span class="v2-tab__short" aria-hidden="true">Lines</span>
         </button>
         <button type="button" class="v2-tab" role="tab" id="tab-btn-plan" data-main-tab="plan" aria-selected="false" aria-controls="v2-plan-panel">
           <span class="v2-tab__full">The Plan</span>
@@ -368,6 +379,9 @@
       </button>
     </div>
 
+    <!-- TAB: Network - interactive transit network diagram (src/transit/network.js) -->
+    <section class="tkn" id="v2-network-panel" role="tabpanel" aria-labelledby="tab-btn-network" hidden></section>
+
     <!-- TAB 2: The Plan — Zero-Scroll 6-Chapter Sliding Deck -->
     <section class="v2-plan" id="v2-plan-panel" role="tabpanel" aria-labelledby="tab-btn-plan" hidden>
       <div class="v2-plan__head">
@@ -396,7 +410,7 @@
     <section class="v2-action" id="v2-action-panel" role="tabpanel" aria-labelledby="tab-btn-action" hidden>
       <div class="v2-action__scroll">
         <span class="v2-eyebrow">Jalan Kita · Selamat, bukan nasib</span>
-        <h2 class="v2-action__title">Take Action for 2036</h2>
+        <h2 class="v2-action__title">Take Action for <em>2036</em></h2>
         <p class="v2-action__lead">No account, no mailing list, no personal data collected. Stamp a local witness card on your device, save a 3D postcard, or report a real broken crossing today.</p>
 
         <div class="v2-pass-box">
@@ -436,5 +450,6 @@
   <div class="v2-toast" id="v2-toast" role="status" aria-live="polite" hidden></div>
 
   <script type="module" src="./src/v2/app.js"></script>
+  <script type="module" src="./src/v2/epic.js"></script>
 </body>
 </html>

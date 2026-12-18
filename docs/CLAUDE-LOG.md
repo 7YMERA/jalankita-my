@@ -2,10 +2,49 @@
 
 > Read this first alongside `7YMERA/skills/project-skills/alif-manifesto/SKILL.md`. Update it in the same commit as any change. Keep under ~200 lines.
 
+## 2026-12-18 · Release candidate (`claude/release-candidate`)
+
+- Merged into `claude/landing-epic`: `transit-network`, `mobile-clean`, `project-thread-kl8t6a` (ambience), `-wkdxs8` (map), `-2rjp8m` (builder), `-0lkg3d` (city), `audit-fixes`. Re-merge periodically.
+- Conflicts: CLAUDE-LOG (kept both), `city3d.html`, `city3d.css`, `city3d/main.js` (kept the shared ambience engine and its Sound panel; dropped the city branch's older `CityAudio` and its Sound button; kept photo mode, fireworks, storm, signage, animated props), `transit/palette.js` (kept the version with `teal` for BRT).
+- Fixed in the merge: epic tab pill followed stale widths once the Network tab and Ambience button appeared (now a ResizeObserver); an empty selector on the Build tab.
+- Open: at 390 px the top bar wraps the tab row onto a second line now that there are five tabs plus the Ambience button.
+
+## 2026-12-18 · Epic landing pass (desktop only, branch `claude/landing-epic` off `claude/landing-combined`)
+
+- New `src/v2/epic.css` + `src/v2/epic.js`, linked after `app.js` in `index.html` (all rules behind `min-width: 901px`; motion behind `prefers-reduced-motion: no-preference`). Does not touch `mobile.css`.
+- Hero on first load: "Selamat, *bukan nasib.*" in Instrument Serif over the live map, route line draws, count-up 18 km / 40 min, "Enter the map" and "Read the plan". Skipped for deep links (`?` or `#`). Esc or Enter skips.
+- Serif display titles and `[ bracket ]` eyebrows in panels. Sliding tab pill, travelling route light under the top bar, button sheen, breathing live dots, hover lift on cards.
+- Every tab never sits idle: panels slide in, their children rise in turn on each tab, subtab and plan-chapter change, and items below the fold reveal as you scroll the panel.
+- Fixed: the dark ~54 px band under the map (canvas was `position: fixed` inside the overflow-hidden stage). It is now absolute and lifted by the top bar height, in `v2.css`; checked at 1440 and 390 px.
+
+## 2026-12-18 · Mobile round 2: install, feel, performance
+
+- **PWA:** `assets/pwa/manifest.webmanifest` + icons (192, 512, maskable, apple-touch) linked from `index.html`, `play.html`, `city3d.html`, with iOS standalone meta. No service worker yet, so it installs as a shortcut only.
+- **Feel:** safe-area padding on the top bar and dock, press-scale on tappable controls, sheet rise-in, tap highlight off, `overscroll-behavior: contain`, and a light haptic tick (`src/v2/haptics.js`, Android only, off with reduced motion). All in `src/v2/mobile.css`.
+- **3D on phones:** `city3d` now treats screens up to 820 px as lite and lowers its render resolution when frames stay slow (recovers when faster). Landing and builder already used pixel ratio 1 and no shadows on phones.
+- Open: no offline support; the adaptive resolution was checked only in software rendering, so real-device frame rates are untested.
+
+## 2026-12-18 · Map page polish pass 1 (branch claude/project-thread-wkdxs8)
+- **Pass 2:** phone place card is a bottom sheet with a grabber (drag down to dismiss, up or tap to expand), compass hides while it is open, and the heatmap legend shows a gradient colour bar with low/high ends.
+- **Merged `origin/claude/landing-combined`** into this branch (conflicts only in CLAUDE-LOG and mapMode.css, both kept). Note: its `index.html` now runs the v2 engine (`src/v2/`); the old `src/mapMode.js` polish above only applies to the legacy Map Mode.
+- **v2 map tab:** `src/v2/transitLines.js` adds streaming light pulses along the elevated LRT and the underground Dream Transit line plus breathing station beacons (texture-offset and transform/opacity only, reduced motion respected). Wired into `src/v2/engine.js`.
+- **Ported to v2 (`src/v2/app.js`, `v2.css`):** proposal rows now have switches, and an on-map Legend (right side, collapsed on phones) lists the proposals switched on.
+
+- **Map Mode (`src/mapMode.js`, `src/mapMode.css`):** layers are now compact switch rows with an (i) button for details, camera controls use icons plus a live compass needle, and a new on-map Legend lists the active layers (collapsed on phones). Transform/opacity only, no backdrop-filter. Based on `main`; rebase onto the round 2 branch when it lands.
+
 ## 2026-12-18 · Mobile pass (390 and 430 px)
 
 - New `src/v2/mobile.css` (linked from `index.html` and `play.html`, phone-only media queries): even tab bar, flush Plan and Take Action bottom sheets with grab handles, scroll-shadow map dock that hides while the drawer is open, Build tab with a 3-up preset row, bottom coach card, tidier panel sheets. `src/city3d/city3d.css`: compact title and map, two single-row chip bars. Also fixed "undefined min/trip" on Take Action.
 - Open: the full-page map (`mapMode`) was not separately reworked; no sideways scroll at 390 or 430.
+
+## 2026-12-18 · Ambience round 2: landing, UI cues, richer voices
+
+- **One shared engine per page** (`sharedAmbience()` in `src/ambience/engine.js`): the landing, the Build tab and the city share one Sound state, so there is no double audio. Landing has an "Ambience" button in the top bar (`src/v2/app.js`: zone by tab, time of day and Hujan follow the dock; the Build tab hands the scene to the Street Studio). The landing keeps its own track player for music.
+- **UI sound cues** (only while sound is on): soft bell cues for taps, tabs, toggles on/off, sliders, plus `amb.cue('success')` for pages to call. One delegated click listener, nothing to wire per button.
+- **New voices:** distant thunder in heavy rain, bus air brake + stop bell, motorbike beeps, ice-cream bike horn, gecko at night, koel by day, grace notes, a low gender line, kendang hand drum in busy blocks, key shifts with time of day.
+- Phones: on the landing's top bar the tabs, music pill and Sources shrink to 38-40 px to fit the new button (checked at 390 px, no overflow).
+- Open: levels are only checked as RMS in headless Chromium, not by ear.
+
 ## 2026-12-18 · Shared ambience and music (city + builder)
 
 - New `src/ambience/`: `engine.js` (procedural Web Audio, no files), `panel.js` + `ambience.css` (big Sound button with a drawer: Turn off, Music, Distant call to prayer, Volume). Off until tapped; reduced motion = calmer (fewer one-shots, music starts off).
@@ -18,6 +57,35 @@
 ## 2026-12-18 · Combined landing: round-4 tabs + Street Studio mounted + 3D City link
 
 - Branch `claude/landing-combined` = round-4 base + builder branch + `city3d.html` branch. The Build Street tab now calls `mountBuilder` (`src/builder/mount.js`) instead of an iframe; "3D City" link in the tab bar. The scroll story (Commute Line rail, `src/journey.*`) lives on `claude/project-thread-e1cps5` (main base) and is not in this tabbed page. The Plan tab now has a Commute Line (chapters as stations, "Build" as terminus, now/next stop; `buildCommuteLine` in `src/v2/app.js`, styles at the end of `src/v2/v2.css`). The full scroll story is still only on `claude/project-thread-e1cps5`.
+
+## 2026-12-18 · Street Studio: street gallery, lighter stamp, share sheet
+
+- **Street gallery** (Design panel): one-tap Jalan Petaling (night market, CNY lanterns), Bangsar (bus lane, bike track, golden hour) and Brickfields (LRT, footbridge, Deepavali) setups. Loose illustrative takes, not surveyed. Petaling scores 66 thanks to the people-first rule below.
+- **People-first scoring:** one car lane each way and a 4.5 m+ walkway is not judged on bus speed (fixed 17.5 of the 25 bus points, and the bus goal counts as met) and earns +12 walking bonus (`ev.peopleFirst` in `evaluateStreet`, used in `scoreStreet`).
+- **Postcard:** light greeting stamp so it reads at night; on phones it opens the Web Share sheet (falls back to a download).
+- Open: before/after slider, timed challenge mode.
+
+## 2026-12-18 · Street Studio: postcard export
+
+- **Postcard button** (`src/play-postcard.js`): saves a 1080x1350 JPEG of the current 3D view with a season greeting, score badge, tier and the street's key features. Separate from the 1200x630 blueprint export.
+- Open: greeting stamp is dark and blends into night scenes; no share-sheet integration, download only.
+
+## 2026-12-18 · Street Studio: cute raised zebra
+
+- Raised zebra crossings now use `cute_raised_zebra.glb` (scaled to the road width, 0.4 high); the box version is the fallback. Signals and the median refuge stay as built geometry.
+- Not swapped, on purpose: `cute_island_bus_stop` bundles its own lanes (our stop sits on the user's lane layout), `cute_tunnel_portal` has its own ramp walls that clash with our trench, and `cute_bike_lane_kit` is a fixed 5.7 m module. Files for these are not copied. Postcard export is still open.
+
+## 2026-12-18 · Street Studio: festive seasons
+
+- **Festive season** group in the Design panel (`fest=raya|cny|deepavali` in the share URL, saved in undo): lantern strings across the street every 15 m (green and gold ketupat for Hari Raya, red lanterns for CNY, marigold diyas for Deepavali), glowing kerb lights every 3 m, and Deepavali kolam rings on the footpath when it is 2.4 m or wider. Basic (unlit) materials so they glow at night. ~152 draw calls, 150k tris.
+- Fix: the time-of-day pill selector now needs `[data-tod]`, since the season pills reuse the `.tod-pill` style.
+- Open: postcard export not built; no festive sound or tour captions.
+
+## 2026-12-18 · Street Studio: guided tour
+
+- **Tour button** (`src/play-tour.js`): hides the panels and runs a 7-step cinematic camera sequence (overview, top-down, bus stop, tunnel, ride the bus, ride a bike, back) with a caption per step. Drives the existing camera pills; clicking the 3D view or "Stop tour" ends it.
+- Captions react to the street: they say whether you built a bus lane, island stops, a tunnel or the LRT. On phones the tour switches to the 3D Street tab so the captions are not hidden by the sheet.
+- Open: festive modes and a postcard export are not built.
 
 ## 2026-12-18 · Street Studio: ambient sound
 
@@ -88,6 +156,24 @@
 
 - **Live 3D 36.0 m right-of-way engine (`src/play3d.js`):** Self-contained Three.js 0.128 corridor designer with per-material merged static geometry and instanced vehicles/pedestrians (`14–33` draw calls, `3.3k–8.8k` tris across all presets & Hujan rain), dynamic car/bus/moto/bike/noise-wall/kaki-lima widths, 1-draw 4:30 p.m. Hujan rain + wet sheen/puddles, 3 camera presets (*Elevated 3/4*, *Eye-Level*, *Top-Down*) + damped drag orbit/zoom, and `prefers-reduced-motion` parity.
 - **Civic dashboard & blueprint export (`play.html`, `src/play.js`, `src/play.css`):** Exact 36.0 m budget bar with smart car-lane auto-trade, 3 Malaysian presets (*2026 Federal Highway*, *Add One More Car Lane* induced demand trap, *2036 Jalan Kita Charter*), live sourced metrics + collapsible *Formula & sources* (Duranton & Turner 2011, NACTO/ITDP, PDRM/MIROS, WHO, 6-step noise hierarchy), `?cars=...` URL sync, `1200×630` Blueprint export (`123 KB`), and 390px thumb-first 3-tab bottom sheet with zero overlap.
+
+## 2026-12-18 Animated hero pieces
+- `src/city3d/animated.js`: plays the `cute/anim` GLBs with AnimationMixer (spinning wau, rippling flags, bus with opening doors, walkers that stroll the promenade). Few instances, not baked. Frozen under reduced motion.
+- Not placed: `cute_lrt_platform`, still open with river/boats and drivable vehicles.
+
+## 2026-12-18 City round 5: weather, fireworks, landmark, reduced motion
+- Storm mood with lightning (`fx.js` Lightning: exposure flash + bolt), Fireworks button (night, pooled round points), KL-tower-style landmark (`proc.klTower`, two placed outside the grid).
+- Reduced motion: no tour (starts in fly), auto day-night and fireworks disabled, no lightning flashes.
+- Open: river with boats and drivable bus/motorbike not built yet.
+
+## 2026-12-18 City round 4 pieces
+- Placed cute masjid (M block), kampung houses (mixed into K blocks), clock towers (park, heritage courtyards), food trucks (night market, heritage courtyards), Saga sedan, compact hatch and green feeder bus (traffic and parked cars). Models pulled from `claude/lowpoly-lite`.
+
+## 2026-12-18 City round 3 (festive pieces, signage, day-night, photo mode)
+- Placed the 14 new cute pieces: Chinese temple and gopuram (scaled up), PPR flats and terrace houses, cendol and satay carts, trishaws, lantern strings (market, temple court, heritage street), Jalur Gemilang flag poles on the promenade, wau kites over the park, petrol stations in some terrace blocks.
+- Transit-kit signage (`src/city3d/signage.js`, imports `src/transit/signs3d.js` from `claude/transit-kit`): station pylons, wayfinding gantries, bus-stop totems.
+- Day-night button (auto cycle, 28 s per mood) and Photo mode (P key, hides UI, Save photo downloads a PNG).
+- Open: bus totems and traffic lights not yet checked up close, no real-device fps.
 
 ## 2026-12-18 · Kota Kita alive pass, branch `claude/project-thread-0lkg3d`
 
@@ -471,6 +557,8 @@ Nothing in progress. Both `7YMERA/alif-manifesto` (`main` at `ebe6b4a`, plus thi
 
 ## Log (newest first)
 
+- **2026-12-18** · `claude/transit-network` (Claude) — New "Network" tab on the landing page: `src/transit/network.js` + `network.css`, an interactive schematic of 5 lines (750, BRT, KTM, LRT, MRT) from Section 13 to KLCC with animated vehicles, line toggles, and a station card (sign, live board, connections). Mounted lazily from `src/v2/app.js`; the 3D engine pauses while it is open. Built on `claude/landing-combined` + `claude/transit-kit`.
+- **2026-12-18** · `claude/transit-kit` (Claude) — Added the shared transit kit in `src/transit/` (`index.js` for 2D: icons, line badges, map pins, route strip, live board, trip chips + `kit.css`; `models.js` + `street.js` for 3D: bus, train, track, island bus stop, station, motorbike, cyclist, bus-lane stop street, motorbike underpass, protected bike lane, viaduct and station with access tower; `city.js` for shophouse rows, towers, rain trees, cars and a continuous street). Previews: `transit.html` (gallery) and `city.html` (gliding city, day and golden hour). Open: the old pages do not use the kit yet; the real city in `src/city/` is untouched.
 - **2026-11-27** · `ebe6b4a` (Antigravity swarm · `skills` synced at `d486afa`) — Iteration 17 polish, a11y, perf & civic whimsy pass across 4 tracks:
   - **Perf/SEO/Security**: `vercel.json` immutable `/assets/*` cache (`max-age=31536000, immutable`) + `X-Frame-Options: DENY` + `Permissions-Policy`; `vite.config.js` `motion` (`gsap`, `lenis`) vendor chunk split (`524.20 kB` `three`, `93.92 kB` `motion`); generated `1200×630` RapidKL-palette `assets/og-card.png` wired to `og:image`/`twitter:card="summary_large_image"`; verified Google Fonts `&display=swap`.
   - **HUD & Charter A11y**: removed `aria-live` spam from `#year-hud`, upgraded to clickable `>= 44px` button opening 9-stop Klang Valley Route Map drawer (`#route-drawer`, all stops `>= 44px`, Escape/Arrow/outside-click, focus transfer, live `aria-current="location"`); added Charter Grid `Enter`/`Space` + `aria-pressed`, 3D Deck `ArrowLeft`/`ArrowRight` + `aria-live="polite"` `#deck-count`, `44×44px` `.deck-dot`, `>= 44px` `.view-pill`/`.btn`, and RapidKL Blue/Gold `:focus-visible`.

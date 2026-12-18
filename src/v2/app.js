@@ -11,6 +11,8 @@
  */
 
 import { MusicEngine, TRACKS } from './music.js';
+import { sharedAmbience } from '../ambience/engine.js';
+import { mountSoundPanel } from '../ambience/panel.js';
 import {
   DISTRICTS,
   PROPOSALS,
@@ -27,6 +29,7 @@ import {
 import { initCommuteCalculator, initEvidenceDrawer, getCommuteState } from '../evidence.js';
 import { exportStagePostcard, exportCommuterPass } from '../postcard.js';
 import { initCivicCursor } from '../cursor.js';
+import { initHaptics } from './haptics.js';
 
 const PINS_KEY = 'jalan-kita-v2-pins';
 const WITNESS_KEY = 'jalan-kita-witness-v2';
@@ -86,10 +89,11 @@ function initV2App() {
   // Reusable Evidence Drawer & Desktop Fine-Pointer Cursor
   const evidence = initEvidenceDrawer();
   initCivicCursor();
+  initHaptics();
 
   // ── Application State ─────────────────────────────────────────────────────
   const state = {
-    mainTab: 'map', // 'map' | 'plan' | 'studio' | 'action'
+    mainTab: 'map', // 'map' | 'network' | 'plan' | 'studio' | 'action'
     subTab: 'districts',
     drawerOpen: !phoneMq.matches,
     districtId: 'section-13',
@@ -144,6 +148,7 @@ function initV2App() {
   const studioPanel = $('#v2-studio-panel');
   const studioMount = $('#v2-studio-mount');
   const actionPanel = $('#v2-action-panel');
+  const networkPanel = $('#v2-network-panel');
 
   const modeBanner = $('#v2-mode-banner');
   const modeBannerText = $('#v2-mode-banner-text');
@@ -183,7 +188,7 @@ function initV2App() {
   // ── Mode Banner Sync ──────────────────────────────────────────────────────
   function syncModeBanner() {
     if (!modeBanner || !modeBannerText) return;
-    if (state.mainTab === 'studio' || state.mainTab === 'action') {
+    if (state.mainTab === 'studio' || state.mainTab === 'action' || state.mainTab === 'network') {
       modeBanner.hidden = true;
       return;
     }
@@ -346,6 +351,17 @@ function initV2App() {
     syncModeBanner();
   }
 
+  // ── Street ambience (shared engine: rain, traffic, mamak, MRT chimes, UI cues). Music is the track player's job here.
+  const amb = sharedAmbience(); amb.setMusic(false);
+  const ambHost = document.querySelector('.v2-top-right');
+  if (ambHost) { const slot = document.createElement('span'); slot.className = 'v2-amb-slot'; ambHost.insertBefore(slot, ambHost.firstChild); mountSoundPanel(slot, amb, { label: 'Ambience', musicRow: false, down: true }); }
+  const TAB_ZONE = { map: { zone: 'blvd', station: false, crowd: 0.35, traffic: 0.55 }, plan: { zone: 'P', station: false, crowd: 0.15, traffic: 0.2 }, action: { zone: 'S', station: false, crowd: 0.6, traffic: 0.4 } };
+  function syncAmbience() {
+    if (state.mainTab === 'studio') return; // the Street Studio drives the scene itself
+    const z = TAB_ZONE[state.mainTab] || TAB_ZONE.map, tod = TIME_OF_DAY_OPTIONS[state.todIndex]?.id;
+    amb.setScene({ tod: tod === 'midday' ? 'noon' : tod, rain: state.rain ? 1 : 0, lrt: state.mainTab === 'map', cabin: false, altitude: 0.35, ...z });
+  }
+
   function setTimeOfDayById(todId) {
     const idx = TIME_OF_DAY_OPTIONS.findIndex((o) => o.id === todId);
     state.todIndex = idx >= 0 ? idx : 0;
@@ -353,6 +369,7 @@ function initV2App() {
     if (dockTodLabel) dockTodLabel.textContent = cur.label;
     if (engine) engine.setTimeOfDay(cur.id);
     MusicEngine.setTimeOfDay(cur.id);
+    syncAmbience();
     syncMusicUI();
   }
 
@@ -361,6 +378,7 @@ function initV2App() {
     if (dockRainBtn) dockRainBtn.setAttribute('aria-pressed', String(state.rain));
     if (engine) engine.setRain(state.rain);
     MusicEngine.setRain(state.rain ? 0.75 : 0);
+    syncAmbience();
     syncMusicUI();
   }
 
@@ -422,11 +440,22 @@ function initV2App() {
   });
 
   // ── Main 4-Tab Router ─────────────────────────────────────────────────────
+  // Fly the 3D map through a list of district ids (used by the network journey planner).
+  let tourTimer = 0;
+  function flyTour(ids) {
+    clearTimeout(tourTimer);
+    setMainTab('map');
+    let i = 0;
+    const step = () => { if (state.mainTab !== 'map' || i >= ids.length) return; selectDistrict(ids[i++]); tourTimer = setTimeout(step, 4200); };
+    step();
+  }
   function setMainTab(tabId) {
-    const valid = ['map', 'plan', 'studio', 'action'].includes(tabId) ? tabId : 'map';
+    if (tabId !== 'map') clearTimeout(tourTimer);
+    const valid = ['map', 'network', 'plan', 'studio', 'action'].includes(tabId) ? tabId : 'map';
     const prevTab = state.mainTab;
     state.mainTab = valid;
     document.body.dataset.activeTab = valid;
+    syncAmbience();
     setMusicPopover(false);
     setSharePopover(false);
 
@@ -448,6 +477,7 @@ function initV2App() {
     if (planPanel) planPanel.hidden = valid !== 'plan';
     if (studioPanel) studioPanel.hidden = valid !== 'studio';
     if (actionPanel) actionPanel.hidden = valid !== 'action';
+    if (networkPanel) networkPanel.hidden = valid !== 'network';
 
     if (valid !== 'map') {
       if (state.pinMode) setPinMode(false);
@@ -455,6 +485,15 @@ function initV2App() {
       if (state.rideBus) setRideBus(false);
     }
     syncModeBanner();
+
+    if (valid === 'network') {
+      if (engine && engine.setPaused) engine.setPaused(true);
+      if (state.builder && state.builder.setActive) state.builder.setActive(false);
+      if (networkPanel && !state.network) {
+        state.network = 'loading';
+        import('../transit/network.js').then((m) => { state.network = m.mountNetwork(networkPanel, { onOpenMap: (sid) => { setMainTab('map'); selectDistrict(m.DISTRICT_OF[sid] || 'section-13'); }, onTour: (ids) => flyTour(ids) }); if (state.mainTab !== 'network') state.network.setActive(false); }).catch(() => { state.network = null; networkPanel.innerHTML = '<p class="v2-studio__loading">The network diagram could not load.</p>'; });
+      } else if (state.network && state.network.setActive) state.network.setActive(true);
+    } else if (state.network && state.network.setActive) state.network.setActive(false);
 
     if (valid === 'studio') {
       if (engine && engine.setPaused) engine.setPaused(true);
@@ -465,7 +504,7 @@ function initV2App() {
           .catch(() => { studioMount.innerHTML = '<p class="v2-studio__loading">The builder could not load. <a href="./play.html">Open it on its own page</a>.</p>'; state.studioLoaded = false; });
       }
       if (state.builder && state.builder.setActive) state.builder.setActive(true);
-    } else {
+    } else if (valid !== 'network') {
       if (engine && engine.setPaused) engine.setPaused(false);
       if (state.builder && state.builder.setActive) state.builder.setActive(false);
     }
@@ -599,9 +638,31 @@ function initV2App() {
       const id = btn.getAttribute('data-prop-id');
       btn.setAttribute('aria-pressed', String(Boolean(state.layers[id])));
     });
+    renderMapLegend();
+  }
+
+  // On-map legend of the proposals currently switched on
+  const legendEl = document.createElement('aside');
+  legendEl.className = 'v2-legend';
+  legendEl.setAttribute('aria-label', 'Map legend');
+  legendEl.innerHTML = '<button type="button" class="v2-legend__head" aria-expanded="true"><span>Legend</span><span class="v2-legend__count"></span></button><ul class="v2-legend__list"></ul>';
+  document.body.appendChild(legendEl);
+  const legendHead = legendEl.querySelector('.v2-legend__head');
+  legendHead.addEventListener('click', () => {
+    const c = legendEl.classList.toggle('is-collapsed');
+    legendHead.setAttribute('aria-expanded', String(!c));
+  });
+  if (window.matchMedia('(max-width: 780px)').matches) { legendEl.classList.add('is-collapsed'); legendHead.setAttribute('aria-expanded', 'false'); }
+  function renderMapLegend() {
+    const on = PROPOSALS.filter((p) => state.layers[p.id]);
+    legendEl.querySelector('.v2-legend__count').textContent = `${on.length}/${PROPOSALS.length}`;
+    legendEl.querySelector('.v2-legend__list').innerHTML = on.length
+      ? on.map((p) => `<li style="--c:${p.color}"><i aria-hidden="true"></i>${p.id === 'dreamTransit' ? 'Dream Transit' : p.label}</li>`).join('')
+      : '<li class="is-empty">2026 as it is today</li>';
   }
 
   function buildProposalsUI() {
+    renderMapLegend();
     if (!propSigEl || !propSupEl) return;
     propSigEl.innerHTML = '';
     propSupEl.innerHTML = '';
@@ -622,6 +683,7 @@ function initV2App() {
           </span>
           <p class="v2-prop-desc">${p.impact}</p>
         </span>
+        <span class="v2-prop-switch" aria-hidden="true"></span>
       `;
       btn.addEventListener('click', () => {
         const next = !state.layers[p.id];

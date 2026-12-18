@@ -5,6 +5,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Kota Kita · a continuous Malaysian city</title>
   <meta name="theme-color" content="#0047AB">
+  <link rel="manifest" href="./assets/pwa/manifest.webmanifest">
+  <link rel="apple-touch-icon" href="./assets/pwa/apple-touch-icon.png">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Jalan Kita">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="description" content="Walk, ride and fly through one continuous Malaysian city: shophouse streets, a viaduct boulevard with island bus stops and bike lanes, a night market, a kampung, a mosque and temples.">
   <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Albert+Sans:wght@500;700&family=Bricolage+Grotesque:opsz,wght@12..96,800&display=swap">
   <link rel="stylesheet" href="./src/city3d/city3d.css">
@@ -22,17 +28,22 @@
       <button id="b-walk">Walk the streets</button>
       <button id="b-fly">Fly</button>
       <button id="b-mrt">Ride the MRT</button>
+      <button id="b-photo">Photo mode</button>
     </div>
     <div class="group" role="group" aria-label="Time of day">
       <button id="b-style">Style: cute</button>
+      <button id="b-cycle">Day-night: off</button>
       <button id="m-morning">Morning</button>
       <button id="m-golden" class="on">Golden hour</button>
       <button id="m-night">Night</button>
       <button id="m-rain">Rain</button>
+      <button id="m-storm">Storm</button>
+      <button id="b-fire">Fireworks: off</button>
     </div>
     <div class="group" role="group" aria-label="Motion"><button id="b-motion" aria-pressed="true">Motion: on</button></div>
     <div class="group" id="sound-slot" role="group" aria-label="Sound"></div>
   </nav>
+  <div class="photobar"><button id="photo-snap">Save photo</button><button id="photo-exit">Exit photo mode</button></div>
   <div class="jump" role="group" aria-label="Jump to a district">
     <button data-go="blvd">Boulevard</button><button data-go="heritage">Shophouses</button><button data-go="market">Night market</button><button data-go="towers">Towers</button><button data-go="kampung">Kampung</button><button data-go="lake">Lake</button>
   </div>

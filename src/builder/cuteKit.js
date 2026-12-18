@@ -8,7 +8,7 @@ import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.j
  * with one InstancedMesh per sub-mesh (so a whole model is ~5-12 draw calls however many copies).
  */
 const BASE = (import.meta.env && import.meta.env.BASE_URL ? import.meta.env.BASE_URL : '/') + 'assets/models/cute/';
-const FILES = ['bus', 'cars', 'people', 'moto_rider', 'cyclist', 'shophouse_row', 'rain_tree', 'coconut_palm', 'lamp_post', 'mamak_stall', 'wakaf', 'surau', 'tower_block'];
+const FILES = ['bus', 'cars', 'people', 'moto_rider', 'cyclist', 'shophouse_row', 'rain_tree', 'coconut_palm', 'lamp_post', 'mamak_stall', 'wakaf', 'surau', 'tower_block', 'raised_zebra'];
 
 export const GLOW = [];
 let kitPromise = null;
