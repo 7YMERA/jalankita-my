@@ -2,12 +2,12 @@
 // Rain on zinc, traffic by lane count, mamak and pasar chatter, LRT passes and station chimes,
 // night insects, plus the gamelan lo-fi music bed. Off until the visitor taps the Sound button.
 import { byId } from './builder/dom.js';
-import { createAmbience } from './ambience/engine.js';
+import { sharedAmbience } from './ambience/engine.js';
 import { mountSoundPanel } from './ambience/panel.js';
 
 export function createSound() {
   const old = byId('btn-sound');
-  const amb = createAmbience();
+  const amb = sharedAmbience();
   if (old) {
     mountSoundPanel(old.parentNode, amb, { label: 'Sound', pillClass: 'cam-pill cam-pill--tool' });
     old.remove();

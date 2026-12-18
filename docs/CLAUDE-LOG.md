@@ -2,6 +2,14 @@
 
 > Read this first alongside `7YMERA/skills/project-skills/alif-manifesto/SKILL.md`. Update it in the same commit as any change. Keep under ~200 lines.
 
+## 2026-12-18 · Ambience round 2: landing, UI cues, richer voices
+
+- **One shared engine per page** (`sharedAmbience()` in `src/ambience/engine.js`): the landing, the Build tab and the city share one Sound state, so there is no double audio. Landing has an "Ambience" button in the top bar (`src/v2/app.js`: zone by tab, time of day and Hujan follow the dock; the Build tab hands the scene to the Street Studio). The landing keeps its own track player for music.
+- **UI sound cues** (only while sound is on): soft bell cues for taps, tabs, toggles on/off, sliders, plus `amb.cue('success')` for pages to call. One delegated click listener, nothing to wire per button.
+- **New voices:** distant thunder in heavy rain, bus air brake + stop bell, motorbike beeps, ice-cream bike horn, gecko at night, koel by day, grace notes, a low gender line, kendang hand drum in busy blocks, key shifts with time of day.
+- Phones: on the landing's top bar the tabs, music pill and Sources shrink to 38-40 px to fit the new button (checked at 390 px, no overflow).
+- Open: levels are only checked as RMS in headless Chromium, not by ear.
+
 ## 2026-12-18 · Shared ambience and music (city + builder)
 
 - New `src/ambience/`: `engine.js` (procedural Web Audio, no files), `panel.js` + `ambience.css` (big Sound button with a drawer: Turn off, Music, Distant call to prayer, Volume). Off until tapped; reduced motion = calmer (fewer one-shots, music starts off).
