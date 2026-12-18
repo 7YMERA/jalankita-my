@@ -30,7 +30,9 @@ export async function buildAnimated(scene, reduced, lite = false, spots = {}) {
   if (walk) for (let k = 0; k < 6; k++) { const o = add(walk, (k % 2 ? 1 : -1) * 32.8, 0.2, -300 + k * 90, k % 2 ? 0 : Math.PI, 1, 1); walkers.push({ o, dir: k % 2 ? 1 : -1, speed: 1.3 + (k % 3) * 0.25 }); walkersObjs.push(o); }
   // diverse cast: split the people file by root, each root with its own clips
   const [wkCyc, wkJog, wkBusk, wkBub, wkStalls] = await Promise.all(['cute_anim_cyclists_weekend', 'cute_anim_joggers', 'cute_anim_busker', 'cute_anim_bubbles', 'cute_popup_stalls'].map((n) => loadWk(n).catch(() => null)));
-  const [tPhone, tWalk, tRider, tEhail, tFeeder] = await Promise.all(['commuter_phone', 'commuter_walk_phone', 'delivery_rider', 'ehail_car', 'feeder_bus'].map((n) => loadT(n).catch(() => null)));
+  const [tPhone, tWalk, tRider, tEhail, tFeeder, tGantry] = await Promise.all(['commuter_phone', 'commuter_walk_phone', 'delivery_rider', 'ehail_car', 'feeder_bus', 'ticket_gantry'].map((n) => loadT(n).catch(() => null)));
+  const stnLoad = (n) => new GLTFLoader().loadAsync(`${BASE}assets/models/cute/station/cute_anim_${n}.glb`).catch(() => null);
+  const [stnEsc, stnLift] = await Promise.all([stnLoad('escalator'), stnLoad('lift')]);
   const stationKit = await new GLTFLoader().loadAsync(`${BASE}assets/models/cute/station/cute_station_static.glb`).catch(() => null);
   const castOf = (g) => (g ? g.scene.children.map((r) => ({ name: r.name, scene: r, animations: g.animations.filter((c) => c.name.startsWith(r.name + '_')) })) : []);
   const idleCast = castOf(pIdle), fidgetCast = castOf(pFidget), umbCast = castOf(pUmb);
@@ -133,12 +135,25 @@ export async function buildAnimated(scene, reduced, lite = false, spots = {}) {
   if (tFeeder && !lite) for (const sd of [-1, 1]) add(tFeeder, sd * 26.2, 0.2, sd * 160, sd > 0 ? Math.PI : 0, 1, 1);
   if (tEhail) for (const [i, z] of STATIONS.entries()) add(tEhail, (i ? 1 : -1) * 26.2, 0.2, z + (i ? -20 : 20), i ? Math.PI : 0, 1, 1);
   if (tRider) for (let k = 0; k < (lite ? 2 : 5); k++) { const sd = k % 2 ? 1 : -1, o = add(tRider, sd * 25.6, 0.2, -280 + k * 110, sd > 0 ? 0 : Math.PI, 1, 1); riders.push({ o, dir: sd, speed: 7.5 + (k % 3) }); }
-  // Station forecourt on the median lawn: a wayfinding pillar and a bench (no ticket gantries: the stair landing could not be located)
-  for (const sz of STATIONS) for (const sd of [-1, 1]) {
-    const lx = sd * ENT.x, lz = sz + ENT.z, yaw = sd > 0 ? -Math.PI / 2 : Math.PI / 2;
+  // Station entrance pavilions: at the foot of each footbridge stair, on the median kerb side, a small ground-level
+  // concourse with a canopy, ticket gantries, a kiosk, a wayfinding pillar and an escalator and lift up to the viaduct
+  { const cobalt = new THREE.MeshLambertMaterial({ color: 0x0047ab }), red = new THREE.MeshLambertMaterial({ color: 0xd92332 }), emerald = new THREE.MeshLambertMaterial({ color: 0x0e7c59 }), sand = new THREE.MeshLambertMaterial({ color: 0xd6cbb8 }), steel = new THREE.MeshLambertMaterial({ color: 0xb5bcc4 });
     const part = (re) => stationKit?.scene.children.find((c) => re.test(c.name));
-    const put = (re, x, z, ry) => { const c = part(re); if (!c) return; const o = c.clone(true); o.position.set(x, 0.23, z); o.rotation.y = ry; scene.add(o); };
-    put(/Wayfinding/, lx - sd * 3.8, lz + 2.2, yaw); put(/Bench_Timber/, lx - sd * 3.8, lz - 2.6, yaw);
+    for (const sz of STATIONS) for (const sd of [-1, 1]) {
+      const g = new THREE.Group(), face = sd > 0 ? Math.PI / 2 : -Math.PI / 2; // local +x points at the stairs side (the kerb)
+      const box = (m, w, h, d, x, y, z) => { const o = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); o.position.set(x, y, z); g.add(o); return o; };
+      box(sand, 4.4, 0.08, 9, -1.1, 0.04, 0); // paved forecourt, ends at the kerb
+      for (const z of [-2.4, 2.4]) box(steel, 0.16, 2.6, 0.16, 0.9, 1.3, z); box(emerald, 2.4, 0.16, 5.6, -0.1, 2.7, 0); box(cobalt, 2.5, 0.1, 5.7, -0.1, 2.55, 0); // short awning over the gantry line; trees on the median stay clear of it
+      g.position.set(sd * ENT.x, 0.23, sz + ENT.z); g.rotation.y = sd > 0 ? 0 : 0; scene.add(g);
+      const at = (lx, lz) => [sd * ENT.x + (sd > 0 ? lx : -lx), sz + ENT.z + lz]; // local +x = toward the kerb, stairs side
+      if (tGantry) for (const k of [-1.1, 1.1]) { const [x, z] = at(0.1, k); add(tGantry, x, 0.23, z, sd > 0 ? Math.PI / 2 : -Math.PI / 2, 1, 1); }
+      const k = part(/Kiosk/), w = part(/Wayfinding/), bn = part(/Bench_Timber/);
+      const put = (c, x, z, ry) => { if (!c) return; const o = c.clone(true); o.position.set(x, 0.23, z); o.rotation.y = ry; scene.add(o); };
+      let [x, z] = at(-2.2, -3.2); put(k, x, z, sd > 0 ? -Math.PI / 2 : Math.PI / 2);
+      [x, z] = at(0.5, 3.9); put(w, x, z, face); [x, z] = at(-2.6, 3.4); put(bn, x, z, sd > 0 ? -Math.PI / 2 : Math.PI / 2);
+      if (stnEsc) { [x, z] = at(-1.6, 0.6); add(stnEsc, x, 0.23, z, sd > 0 ? -Math.PI / 2 : Math.PI / 2, 1, 1); }
+      if (stnLift) { [x, z] = at(-2.4, 2.4); add(stnLift, x, 0.23, z, sd > 0 ? -Math.PI / 2 : Math.PI / 2, 1, 1); }
+    }
   }
   { // chalk drawings on the carriageway (one merged mesh) and families strolling in groups
     const geos = [], col = new THREE.Color(), push = (g, hex, x, z, ry = 0) => { g.rotateX(-Math.PI / 2); g.rotateY(ry); g.translate(x, 0.29, z); const n = g.attributes.position.count, c = new Float32Array(n * 3); col.setHex(hex); for (let i = 0; i < n; i++) { c[i * 3] = col.r; c[i * 3 + 1] = col.g; c[i * 3 + 2] = col.b; } g.setAttribute('color', new THREE.BufferAttribute(c, 3)); geos.push(g.index ? g.toNonIndexed() : g); };

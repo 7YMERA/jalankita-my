@@ -6,6 +6,11 @@
 
 
 
+
+## 2026-12-18 · Station entrance forecourts
+- `animated.js`: at each station and side, a paved forecourt on the median kerb where the footbridge stairs land (`ENT` x 9.8, z +17 from the station), with a short awning, kiosk, wayfinding pillar, bench, two ticket gantries, an escalator and a lift from the station kit. Stair foot position is eyeballed from a screenshot.
+- Open: the gantries, escalator and lift are hard to make out in my check shot (white-on-white), look at them in a real browser; the escalator has no link to the viaduct; palms on the median stand inside the forecourt.
+
 ## 2026-12-18 · Transit life, CNY lions on the pavement
 - `animated.js`: phone commuters at the first four island stops, phone walkers on the promenade, parked feeder buses (not in lite) at z +-160, an e-hail car pulling over beside each station (moto lane), delivery riders on the moto lane. Lions and drummer now stand in the five-foot way (`festival.js`) instead of on the street. Ketupat strings hang at the upper-floor window line (checked).
 - Station kit: wayfinding pillar and bench on each median lawn near the stations (`ENT` in animated.js); escalator, lift, kiosk, PSD not used. Ticket gantries still NOT placed, the footbridge stairs seem to land on the carriageway side and I could not find a stair foot to hang a concourse on. Older note: the station platform geometry is not known well enough to set them without sitting on the track; the feeder bus is static apart from its doors and blinkers.
