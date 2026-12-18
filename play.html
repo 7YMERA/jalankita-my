@@ -72,11 +72,22 @@
         <button type="button" class="preset-pill preset-pill--warn" data-preset="widen" aria-pressed="false">Add One More Car Lane</button>
         <button type="button" class="preset-pill preset-pill--good" data-preset="charter" aria-pressed="true">2036 Jalan Kita Charter</button>
       </div>
+      <div class="score-pill" id="score-pill" role="status" aria-live="polite">
+        <span class="score-pill__label">Street score</span>
+        <strong class="score-pill__val" id="score-pill-val">0</strong>
+        <span class="score-pill__tier" id="score-pill-tier">Charter grade</span>
+        <span class="score-pill__best" id="score-pill-best" hidden>Best <b>0</b></span>
+      </div>
     </section>
 
     <!-- Left Panel: Live 36m Street Allocation Controls -->
     <aside class="studio-card studio-controls" aria-label="36-metre street controls">
       <p class="studio-hdr"><span>Design the 36.0 m corridor</span><b id="row-total-readout">36.0 / 36.0 m</b></p>
+      <div class="history-bar" role="group" aria-label="Edit history">
+        <button type="button" class="history-btn" id="btn-undo" disabled>&#8630; Undo</button>
+        <button type="button" class="history-btn" id="btn-redo" disabled>Redo &#8631;</button>
+        <button type="button" class="history-btn" id="btn-reset">Start over</button>
+      </div>
 
       <div class="row-budget">
         <div class="row-budget__meta">
@@ -89,7 +100,7 @@
 
       <div class="ctrl-group">
         <div class="ctrl-row">
-          <label for="ctrl-cars">Car lanes per direction (3.2 m each)</label>
+          <label for="ctrl-cars">Car lanes each way</label>
           <output id="out-cars" for="ctrl-cars">2 + 2 lanes (12.8 m)</output>
         </div>
         <input class="studio-range" id="ctrl-cars" type="range" min="1" max="4" step="1" value="2">
@@ -135,7 +146,7 @@
 
       <div class="ctrl-group">
         <div class="ctrl-row">
-          <label for="ctrl-walk">Shaded kaki lima + rain trees (per side)</label>
+          <label for="ctrl-walk">Shaded kaki lima + trees</label>
           <output id="out-walk" for="ctrl-walk">2.30 m/side</output>
         </div>
         <input class="studio-range" id="ctrl-walk" type="range" min="1.5" max="6.0" step="0.1" value="2.3">
@@ -153,6 +164,20 @@
     <!-- Right Panel: Honest Live Civic Metrics + Share Blueprint -->
     <aside class="studio-card studio-metrics" aria-label="Live street performance metrics">
       <p class="studio-hdr"><span>Live street outcome</span><b>Illustrative model</b></p>
+
+      <section class="score-card" aria-label="Street score and goals">
+        <div class="score-ring" aria-hidden="true">
+          <svg viewBox="0 0 100 100"><circle class="score-ring__bg" cx="50" cy="50" r="42"/><circle class="score-ring__fg" id="score-ring-fg" cx="50" cy="50" r="42" pathLength="100"/></svg>
+          <b id="score-ring-val">0</b>
+        </div>
+        <div class="score-card__text">
+          <span class="score-card__eyebrow">Street score</span>
+          <strong id="score-tier">Charter grade</strong>
+          <span id="score-vs" class="score-card__vs"></span>
+        </div>
+        <ul class="goal-list" id="goal-list" aria-label="Street goals"></ul>
+        <p class="score-card__unlock" id="score-unlock" hidden></p>
+      </section>
 
       <div aria-live="polite" aria-atomic="true">
         <div class="kpi-hero">
@@ -223,6 +248,8 @@
       <button type="button" class="cam-pill" data-view="street" aria-pressed="false">Eye-Level</button>
       <button type="button" class="cam-pill" data-view="top" aria-pressed="false">Top-Down</button>
       <span class="cam-hint">Drag to orbit · Scroll to zoom</span>
+      <button type="button" class="cam-pill cam-pill--tool" id="btn-panels" aria-pressed="false">Hide panels</button>
+      <button type="button" class="cam-pill cam-pill--tool" id="btn-help">How it works</button>
     </div>
 
     <!-- Mobile 390px Thumb-First Switcher -->
@@ -232,6 +259,23 @@
       <button type="button" class="mobile-tab-btn" data-mtab="metrics" aria-pressed="false">Metrics</button>
     </nav>
   </main>
+
+  <div class="coach" id="coach" role="dialog" aria-modal="false" aria-labelledby="coach-title" hidden>
+    <div class="coach__card">
+      <p class="coach__step" id="coach-step">Step 1 of 3</p>
+      <h2 class="coach__title" id="coach-title"></h2>
+      <p class="coach__body" id="coach-body"></p>
+      <div class="coach__dots" id="coach-dots" aria-hidden="true"><i></i><i></i><i></i></div>
+      <div class="coach__actions">
+        <button type="button" class="studio-btn studio-btn--ghost" id="coach-skip">Skip</button>
+        <button type="button" class="studio-btn" id="coach-next">Next</button>
+      </div>
+    </div>
+  </div>
+  <div class="charter-banner" id="charter-banner" role="status" hidden>
+    <strong>Charter grade reached</strong>
+    <span>Every goal met inside 36.0 m. Export the blueprint and share it.</span>
+  </div>
 
   <div class="studio-toast" id="studio-toast" role="status" aria-live="polite" hidden></div>
 

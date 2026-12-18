@@ -2,6 +2,11 @@
 
 > Read this first alongside `7YMERA/skills/project-skills/alif-manifesto/SKILL.md`. Update it in the same commit as any change. Keep under ~200 lines.
 
+## 2026-12-18 · Street Studio polish: score, goals, undo, coach
+
+- **Build/play page (`play.html`, `src/play.js`, new `src/play-polish.js` + `play-polish.css`):** animated 0-100 street score (ring + hero pill, tiers Car trap to Charter grade, best score kept in localStorage), five goals with tick animation and toasts, "Charter grade reached" banner, deltas vs the 2026 highway on every KPI, count-up numbers, Undo / Redo / Start over history (keys Z, Shift+Z), first-run 3-step coach plus a labelled "How it works" button, "Hide panels" for a full-screen city (key H), keys 1-3 presets and R rain. Fixed wrapping lane labels; slimmer 390px hero (more 3D visible).
+- Built on `feat/round-4-rework`. Only the score ring animates a non-transform property (tiny SVG). Open: sound and haptic feedback on goals, share card showing the score.
+
 ## 2026-12-11 · Round 4 Total Rework: Floating Diamond Klang Valley, Underground X-Ray & Original Malaysian Score
 
 - **Clean-Slate Zero-Scroll Tabbed App (`index.html`, `src/v2/app.js`, `src/v2/v2.css`, `src/v2/data.js`):** Replaced the 21k px scroll marathon with a 4-tab `100svh` app (`Klang Valley` · `The Plan` 6-chapter sliding deck · `Build Street` embedded `play.html` · `Take Action` Commuter Pass + KakiLima) + collapsible Sliding Proposal Panel and floating quick-action dock (`2026|2036`, `Split`, `X-Ray`, `Ride Bus`, `Time`, `Hujan`, `Diamond`, `Share`), so every feature is 1 click away from second one.

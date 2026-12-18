@@ -1,5 +1,7 @@
 import '../styles.css';
 import './play.css';
+import './play-polish.css';
+import { createPolish, countTo } from './play-polish.js';
 import { createStreetStudio3D, computeLayout, ROW_TOTAL, WIDTHS } from './play3d.js';
 
 /**
@@ -252,6 +254,13 @@ function setBoxTone(box, tone) {
   if (tone) box.classList.add(`kpi-box--${tone}`);
 }
 
+const polish = createPolish({
+  baseline: evaluateStreet(PRESETS.federal),
+  getState: () => state,
+  applyState: (snap) => { Object.assign(state, snap); renderUI(); },
+  showToast
+});
+
 function renderUI() {
   const ev = evaluateStreet(state);
   const L = ev.layout;
@@ -313,7 +322,7 @@ function renderUI() {
   }
 
   // Metrics
-  if (el.pph) el.pph.textContent = ev.totalPph.toLocaleString();
+  countTo(el.pph, ev.totalPph, (n) => Math.round(n).toLocaleString());
   if (el.pphBar) {
     const t = ev.totalPph || 1;
     el.pphBar.innerHTML = [
@@ -357,6 +366,7 @@ function renderUI() {
   }
 
   if (studio3d) studio3d.setConfig(state);
+  polish.update(ev, state);
 
   try {
     window.history.replaceState(null, '', buildShareUrl());
