@@ -37,3 +37,9 @@ Animated roots ride or run in place facing +Z; the scene moves them along their 
 - `cute_anim_busker` seated busker strumming, foot tapping, open coin case (4 s loop)
 - `cute_anim_bubbles` bubble seller with a wand and drifting, popping bubbles (4 s loop)
 - `cute_popup_stalls` static: `Cute_Popup_Fruit`, `_Kopi`, `_Craft`, `_Balloon` 3 x 3 m canopies plus a 12 m `Cute_Bunting` line
+
+## Festive-night set (`festive/`)
+- `cute_festive_static` static: `Cute_Kolam_A`, `Cute_Kolam_B` (2 m floor rangoli) and `Cute_Ketupat_String` (6 m hanging ketupat)
+- `cute_anim_flames` flickering flames, 2 s loop: `Cute_Pelita_Row` (12 lamps, 6 m, Raya), `Cute_Diya_Cluster` and `Cute_Diya_Row` (Deepavali). Flames are emissive, so they bloom at night.
+- `cute_anim_lion_dance` 4 s loop: `Cute_Lion_Red`, `Cute_Lion_Gold` (head bob, jaw, tail and legs of the two dancers) and `Cute_Lion_Drummer` striking a big drum.
+The busker's guitar in `weekend/cute_anim_busker` was rebuilt (body, hole, neck, headstock).

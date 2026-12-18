@@ -2,6 +2,9 @@
 
 > Read this first alongside `7YMERA/skills/project-skills/alif-manifesto/SKILL.md`. Update it in the same commit as any change. Keep under ~200 lines.
 
+## 2026-12-18 (night): festive set
+`festive.py` builds Raya pelita and ketupat, CNY lion dance pair with drummer, Deepavali kolam and diyas (`assets/models/cute/festive/`). Busker guitar tidied in `weekend.py`. Verified in three r128.
+
 ## 2026-12-18 (night): weekend set
 `blender/scripts/library/weekend.py` builds cyclists, joggers, busker, bubble seller and pop-up canopy stalls (`assets/models/cute/weekend/`). `characters.py` gained a `jog` mode. Verified in three r128; not wired into any scene.
 

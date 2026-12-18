@@ -43,8 +43,11 @@ def busker(n=96):
     torso.rbox(tm, 0, 0, 0, 0.46, 0.6, 0.28, 0.12); torso.sph(sk, 0, 0.88, 0, 0.3, 0.3, 0.28, seg=10); torso.sph(p["hair"], 0, 0.98, -0.03, 0.32, 0.26, 0.3, seg=10); torso.rbox(p["red"], 0, 1.12, 0.05, 0.4, 0.08, 0.4, 0.03)   # cap
     tr = part(torso, g, (0, 0.68, 0)); keys(tr, n, 6, lambda t: (math.radians(-3 + 3 * math.sin(2 * math.pi * t * 2)), 0, math.radians(4) * math.sin(2 * math.pi * t * 2)))
     gt = Asset("Cute_Busker_Guitar"); gm = mat("Cute_Guitar", "#C8742A", 0.5)
-    gt.sph(gm, 0, 0, 0, 0.3, 0.38, 0.1, seg=10); gt.sph(gm, 0, 0.3, 0, 0.22, 0.26, 0.1, seg=10); gt.cyl(p["dark"], 0, 0, 0, 0.07, 0.08, seg=8, rx=90)
-    gt.rbox(p["bark"], 0, 0.3, 0.0, 0.07, 0.6, 0.06, 0.02); part(gt, g, (0.0, 0.88, 0.3)).rotation_euler = (math.radians(-8), math.radians(55), 0)
+    gt.sph(gm, 0, -0.05, 0, 0.27, 0.32, 0.09, seg=10); gt.sph(gm, 0, 0.22, 0, 0.2, 0.22, 0.09, seg=10)       # figure-8 body
+    gt.cyl(p["dark"], 0, 0.0, 0.08, 0.075, 0.03, seg=10, rx=90); gt.rbox(p["dark"], 0, -0.2, 0.09, 0.16, 0.04, 0.04, 0.01)   # sound hole, bridge
+    gt.rbox(p["bark"], 0, 0.3, 0.02, 0.06, 0.62, 0.05, 0.015); gt.rbox(p["dark"], 0, 0.95, 0.02, 0.1, 0.16, 0.05, 0.02)      # neck, headstock
+    for sx in (-1, 1): gt.cyl(p["hub"], sx * 0.035, 0.0, 0.075, 0.004, 0.62, seg=3)                                          # strings
+    part(gt, g, (0.0, 0.84, 0.3)).rotation_euler = (math.radians(-8), math.radians(50), 0)
     for sx, strum in ((-1, 0), (1, 1)):
         arm = Asset(f"Cute_Busker_Arm{sx}"); arm.rbox(tm, 0, -0.38, 0, 0.12, 0.45, 0.12, 0.04); arm.sph(sk, 0, -0.64, 0, 0.1, 0.1, 0.1, seg=6)
         am = part(arm, g, (sx * 0.31, 1.25, 0))
