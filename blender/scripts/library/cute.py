@@ -192,13 +192,16 @@ def jejantas():
     a.rbox(p["blue"], 0, 5.0, 0, 14.0, 0.5, 2.0, 0.15)
     a.rbox(p["glass"], 0, 5.5, 0, 14.2, 1.3, 2.2, 0.25); a.sph(p["green"], 0, 6.8, 0, 7.4, 0.7, 1.3, seg=10)
     for sx in (-5.5, 5.5): a.rbox(p["white"], sx, 0, 0, 0.9, 5.0, 1.2, 0.2)
+    for sx in (-7.4, 7.4): a.rbox(p["glass"], sx, 0, 0, 1.6, 6.0, 1.6, 0.2); a.rbox(p["gold"], sx, 6.0, 0, 1.8, 0.3, 1.8, 0.1)   # lift shafts
+    for k in range(7): a.rbox(p["white"], -6 + k * 2.0, 5.5, 0, 0.2, 1.3, 2.3, 0.06)
+    a.rbox(p["red"], 0, 4.7, 1.05, 14.0, 0.3, 0.1, 0.05); a.rbox(p["red"], 0, 4.7, -1.05, 14.0, 0.3, 0.1, 0.05)
     for sx in (-1, 1):
         for k in range(10): a.rbox(p["white"], sx * (7.0 + k * 0.7), 5.0 - (k + 1) * 0.5, 0, 0.7, 0.2, 1.8, 0.05)
     return a
 
 def cyclist():
     a = Asset("Cute_Cyclist"); p = P()
-    for z in (0.6, -0.6): a.cyl(p["tyre"], 0, 0.4, z, 0.4, 0.1, seg=12, rz=90, c=True)
+    for z in (0.6, -0.6): a.cyl(p["tyre"], 0, 0.32, z, 0.32, 0.09, seg=12, rz=90, c=True); a.cyl(p["hub"], 0, 0.32, z, 0.12, 0.11, seg=8, rz=90, c=True)
     a.link(p["green"], (0, 0.4, -0.6), (0, 0.9, -0.1), 0.05); a.link(p["green"], (0, 0.9, -0.1), (0, 0.4, 0.6), 0.05); a.link(p["green"], (0, 0.9, -0.1), (0, 1.1, 0.5), 0.05)
     a.rbox(p["gold"], 0, 0.9, -0.12, 0.4, 0.7, 0.3, 0.12); a.sph(p["skin"], 0, 1.85, 0.0, 0.24, 0.24, 0.23, seg=10); a.sph(p["leaf"], 0, 1.95, -0.01, 0.28, 0.24, 0.27, seg=10)
     for sx in (-1, 1): a.link(p["blue"], (sx * 0.1, 1.0, -0.12), (sx * 0.1, 0.5, 0.15), 0.07); a.link(p["gold"], (sx * 0.2, 1.4, -0.1), (sx * 0.15, 1.1, 0.5), 0.06)
@@ -210,7 +213,80 @@ def lamp():
     a.cyl(p["dark"], 0, 0, 0, 0.14, 5.0, r2=0.1, seg=8); a.link(p["dark"], (0, 5, 0), (0.8, 5.3, 0), 0.07); a.sph(p["lamp"], 0.9, 5.2, 0, 0.3, 0.18, 0.3, seg=8)
     return a
 
-BUILD = {"cute_mamak_stall": [mamak], "cute_wakaf": [wakaf], "cute_surau": [surau], "cute_footbridge": [jejantas], "cute_cyclist": [cyclist], "cute_lamp_post": [lamp], "cute_bus": [bus], "cute_lrt": [lrt], "cute_cars": cars, "cute_shophouse_row": [shophouse_row], "cute_people": people, "cute_moto_rider": [rider],
+def pasar_malam():
+    a = Asset("Cute_Pasar_Malam_Stall"); p = P()
+    a.rbox(p["dark"], 0, 0.0, 0, 3.4, 0.9, 1.6, 0.1)
+    for i in range(4):
+        c = (p["red"], p["gold"], p["leaf2"], p["blue"])[i]
+        a.rbox(c, -1.2 + i * 0.8, 0.9, 0.1, 0.7, 0.3, 1.2, 0.1)                       # trays of kuih
+        a.sph(p["white"], -1.2 + i * 0.8, 1.3, 0.1, 0.25, 0.14, 0.25, seg=6)
+    for sx in (-1.7, 1.7): a.cyl(p["white"], sx, 0, -0.7, 0.07, 2.7, seg=7); a.cyl(p["white"], sx, 0, 0.9, 0.07, 2.4, seg=7)
+    for i in range(6): a.rbox(p["green"] if i % 2 else p["gold"], -1.5 + i * 0.6, 2.6, 0.1, 0.6, 0.1, 2.0, 0.04, rx=-8)   # striped canopy
+    for i in range(7): a.sph(p["lamp"], -1.8 + i * 0.6, 2.4 - 0.12 * math.sin(i * 0.5), 1.0, 0.1, seg=6)               # string bulbs
+    return a
+
+def durian():
+    a = Asset("Cute_Durian_Stall"); p = P(); sp = mat("Cute_Durian", "#A9C24E", 0.8)
+    a.rbox(p["bark"], 0, 0, 0, 3.2, 0.7, 1.4, 0.1); a.rbox(p["bark"], 0, 0.7, -0.5, 3.2, 1.4, 0.15, 0.05)
+    for i in range(7):
+        x = -1.2 + i * 0.4; a.sph(sp, x, 0.95, 0.1 + 0.15 * (i % 2), 0.22, 0.2, 0.22, seg=7)
+        for k in range(4): a.cyl(sp, x + math.sin(k * 1.6) * 0.15, 0.95 + math.cos(k * 1.6) * 0.15, 0.1 + 0.15 * (i % 2) + 0.12, 0.03, 0.1, r2=0.005, seg=4, rx=60)
+    a.cyl(p["white"], -1.5, 0, 0.6, 0.06, 2.3, seg=6); a.cyl(p["white"], 1.5, 0, 0.6, 0.06, 2.3, seg=6)
+    a.rbox(p["yel"], 0, 2.2, 0.0, 3.6, 0.14, 1.9, 0.05); a.rbox(p["red"], 0, 1.85, 0.9, 2.8, 0.45, 0.1, 0.06)   # sign
+    for x in (-0.8, 0.8): a.rbox(p["gold"], x, 0.7, 0.1, 0.6, 0.12, 0.5, 0.05)
+    return a
+
+def kopitiam():
+    a = Asset("Cute_Kopitiam"); p = P()
+    a.rbox(p["yel"], 0, 0, 0, 7.0, 3.6, 5.0, 0.35); a.rbox(p["pink"], 0, 3.5, 0, 7.6, 0.5, 5.6, 0.25)
+    a.rbox(p["white"], 0, 3.0, 2.75, 6.0, 0.7, 0.3, 0.1); a.rbox(p["red"], 0, 3.1, 2.9, 5.0, 0.5, 0.1, 0.1)
+    a.rbox(p["glass"], -1.6, 0.6, 2.5, 2.2, 2.0, 0.2, 0.3); a.rbox(p["dark"], 1.7, 0.1, 2.5, 1.4, 2.4, 0.2, 0.2)
+    for x in (-2.6, 0, 2.6):
+        a.cyl(p["white"], x, 0, 3.6, 0.5, 0.75, r2=0.1, seg=9) if False else a.cyl(p["white"], x, 0, 3.8, 0.4, 0.75, seg=10); a.cyl(p["hub"], x, 0.75, 3.8, 0.52, 0.06, seg=12)
+        for sx in (-0.75, 0.75): a.cyl(p["red"], x + sx, 0, 3.8, 0.22, 0.45, seg=7)
+    return a
+
+def grab_rider():
+    a = Asset("Cute_Delivery_Rider"); p = P()
+    for z in (0.7, -0.7): wheel(a, p, 0, 0.38, z, 0.38, 0.2)
+    a.rbox(p["white"], 0, 0.4, 0, 0.5, 0.5, 1.3, 0.18); a.rbox(p["white"], 0, 0.55, 0.65, 0.4, 0.7, 0.3, 0.12)
+    a.rbox(p["dark"], 0, 0.9, -0.2, 0.4, 0.14, 0.7, 0.05); a.sph(p["lamp"], 0, 1.0, 0.85, 0.15, 0.15, 0.08, seg=6)
+    a.rbox(p["green"], 0, 0.95, -0.1, 0.5, 0.7, 0.3, 0.12)
+    a.sph(p["skin2"], 0, 1.85, 0.0, 0.24, 0.24, 0.23, seg=10); a.sph(p["green"], 0, 1.95, -0.01, 0.28, 0.25, 0.27, seg=10)
+    a.rbox(p["green"], 0, 1.0, -0.85, 0.85, 0.85, 0.8, 0.2); a.rbox(p["white"], 0, 1.85, -0.85, 0.7, 0.08, 0.68, 0.04)  # big delivery box
+    for sx in (-1, 1): a.rbox(p["green"], sx * 0.33, 1.2, 0.25, 0.12, 0.12, 0.5, 0.04); a.rbox(p["dark"], sx * 0.22, 0.45, 0.25, 0.14, 0.5, 0.2, 0.05)
+    return a
+
+def national_car():
+    a = car("Cute_National_Hatch", "#C9CED6", "hatch"); p = P()
+    a.rbox(mat("Cute_Chrome", "#E4E8EE", 0.3, 0.6), 0, 0.5, 1.58, 0.9, 0.22, 0.08, 0.05)   # grille
+    a.rbox(mat("Cute_Boot_Spoiler", "#4A5260", 0.5), 0, 1.0, -1.6, 1.2, 0.1, 0.25, 0.04)
+    return a
+
+def drain():
+    a = Asset("Cute_Monsoon_Drain"); p = P(); conc = mat("Cute_Concrete", "#C9C6BF", 0.85); water = mat("Cute_Drain_Water", "#5FA8C9", 0.1, 0.0)
+    a.rbox(conc, -1.3, 0, 0, 0.5, 1.4, 8.0, 0.08); a.rbox(conc, 1.3, 0, 0, 0.5, 1.4, 8.0, 0.08); a.rbox(water, 0, 0.1, 0, 2.2, 0.4, 7.8, 0.05)
+    for k in range(5): a.rbox(p["dark"], 0, 1.4, -3.2 + k * 1.6, 2.2, 0.1, 0.9, 0.04) if k % 2 == 0 else None   # cover slabs
+    a.sph(p["green"], 0.4, 0.55, 1.0, 0.45, 0.14, 0.3, seg=6)     # lily pad
+    a.rbox(p["gold"], 0, 0.55, -1.2, 0.5, 0.1, 0.3, 0.04)         # paper boat
+    return a
+
+def durian_tree_cluster():
+    a = Asset("Cute_Banana_Plant"); p = P()
+    a.cyl(p["leaf2"], 0, 0, 0, 0.3, 2.2, r2=0.22, seg=7)
+    for i in range(7):
+        ang = math.radians(i * 51); a.link(p["leaf"], (0, 2.1, 0), (math.sin(ang) * 1.7, 2.6, math.cos(ang) * 1.7), 0.22, 4, 0.05); a.link(p["leafd"], (math.sin(ang) * 1.7, 2.6, math.cos(ang) * 1.7), (math.sin(ang) * 2.2, 1.7, math.cos(ang) * 2.2), 0.16, 4, 0.04)
+    a.sph(p["gold"], 0.5, 1.7, 0.2, 0.18, 0.3, 0.18, seg=6)
+    return a
+
+def bench_bin():
+    a = Asset("Cute_Bench_And_Bin"); p = P()
+    a.rbox(p["bark"], 0, 0.5, 0, 1.8, 0.14, 0.55, 0.05); a.rbox(p["bark"], 0, 0.85, -0.25, 1.8, 0.4, 0.1, 0.04, rx=-8)
+    for sx in (-0.75, 0.75): a.rbox(p["dark"], sx, 0, 0, 0.12, 0.5, 0.5, 0.03)
+    a.cyl(p["green"], 1.7, 0, 0, 0.32, 0.85, seg=9); a.cyl(p["hub"], 1.7, 0.85, 0, 0.34, 0.06, seg=9)
+    return a
+
+BUILD = {"cute_pasar_malam_stall": [pasar_malam], "cute_durian_stall": [durian], "cute_kopitiam": [kopitiam], "cute_delivery_rider": [grab_rider], "cute_national_hatch": [national_car], "cute_monsoon_drain": [drain], "cute_banana_plant": [durian_tree_cluster], "cute_bench_bin": [bench_bin], "cute_mamak_stall": [mamak], "cute_wakaf": [wakaf], "cute_surau": [surau], "cute_footbridge": [jejantas], "cute_cyclist": [cyclist], "cute_lamp_post": [lamp], "cute_bus": [bus], "cute_lrt": [lrt], "cute_cars": cars, "cute_shophouse_row": [shophouse_row], "cute_people": people, "cute_moto_rider": [rider],
          "cute_rain_tree": [rain_tree], "cute_coconut_palm": [palm], "cute_station": [station], "cute_tower_block": [tod], "cute_bus_stop": [bus_stop]}
 if __name__ == "__main__":
     for n, b in BUILD.items():

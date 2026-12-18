@@ -11,6 +11,7 @@ import { populate } from './districts.js';
 import { Traffic, phaseAt } from './traffic.js';
 import { Environment, MOODS } from './env.js';
 import { Mesher } from './mesher.js';
+import { CityAudio } from './cityaudio.js';
 import { XS, ZS, XHW, ZHW, GRID, WORLD, blocks, districtAt, BLVD, STATIONS } from './layout.js';
 
 const $ = (id) => document.getElementById(id);
@@ -168,6 +169,8 @@ $('b-tour').onclick = () => setMode('tour');
 $('b-walk').onclick = () => { setMode('walk'); };
 $('b-fly').onclick = () => { setMode('fly'); if (cam.pos.y < 12) cam.pos.y = 24; };
 $('b-mrt').onclick = () => setMode('mrt');
+const audio = new CityAudio();
+$('b-sound').onclick = () => { if (audio.on) { audio.stop(); $('b-sound').textContent = 'Sound: off'; $('b-sound').classList.remove('on'); } else { audio.start(); $('b-sound').textContent = 'Sound: on'; $('b-sound').classList.add('on'); } };
 $('b-style').onclick = () => { const u = new URL(location.href); u.searchParams.set('style', params.get('style') === 'detailed' ? 'cute' : 'detailed'); location.href = u; };
 $('b-style').textContent = params.get('style') === 'detailed' ? 'Style: detailed' : 'Style: cute';
 document.querySelectorAll('[data-go]').forEach((b) => b.onclick = () => { const j = JUMPS[b.dataset.go]; setPose(j[0], j[1], j[2]); });
@@ -252,6 +255,7 @@ function frame(dt) {
   // manual culling for instanced chunks (distance keeps shadow casters behind the camera)
   const cp = camera.position;
   for (const m of S.meshes) { const s = m.userData.sphere; m.visible = frustum.intersectsSphere(s) || s.center.distanceTo(cp) < s.radius + 140; }
+  { let td = 1e9; for (const tr of traffic.trains) td = Math.min(td, Math.hypot(tr.x - cam.pos.x, tr.s - cam.pos.z, 8.7 - cam.pos.y)); audio.update(dt, { night: env.cur.stars, wet: env.cur.wet }, cam.pos.y, td); }
   bloom.strength = env.cur.bloom; gradePass.uniforms.uExp.value = env.cur.exp;
   composer.render(); if (window.CITY?.paused) drawMini();
 }

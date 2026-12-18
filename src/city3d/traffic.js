@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { XS, ZS, XHW, ZHW, BLVD, STATIONS, WORLD, rng } from './layout.js';
+import { XS, ZS, XHW, ZHW, BLVD, STATIONS, WORLD, ISLAND_STOPS, rng } from './layout.js';
 
 // ---- signals: two phases, N-S ('z') and E-W ('x') with an all-red gap -------------------
 export const SIGNAL = { green: 17, red: 4 };
@@ -61,7 +61,7 @@ export class Traffic {
     const Z0 = WORLD.minZ, Z1 = WORLD.maxZ, X0 = WORLD.minX, X1 = WORLD.maxX;
     for (const [s, dir] of [[1, 1], [-1, -1]]) {
       addLane('z', s * 13.25, dir, Z0, Z1, zones('z'), ['car', 'car', 'car', 'moto'], 12.5, 42);
-      addLane('z', s * 17.3, dir, Z0, Z1, zones('z'), ['bus'], 9.5, 150);
+      addLane('z', s * 17.3, dir, Z0, Z1, zones('z'), ['bus'], 9.5, 150).stops = ISLAND_STOPS;
       addLane('z', s * 25.6, dir, Z0, Z1, zones('z'), ['moto'], 8.5, 17);
     }
     // ordinary streets
@@ -69,7 +69,7 @@ export class Traffic {
     for (let k = 1; k < ZS.length - 1; k++) for (const d of [1, -1]) addLane('x', ZS[k] - d * (ZHW[k] > 8 ? 2.7 : 2.3), d, X0, X1, zones('x'), ['car', 'moto', 'car', 'bus'].slice(0, k % 3 === 0 ? 4 : 3), 9.5, 55);
     // station-time cyclists and pedestrians
     const walkers = [L.Ped_Child, L.Ped_Grandmother, L.Ped_Parent_Stroller, L.Ped_Student, L.Ped_Wheelchair, L.Ped_Worker];
-    this.walkers = walkers; walkers.forEach((a) => group(a, 160));
+    this.walkers = walkers; walkers.forEach((a) => group(a, 260));
     this.bikes = [L.KL_BicycleRider, L.KL_Cargo_Bike].filter(Boolean); this.bikes.forEach((a) => group(a, 60));
     this.peds = []; this.cyc = [];
     // pedestrians loop round block perimeters
@@ -80,6 +80,15 @@ export class Traffic {
       this.peds.push({ asset: rb.pick(walkers), x0, x1, z0, z1, s: rb() * 2 * ((x1 - x0) + (z1 - z0)), dir: rb() < 0.5 ? 1 : -1, v: 1.0 + rb() * 0.6, ph: rb() * 6 });
     }
     for (let k = 0; k < 28 * quality; k++) { const s = rb() < 0.5 ? 1 : -1; this.cyc.push({ asset: rb.pick(this.bikes), x: s * (rb() < 0.5 ? 29.4 : 31.0), dir: rb() < 0.5 ? 1 : -1, z: Z0 + rb() * (Z1 - Z0), v: 4.2 + rb() * 1.2 }); }
+    // pedestrians that wait at the kerb and cross on zebras while the street's traffic is red
+    this.cross = [];
+    for (let k = 0; k < 150 * quality; k++) {
+      const i = rb.int(1, 7), j = rb.int(1, 7); if (i === 4) continue;
+      const alongX = rb() < 0.5; // true: crosses a N-S street (walks along x)
+      const x = XS[i], z = ZS[j], hx = XHW[i], hz = ZHW[j], side = rb() < 0.5 ? -1 : 1;
+      const c = alongX ? { a: [x - hx + 0.6, z + side * (hz + 2.4)], b: [x + hx - 0.6, z + side * (hz + 2.4)], win: [21, 27] } : { a: [x + side * (hx + 2.4), z - hz + 0.6], b: [x + side * (hx + 2.4), z + hz - 0.6], win: [0, 6] };
+      this.cross.push({ ...c, asset: rb.pick(walkers), p: rb() < 0.5 ? 0 : 1, at: rb() < 0.5 ? 0 : 1, moving: false, v: 1.25 + rb() * 0.3, ph: rb() * 6 });
+    }
     // trains: two tracks, MRT and LRT, dwell at each station
     this.trains = [];
     const mk = (asset, x, dir, off) => this.trains.push({ asset, x, dir, s: off, v: 0, dwell: 0, next: 0 });
@@ -111,13 +120,17 @@ export class Traffic {
         let gap = ((lead.s - v.s) * lane.dir) - (lead.length + v.length) / 2; if (i === veh.length - 1) gap = 1e3; else if (gap < -2) gap = 1e3;
         let dl = (lead.v);
         const front = v.s + lane.dir * v.length / 2;
-        const dStop = this._stopCheck(lane, v.v, front, phase);
+        let dStop = this._stopCheck(lane, v.v, front, phase);
+        if (lane.stops && v.kind === 'bus') { // buses pause at the island stops
+          if (v.dwell > 0) { v.dwell -= dt; dStop = 0; }
+          else for (const sz of lane.stops) { if (v.served === sz) continue; const d = (sz - front) * lane.dir; if (d > -0.5 && d < 60) { if (d < 3.8 && v.v < 0.7) { v.dwell = 6 + Math.random() * 3; v.served = sz; } dStop = Math.min(dStop, d); break; } }
+        }
         if (dStop < gap) { gap = dStop; dl = 0; }
         const sStar = 2.2 + v.v * 0.9 + v.v * (v.v - dl) / (2 * Math.sqrt(2.6 * 4));
         const acc = 2.6 * (1 - Math.pow(v.v / v.v0, 4) - Math.pow(sStar / Math.max(gap, 0.1), 2));
         v.v = Math.max(0, v.v + Math.max(-9, acc) * dt);
         v.s += lane.dir * v.v * dt;
-        if (lane.dir > 0 ? v.s > lane.max : v.s < lane.min) v.s = lane.dir > 0 ? lane.min : lane.max;
+        if (lane.dir > 0 ? v.s > lane.max : v.s < lane.min) v.s = lane.dir > 0 ? lane.min : lane.max; v.served = null;
       }
       for (const v of veh) {
         if (v.s < lane.vis[0] || v.s > lane.vis[1]) continue;
@@ -135,6 +148,16 @@ export class Traffic {
       if (p.dir < 0) yaw += Math.PI;
       if ((x - camPos.x) ** 2 + (z - camPos.z) ** 2 > 200 * 200) continue;
       this.groups.get(p.asset).push(place(x, 0.2 + Math.abs(Math.sin(this.t * 6 * p.v + p.ph)) * 0.035, z, yaw));
+    }
+    const T = (SIGNAL.green + SIGNAL.red) * 2, tm = this.t % T;
+    for (const c of this.cross) {
+      const A = c.at ? c.b : c.a, B = c.at ? c.a : c.b; const len = Math.hypot(B[0] - A[0], B[1] - A[1]);
+      if (!c.moving) { if (tm > c.win[0] && tm < c.win[1] && (c.wait = (c.wait || 0) + dt) > c.ph * 0.4) { c.moving = true; c.p = 0; c.wait = 0; } }
+      else { c.p += c.v * dt / len; if (c.p >= 1) { c.p = 0; c.moving = false; c.at = 1 - c.at; } }
+      const f = c.moving ? c.p : 0, x = A[0] + (B[0] - A[0]) * f, z = A[1] + (B[1] - A[1]) * f;
+      if ((x - camPos.x) ** 2 + (z - camPos.z) ** 2 > 200 * 200) continue;
+      const yaw = Math.atan2(B[0] - A[0], B[1] - A[1]);
+      this.groups.get(c.asset).push(place(x, 0.2 + (c.moving ? Math.abs(Math.sin(this.t * 7 + c.ph)) * 0.035 : 0), z, yaw));
     }
     for (const c of this.cyc) {
       c.z += c.dir * c.v * dt; if (c.z > WORLD.maxZ + 40) c.z = WORLD.minZ - 40; if (c.z < WORLD.minZ - 40) c.z = WORLD.maxZ + 40;

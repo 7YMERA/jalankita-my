@@ -2,6 +2,13 @@
 
 > Read this first alongside `7YMERA/skills/project-skills/alif-manifesto/SKILL.md`. Update it in the same commit as any change. Keep under ~200 lines.
 
+## 2026-12-18 · Kota Kita alive pass, branch `claude/project-thread-0lkg3d`
+
+- Cute round 2 (pasar malam stall, kopitiam, durian stall, delivery rider, national hatch, banana plant, bench and bin) pulled from `claude/lowpoly-lite` and placed: durian stalls in the night market and kampung blocks, benches along the promenades, delivery riders and national hatches in traffic.
+- **Buses pause** about 6-9 s at each island stop (`lane.stops`, `dwell` in `traffic.js`). **Pedestrians cross** zebras at ordinary intersections only while that street's cars are red (`cross`, windows in the 42 s signal cycle); boulevard crossings are not used.
+- **Sound** (`cityaudio.js`): all procedural WebAudio, no files. Traffic hush, birds by day, crickets at night, rain, train rumble near the viaduct, rare horn. Off until the Sound button is pressed (browser autoplay rule).
+- Open: no sound test on a real device, monsoon drain model not placed, transit-kit signs not merged.
+
 ## 2026-12-18 · Cute low-poly set in Kota Kita, branch `claude/project-thread-0lkg3d`
 
 - Pulled `assets/models/cute/` and `cute.py` from `claude/lowpoly-lite`. `city3d.html` now defaults to the cute style (`styleLibrary` in `assets.js` aliases detailed names to `Cute_*`); **Style** button or `?style=detailed` switches back (reloads). New in the city: cute bus stops on block kerbs and four footbridges over the boulevard carriageways. Shophouse width, bus and car lengths now come from asset sizes. Cute station and procedural lamps were not swapped in (the detailed viaduct station and lamps stay).
