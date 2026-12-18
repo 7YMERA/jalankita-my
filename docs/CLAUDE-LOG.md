@@ -79,6 +79,17 @@
 ## 2026-12-18 · Combined landing: round-4 tabs + Street Studio mounted + 3D City link
 
 - Branch `claude/landing-combined` = round-4 base + builder branch + `city3d.html` branch. The Build Street tab now calls `mountBuilder` (`src/builder/mount.js`) instead of an iframe; "3D City" link in the tab bar. The scroll story (Commute Line rail, `src/journey.*`) lives on `claude/project-thread-e1cps5` (main base) and is not in this tabbed page. The Plan tab now has a Commute Line (chapters as stations, "Build" as terminus, now/next stop; `buildCommuteLine` in `src/v2/app.js`, styles at the end of `src/v2/v2.css`). The full scroll story is still only on `claude/project-thread-e1cps5`.
+## 2026-12-18 (late): animated life in Street Studio
+New `src/builder/animatedLife.js` (self-contained) plus 5 lines in `src/play3d.js` (import, `life` instance, `life.populate` after the mamak block, `life.update(dt)` in `frame`, load alongside `loadKit`). Walkers on the kaki lima, cyclists on the track, satay seller or cat at each stall, birds overhead; node animation via AnimationMixer, ~14 actors, `assets/models/cute/anim/*.glb`. Verified in the real builder with Playwright (no console errors). Drop the play3d.js hunk to disable.
+
+## 2026-12-18 · Street Studio: timed challenge
+
+- **Challenge button** (`src/play-challenge.js`): loads the 2026 Federal Highway, starts a 90 s clock, red timer pill shows time and live score; reach score 85 to win. Best time is kept in localStorage `jk-street-challenge-best`. Also re-merged `claude/animated-life-builder` (batched actors, ~171 draw calls).
+- Open: before/after slider; challenge has a single fixed target and start street.
+
+## 2026-12-18 · Street Studio: animated life merged
+
+- Merged `claude/animated-life-builder` (fast-forward): `src/builder/animatedLife.js` + `assets/models/cute/anim/*` plus the small hook in `play3d.js` (walkers, cyclists, satay sellers, cats, birds). Draw calls rise from ~152 to ~247 at 1440 px, so check fps with CPU throttling x4 on phones before shipping.
 
 ## 2026-12-18 · Street Studio: street gallery, lighter stamp, share sheet
 
