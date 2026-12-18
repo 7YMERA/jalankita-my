@@ -18,6 +18,7 @@ import { buildAnimated } from './animated.js';
 import { buildRiver } from './river.js';
 import { Drive } from './drive.js';
 import { buildStats } from './stats.js';
+import { initStory } from './story.js';
 import { XS, ZS, XHW, ZHW, GRID, WORLD, blocks, districtAt, BLVD, STATIONS } from './layout.js';
 
 const $ = (id) => document.getElementById(id);
@@ -62,7 +63,7 @@ const setBar = (p, msg) => { $('bar').style.width = Math.round(p * 100) + '%'; i
 let lib, S, env, traffic, mats, dist, cute = true;
 const emissiveMats = [], glassMats = [];
 const WINDOW = new THREE.Color('#5E8FC4');
-let rain, signals, fireworks, lightning, animated, river, drv;
+let rain, signals, fireworks, lightning, animated, river, drv, story;
 const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 async function boot() {
@@ -108,6 +109,7 @@ async function boot() {
   const q = params.get('mood'); if (q && MOODS.includes(q)) setMood(q, true);
   $('loading').classList.add('done');
   window.CITY = { get drv() { return drv; }, ready: true, camera, cam, setPose, setMood, frame, stats: dist.stats, S, traffic, env, renderer, scene, paused: false, setMode: (m) => setMode(m) };
+  story = initStory({ scene, cam, lib, S, mats, setMode, setMood, env }); window.CITY.story = story; // Story mode: follow a person through the city
   if (params.has('shot')) window.CITY.paused = true;
   requestAnimationFrame(loop);
 }
@@ -228,7 +230,8 @@ canvas.addEventListener('wheel', (e) => { speedMul = THREE.MathUtils.clamp(speed
 const _tmp = new THREE.Vector3(), _f = new THREE.Vector3(), _r = new THREE.Vector3(), _mv = new THREE.Vector3(), _look = new THREE.Vector3();
 function blocked(x, z, y) { for (const [x0, x1, z0, z1, h] of colliders()) if (x > x0 - 0.7 && x < x1 + 0.7 && z > z0 - 0.7 && z < z1 + 0.7 && y < h) return true; return false; }
 function updateCamera(dt) {
-  if (cam.mode === 'tour') {
+  if (cam.mode === 'story') story.update(dt);
+  else if (cam.mode === 'tour') {
     cam.tourT += dt / (TOUR_SEC * TOUR.length); const u = cam.tourT % 1;
     tourPos.getPoint(u, cam.pos); tourLook.getPoint(u, _look);
     _f.copy(_look).sub(cam.pos).normalize(); const ty = Math.atan2(-_f.x, -_f.z), tp = Math.asin(_f.y);

@@ -1,0 +1,245 @@
+// Story mode for Kota Kita: follow one person through a commute with cinematic cameras, captions and a Before / After toggle
+// that shows how the KakiLima ideas (five-foot ways, island bus stops, protected bike lanes, motorbike tunnels) change their day.
+// Everything here is additive: the city stays as built ("after"); "before" hides a few instances in a region and adds old-style props.
+import * as THREE from 'three';
+import './story.css';
+import { Mesher } from './mesher.js';
+import { C } from './ground.js';
+import { STORIES } from './stories.js';
+
+const $ = (s, el = document) => el.querySelector(s);
+const ease = (t) => t * t * (3 - 2 * t);
+const HOLD = 4.5; // seconds a beat rests after the camera arrives
+
+export function initStory(ctx) {
+  const { scene, cam, lib, S, mats, setMode, setMood, env } = ctx;
+  const root = new THREE.Group(); root.visible = false; scene.add(root);
+
+  // ------------------------------------------------------------ props
+  const mk = (m, mat) => { const o = new THREE.Mesh(m.toGeometry(), mat); o.receiveShadow = true; o.castShadow = mat === mats.solid; return o; };
+  /** a placed copy of a library asset (few of these, so plain meshes, not instances) */
+  function obj(asset, x, y, z, yaw = 0, s = 1) {
+    const g = new THREE.Group(); if (!asset) return g;
+    const re = new THREE.Matrix4().makeTranslation(-asset.centre.x, 0, -asset.centre.z); // library packs lay their pieces out side by side
+    for (const p of asset.parts) { const m = new THREE.Mesh(p.geometry, p.material); m.matrixAutoUpdate = false; m.matrix.multiplyMatrices(re, p.local); m.castShadow = !p.glass; m.receiveShadow = true; g.add(m); }
+    g.position.set(x, y, z); g.rotation.y = yaw; g.scale.setScalar(s); return g;
+  }
+  const slab = (x0, z0, x1, z1, y = 0.26) => { const m = new Mesher(); m.quadUp(x0, z0, x1, z1, y, C('#ffffff')); return mk(m, mats.asphalt); };
+  const paint = (fn) => { const m = new Mesher(); fn(m); return mk(m, mats.solid); };
+  const group = (...kids) => { const g = new THREE.Group(); kids.flat().forEach((k) => k && g.add(k)); g.visible = false; root.add(g); return g; };
+  const car = (name, x, z, yaw) => obj(lib[name], x, 0.26, z, yaw);
+
+  // region hiding: scale the instances of the city that sit inside a box to zero, restore on demand
+  const hidden = []; // [mesh, index, original 16 floats]
+  function hideBox([x0, x1, z0, z1]) {
+    for (const mesh of S.meshes) {
+      const sp = mesh.userData.sphere; if (sp.center.x + sp.radius < x0 || sp.center.x - sp.radius > x1 || sp.center.z + sp.radius < z0 || sp.center.z - sp.radius > z1) continue;
+      const a = mesh.instanceMatrix.array; let hit = false;
+      for (let i = 0; i < mesh.count; i++) {
+        const o = i * 16, x = a[o + 12], z = a[o + 14]; if (x < x0 || x > x1 || z < z0 || z > z1 || a[o] === 0) continue;
+        hidden.push([mesh, i, Float32Array.from(a.subarray(o, o + 16))]); a[o] = a[o + 5] = a[o + 10] = 0; hit = true;
+      }
+      if (hit) mesh.instanceMatrix.needsUpdate = true;
+    }
+  }
+  function unhideAll() {
+    for (const [mesh, i, orig] of hidden) { mesh.instanceMatrix.array.set(orig, i * 16); mesh.instanceMatrix.needsUpdate = true; }
+    hidden.length = 0;
+  }
+
+  // ------------------------------------------------------------ scenes: the old way (before) and the KakiLima way (after)
+  const asphaltGrey = '#6b7078';
+  const SCENES = {
+    // five-foot-way under the shophouse arcade, north side of the z=0 street
+    fivefoot: {
+      hide: { after: [-196, -98, -10, -3.2] },
+      before: () => group(
+        [-112, -121, -131, -140, -149, -158, -168].map((x, i) => obj(lib.KL_Motorbike_Row, x, 0.05, -6.4 + (i % 2) * 0.5, 0, 1)),
+        [-118, -137, -155].map((x) => paint((m) => { m.box(x, 0, -6.4, x + 1.5, 0.9, -5.0, C('#a3764a')); m.box(x + 0.2, 0.9, -6.2, x + 1.3, 1.5, -5.2, C('#c98f5a')); })),
+        obj(lib.Cute_Cendol_Cart, -126, 0.05, -5.6, Math.PI / 2),
+        paint((m) => { for (const x of [-123, -146, -162]) m.box(x, 0, -7.2, x + 2.4, 0.22, -3.8, C('#b9b3a6')); }), // broken kerb and drain step
+      ),
+    },
+    // the old roadside pole at the island-stop site (z 45)
+    island: {
+      hide: { before: [15, 28.6, 22, 68] },
+      before: () => group(
+        slab(14.5, 21, 32, 69),
+        paint((m) => {
+          m.strip(18.4, 21, 18.4, 69, 0.18, 0.3, C('#e9e9e9')); m.strip(26.6, 21, 26.6, 69, 0.14, 0.3, C('#e9e9e9'));
+          m.quadUp(29.4, 41, 32, 52, 0.31, C('#6d8fa8')); // the puddle
+          m.cyl(32.6, 0.26, 44.6, 0.09, 0.09, 2.9, C('#8a8f96'), 6); m.box(32.25, 2.5, 44.1, 32.95, 3.1, 45.1, C('#d92332'));
+        }),
+        car('Cute_Hatch_Red', 24.6, 38, 0), car('Cute_Taxi', 28.4, 56, Math.PI), car('Cute_MPV_Mint', 21.5, 30, 0),
+        obj(lib.Cute_Bus, 17.3, 0.26, 49, 0), obj(lib.Cute_Moto_Rider, 30.3, 0.26, 36, 0.1), obj(lib.Cute_Moto_Rider, 30.2, 0.26, 52, 0.1),
+      ),
+    },
+    // promenade taken over by parked cars: no safe walk, no bike track
+    bike: {
+      hide: { before: [28.2, 37, 98, 172] },
+      before: () => group(
+        slab(23, 97, 36.4, 173), paint((m) => { m.strip(29.2, 97, 29.2, 173, 0.18, 0.3, C('#e9e9e9')); }),
+        [104, 114, 125, 137, 149, 160].map((z, i) => car(['Cute_Hatch_Red', 'Cute_Taxi', 'Cute_MPV_Mint', 'Cute_Sedan_Cobalt', 'Cute_National_Hatch', 'Cute_Taxi'][i], 33.4 + (i % 2) * 0.8, z, Math.PI / 2 + (i % 3 ? 0 : 0.12))),
+        [109, 130, 154].map((z) => obj(lib.KL_Motorbike_Row, 30.6, 0.26, z, Math.PI / 2)),
+      ),
+    },
+    // the amber motorbike lane: before, it is just a squeeze beside the cars
+    motolane: {
+      hide: { before: [22.6, 29, 98, 172] },
+      before: () => group(
+        slab(19.4, 97, 29, 173), paint((m) => { m.strip(23.4, 97, 23.4, 173, 0.14, 0.3, C('#d8d8d8')); }),
+        [106, 124, 142, 160].map((z, i) => car(['Cute_Sedan_Cobalt', 'Cute_Taxi', 'Cute_MPV_Mint', 'Cute_Hatch_Red'][i], 21.6, z, 0)),
+        [112, 131, 150].map((z) => obj(lib.Cute_Moto_Rider, 27.6, 0.26, z, 0)),
+      ),
+    },
+    // motorbike tunnel under the z -90 cross street: before, riders mix with turning cars at the junction
+    tunnel: {
+      hide: {},
+      before: () => group(
+        car('Cute_Taxi', 24.5, -87, Math.PI * 0.5), car('Cute_MPV_Mint', 28.0, -93, Math.PI * 0.45), car('Cute_Hatch_Red', 20.6, -97, Math.PI * 0.55),
+        [[24, -101], [26.4, -104], [27.6, -99], [25.4, -107], [23.2, -108]].map(([x, z]) => obj(lib.Cute_Moto_Rider, x, 0.01, z, 0.2)),
+      ),
+      after: () => {
+        const portal = (z, dir) => paint((m) => {
+          const con = C('#d9d3c7'), band = C('#0047AB'), dark = C('#0b141c'), led = C('#9fe8ff');
+          m.box(22.2, 0, z - 0.4, 23.5, 4.3, z + 0.4, con); m.box(27.7, 0, z - 0.4, 29.0, 4.3, z + 0.4, con); // piers
+          m.box(22.2, 3.3, z - 0.55, 29.0, 4.4, z + 0.55, con); m.box(22.2, 3.0, z - 0.6, 29.0, 3.3, z + 0.6, band); // lintel and cobalt band
+          m.box(23.5, 0.05, z - 0.2, 27.7, 3.0, z + 0.2, dark); // the dark mouth
+          m.box(23.5, 2.85, z - 0.6 * dir, 27.7, 2.95, z - 0.9 * dir, led, 3); // lit strip
+          m.box(23.2, 4.4, z - 0.4, 28.0, 5.2, z + 0.4, C('#ffffff'), 1.4); // sign board
+          for (const x of [21.4, 29.8]) m.box(x - 0.6, 0, z - 4 * dir, x + 0.6, 0.9, z + 4 * dir, C('#2F7D4B')); // portal planters
+        });
+        return group(portal(-110, 1), portal(-70, -1));
+      },
+    },
+  };
+  let activeScene = null;
+  function showScene(name, view) {
+    unhideAll();
+    for (const [k, sc] of Object.entries(SCENES)) { for (const v of ['before', 'after']) { const g = sc['_' + v]; if (g) g.visible = false; } }
+    root.visible = true; if (!name) return;
+    const sc = SCENES[name];
+    for (const v of ['before', 'after']) { if (sc[v] && !sc['_' + v]) sc['_' + v] = sc[v](); if (sc['_' + v]) sc['_' + v].visible = v === view; }
+    for (const b of (sc.hide?.[view] ? [sc.hide[view]] : [])) hideBox(b);
+    activeScene = name;
+  }
+
+  // ------------------------------------------------------------ people
+  const pin = new THREE.Mesh(new THREE.ConeGeometry(0.34, 0.8, 6), new THREE.MeshBasicMaterial({ color: 0xE8890C, toneMapped: false })); pin.rotation.x = Math.PI; root.add(pin);
+  const person = new THREE.Group(); root.add(person); let personKind = '';
+  function buildPerson(kind) {
+    if (personKind === kind) return; personKind = kind; person.clear();
+    const spec = { kid: ['Cute_Kid', 1], mum: ['Cute_Girl_Hijab', 1], rider: ['Cute_Delivery_Rider', 1], chair: ['Cute_Worker', 1] }[kind];
+    const body = obj(lib[spec[0]], 0, 0, 0, 0, spec[1]); person.add(body); person.userData.body = body;
+    const box = new THREE.Box3(); body.updateMatrixWorld(true); box.setFromObject(body); person.userData.top = Math.max(1.4, box.max.y);
+    if (kind === 'mum') person.add(paint((m) => { m.box(-0.38, 0.3, 0.75, 0.38, 0.62, 1.75, C('#0E7C59')); m.box(-0.38, 0.62, 0.75, 0.38, 1.05, 1.15, C('#ffb259')); for (const x of [-0.4, 0.4]) for (const z of [0.85, 1.65]) m.box(x - 0.03, 0.05, z - 0.14, x + 0.03, 0.33, z + 0.14, C('#222')); }));
+    if (kind === 'chair') { body.scale.set(1, 0.78, 1); body.position.y = 0.36; person.add(paint((m) => { m.box(-0.34, 0.34, -0.3, 0.34, 0.44, 0.38, C('#3a4650')); m.box(-0.34, 0.44, -0.34, 0.34, 1.05, -0.26, C('#3a4650')); for (const x of [-0.5, 0.5]) m.box(x - 0.04, 0.02, -0.34, x + 0.04, 0.72, 0.3, C('#20272e')); })); }
+  }
+  const MOVE_YAW = { kid: 0, mum: 0, rider: 0, chair: 0 }; // model faces +z at yaw 0 in this library
+
+  // ------------------------------------------------------------ state
+  const st = { on: false, story: null, i: 0, t: 0, view: 'before', manual: false, auto: true, flipped: false };
+  const pathLen = (pts) => { let l = 0; for (let k = 1; k < pts.length; k++) l += Math.hypot(pts[k][0] - pts[k - 1][0], pts[k][1] - pts[k - 1][1]); return l; };
+  const at = (pts, u) => { const L = pathLen(pts); let d = u * L; for (let k = 1; k < pts.length; k++) { const l = Math.hypot(pts[k][0] - pts[k - 1][0], pts[k][1] - pts[k - 1][1]); if (d <= l || k === pts.length - 1) { const f = l ? Math.min(1, d / l) : 0; return [pts[k - 1][0] + (pts[k][0] - pts[k - 1][0]) * f, pts[k - 1][1] + (pts[k][1] - pts[k - 1][1]) * f, Math.atan2(pts[k][0] - pts[k - 1][0], pts[k][1] - pts[k - 1][1])]; } d -= l; } return [...pts[pts.length - 1], 0]; };
+  const L3 = (a, b, f) => [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f, a[2] + (b[2] - a[2]) * f];
+  const beat = () => st.story.beats[st.i];
+
+  // ------------------------------------------------------------ UI
+  const ui = document.createElement('div');
+  ui.innerHTML = `
+    <div class="sm-bars" aria-hidden="true"><i></i><i></i></div><div class="sm-flash" aria-hidden="true"></div>
+    <section class="sm-pick" role="dialog" aria-modal="true" aria-label="Choose a story">
+      <div class="card"><h2>Follow someone through their day</h2>
+        <p class="lead">Pick a person. We follow them through the city, then flip each place between <b>how it is today</b> and <b>how the KakiLima ideas change it</b>: five-foot ways, island bus stops, protected bike lanes and motorbike tunnels.</p>
+        <div class="sm-people"></div><div class="row"><button id="sm-close">Back to the city</button></div></div>
+    </section>
+    <div class="sm-hud" role="region" aria-label="Story controls">
+      <div class="sm-cap" id="sm-cap" aria-live="polite"><div class="who"><span class="tag" id="sm-tag">Today</span><span id="sm-who"></span><span class="dots" id="sm-dots"></span></div><h3 id="sm-title"></h3><p id="sm-text"></p></div>
+      <div class="sm-ctl">
+        <button id="sm-prev" aria-label="Previous scene">Back</button>
+        <div class="sm-seg" role="group" aria-label="Before and after"><button data-v="before" class="on">Before</button><button data-v="after">After</button></div>
+        <button id="sm-play">Pause</button><button id="sm-next">Next scene</button><button id="sm-skip" aria-hidden="true" hidden></button>
+        <button id="sm-exit">Exit story</button>
+      </div>
+    </div>`;
+  document.body.append(...ui.children);
+  const pick = $('.sm-pick'), flash = $('.sm-flash');
+  const people = $('.sm-people');
+  for (const s of STORIES) {
+    const b = document.createElement('button'); b.className = 'sm-person'; b.dataset.id = s.id;
+    b.innerHTML = `<span class="av" style="background:${s.color}">${s.name[0]}</span><b>${s.name}</b><span>${s.blurb}</span><em>${s.beats.length} scenes</em>`;
+    b.onclick = () => start(s.id); people.append(b);
+  }
+  $('#sm-close').onclick = () => { pick.classList.remove('open'); };
+  const open = document.createElement('button'); open.id = 'story-open'; open.textContent = 'Story mode';
+  $('.dock .group').prepend(open); open.onclick = () => pick.classList.add('open');
+  $('#sm-exit').onclick = () => stop();
+  $('#sm-next').onclick = () => go(st.i + 1);
+  $('#sm-prev').onclick = () => go(st.i - 1);
+  $('#sm-play').onclick = () => { st.auto = !st.auto; $('#sm-play').textContent = st.auto ? 'Pause' : 'Play'; };
+  document.querySelectorAll('.sm-seg button').forEach((b) => b.onclick = () => { st.manual = true; setView(b.dataset.v); });
+  addEventListener('keydown', (e) => {
+    if (!st.on) return;
+    if (e.code === 'Escape') stop(); if (e.code === 'ArrowRight') go(st.i + 1); if (e.code === 'ArrowLeft') go(st.i - 1);
+    if (e.code === 'KeyB') { st.manual = true; setView(st.view === 'before' ? 'after' : 'before'); }
+    e.stopImmediatePropagation();
+  }, true);
+
+  function setView(v, quiet) {
+    if (st.view === v && !quiet) return; st.view = v;
+    if (!quiet) { flash.classList.add('on'); requestAnimationFrame(() => requestAnimationFrame(() => flash.classList.remove('on'))); }
+    showScene(beat().scene, v); caption();
+  }
+  function caption() {
+    const b = beat(); $('#sm-cap').classList.toggle('after', st.view === 'after');
+    $('#sm-tag').textContent = st.view === 'after' ? 'With KakiLima ideas' : 'Today';
+    $('#sm-who').textContent = `${st.story.name} · ${st.i + 1} of ${st.story.beats.length}`;
+    $('#sm-title').textContent = b.title; $('#sm-text').textContent = st.view === 'after' ? b.after : b.before;
+    $('#sm-dots').innerHTML = st.story.beats.map((_, k) => `<i class="${k < st.i ? 'done' : k === st.i ? 'cur' : ''}"></i>`).join('');
+    document.querySelectorAll('.sm-seg button').forEach((x) => x.classList.toggle('on', x.dataset.v === st.view));
+  }
+  let prevMood = null;
+  function start(id) {
+    st.story = STORIES.find((s) => s.id === id); if (!st.story) return;
+    pick.classList.remove('open'); st.on = true; document.body.classList.add('story');
+    prevMood = prevMood || env.mood; setMood(st.story.mood || 'morning', false);
+    setMode('story'); buildPerson(st.story.kind); st.auto = true; $('#sm-play').textContent = 'Pause';
+    go(0);
+  }
+  function go(i) {
+    if (i < 0) i = 0; if (i >= st.story.beats.length) return stop(true);
+    st.i = i; st.t = 0; st.manual = false; st.flipped = false; st.view = 'before'; showScene(beat().scene, 'before'); caption();
+    const b = beat(); const m = b.mood; if (m) setMood(m, false);
+  }
+  function stop(finished) {
+    if (!st.on) return; st.on = false; document.body.classList.remove('story'); showScene(null); root.visible = false; unhideAll();
+    if (prevMood) { setMood(prevMood, false); prevMood = null; }
+    setMode('fly'); if (cam.pos.y < 8) cam.pos.y = 14;
+    if (finished) pick.classList.add('open');
+  }
+
+  // ------------------------------------------------------------ per-frame: runs while cam.mode === 'story'
+  const _p = new THREE.Vector3();
+  function update(dt) {
+    if (!st.on) return;
+    const b = beat(); if (st.auto) st.t += dt;
+    const u = Math.min(1, st.t / b.dur), e = ease(u);
+    // auto flip from before to after at the middle of the beat, unless the viewer took over
+    if (st.auto && !st.manual && !st.flipped && u >= (b.flip ?? 0.5)) { st.flipped = true; setView('after'); }
+    if (st.auto && st.t > b.dur + HOLD) return go(st.i + 1);
+    // person
+    const pu = Math.min(1, st.t / (b.dur * 0.94)); const [px, pz, yaw] = at(b.walk, ease(pu) * 0.5 + pu * 0.5);
+    const py = (b.y ?? 0.2); person.position.set(px, py, pz); person.rotation.y = yaw + MOVE_YAW[st.story.kind];
+    const bob = st.story.kind === 'rider' ? 0 : Math.abs(Math.sin(st.t * 7)) * 0.04 * (pu < 1 ? 1 : 0); person.position.y += bob;
+    pin.position.set(px, py + person.userData.top + 0.75 + Math.sin(st.t * 3) * 0.08, pz); pin.rotation.y += dt * 2;
+    // camera
+    const c = b.cam;
+    if (c.off) { const o = L3(c.off[0], c.off[1], e); cam.pos.set(px + o[0], py + o[1] + 0.8, pz + o[2]); _p.set(px, py + (c.lookY ?? -0.4), pz); } // aim a little low so the person sits above the caption card
+    else { const pp = L3(c.pos[0], c.pos[1], e), ll = L3(c.look[0], c.look[1], e); cam.pos.set(...pp); _p.set(...ll); }
+    _p.sub(cam.pos); const l = _p.length() || 1; _p.divideScalar(l);
+    cam.yaw = Math.atan2(-_p.x, -_p.z); cam.pitch = Math.asin(THREE.MathUtils.clamp(_p.y, -1, 1));
+  }
+  /** test hook: jump to beat i at fraction u of its move, in a given view */
+  function seek(id, i, u, view) { if (!st.on || st.story.id !== id) start(id); st.auto = false; st.i = i; st.manual = true; st.t = u * beat().dur; st.view = view; showScene(beat().scene, view); caption(); update(0); }
+  return { update, start, stop, seek, active: () => st.on, state: st };
+}
