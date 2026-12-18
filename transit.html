@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Transit kit · Jalan Kita</title>
+  <meta name="theme-color" content="#0047ab">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Albert+Sans:wght@400;500;600;700&family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=JetBrains+Mono:wght@500;700&display=swap">
+  <link rel="stylesheet" href="./src/transit/kit.css">
+  <link rel="stylesheet" href="./src/transit/preview.css">
+</head>
+<body>
+  <header class="top"><span class="brand">Jalan Kita <i>/ transit kit</i></span><span>Selamat, bukan nasib.</span></header>
+  <main>
+    <section class="hero">
+      <canvas id="hero" aria-label="3D street scene: bus lane, island stop, bus, and an LRT train on a viaduct"></canvas>
+      <div class="hero-copy">
+        <p class="eyebrow">Shared module</p>
+        <h1>Every stop, bus and train, one kit.</h1>
+        <p>Icons, line badges, map pins, live boards and 3D models that every page can import. Owner palette only, no purple.</p>
+        <div id="hero-badges" class="row"></div>
+      </div>
+    </section>
+
+    <section><h2>3D models</h2>
+      <div class="grid4">
+        <figure><canvas data-model="stop"></canvas><figcaption><b>Island bus stop</b> shade, seat, live board, roundel</figcaption></figure>
+        <figure><canvas data-model="bus"></canvas><figcaption><b>Bus 750</b> LED destination, cobalt livery</figcaption></figure>
+        <figure><canvas data-model="train"></canvas><figcaption><b>LRT, 3 cars</b> line stripe, pantograph</figcaption></figure>
+        <figure><canvas data-model="station"></canvas><figcaption><b>Grand station</b> umbrella roof, heritage arcade</figcaption></figure>
+      </div>
+    </section>
+
+    <section><h2>Icons</h2><div id="icons" class="icons"></div></section>
+    <section class="two">
+      <div><h2>Line badges</h2><div id="badges" class="row"></div>
+        <h2>Map pins</h2><div id="pins" class="row pins"></div>
+        <h2>Door to door</h2><div id="trip"></div></div>
+      <div class="cols"><div><h2>Route</h2><div id="route"></div></div><div><h2>Live board</h2><div id="board"></div></div></div>
+    </section>
+  </main>
+  <script type="module" src="./src/transit/preview.js"></script>
+</body>
+</html>
