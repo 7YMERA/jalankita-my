@@ -83,7 +83,7 @@ const setBar = (p, msg) => { $('bar').style.width = Math.round(p * 100) + '%'; i
 let lib, S, env, traffic, mats, dist, cute = true;
 const emissiveMats = [], glassMats = [];
 const WINDOW = new THREE.Color('#5E8FC4');
-let rain, signals, fireworks, lightning, animated, river, drv, story, neon;
+let weekendOn = false, rain, signals, fireworks, lightning, animated, river, drv, story, neon;
 const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 async function boot() {
@@ -259,6 +259,7 @@ $('b-timelapse').onclick = () => { if (!tlapse) return; if (tlapse.running) { tl
 $('tl-year').onclick = () => tlapse?.stop(true);
 addEventListener('keydown', (e) => { if (e.code === 'Escape') tlapse?.stop(true); });
 $('b-stats').onclick = () => { const o = stats.toggle(); $('b-stats').classList.toggle('on', o); };
+$('b-weekend').onclick = () => { const on = !weekendOn; weekendOn = on; traffic.setWeekend(on); animated?.setWeekend?.(on); $('b-weekend').classList.toggle('on', on); $('b-weekend').textContent = 'Weekend: ' + (on ? 'on' : 'off'); };
 $('b-fire').onclick = () => { const on = !fireworks.on; fireworks.set(on); $('b-fire').classList.toggle('on', on); $('b-fire').textContent = 'Fireworks: ' + (on ? 'on' : 'off'); if (on) setMood('night'); };
 $('photo-snap').onclick = () => { shoot = true; };
 $('photo-exit').onclick = () => photo(false);
