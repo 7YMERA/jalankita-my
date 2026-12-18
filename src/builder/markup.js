@@ -295,6 +295,7 @@ export const BUILDER_HTML = `
     </aside>
 
     <!-- Bottom-Centre 3D Camera Angle Bar -->
+    <p class="tour-caption" id="tour-caption" role="status" hidden></p>
     <div class="studio-cam-bar" role="group" aria-label="3D camera view">
       <button type="button" class="cam-pill" data-view="elevated" aria-pressed="true">Overview</button>
       <button type="button" class="cam-pill" data-view="street" aria-pressed="false">Eye-Level</button>
@@ -307,6 +308,7 @@ export const BUILDER_HTML = `
       <button type="button" class="cam-pill cam-pill--tool" id="btn-panels" aria-pressed="false">Hide panels</button>
       <button type="button" class="cam-pill cam-pill--tool" id="btn-help">How it works</button>
       <button type="button" class="cam-pill cam-pill--tool" id="btn-sound" aria-pressed="false">Sound</button>
+      <button type="button" class="cam-pill cam-pill--tool" id="btn-tour" aria-pressed="false">Tour</button>
     </div>
 
     <!-- Mobile 390px Thumb-First Switcher -->
