@@ -74,6 +74,7 @@ export function initStory(ctx) {
         car('Cute_Hatch_Red', 24.6, 38, 0), car('Cute_Taxi', 28.4, 56, Math.PI), car('Cute_MPV_Mint', 21.5, 30, 0),
         obj(lib.Cute_Bus, 17.3, 0.26, 49, 0), obj(lib.Cute_Moto_Rider, 30.3, 0.26, 36, 0.1), obj(lib.Cute_Moto_Rider, 30.2, 0.26, 52, 0.1),
       ),
+      after: () => group(obj(lib.Cute_Bus, 17.7, 0.02, 47.5, 0)), // a bus waiting flush with the island platform
     },
     // promenade taken over by parked cars: no safe walk, no bike track
     bike: {
@@ -184,7 +185,7 @@ export function initStory(ctx) {
   /** called every frame while the platform scene shows: hold the two southbound trains where the story needs them */
   function platformTick(view, vt) {
     const [t0, t1] = traffic.trains; if (!t0 || !t1) return;
-    t1.s = -300; t1.dwell = 999; t0.dwell = 999; t0.v = 0; board.visible = true;
+    t1.s = -300; t1.dwell = 999; t0.dwell = 999; t0.v = 0; board.visible = true; board.scale.setScalar(innerWidth / innerHeight < 0.8 ? 1.7 : 1);
     if (view === 'before') { t0.s = -240; drawBoard('9 min', 'Next train · platform is full', false); return; }
     const a = ease(Math.min(1, vt / 5)); t0.s = 135 - 110 * (1 - a);
     if (a < 0.98) drawBoard(vt < 2.5 ? '2 min' : '1 min', 'Train approaching', false); else drawBoard('NOW', 'Doors open · plenty of room', true);
