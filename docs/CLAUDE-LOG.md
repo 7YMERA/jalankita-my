@@ -2,6 +2,10 @@
 
 > Read this first alongside `7YMERA/skills/project-skills/alif-manifesto/SKILL.md`. Update it in the same commit as any change. Keep under ~200 lines.
 
+## 2026-12-18 Softer LOD switch and windows on far boxes
+- LOD switch distance is spread +-60 m per chunk (no visible ring) with 18 m hysteresis. A true cross-fade was not done: the baked material is shared and three r128 does not re-upload per-object uniforms between draws of one material.
+- Far building boxes (shophouse, terrace, flats, tower, temple, masjid, etc.) get a procedural window grid in the baked material shader (attribute `win`): dark glass by day, warm lit windows at night. `defaultAttributeValues = { win: [0] }` keeps normal meshes unaffected.
+
 ## 2026-12-18 Impostor LOD for heavy far parts
 - `Stamper.build` adds a box stand-in (12 tris, averaged colour/emission/material) for every non-glass part with 400+ triangles and a bounding diagonal under 70 m. It shares the instance buffers; `main.js` swaps it in beyond `LOD_DIST` (400 m full, 170 m lite) and hides far shophouse glass. Towers and landmarks keep full detail so the skyline stays.
 - Triangles (all passes, headless): aerial 5.66 M -> 3.29 M full, 1.88 M lite (at 260 m the full-quality aerial dropped to 2.53 M but looked too boxy, so full uses 400 m). Draw calls unchanged (~1050 full).

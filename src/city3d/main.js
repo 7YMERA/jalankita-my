@@ -311,7 +311,8 @@ function frame(dt) {
   // manual culling for instanced chunks (distance keeps shadow casters behind the camera)
   const cp = camera.position;
   for (const m of S.meshes) {
-    const s = m.userData.sphere, d = s.center.distanceTo(cp), isFar = d > LOD_DIST; // heavy parts swap to box stand-ins beyond LOD_DIST
+    const s = m.userData.sphere, d = s.center.distanceTo(cp), base = m.userData.far ? m.userData.pair : m, th = LOD_DIST + (base.userData.jit || 0); // heavy parts swap to box stand-ins beyond LOD_DIST, spread +-60 m per chunk so there is no visible ring
+    let st = base.userData.st || false; if (!st && d > th + 18) st = true; else if (st && d < th - 18) st = false; base.userData.st = st; const isFar = st;
     let vis = (frustum.intersectsSphere(s) || d < s.radius + 140) && d < s.radius + FAR_CULL;
     if (m.userData.far) vis = vis && isFar; else if (m.userData.farMesh) vis = vis && !isFar; else if (m.userData.hideFar) vis = vis && d < LOD_DIST + 160;
     m.visible = vis; m.castShadow = m.userData.casts !== false && d < s.radius + SHADOW_DIST;
