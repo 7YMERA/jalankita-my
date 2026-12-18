@@ -2,6 +2,10 @@
 
 > Read this first alongside `7YMERA/skills/project-skills/alif-manifesto/SKILL.md`. Update it in the same commit as any change. Keep under ~200 lines.
 
+## 2026-12-18 · Cute models, branch `claude/lowpoly-lite`
+
+- **New:** `assets/models/cute/` (11 GLBs, `cute.py`): chunky redesigns of bus, LRT, cars, shophouses, people, rider, trees, station, tower, bus stop. Not wired into `src/`; known nits: LRT noses hard to see, shophouse roof joins show slits.
+
 ## 2026-12-18 · Lite models, branch `claude/lowpoly-lite`
 
 - **New:** `assets/models/lite/` (+ `meshopt/`), decimated drop-in copies of all old and library GLBs, see its CATALOG.md. Pipeline: `blender/scripts/library/lite.py`.
