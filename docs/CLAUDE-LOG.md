@@ -2,6 +2,13 @@
 
 > Read this first alongside `7YMERA/skills/project-skills/alif-manifesto/SKILL.md`. Update it in the same commit as any change. Keep under ~200 lines.
 
+## 2026-12-18 · Mobile round 10: city on tablets, status bar, splash (on `claude/mobile-builder`)
+
+- **City and story mode on iPads (768 and 1024):** centred dock, the hint moves to the top so it no longer sits on the chip rows, bigger minimap hidden during stories, story label kept under the letterbox bars, chooser as a centred card. Driving controls moved for the wider screen.
+- **Status bar:** `theme-color` now has light and dark values (ivory and deep teal for the landing and builder, navy for the city). iOS standalone uses the `default` status bar on the landing and builder (it follows the system light or dark setting and no longer draws white text over the ivory top bar) and `black-translucent` on the city page. Manifest `theme_color` ivory, `background_color` navy.
+- **Splash screens:** 11 portrait `apple-touch-startup-image` files in `assets/pwa/splash/` (iPhone 8 up to 15 Pro Max, iPad, iPad Air and Pro) in the cobalt-to-golden gradient with the app icon; Android builds its own from the manifest. Landscape iPad launches show the portrait image's colour only if iOS falls back, otherwise a white flash.
+- Open: no true dark theme for the site itself; only the system chrome follows dark mode. Splash images not checked on a device.
+
 ## 2026-12-18 · Mobile round 9: Plan pills and tablets (on `claude/mobile-builder`)
 
 - **Plan chapter pills** are 44 px wide in a row that scrolls sideways with snap, and the current chapter scrolls into view (`initPillScroll` in `swipe.js`). Commute Line stops are 44 wide too. The tap-target script now finds nothing under 44 px on any tab at 390.

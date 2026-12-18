@@ -111,3 +111,17 @@ body.driving .dock,body.driving .jump{display:none!important}
 @media (max-width:640px){ body.driving .hint{bottom:230px} }
 @media (pointer:fine) and (min-width:641px){ #dr-brake,#dr-tilt{display:none} }
 @media (prefers-reduced-motion:reduce){ *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important} }
+
+/* Tablets (iPad): a tidy centred dock and the hint at the top, so nothing overlaps the chip rows */
+@media (min-width:641px) and (max-width:1180px){
+  .dock{max-width:820px;margin:0 auto;gap:8px 12px;bottom:max(14px,env(safe-area-inset-bottom))}
+  .dock .group{padding:6px 8px;border-radius:24px}
+  .dock .group button{min-height:44px}
+  .hint{bottom:auto;top:calc(max(12px,env(safe-area-inset-top)) + 70px);max-width:min(560px,80vw)}
+  #mini{width:132px}
+  .title{max-width:min(380px,calc(100vw - 200px))}
+  #stick{bottom:260px;left:28px}
+  body.driving .hint{top:calc(max(12px,env(safe-area-inset-top)) + 70px);bottom:auto}
+  body.driving #stick{bottom:48px;left:36px;width:136px;height:136px}
+  #dr-boost{right:36px}#dr-brake{right:48px}
+}

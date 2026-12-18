@@ -70,3 +70,12 @@ body.story .sm-hud{display:flex}
   .sm-seg button,.sm-ctl button{min-height:38px}
 }
 @media (prefers-reduced-motion:reduce){.sm-hud,.sm-cap,.sm-pick{transition:none!important;animation:none!important}}
+
+/* Tablets: keep the label under the letterbox bars and the caption a comfortable width */
+@media (min-width:641px) and (max-width:1180px){
+  body.story .title{top:calc(clamp(22px,5.5vh,56px) + 10px)}
+  body.story #mini{display:none}
+  .sm-hud{width:min(680px,calc(100vw - 32px))}
+  .sm-pick{place-items:center;padding:24px}
+  .sm-pick .card{width:min(720px,100%)}
+}
