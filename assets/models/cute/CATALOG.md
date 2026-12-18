@@ -15,3 +15,12 @@ Round 4: `cute_masjid` (blue dome, 2 minarets), `cute_kampung_house` (stilts, py
 Builder kit (12 m modules along Z, match `cute_road_straight`): `cute_bike_lane_kit` (green track, bollards, hedge planter), `cute_island_bus_stop` (blue bus lane, island + shelter, amber moto lane), `cute_raised_zebra` (12 m wide plateau), `cute_tunnel_portal` (concrete portal with cobalt band, planters, ramp walls).
 
 Animated (`anim/`, uncompressed, 24 fps, keyframed node transforms): `cute_anim_wau` (spin + bob), `cute_anim_flag` (6 flag segments ripple), `cute_anim_bus_doors` (two doors swing open/close, 120 frames), `cute_anim_walkers` (3 walkers, leg/arm swing + head bob, 24-frame loop, walking toward +Z). Each moving part is its own clip, so play them all: `gltf.animations.forEach(c => mixer.clipAction(c).play())`. Plus static `cute_lrt_platform` (24 m island platform with canopy, screen doors, lift shaft). Scripts: `anim.py`, `anim_preview.py`.
+
+## Animated life (`anim/`, meshopt copies in `anim/meshopt/`)
+One clip per moving node; play all with `gltf.animations.forEach(c => mixer.clipAction(c).play())`. Verified in three r128 + MeshoptDecoder.
+- `cute_anim_cyclist` pedalling, wheels spin, body bobs (2 s loop)
+- `cute_anim_moto` spinning wheels and bob (2 s loop)
+- `cute_anim_satay_seller` fanning arm, rising smoke puffs (2 s loop)
+- `cute_anim_cats` ginger and grey cat, breathing, head tilt, tail swish (2 s loop)
+- `cute_anim_birds` three birds circling with flapping wings (4 s loop)
+- `cute_anim_people` eight walking characters in one file, each a top-level root (school boy and tudung school girl, baju kurung girl, office man and woman, uncle with cane, tudung mum with pram, wheelchair user); 1 s loop walking toward +Z, wheels roll. Clips are per node, so split by root as `src/builder/animatedLife.js` does.

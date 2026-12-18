@@ -164,6 +164,22 @@ New `src/builder/animatedLife.js` (self-contained) plus 5 lines in `src/play3d.j
 - **Live 3D 36.0 m right-of-way engine (`src/play3d.js`):** Self-contained Three.js 0.128 corridor designer with per-material merged static geometry and instanced vehicles/pedestrians (`14–33` draw calls, `3.3k–8.8k` tris across all presets & Hujan rain), dynamic car/bus/moto/bike/noise-wall/kaki-lima widths, 1-draw 4:30 p.m. Hujan rain + wet sheen/puddles, 3 camera presets (*Elevated 3/4*, *Eye-Level*, *Top-Down*) + damped drag orbit/zoom, and `prefers-reduced-motion` parity.
 - **Civic dashboard & blueprint export (`play.html`, `src/play.js`, `src/play.css`):** Exact 36.0 m budget bar with smart car-lane auto-trade, 3 Malaysian presets (*2026 Federal Highway*, *Add One More Car Lane* induced demand trap, *2036 Jalan Kita Charter*), live sourced metrics + collapsible *Formula & sources* (Duranton & Turner 2011, NACTO/ITDP, PDRM/MIROS, WHO, 6-step noise hierarchy), `?cars=...` URL sync, `1200×630` Blueprint export (`123 KB`), and 390px thumb-first 3-tab bottom sheet with zero overlap.
 
+## 2026-12-18 Playtest, leaderboard, crowd, LRT halts
+- `tools/city-playtest.js`: scripted end-to-end check (bus boards and alights, throttle moves, courier drop, time-up saves score, R restarts, bus best saved on exit, no page errors). All 9 checks passed headless.
+- Leaderboard: localStorage `kk-city-scores` (top 5 courier by RM, best bus fare), shown in the HUD.
+- Ambient crowd at the stations and island stops; cute LRT platform halts scaled to fit between the tracks at z +-225.
+
+## 2026-12-18 Bus driving, delivery game, bridges and promenade
+- `drive.js`: three drive modes. Motorbike (free), bus (stop at island stops: alight, fare, board up to 20, waiting passengers regrow), delivery game (60 s, gold beam drops, +14 s per drop, R restarts). HUD is `#hud`.
+- River: boulevard bridge (76 m) with approach road, two narrow bridges at x +-190, riverside promenade with lamps and trees.
+- Open: cute LRT island platform not placed. Not play-tested by hand, only started and driven a few frames.
+
+## 2026-12-18 River, driving, more animated pieces
+- `river.js`: river along the north edge (z -410) with five cruising boats; plantation belt skips it.
+- Drive mode ("Drive a motorbike"): chase camera on the animated moto, W/S/A/D, Shift boost, uses the walk colliders. Stick works on touch.
+- Animated cyclists (bike lane), satay sellers (market), cats, circling birds.
+- Open: cute LRT island platform not placed; no boats-under-bridge, no bus driving.
+
 ## 2026-12-18 Animated hero pieces
 - `src/city3d/animated.js`: plays the `cute/anim` GLBs with AnimationMixer (spinning wau, rippling flags, bus with opening doors, walkers that stroll the promenade). Few instances, not baked. Frozen under reduced motion.
 - Not placed: `cute_lrt_platform`, still open with river/boats and drivable vehicles.
