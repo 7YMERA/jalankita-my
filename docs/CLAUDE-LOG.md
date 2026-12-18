@@ -10,6 +10,13 @@
 - Every tab never sits idle: panels slide in, their children rise in turn on each tab, subtab and plan-chapter change, and items below the fold reveal as you scroll the panel.
 - Fixed: the dark ~54 px band under the map (canvas was `position: fixed` inside the overflow-hidden stage). It is now absolute and lifted by the top bar height, in `v2.css`; checked at 1440 and 390 px.
 
+## 2026-12-18 · Mobile round 2: install, feel, performance
+
+- **PWA:** `assets/pwa/manifest.webmanifest` + icons (192, 512, maskable, apple-touch) linked from `index.html`, `play.html`, `city3d.html`, with iOS standalone meta. No service worker yet, so it installs as a shortcut only.
+- **Feel:** safe-area padding on the top bar and dock, press-scale on tappable controls, sheet rise-in, tap highlight off, `overscroll-behavior: contain`, and a light haptic tick (`src/v2/haptics.js`, Android only, off with reduced motion). All in `src/v2/mobile.css`.
+- **3D on phones:** `city3d` now treats screens up to 820 px as lite and lowers its render resolution when frames stay slow (recovers when faster). Landing and builder already used pixel ratio 1 and no shadows on phones.
+- Open: no offline support; the adaptive resolution was checked only in software rendering, so real-device frame rates are untested.
+
 ## 2026-12-18 · Mobile pass (390 and 430 px)
 
 - New `src/v2/mobile.css` (linked from `index.html` and `play.html`, phone-only media queries): even tab bar, flush Plan and Take Action bottom sheets with grab handles, scroll-shadow map dock that hides while the drawer is open, Build tab with a 3-up preset row, bottom coach card, tidier panel sheets. `src/city3d/city3d.css`: compact title and map, two single-row chip bars. Also fixed "undefined min/trip" on Take Action.

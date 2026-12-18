@@ -28,6 +28,7 @@ import {
 import { initCommuteCalculator, initEvidenceDrawer, getCommuteState } from '../evidence.js';
 import { exportStagePostcard, exportCommuterPass } from '../postcard.js';
 import { initCivicCursor } from '../cursor.js';
+import { initHaptics } from './haptics.js';
 
 const PINS_KEY = 'jalan-kita-v2-pins';
 const WITNESS_KEY = 'jalan-kita-witness-v2';
@@ -91,6 +92,7 @@ function initV2App() {
   // Reusable Evidence Drawer & Desktop Fine-Pointer Cursor
   const evidence = initEvidenceDrawer();
   initCivicCursor();
+  initHaptics();
 
   // ── Application State ─────────────────────────────────────────────────────
   const state = {
