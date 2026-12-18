@@ -2,6 +2,12 @@
 
 > Read this first alongside `7YMERA/skills/project-skills/alif-manifesto/SKILL.md`. Update it in the same commit as any change. Keep under ~200 lines.
 
+## 2026-12-18 River, driving, more animated pieces
+- `river.js`: river along the north edge (z -410) with five cruising boats; plantation belt skips it.
+- Drive mode ("Drive a motorbike"): chase camera on the animated moto, W/S/A/D, Shift boost, uses the walk colliders. Stick works on touch.
+- Animated cyclists (bike lane), satay sellers (market), cats, circling birds.
+- Open: cute LRT island platform not placed; no boats-under-bridge, no bus driving.
+
 ## 2026-12-18 Animated hero pieces
 - `src/city3d/animated.js`: plays the `cute/anim` GLBs with AnimationMixer (spinning wau, rippling flags, bus with opening doors, walkers that stroll the promenade). Few instances, not baked. Frozen under reduced motion.
 - Not placed: `cute_lrt_platform`, still open with river/boats and drivable vehicles.

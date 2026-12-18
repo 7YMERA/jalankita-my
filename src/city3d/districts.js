@@ -253,7 +253,7 @@ export function populate(lib, proc, S, mats, towers) {
   // station forecourt: lawn border + bike & ride benches
   // ---------- outer belt: plantation, kampung fringe and hills ------------------------------------
   const ro = rng(4242);
-  const inGrid = (x, z) => x > WORLD.minX - 14 && x < WORLD.maxX + 14 && z > WORLD.minZ - 14 && z < WORLD.maxZ + 14;
+  const inGrid = (x, z) => x > WORLD.minX - 14 && x < WORLD.maxX + 14 && z > WORLD.minZ - 14 && z < WORLD.maxZ + 14 || (z > -436 && z < -382 && Math.abs(x) < 760);
   for (let k = 0; k < 520; k++) {
     const ang = ro() * TAU, rad = 380 + ro() * 520; let x = Math.cos(ang) * rad * 1.02, zz = Math.sin(ang) * rad * 1.05;
     if (inGrid(x, zz)) continue;

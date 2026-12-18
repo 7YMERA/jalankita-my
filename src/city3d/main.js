@@ -15,6 +15,7 @@ import { CityAudio } from './cityaudio.js';
 import { buildSignage } from './signage.js';
 import { Fireworks, Lightning } from './fx.js';
 import { buildAnimated } from './animated.js';
+import { buildRiver } from './river.js';
 import { XS, ZS, XHW, ZHW, GRID, WORLD, blocks, districtAt, BLVD, STATIONS } from './layout.js';
 
 const $ = (id) => document.getElementById(id);
@@ -59,7 +60,7 @@ const setBar = (p, msg) => { $('bar').style.width = Math.round(p * 100) + '%'; i
 let lib, S, env, traffic, mats, dist, cute = true;
 const emissiveMats = [], glassMats = [];
 const WINDOW = new THREE.Color('#5E8FC4');
-let rain, signals, fireworks, lightning, animated;
+let rain, signals, fireworks, lightning, animated, river;
 const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 async function boot() {
@@ -77,6 +78,7 @@ async function boot() {
   dist = populate(lib, proc, S, mats, tw);
   fireworks = new Fireworks(scene, lite ? 8 : 14); lightning = new Lightning(scene);
   try { animated = await buildAnimated(scene, REDUCED); } catch (e) { console.warn('animated', e); }
+  river = buildRiver(scene, REDUCED);
   try { buildSignage(scene); } catch (e) { console.warn('signage', e); }
   const solidMesh = new THREE.Mesh(dist.solid.toGeometry(), mats.solid); solidMesh.castShadow = true; solidMesh.receiveShadow = true; scene.add(solidMesh);
   const waterMat = new THREE.MeshPhongMaterial({ vertexColors: true, specular: 0xffffff, shininess: 120, transparent: true, opacity: 0.92 });
@@ -162,10 +164,11 @@ const JUMPS = { blvd: [[22, 5, 270], [0, 9, 120], 'fly'], heritage: [[-47, 2.4, 
 const colliders = () => dist.colliders;
 function setMode(m) {
   cam.mode = m;
-  for (const [id, mm] of [['b-tour', 'tour'], ['b-walk', 'walk'], ['b-fly', 'fly'], ['b-mrt', 'mrt']]) $(id).classList.toggle('on', mm === m);
+  for (const [id, mm] of [['b-tour', 'tour'], ['b-walk', 'walk'], ['b-fly', 'fly'], ['b-mrt', 'mrt'], ['b-drive', 'drive']]) $(id).classList.toggle('on', mm === m);
   if (m === 'walk') cam.pos.y = Math.min(cam.pos.y, 40);
   $('hint').classList.toggle('hide', m === 'tour' || m === 'mrt');
-  $('stick').classList.toggle('active', m === 'walk' || m === 'fly');
+  if (m === 'drive' && !coarse) { $('hint').textContent = 'W throttle · S brake · A D steer · Shift boost'; $('hint').classList.remove('hide'); }
+  $('stick').classList.toggle('active', m === 'walk' || m === 'fly' || m === 'drive');
 }
 function setMood(m, instant) {
   env.set(m, instant);
@@ -178,6 +181,10 @@ $('b-tour').onclick = () => setMode('tour');
 $('b-walk').onclick = () => { setMode('walk'); };
 $('b-fly').onclick = () => { setMode('fly'); if (cam.pos.y < 12) cam.pos.y = 24; };
 $('b-mrt').onclick = () => setMode('mrt');
+// take the wheel: W/S throttle and brake, A/D steer, camera chases the motorbike
+const drive = { h: 0, v: 0 };
+$('b-drive').onclick = () => { if (!animated?.bike) return; const b = animated.bike; drive.h = Math.PI; drive.v = 0; b.position.set(25.6, 0.2, 60); setMode('drive'); };
+
 // day-night cycle: morning, golden hour, night, back to morning, easing through the environment
 const CYCLE = ['morning', 'golden', 'night']; let cycleOn = false, cycleT = 0, cycleI = 1;
 $('b-cycle').onclick = () => { cycleOn = !cycleOn; cycleT = 0; $('b-cycle').textContent = 'Day-night: ' + (cycleOn ? 'on' : 'off'); $('b-cycle').classList.toggle('on', cycleOn); cycleI = Math.max(0, CYCLE.indexOf(env.mood)); };
@@ -199,7 +206,7 @@ addEventListener('keydown', (e) => { if (e.metaKey || e.ctrlKey) return; KEYS.ad
 addEventListener('keyup', (e) => KEYS.delete(e.code));
 canvas.addEventListener('pointerdown', (e) => {
   canvas.setPointerCapture(e.pointerId);
-  const inStick = e.pointerType === 'touch' && e.clientX < innerWidth * 0.42 && e.clientY > innerHeight * 0.5 && (cam.mode === 'walk' || cam.mode === 'fly');
+  const inStick = e.pointerType === 'touch' && e.clientX < innerWidth * 0.42 && e.clientY > innerHeight * 0.5 && (cam.mode === 'walk' || cam.mode === 'fly' || cam.mode === 'drive');
   drag = { id: e.pointerId, x: e.clientX, y: e.clientY, stick: inStick, sx: e.clientX, sy: e.clientY };
   if (cam.mode === 'tour' && !inStick) { /* first drag takes the wheel */ setMode('fly'); if (cam.pos.y < 6) cam.pos.y = 6; }
 });
@@ -212,7 +219,7 @@ const endDrag = (e) => { if (drag && drag.id === e.pointerId) { if (drag.stick) 
 canvas.addEventListener('pointerup', endDrag); canvas.addEventListener('pointercancel', endDrag);
 canvas.addEventListener('wheel', (e) => { speedMul = THREE.MathUtils.clamp(speedMul * (e.deltaY < 0 ? 1.15 : 0.87), 0.3, 6); e.preventDefault(); }, { passive: false });
 
-const _f = new THREE.Vector3(), _r = new THREE.Vector3(), _mv = new THREE.Vector3(), _look = new THREE.Vector3();
+const _tmp = new THREE.Vector3(), _f = new THREE.Vector3(), _r = new THREE.Vector3(), _mv = new THREE.Vector3(), _look = new THREE.Vector3();
 function blocked(x, z, y) { for (const [x0, x1, z0, z1, h] of colliders()) if (x > x0 - 0.7 && x < x1 + 0.7 && z > z0 - 0.7 && z < z1 + 0.7 && y < h) return true; return false; }
 function updateCamera(dt) {
   if (cam.mode === 'tour') {
@@ -220,6 +227,18 @@ function updateCamera(dt) {
     tourPos.getPoint(u, cam.pos); tourLook.getPoint(u, _look);
     _f.copy(_look).sub(cam.pos).normalize(); const ty = Math.atan2(-_f.x, -_f.z), tp = Math.asin(_f.y);
     let dy = ty - cam.yaw; dy = Math.atan2(Math.sin(dy), Math.cos(dy)); cam.yaw += dy * Math.min(1, dt * 3); cam.pitch += (tp - cam.pitch) * Math.min(1, dt * 3);
+  } else if (cam.mode === 'drive' && animated?.bike) {
+    const b = animated.bike, up = KEYS.has('KeyW') || KEYS.has('ArrowUp') || stick.y < -0.3, dn = KEYS.has('KeyS') || KEYS.has('ArrowDown') || stick.y > 0.3;
+    const st = (KEYS.has('KeyA') || KEYS.has('ArrowLeft') ? 1 : 0) - (KEYS.has('KeyD') || KEYS.has('ArrowRight') ? 1 : 0) - stick.x;
+    const top = KEYS.has('ShiftLeft') ? 32 : 20;
+    drive.v += ((up ? top : dn ? -6 : 0) - drive.v) * Math.min(1, dt * (up || dn ? 1.4 : 0.8));
+    drive.h += st * Math.min(1, Math.abs(drive.v) / 6) * dt * 1.6 * Math.sign(drive.v || 1);
+    const fx = Math.sin(drive.h), fz = Math.cos(drive.h), nx = b.position.x + fx * drive.v * dt, nz = b.position.z + fz * drive.v * dt;
+    if (!blocked(nx, nz, 1)) { b.position.x = nx; b.position.z = nz; } else drive.v *= 0.3;
+    b.position.x = THREE.MathUtils.clamp(b.position.x, -480, 480); b.position.z = THREE.MathUtils.clamp(b.position.z, -380, 480);
+    b.rotation.y = drive.h; b.rotation.z = -st * Math.min(1, Math.abs(drive.v) / 20) * 0.25;
+    const tx = b.position.x - fx * 7, tz = b.position.z - fz * 7; cam.pos.lerp(_tmp.set(tx, 3.6, tz), Math.min(1, dt * 6));
+    _f.set(b.position.x + fx * 6 - cam.pos.x, 1.6 - cam.pos.y, b.position.z + fz * 6 - cam.pos.z).normalize(); cam.yaw = Math.atan2(-_f.x, -_f.z); cam.pitch = Math.asin(_f.y);
   } else if (cam.mode === 'mrt') {
     const c = traffic.cab(0); cam.pos.lerp(c.pos, Math.min(1, dt * 12)); _f.copy(c.look).sub(c.pos).normalize(); const ty = Math.atan2(-_f.x, -_f.z);
     let dy = ty - cam.yaw; dy = Math.atan2(Math.sin(dy), Math.cos(dy)); cam.yaw += dy * Math.min(1, dt * 4); cam.pitch += (-0.04 - cam.pitch) * Math.min(1, dt * 4);
@@ -278,7 +297,7 @@ function frame(dt) {
   { let td = 1e9; for (const tr of traffic.trains) td = Math.min(td, Math.hypot(tr.x - cam.pos.x, tr.s - cam.pos.z, 8.7 - cam.pos.y)); audio.update(dt, { night: env.cur.stars, wet: env.cur.wet }, cam.pos.y, td); }
   bloom.strength = env.cur.bloom; gradePass.uniforms.uExp.value = env.cur.exp + lightning.flash * 2.2;
   if (cycleOn) { cycleT += dt; if (cycleT > 28) { cycleT = 0; cycleI = (cycleI + 1) % CYCLE.length; setMood(CYCLE[cycleI]); } }
-  animated?.update(dt); fireworks.update(dt, cam.pos); lightning.update(dt, env.mood === 'storm' && !REDUCED, cam.pos);
+  animated?.update(dt); river?.update(dt, clock.elapsedTime); fireworks.update(dt, cam.pos); lightning.update(dt, env.mood === 'storm' && !REDUCED, cam.pos);
   composer.render(); if (window.CITY?.paused) drawMini();
   if (shoot) { shoot = false; const a = document.createElement('a'); a.download = 'kota-kita.png'; a.href = renderer.domElement.toDataURL('image/png'); a.click(); }
 }
