@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import { BufferGeometryUtils } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { STATIONS, ISLAND_STOPS } from './layout.js';
 
 const BASE = import.meta.env?.BASE_URL ?? './';
@@ -99,12 +100,16 @@ export async function buildAnimated(scene, reduced, lite = false, spots = {}) {
     if (!g) continue; const src = { scene: g.scene.children.length > 1 ? g.scene : g.scene.children[0], animations: g.animations };
     for (const [x, z] of pts.slice(0, lite ? 1 : 3)) { const o = add({ scene: g.scene.children[0], animations: g.animations }, x, 0.2, z, x > 0 ? -Math.PI / 2 : Math.PI / 2, 1, 1); o.userData.off = true; weekend.crowd.push(o); }
   }
-  if (wkStalls) { // the artist's pop-up stalls (fruit, craft, kopi, balloons), a few on each side
+  if (wkStalls) { // the artist's pop-up stalls, batched: one InstancedMesh per mesh of each stall kind
     const kinds = wkStalls.scene.children.filter((c) => !/Bunting/.test(c.name)), bunting = wkStalls.scene.children.find((c) => /Bunting/.test(c.name));
-    let i = 0; for (let z = -250; z <= 250; z += lite ? 100 : 62) for (const sd of [-1, 1]) {
-      const o = kinds[i++ % kinds.length].clone(true); o.position.set(sd * 14.7, 0.2, z + (sd > 0 ? 14 : 0)); o.rotation.y = sd > 0 ? -Math.PI / 2 : Math.PI / 2; o.visible = false; o.traverse((m) => { if (m.isMesh) m.castShadow = false; }); scene.add(o); weekend.stalls.push(o);
-      if (bunting && !lite) { const bt = bunting.clone(true); bt.position.copy(o.position); bt.rotation.copy(o.rotation); bt.visible = false; scene.add(bt); weekend.stalls.push(bt); }
+    wkStalls.scene.updateMatrixWorld(true);
+    const slots = kinds.map(() => []), buntSlots = [], pm = new THREE.Matrix4(), q = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0);
+    let i = 0; for (let z = -270; z <= 270; z += lite ? 90 : 44) for (const sd of [-1, 1]) {
+      const m = new THREE.Matrix4().compose(new THREE.Vector3(sd * 14.7, 0.2, z + (sd > 0 ? 14 : 0)), q.setFromAxisAngle(up, sd > 0 ? -Math.PI / 2 : Math.PI / 2).clone(), new THREE.Vector3(1, 1, 1));
+      slots[i++ % kinds.length].push(m); if (!lite && i % 3 === 0) buntSlots.push(m);
     }
+    const batch = (root, list) => { if (!list.length) return; root.traverse((o) => { if (!o.isMesh) return; const im = new THREE.InstancedMesh(o.geometry, o.material, list.length); list.forEach((m, j) => im.setMatrixAt(j, pm.multiplyMatrices(m, o.matrixWorld))); im.instanceMatrix.needsUpdate = true; im.frustumCulled = false; im.visible = false; scene.add(im); weekend.stalls.push(im); }); };
+    kinds.forEach((k, j) => batch(k, slots[j])); if (bunting) batch(bunting, buntSlots);
   } else { // fallback: striped canopies on tables, two instanced meshes
     const zs = []; for (let z = -270; z <= 270; z += 30) zs.push(z);
     const n = zs.length * 2, canopy = new THREE.InstancedMesh(new THREE.BoxGeometry(3.2, 0.18, 2.6), new THREE.MeshLambertMaterial({ color: 0xffffff }), n), table = new THREE.InstancedMesh(new THREE.BoxGeometry(2.7, 1, 1.3), new THREE.MeshLambertMaterial({ color: 0x8a5a33 }), n);
@@ -117,6 +122,21 @@ export async function buildAnimated(scene, reduced, lite = false, spots = {}) {
     for (const im of [canopy, table]) { im.frustumCulled = false; im.visible = false; im.instanceMatrix.needsUpdate = true; scene.add(im); weekend.stalls.push(im); }
     canopy.instanceColor.needsUpdate = true;
   }
+  { // chalk drawings on the carriageway (one merged mesh) and families strolling in groups
+    const geos = [], col = new THREE.Color(), push = (g, hex, x, z, ry = 0) => { g.rotateX(-Math.PI / 2); g.rotateY(ry); g.translate(x, 0.29, z); const n = g.attributes.position.count, c = new Float32Array(n * 3); col.setHex(hex); for (let i = 0; i < n; i++) { c[i * 3] = col.r; c[i * 3 + 1] = col.g; c[i * 3 + 2] = col.b; } g.setAttribute('color', new THREE.BufferAttribute(c, 3)); geos.push(g.index ? g.toNonIndexed() : g); };
+    const P = [0xffffff, 0xffe08a, 0x8fd3f4, 0xffb259, 0x7fd6a4];
+    for (let k = 0; k < (lite ? 5 : 11); k++) {
+      const sd = k % 2 ? 1 : -1, x = sd * (11.6 + (k % 3) * 1.5), z = -250 + k * 46;
+      if (k % 3 === 0) for (let r = 0; r < 8; r++) push(new THREE.PlaneGeometry(0.62, 0.62), P[r % 5], x + (r % 3 === 1 ? -0.35 : r % 3 === 2 ? 0.35 : 0), z + r * 0.7 * (sd > 0 ? 1 : -1)); // hopscotch
+      else if (k % 3 === 1) { push(new THREE.CircleGeometry(1.1, 16), P[(k + 1) % 5], x, z); for (let r = 0; r < 8; r++) push(new THREE.PlaneGeometry(0.2, 0.9), P[(k + 1) % 5], x + Math.cos(r * 0.785) * 1.8, z + Math.sin(r * 0.785) * 1.8, -r * 0.785 + 1.57); } // sun
+      else { push(new THREE.CircleGeometry(0.7, 14), P[2], x, z); push(new THREE.CircleGeometry(0.4, 12), P[0], x, z); for (let r = 0; r < 5; r++) push(new THREE.CircleGeometry(0.35, 10), P[3 + (r % 2)], x + Math.cos(r * 1.256) * 1.0, z + Math.sin(r * 1.256) * 1.0); } // flower
+    }
+    if (geos.length) { const chalk = new THREE.Mesh(BufferGeometryUtils.mergeBufferGeometries(geos), new THREE.MeshLambertMaterial({ vertexColors: true, transparent: true, opacity: 0.9, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 })); chalk.visible = false; chalk.frustumCulled = false; scene.add(chalk); weekend.stalls.push(chalk); }
+    if (cast.length) for (let k = 0; k < (lite ? 3 : 7); k++) { // adult, adult, one or two kids, walking together
+      const sd = k % 2 ? 1 : -1, z0 = -260 + k * 78, x0 = sd * (12.4 + (k % 3) * 1.3), sp = 0.85 + (k % 3) * 0.1;
+      for (let m = 0; m < 3 + (k % 2); m++) { const kid = m >= 2; const o = add(cast[(k * 3 + m) % cast.length], x0 + (m % 2) * 0.9 * sd, 0.2, z0 - m * 0.5 * sd, sd > 0 ? 0 : Math.PI, kid ? 0.62 : 1, 0.7); o.userData.off = true; walkers.push({ o, dir: sd, speed: sp }); weekend.crowd.push(o); }
+    }
+  }
   // wau bob is in the clip; walkers also drift along the promenade
   return {
     bike,
@@ -126,11 +146,11 @@ export async function buildAnimated(scene, reduced, lite = false, spots = {}) {
       const on = { prayer: mood === 'golden', school: mood === 'golden', rain: mood === 'rain' || mood === 'storm' };
       for (const k of ['prayer', 'school', 'rain']) for (const o of moments[k]) o.userData.off = !on[k];
     },
-    setWeekend(on) { for (const o of weekend.crowd) o.userData.off = !on; for (const im of weekend.stalls) im.visible = on; },
+    setWeekend(on) { for (const o of weekend.crowd) { o.userData.off = !on; o.userData.cull = lite ? 55 : 85; } for (const im of weekend.stalls) im.visible = on; },
     setCyclists(on) { for (const r of riders) if (!r.weekend) r.o.userData.off = !on; },
     update(dt, cam) {
       // distance culling: far pieces are hidden and not animated (keeps draw calls and CPU down)
-      for (let i = 0; i < mixers.length; i++) { const o = mixers[i].getRoot(); if (o === bike) { if (!reduced) mixers[i].update(dt); continue; } const far = cam && Math.hypot(o.position.x - cam.x, o.position.z - cam.z) > (lite ? 90 : 150); const hide = far || o.userData.off; if (o.visible === hide) o.visible = !hide; if (!far && !reduced) mixers[i].update(dt); }
+      for (let i = 0; i < mixers.length; i++) { const o = mixers[i].getRoot(); if (o === bike) { if (!reduced) mixers[i].update(dt); continue; } const far = cam && Math.hypot(o.position.x - cam.x, o.position.z - cam.z) > (o.userData.cull || (lite ? 90 : 150)); const hide = far || o.userData.off; if (o.visible === hide) o.visible = !hide; if (!far && !reduced) mixers[i].update(dt); }
       if (reduced) return;
       for (const w of riders) { w.o.position.z += dt * w.speed * w.dir; if (w.o.position.z > 340) w.o.position.z = -340; if (w.o.position.z < -340) w.o.position.z = 340; }
       for (const w of walkers) {
