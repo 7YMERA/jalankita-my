@@ -37,7 +37,7 @@ const place = (x, y, z, yaw, s = 1) => { _q.setFromAxisAngle(_up, yaw); _p.set(x
 export class Traffic {
   constructor(scene, lib, quality = 1) {
     this.scene = scene; this.lib = lib; this.t = 0; const r = rng(31337); this.r = r;
-    const L = lib; const cars = [L.KL_Hatch_Cobalt, L.KL_Hatch_Red, L.KL_Sedan_White, L.KL_Sedan_Taxi, L.KL_MPV_Sand, L.KL_Pickup_Emerald];
+    const L = lib; const cars = [L.KL_Hatch_Cobalt, L.KL_Hatch_Red, L.KL_Sedan_White, L.KL_Sedan_Taxi, L.KL_MPV_Sand, L.KL_Pickup_Emerald, ...['Cute_Saga_Sedan', 'Cute_Compact_Hatch', 'Cute_Saga_Sedan', 'Cute_Compact_Hatch', 'Cute_Feeder_Bus'].map((k) => L[k]).filter(Boolean)];
     const motos = [L.KL_Delivery_Rider, L.KL_Moto_Family];
     this.groups = new Map();
     const group = (a, cap) => { if (!this.groups.has(a)) this.groups.set(a, new Dyn(scene, a, cap)); return this.groups.get(a); };

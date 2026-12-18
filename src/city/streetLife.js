@@ -175,7 +175,7 @@ export function createStreetLife() {
   heatMesh.renderOrder = 2;
   g26.add(heatMesh);
 
-  /* ── 4. Klang River Monsoon Drain Apron (perch for Monitor Lizard Easter egg) ── */
+  /* ── 4. Klang River Monsoon Drain Apron + Rising Runoff Water (W4) + Reflective Rain Puddles (LW-3) ── */
   const drainApron = new THREE.Mesh(
     new THREE.BoxGeometry(7.2, 0.45, 11.0),
     new THREE.MeshStandardMaterial({ color: 0x8f8a7d, roughness: 0.92 })
@@ -183,6 +183,116 @@ export function createStreetLife() {
   drainApron.position.set(-83.5, -2.52, -68);
   drainApron.receiveShadow = true;
   group.add(drainApron);
+
+  // Rising monsoon drain runoff water inside the Klang River concrete channel (1 draw, hidden when dry)
+  const drainWaterMat = new THREE.ShaderMaterial({
+    transparent: true,
+    depthWrite: false,
+    uniforms: {
+      uTime: { value: 0 },
+      uRain: { value: 0 },
+    },
+    vertexShader: `
+      varying vec2 vUv;
+      void main() {
+        vUv = uv;
+        gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+      }
+    `,
+    fragmentShader: `
+      uniform float uTime;
+      uniform float uRain;
+      varying vec2 vUv;
+      void main() {
+        float flow = vUv.y * 28.0 - uTime * (1.8 + uRain * 3.8);
+        float streak = sin(flow + sin(vUv.x * 18.0) * 1.6) * 0.5 + 0.5;
+        float foam = smoothstep(0.76, 0.98, streak) * (0.25 + 0.55 * uRain);
+        // Muddy monsoon storm teal-ochre -> white foam streaks (zero purple/pink)
+        vec3 baseCol = mix(vec3(0.11, 0.32, 0.34), vec3(0.28, 0.38, 0.38), uRain * 0.65);
+        vec3 col = mix(baseCol, vec3(0.84, 0.89, 0.91), foam);
+        float edge = smoothstep(0.0, 0.12, vUv.x) * smoothstep(1.0, 0.88, vUv.x);
+        float a = edge * (0.35 + 0.52 * uRain);
+        if (a < 0.02) discard;
+        gl_FragColor = vec4(col, a);
+      }
+    `,
+  });
+  const drainWaterGeo = new THREE.PlaneGeometry(6.4, 118);
+  drainWaterGeo.rotateX(-Math.PI / 2);
+  const drainWaterMesh = new THREE.Mesh(drainWaterGeo, drainWaterMat);
+  drainWaterMesh.position.set(-83.5, -2.68, -82);
+  drainWaterMesh.renderOrder = 3;
+  drainWaterMesh.visible = false;
+  group.add(drainWaterMesh);
+
+  // Reflective rain puddles with concentric raindrop ripples at exposed 2026 bus stops & shoulders (1 instanced draw, 0 when dry)
+  const puddleSpots = [
+    [X.walkIn - 1.2, 0.148, 40, 2.8, 1.9],
+    [-X.walkIn + 1.2, 0.148, 36, 2.5, 1.7],
+    [X.walkIn - 1.1, 0.148, 8, 2.6, 1.6],
+    [-X.walkIn + 1.1, 0.148, -14, 3.0, 2.0],
+    [X.walkIn - 1.2, 0.148, -58, 2.7, 1.8],
+    [-X.walkIn + 1.2, 0.148, -64, 2.4, 1.7],
+    [X.walkIn - 1.1, 0.148, -110, 2.9, 1.9],
+    [-X.walkIn + 1.1, 0.148, -116, 2.6, 1.8],
+    [X.busOuter + 1.6, 0.148, 22, 2.3, 1.5],
+    [-X.busOuter - 1.6, 0.148, -36, 2.5, 1.6],
+  ];
+  const puddleMat = new THREE.ShaderMaterial({
+    transparent: true,
+    depthWrite: false,
+    uniforms: {
+      uTime: { value: 0 },
+      uRain: { value: 0 },
+    },
+    vertexShader: `
+      varying vec2 vUv;
+      void main() {
+        vUv = uv;
+        #ifdef USE_INSTANCING
+          vec4 wp = modelMatrix * instanceMatrix * vec4(position, 1.0);
+          gl_Position = projectionMatrix * viewMatrix * wp;
+        #else
+          gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+        #endif
+      }
+    `,
+    fragmentShader: `
+      uniform float uTime;
+      uniform float uRain;
+      varying vec2 vUv;
+      void main() {
+        vec2 c = vUv * 2.0 - 1.0;
+        float r = length(c);
+        if (r > 1.0) discard;
+        // Soft organic puddle rim + concentric raindrop ripples (sky slate-blue reflection, zero purple/pink)
+        float mask = smoothstep(1.0, 0.48, r);
+        float d1 = length(c - vec2(0.22, -0.18));
+        float d2 = length(c - vec2(-0.26, 0.20));
+        float rip1 = smoothstep(0.75, 1.0, sin(d1 * 26.0 - uTime * 7.5)) * (1.0 - smoothstep(0.0, 0.72, d1));
+        float rip2 = smoothstep(0.78, 1.0, sin(d2 * 22.0 - uTime * 6.2 + 2.1)) * (1.0 - smoothstep(0.0, 0.68, d2));
+        float ripple = clamp((rip1 + rip2) * 0.65, 0.0, 1.0);
+        vec3 skyRefl = mix(vec3(0.32, 0.42, 0.50), vec3(0.78, 0.86, 0.92), 0.35 + ripple * 0.65);
+        float a = mask * uRain * (0.48 + ripple * 0.28);
+        if (a < 0.02) discard;
+        gl_FragColor = vec4(skyRefl, a);
+      }
+    `,
+  });
+  const puddleGeo = new THREE.PlaneGeometry(1, 1);
+  puddleGeo.rotateX(-Math.PI / 2);
+  const puddleInst = new THREE.InstancedMesh(puddleGeo, puddleMat, puddleSpots.length);
+  puddleSpots.forEach(([x, y, z, sx, sz], i) => {
+    dummy.position.set(x, y, z);
+    dummy.rotation.set(0, (i * 0.57) % Math.PI, 0);
+    dummy.scale.set(sx, 1, sz);
+    dummy.updateMatrix();
+    puddleInst.setMatrixAt(i, dummy.matrix);
+  });
+  puddleInst.instanceMatrix.needsUpdate = true;
+  puddleInst.renderOrder = 3;
+  puddleInst.visible = false;
+  group.add(puddleInst);
 
   let phoneLight = false;
   function setPhoneLight(on) {
@@ -221,7 +331,23 @@ export function createStreetLife() {
       if (!reducedMotion) heatMat.uniforms.uTime.value += dt;
       heatMat.uniforms.uOpacity.value = heatK * 0.12;
     }
+
+    // Reflective rain puddles (LW-3) & rising Klang River monsoon drain runoff water (W4)
+    const rainVis = rainFactor > 0.06;
+    puddleInst.visible = rainVis && !phoneLight;
+    if (puddleInst.visible) {
+      if (!reducedMotion) puddleMat.uniforms.uTime.value += dt;
+      // Puddles are deeper in unshaded 2026 and slightly subtler once 2036 drainage & shelters exist
+      puddleMat.uniforms.uRain.value = rainFactor * (1.0 - yearT * 0.35);
+    }
+    drainWaterMesh.visible = rainVis;
+    if (drainWaterMesh.visible) {
+      if (!reducedMotion) drainWaterMat.uniforms.uTime.value += dt;
+      drainWaterMat.uniforms.uRain.value = rainFactor;
+      // Physically rise inside the concrete drain channel as 4:30 p.m. storm intensity swells
+      drainWaterMesh.position.y = -2.68 + rainFactor * 0.64;
+    }
   }
 
-  return { group, g26, g36, gShelter, setPhoneLight, update };
+  return { group, g26, g36, gShelter, puddleInst, drainWaterMesh, setPhoneLight, update };
 }

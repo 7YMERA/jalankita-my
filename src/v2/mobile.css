@@ -1,0 +1,138 @@
+/* Phone layout (<=780px), designed on its own rather than squeezed from desktop.
+   Loaded after v2.css. Builder rules are prefixed with .builder-root so they win over
+   the builder's own sheet, which loads later. Desktop is untouched. */
+@media (max-width: 780px) {
+  :root { --m-gap: 12px; --m-pad: 16px; --m-radius: 20px; }
+  body.v2-body { overscroll-behavior: none; }
+
+  /* ── Top bar: brand · evenly spread tabs · two utilities ── */
+  .v2-topbar__inner { padding: 0 8px; gap: 6px; }
+  .v2-tabs { flex: 1 1 auto; min-width: 0; display: grid; grid-template-columns: repeat(5, 1fr); gap: 0; padding: 3px; }
+  .v2-tab { min-width: 0; padding: 0 2px; font-size: .78rem; letter-spacing: 0; justify-content: center; }
+  .v2-top-right { flex: 0 0 auto; gap: 6px; }
+  .v2-music-pill__menu { display: none; }
+  .v2-music-pill__play { border-radius: 12px; }
+  .v2-music-pill { border-radius: 12px; }
+
+  /* ── Map: dock as a clean scroll row with edge shadows, handle bar below ── */
+  .v2-dock {
+    left: 10px; right: 10px;
+    bottom: calc(60px + env(safe-area-inset-bottom, 0px));
+    padding: 5px; gap: 6px; border-radius: 16px;
+    scroll-snap-type: x proximity;
+    background:
+      linear-gradient(to right, var(--v2-ivory, #fbf7ee) 30%, transparent) left center / 24px 100% no-repeat local,
+      linear-gradient(to left, var(--v2-ivory, #fbf7ee) 30%, transparent) right center / 24px 100% no-repeat local,
+      rgba(251, 247, 238, .94);
+  }
+  .v2-dock > * { flex: 0 0 auto; scroll-snap-align: start; }
+  .v2-dock-btn { border-radius: 11px; }
+  .v2-drawer { border-radius: var(--m-radius) var(--m-radius) 0 0; box-shadow: 0 -8px 28px rgba(16, 25, 38, .16); }
+  .v2-drawer__handle { border-radius: var(--m-radius) var(--m-radius) 0 0; padding-top: 6px; }
+
+  /* ── Plan and Take Action: true bottom sheets, flush to the edges ── */
+  .v2-plan, .v2-action {
+    left: 0; right: 0; bottom: 0; width: 100%;
+    max-height: 66svh;
+    border-radius: var(--m-radius) var(--m-radius) 0 0;
+    border-left: 0; border-right: 0; border-bottom: 0;
+    box-shadow: 0 -10px 32px rgba(16, 25, 38, .18);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+  .v2-plan::before, .v2-action::before {
+    content: ""; display: block; flex: 0 0 auto;
+    width: 38px; height: 4px; border-radius: 99px; background: var(--v2-sandstone, #d6cbb8);
+    margin: 8px auto 0;
+  }
+  .v2-plan__body, .v2-action__scroll { padding-left: var(--m-pad); padding-right: var(--m-pad); }
+  .v2-plan__title, .v2-action__title { font-size: 1.45rem; line-height: 1.15; letter-spacing: -.01em; }
+  .v2-plan__lead, .v2-action__lead { font-size: .94rem; line-height: 1.5; }
+  .v2-plan__stats { gap: 8px; }
+  .v2-plan__foot { padding: 10px var(--m-pad); gap: 10px; }
+  .v2-plan__foot .v2-btn, .v2-plan__foot button { min-height: 46px; }
+  .v2-action__btns .v2-btn { min-height: 48px; }
+  .v2-share-pop, .v2-toast { bottom: calc(120px + env(safe-area-inset-bottom, 0px)); }
+  .v2-music-pop { left: 10px; right: 10px; width: auto; max-width: none; }
+
+  /* ── Build tab: one calm header row, presets scroll sideways ── */
+  .v2-studio__bar { padding: 6px 10px; gap: 6px; min-height: 44px; }
+  .v2-studio__title { flex: 1 1 auto; min-width: 0; font-size: .64rem; letter-spacing: .04em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .v2-studio__title { font-size: 0; }
+  .v2-studio__title::after { content: "Street designer · live 3D"; font-size: .66rem; }
+  .v2-studio__bar .v2-mini-btn { flex: 0 0 auto; min-height: 36px; display: inline-flex; align-items: center; padding: 0 12px; }
+  .v2-studio__bar .v2-mini-btn[target] { display: none; }
+
+  .builder-root .studio-hero { top: 8px; left: 8px; right: 8px; padding: 8px; gap: 8px; border-radius: 16px; border-width: 1px; }
+  .builder-root .studio-presets { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; overflow: visible; margin: 0; padding: 0; }
+  .builder-root .preset-pill { min-height: 44px; padding: 4px 6px; white-space: normal; text-align: center; line-height: 1.15; font-size: .72rem; border-radius: 12px; }
+  .builder-root .score-pill { align-self: center; justify-content: center; padding: 3px 14px; font-size: .68rem; }
+
+  .builder-root .studio-controls, .builder-root .studio-metrics {
+    bottom: calc(60px + env(safe-area-inset-bottom, 0px));
+    max-height: 46%;
+    border-radius: var(--m-radius) var(--m-radius) 0 0;
+    padding: 10px var(--m-pad) var(--m-pad);
+    box-shadow: 0 -8px 26px rgba(16, 25, 38, .16);
+  }
+  .builder-root .studio-controls::before, .builder-root .studio-metrics::before {
+    content: ""; display: block; width: 38px; height: 4px; border-radius: 99px;
+    background: var(--line-strong, #d6cbb8); margin: 0 auto 4px;
+  }
+  .builder-root .studio-mobile-tabs {
+    height: calc(60px + env(safe-area-inset-bottom, 0px));
+    padding: 8px 12px calc(8px + env(safe-area-inset-bottom, 0px));
+    gap: 6px; border-top-width: 1px;
+  }
+  .builder-root .mobile-tab-btn { border-radius: 12px; font-size: .8rem; }
+  .builder-root .studio-cam-bar { bottom: calc(46% + 72px); max-width: calc(100% - 16px); }
+  .builder-root[data-mobile-tab="none"] .studio-cam-bar { bottom: calc(72px + env(safe-area-inset-bottom, 0px)); }
+
+  /* the first-run coach: a bottom card, not a centred blob over the street */
+  .builder-root .coach { place-items: end center; padding: 0 10px calc(70px + env(safe-area-inset-bottom, 0px)); background: rgba(16, 25, 38, .28); }
+  .builder-root .coach__card { padding: 16px 18px; gap: 8px; border-width: 1.5px; border-radius: var(--m-radius); }
+  .builder-root .coach__title { font-size: 1.45rem; }
+  .builder-root .coach__body { font-size: .9rem; line-height: 1.45; }
+  .builder-root .coach__actions .studio-btn { min-height: 46px; flex: 1; }
+}
+
+@media (max-width: 780px) {
+  /* an open drawer owns the bottom of the screen, so the quick dock steps aside */
+  body.v2-body:has(.v2-drawer:not(.is-collapsed):not([hidden])) .v2-dock { display: none; }
+  .v2-drawer { height: 62svh; }
+}
+
+@media (max-width: 400px) {
+  .v2-tab { font-size: .74rem; }
+  .v2-plan__title, .v2-action__title { font-size: 1.3rem; }
+}
+
+/* ── Safe areas, touch feel and transitions (phones) ── */
+@media (max-width: 780px) {
+  :root { --v2-topbar-h: calc(52px + env(safe-area-inset-top, 0px)); }
+  .v2-topbar { box-sizing: border-box; padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) 0 env(safe-area-inset-left, 0px); }
+  .v2-dock { left: max(10px, env(safe-area-inset-left, 0px)); right: max(10px, env(safe-area-inset-right, 0px)); }
+  body.v2-body { -webkit-tap-highlight-color: transparent; }
+  body.v2-body button, body.v2-body a, body.v2-body [role="tab"], .builder-root button { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+  body.v2-body, .v2-drawer, .v2-plan__body, .v2-action__scroll { -webkit-text-size-adjust: 100%; }
+  .v2-plan__body, .v2-action__scroll, .v2-drawer { overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
+
+  /* a quick press response on anything tappable (transform only) */
+  .v2-tab, .v2-dock-btn, .v2-year-seg__btn, .v2-btn, .v2-mini-btn, .v2-top-btn, .v2-music-pill__play,
+  .builder-root .preset-pill, .builder-root .mobile-tab-btn, .builder-root .panel-tab, .builder-root .cam-pill, .builder-root .studio-btn {
+    transition: transform .12s ease, background-color .15s ease, color .15s ease, border-color .15s ease;
+  }
+  .v2-tab:active, .v2-dock-btn:active, .v2-year-seg__btn:active, .v2-btn:active, .v2-mini-btn:active, .v2-top-btn:active,
+  .v2-music-pill__play:active, .builder-root .preset-pill:active, .builder-root .mobile-tab-btn:active,
+  .builder-root .panel-tab:active, .builder-root .cam-pill:active, .builder-root .studio-btn:active { transform: scale(.96); }
+
+  /* sheets rise into place when a tab opens */
+  .v2-plan:not([hidden]), .v2-action:not([hidden]) { animation: m-sheet-in .32s cubic-bezier(.2, .8, .2, 1) both; }
+  .v2-studio:not([hidden]) { animation: m-fade-in .22s ease both; }
+  .builder-root .studio-controls, .builder-root .studio-metrics { transition: transform .3s cubic-bezier(.2, .8, .2, 1), opacity .2s ease; }
+}
+@keyframes m-sheet-in { from { transform: translateY(28px); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes m-fade-in { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) {
+  .v2-plan, .v2-action, .v2-studio { animation: none !important; }
+  .v2-tab:active, .v2-dock-btn:active, .v2-btn:active, .builder-root .preset-pill:active { transform: none; }
+}
