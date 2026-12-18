@@ -97,7 +97,7 @@ export class Traffic {
     this.mrt = L.KL_MRT_Train; this.lrt = L.KL_LRT_Kelana; group(this.mrt, 4); group(this.lrt, 4);
     mk(this.mrt, 3, 1, Z0 - 40); mk(this.lrt, 3, 1, 90); mk(this.mrt, -3, -1, Z1 + 40); mk(this.lrt, -3, -1, -80); this.trains[1].extra = true; this.trains[3].extra = true; this.fastRail = true;
     this.signalCache = '-';
-    this.cabCam = null;
+    this.cabCam = null; this.hold = null;
   }
 
   _stopCheck(lane, v, ahead, phase) {
@@ -136,6 +136,7 @@ export class Traffic {
           if (v.dwell > 0) { v.dwell -= dt; dStop = 0; }
           else for (const sz of lane.stops) { if (v.served === sz) continue; const d = (sz - front) * lane.dir; if (d > -0.5 && d < 60) { if (d < 3.8 && v.v < 0.7) { v.dwell = 6 + Math.random() * 3; v.served = sz; } dStop = Math.min(dStop, d); break; } }
         }
+        if (this.hold && lane.busLane && Math.abs(lane.c - this.hold.c) < 1) { const g = (this.hold.z - front) * lane.dir; if (g > -0.3 && g < dStop) dStop = g + 0.3; } // story mode keeps live buses off a stop
         if (dStop < gap) { gap = dStop; dl = 0; }
         const sStar = 2.2 + v.v * 0.9 + v.v * (v.v - dl) / (2 * Math.sqrt(2.6 * 4));
         const acc = 2.6 * (1 - Math.pow(v.v / (v.v0 * lane.k), 4) - Math.pow(sStar / Math.max(gap, 0.1), 2));
