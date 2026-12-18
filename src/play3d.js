@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { BufferGeometryUtils } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { AnimatedLife } from './builder/animatedLife.js';
+import { NightDetails } from './builder/nightDetails.js';
 import { loadKit, getKit, ModelSet, VariantSet, GLOW } from './builder/cuteKit.js';
 import { buildElements, normalizeElements, makeElementMaterials, stopSwing, stopCentres, tunnelY, zebraZs, TUN, LRT } from './play3d-elements.js';
 
@@ -400,6 +401,7 @@ export function createStreetStudio3D(canvas, initialConfig, opts = {}) {
 
   const streetGroup = new THREE.Group();
   const life = new AnimatedLife();
+  const night = new NightDetails();
   const actorsGroup = new THREE.Group();
   scene.add(streetGroup, actorsGroup);
 
@@ -758,7 +760,8 @@ export function createStreetStudio3D(canvas, initialConfig, opts = {}) {
         set.instanceMatrix.needsUpdate = true;
         stallZs.push(...spots);
       }
-      life.populate(scene, { L, length: LENGTH, stallSpots: stallZs.slice(), phone: isPhone });
+      life.populate(scene, { L, length: LENGTH, stallSpots: stallZs.slice(), phone: isPhone, shops: kitShops });
+      night.populate(scene, { shops: kitShops, phone: isPhone });
       if (KK && KK.wakaf && L.walk >= 4.4) {
         const spots = [[-1, -8], [1, -8]];
         const set = addSet(new ModelSet(KK.wakaf.parts, spots.length, { shadow: !isPhone }));
@@ -1235,7 +1238,7 @@ export function createStreetStudio3D(canvas, initialConfig, opts = {}) {
 
   rebuildStreet(currentCfg);
   updateCamera(1);
-  Promise.all([loadKit(), life.load()]).then(() => {
+  Promise.all([loadKit(), life.load(), night.load()]).then(() => {
     if (disposed) return;
     rebuildStreet(currentCfg);
     if (reducedMotion) { updateCamera(1); renderer.render(scene, camera); }

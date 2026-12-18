@@ -16,7 +16,7 @@ import { BufferGeometryUtils } from 'three/examples/jsm/utils/BufferGeometryUtil
  *   life.clear();                                                 // before a rebuild
  */
 const BASE = (import.meta.env && import.meta.env.BASE_URL ? import.meta.env.BASE_URL : '/') + 'assets/models/cute/anim/';
-const FILES = ['walkers', 'people', 'cyclist', 'satay_seller', 'cats', 'birds'];
+const FILES = ['walkers', 'people', 'cyclist', 'satay_seller', 'cats', 'birds', 'laundry'];
 
 let loadPromise = null;
 let kit = null;
@@ -86,7 +86,7 @@ export function loadAnimKit() {
     for (const [f, g] of list) {
       if (!g) continue;
       stripTextures(g.scene);
-      const split = f === 'walkers' || f === 'people' || f === 'cats';
+      const split = f === 'walkers' || f === 'people' || f === 'cats' || f === 'laundry';
       out[f] = split
         ? g.scene.children.map((c) => { c.position.set(0, 0, 0); return makeTemplate(c, g.animations); })
         : [makeTemplate(g.scene, g.animations)];
@@ -139,7 +139,7 @@ export class AnimatedLife {
    * L: the street layout ({ walk, walkIn, walkOut, walkC, bike, bikeC }), length: street length,
    * stallSpots: [[side, z], ...] where mamak stalls stand, phone: reduce the count.
    */
-  populate(parent, { L, length = 156, stallSpots = [], phone = false } = {}) {
+  populate(parent, { L, length = 156, stallSpots = [], phone = false, shops = [] } = {}) {
     this.clear();
     if (!kit) return;
     if (this.group.parent !== parent) parent.add(this.group);
@@ -193,6 +193,21 @@ export class AnimatedLife {
         o.rotation.y = sd < 0 ? Math.PI / 2 : -Math.PI / 2;
       }
     });
+
+    // Laundry poles swaying from upper floors of every fifth lit shophouse
+    if (kit.laundry) {
+      const cap = phone ? 3 : 8;
+      let n = 0;
+      shops.forEach((k, i) => {
+        if (n >= cap || k.dim || i % 3 !== 1) return;
+        const o = spawn(pick(kit.laundry, i), this.group, this.mixers, false);
+        const ry = k.sd < 0 ? Math.PI / 2 : -Math.PI / 2;
+        const lx = i % 2 ? -2.1 : 2.1; const lz = 3.0;
+        o.position.set(k.x + lx * Math.cos(ry) + lz * Math.sin(ry), 5.6, k.z - lx * Math.sin(ry) + lz * Math.cos(ry));
+        o.rotation.y = ry;
+        n += 1;
+      });
+    }
 
     // A flock above the street
     if (kit.birds && !phone) {
