@@ -97,7 +97,7 @@ const scenes = {
     const gm = new THREE.MeshStandardMaterial({ color: 0xcfe0c4, roughness: 1 });
     [[0, 33.5, 260, 60], [0, -33.5, 260, 60]].forEach(([x, z, w, d]) => { const g = new THREE.Mesh(new THREE.PlaneGeometry(w, d), gm); g.rotation.x = -Math.PI / 2; g.position.set(x, -0.03, z); S.add(g); });
     [[-1], [1]].forEach(([s]) => { const g = new THREE.Mesh(new THREE.PlaneGeometry(120, 7.6), new THREE.MeshStandardMaterial({ color: 0x3d484e, roughness: 1 })); g.rotation.x = -Math.PI / 2; g.position.set(s * (49 + 60), -0.02, 0); S.add(g); });
-    return { pos: [-58, 8, 13], look: [-12, -2, 0], fov: 42, noGround: true };
+    return { pos: [-30, 7.5, 12], look: [-4, -2.2, 0], fov: 50, noGround: true };
   },
   bike: (S) => {
     S.add(createBikeLane());
@@ -107,7 +107,7 @@ const scenes = {
   viaduct: (S) => {
     const v = createViaductStation(); v.position.z = -6; S.add(v);
     const t = createTrain({ cars: 2 }); t.position.set(0, 8, -6 + 1.75); S.add(t);
-    return { pos: [-34, 11, 54], look: [-2, 4.5, 0], fov: 40 };
+    return { pos: [-46, 11, 34], look: [-8, 5.5, 3], fov: 40 };
   },
 };
 function smoothstep(t) { t = Math.min(1, Math.max(0, t)); return t * t * (3 - 2 * t); }

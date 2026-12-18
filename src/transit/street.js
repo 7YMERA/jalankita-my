@@ -205,22 +205,46 @@ export function createViaductStation({ name = 'Stesen Section 13', line = 'LRT',
   // widen look: island platform between the tracks
   const P = new Parts();
   P.rbox(length - 6, 0.5, 2.6, 0.08, 'white', 0, deckY + 0.25, 0); P.box(length - 6, 0.014, 0.4, 'gold', 0, deckY + 0.51, 1.1); P.box(length - 6, 0.014, 0.4, 'gold', 0, deckY + 0.51, -1.1);
-  for (let x = -length / 2 + 5; x <= length / 2 - 5; x += 8) { P.box(0.14, 3.6, 0.14, 'steel', x, deckY + 2.3, 0.9); P.box(0.14, 3.6, 0.14, 'steel', x, deckY + 2.3, -0.9); }
-  const roof = new THREE.CylinderGeometry(3.4, 3.4, length - 4, 32, 1, true, Math.PI / 2 - 0.62, 1.24); roof.rotateZ(Math.PI / 2);
-  P.add(roof, 'canopy', 0, deckY + 0.6, 0);
-  P.box(length - 4, 0.14, 0.18, line, 0, deckY + 4.0, 2.1); P.box(length - 4, 0.14, 0.18, line, 0, deckY + 4.0, -2.1);
-  for (let x = -length / 2 + 8; x < length / 2 - 6; x += 10) { P.box(2.2, 0.08, 0.5, 'timber', x, deckY + 1.0, 0.0); P.box(0.4, 1.0, 0.08, 'glassClear', x + 3.2, deckY + 1.0, 0.4); }
+  for (let x = -9; x <= length / 2 - 5; x += 8) { P.box(0.14, 3.6, 0.14, 'steel', x, deckY + 2.3, 0.9); P.box(0.14, 3.6, 0.14, 'steel', x, deckY + 2.3, -0.9); }
+  const CL = length / 2 + 11 - 2, CX = (-11 + length / 2 - 2) / 2;
+  const roof = new THREE.CylinderGeometry(3.4, 3.4, CL, 32, 1, true, Math.PI / 2 - 0.62, 1.24); roof.rotateZ(Math.PI / 2);
+  P.add(roof, 'canopy', CX, deckY + 0.6, 0);
+  P.box(CL, 0.14, 0.18, line, CX, deckY + 4.0, 2.1); P.box(CL, 0.14, 0.18, line, CX, deckY + 4.0, -2.1);
+  for (let x = -6; x < length / 2 - 6; x += 10) { P.box(2.2, 0.08, 0.5, 'timber', x, deckY + 1.0, 0.0); P.box(0.4, 1.0, 0.08, 'glassClear', x + 3.2, deckY + 1.0, 0.4); }
   // ground concourse: glass hall with white heritage arches, lift and stair tower
   P.rbox(12, 4.2, 9, 0.2, 'white', 0, 2.1, 9);
   for (let i = 0; i < 4; i++) { const cx = -4.2 + i * 2.8; P.box(1.9, 2.9, 0.1, 'glass', cx, 1.5, 13.55); P.add(new THREE.CylinderGeometry(0.95, 0.95, 0.12, 20, 1, false, 0, Math.PI), 'glass', cx, 2.95, 13.55, Math.PI / 2, 0, Math.PI); }
   P.box(12.6, 0.35, 9.6, line, 0, 4.4, 9);
-  P.rbox(2.2, deckY + 1.2, 2.2, 0.1, 'glassClear', length / 2 - 7, (deckY + 1.2) / 2, 3.2); [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([a, b]) => P.box(0.12, deckY + 1.2, 0.12, 'steel', length / 2 - 7 + a, (deckY + 1.2) / 2, 3.2 + b));
-  P.rod([-12, 0.3, 5], [-4, deckY - 0.5, 4.2], 0.12, 'steel'); P.rod([-12, 0.3, 6.2], [-4, deckY - 0.5, 5.4], 0.12, 'steel');
+  // access tower: switchback stairs, glass lift, enclosed gantry over the tracks, short stair down to the platform
+  const top = deckY + 4.2, steps = 18, rise = 0.17, run = 0.27, tx = -22;
+  for (let f = 0; f < 4; f++) {
+    const dir = f % 2 ? -1 : 1, z = f % 2 ? 6.4 : 8.0, y0 = f * steps * rise, x0 = dir > 0 ? tx - 3.2 : tx + 3.2;
+    for (let i = 0; i < steps; i++) P.box(run, 0.08, 1.2, 'steel', x0 + dir * (i + 0.5) * run, y0 + (i + 1) * rise - 0.04, z);
+    P.box(steps * run, 0.1, 0.12, 'concrete', x0 + dir * steps * run / 2, y0 + steps * rise / 2, z - 0.6, 0, 0, dir * Math.atan2(steps * rise, steps * run));
+    P.box(steps * run, 0.1, 0.12, 'concrete', x0 + dir * steps * run / 2, y0 + steps * rise / 2, z + 0.6, 0, 0, dir * Math.atan2(steps * rise, steps * run));
+    [-0.62, 0.62].forEach((o) => P.rod([x0, y0 + 1.0, z + o], [x0 + dir * steps * run, y0 + steps * rise + 1.0, z + o], 0.03, 'gold'));
+    P.box(2.6, 0.18, 2.8, 'concrete', dir > 0 ? tx + 3.2 + 0.2 : tx - 3.2 - 0.2, (f + 1) * steps * rise - 0.05, 7.2);   // landing
+  }
+  [-1, 1].forEach((a) => [5.4, 9.2].forEach((zz) => P.box(0.14, top + 0.6, 0.14, 'steel', tx + a * 4.6, (top + 0.6) / 2, zz)));
+  P.box(10, 0.16, 0.16, line, tx, top + 0.5, 5.4); P.box(10, 0.16, 0.16, line, tx, top + 0.5, 9.2);
+  // lift
+  P.box(2.2, top + 0.6, 2.2, 'glassClear', tx, (top + 0.6) / 2, 11.0);
+  [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([a, b]) => P.box(0.12, top + 0.8, 0.12, 'steel', tx + a * 1.1, (top + 0.8) / 2, 11.0 + b * 1.1));
+  P.rbox(1.6, 2.2, 1.6, 0.1, 'white', tx, 1.2, 11.0); P.box(1.2, 1.6, 0.06, 'glass', tx, 1.2, 10.18);
+  P.box(2.5, 0.2, 2.5, line, tx, top + 0.7, 11.0);
+  // gantry: floor, glass walls, roof, from the lift/tower across to the platform
+  P.box(2.6, 0.2, 11.4, 'steel', tx, top - 0.1, 4.8); P.box(0.08, 2.4, 11.4, 'glassClear', tx - 1.3, top + 1.2, 4.8); P.box(0.08, 2.4, 11.4, 'glassClear', tx + 1.3, top + 1.2, 4.8);
+  P.rbox(3.0, 0.2, 11.8, 0.08, 'white', tx, top + 2.5, 4.8); P.box(3.0, 0.1, 11.8, line, tx, top + 2.62, 4.8);
+  // short stair from the gantry down to the platform, inside the canopy gap
+  const n = 22, r2 = (top - 0.1 - (deckY + 0.5)) / n;
+  for (let i = 0; i < n; i++) P.box(0.27, 0.08, 1.5, 'steel', tx + 1.6 + (i + 0.5) * 0.27, top - 0.1 - (i + 1) * r2 + 0.04, 0);
+  [-0.8, 0.8].forEach((o) => P.rod([tx + 1.6, top + 0.9, o], [tx + 1.6 + n * 0.27, deckY + 1.5, o], 0.03, 'gold'));
   const g = v; g.add(P.build());
   const sign = labelTexture((c, w, h) => { c.fillStyle = PAL.cobaltDeep; c.fillRect(0, 0, w, h); c.fillStyle = LINES[line].color; c.fillRect(0, 0, 120, h); c.fillStyle = '#fff'; c.font = '800 54px "JetBrains Mono", monospace'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(LINES[line].label, 60, h / 2 + 3); c.textAlign = 'left'; c.font = '700 44px "Albert Sans", system-ui, sans-serif'; c.fillText(name, 142, h / 2 + 3); }, 1024, 128);
+  const CXS = (-11 + length / 2 - 2) / 2;
   const s = plane(8, 1.0, sign); s.position.set(0, 4.85, 13.62); g.add(s);
-  const s2 = plane(6, 0.75, sign); s2.position.set(0, deckY + 3.55, 2.2); g.add(s2);
-  const s3 = plane(6, 0.75, sign); s3.position.set(0, deckY + 3.55, -2.2); s3.rotation.y = Math.PI; g.add(s3);
+  const s2 = plane(6, 0.75, sign); s2.position.set(CXS, deckY + 3.55, 2.2); g.add(s2);
+  const s3 = plane(6, 0.75, sign); s3.position.set(CXS, deckY + 3.55, -2.2); s3.rotation.y = Math.PI; g.add(s3);
   g.userData.kit = { kind: 'viaductStation', line, length, deckY };
   return g;
 }
