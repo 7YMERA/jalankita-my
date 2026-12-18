@@ -162,6 +162,16 @@ export const BUILDER_HTML = `
       </div>
 
       <div class="ctrl-group">
+        <div class="ctrl-row"><span class="ctrl-label">Street gallery</span><output>Famous KL streets</output></div>
+        <div class="tod-row gallery-row" id="gallery-row" role="group" aria-label="Street gallery">
+          <button type="button" class="tod-pill gal-pill" data-gal="petaling">Jalan Petaling</button>
+          <button type="button" class="tod-pill gal-pill" data-gal="bangsar">Bangsar</button>
+          <button type="button" class="tod-pill gal-pill" data-gal="brickfields">Brickfields</button>
+        </div>
+        <p class="ctrl-note" id="gal-note"></p>
+      </div>
+
+      <div class="ctrl-group">
         <div class="ctrl-row"><span class="ctrl-label">Festive season</span></div>
         <div class="tod-row" id="fest-row" role="group" aria-label="Festive season">
           <button type="button" class="tod-pill fest-pill" data-fest="none" aria-pressed="true">Everyday</button>

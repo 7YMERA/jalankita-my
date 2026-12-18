@@ -28,12 +28,13 @@ export function createPostcard({ getCanvas, getState, getEval, scoreOf, tierOf, 
     g.restore();
     g.strokeStyle = '#0047AB'; g.lineWidth = 4; g.beginPath(); g.roundRect(m, m, iw, ih, 22); g.stroke();
     // greeting stamp
-    g.fillStyle = 'rgba(13,27,52,0.9)'; g.beginPath(); g.roundRect(m + 24, m + 24, 520, 66, 33); g.fill();
-    g.fillStyle = '#FFB259'; g.font = '700 30px Georgia, serif'; g.textBaseline = 'middle';
+    g.fillStyle = 'rgba(250,247,240,0.94)'; g.beginPath(); g.roundRect(m + 24, m + 24, 520, 66, 33); g.fill();
+    g.fillStyle = '#0d1b34'; g.font = '700 30px Georgia, serif'; g.textBaseline = 'middle';
     g.fillText(GREET[st.festive] || GREET.none, m + 54, m + 58);
     // score badge
     const score = scoreOf(ev);
     g.fillStyle = '#0d1b34'; g.beginPath(); g.arc(W - m - 96, m + 96, 74, 0, Math.PI * 2); g.fill();
+    g.strokeStyle = '#faf7f0'; g.lineWidth = 5; g.stroke();
     g.fillStyle = '#FFB259'; g.font = '800 64px "JetBrains Mono", monospace'; g.textAlign = 'center';
     g.fillText(String(score), W - m - 96, m + 90);
     g.fillStyle = '#fff'; g.font = '700 16px "JetBrains Mono", monospace'; g.fillText('SCORE', W - m - 96, m + 132);
@@ -58,11 +59,22 @@ export function createPostcard({ getCanvas, getState, getEval, scoreOf, tierOf, 
     if (line) g.fillText(line, m + 4, y);
     g.fillStyle = '#0047AB'; g.font = '700 24px "JetBrains Mono", monospace';
     g.fillText('JALAN KITA · 36.0 M STREET STUDIO · illustrative model', m + 4, H - 40);
-    const a = document.createElement('a');
-    a.href = c.toDataURL('image/jpeg', 0.9);
-    a.download = 'jalan-kita-postcard.jpg';
-    document.body.appendChild(a); a.click(); a.remove();
-    toast('Postcard saved (1080×1350)');
+    c.toBlob(async (blob) => {
+      const file = blob && new File([blob], 'jalan-kita-postcard.jpg', { type: 'image/jpeg' });
+      try {
+        if (file && navigator.canShare && navigator.canShare({ files: [file] })) {
+          await navigator.share({ files: [file], title: 'A postcard from my Malaysian street' });
+          toast('Postcard shared');
+          return;
+        }
+      } catch (e) { if (e && e.name === 'AbortError') return; }
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'jalan-kita-postcard.jpg';
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+      toast('Postcard saved (1080×1350)');
+    }, 'image/jpeg', 0.9);
   }
   if (btn) btn.addEventListener('click', make);
   return { make, destroy() {} };

@@ -2,6 +2,12 @@
 
 > Read this first alongside `7YMERA/skills/project-skills/alif-manifesto/SKILL.md`. Update it in the same commit as any change. Keep under ~200 lines.
 
+## 2026-12-18 · Street Studio: street gallery, lighter stamp, share sheet
+
+- **Street gallery** (Design panel): one-tap Jalan Petaling (night market, CNY lanterns), Bangsar (bus lane, bike track, golden hour) and Brickfields (LRT, footbridge, Deepavali) setups. Loose illustrative takes, not surveyed. Petaling scores 42 because the score rewards bus/bike/noise goals that a pedestrian market street does not chase.
+- **Postcard:** light greeting stamp so it reads at night; on phones it opens the Web Share sheet (falls back to a download).
+- Open: before/after slider, timed challenge mode.
+
 ## 2026-12-18 · Street Studio: postcard export
 
 - **Postcard button** (`src/play-postcard.js`): saves a 1080x1350 JPEG of the current 3D view with a season greeting, score badge, tier and the street's key features. Separate from the 1200x630 blueprint export.

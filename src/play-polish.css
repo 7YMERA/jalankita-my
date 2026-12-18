@@ -216,3 +216,7 @@
 .tour-caption[hidden] { display: none !important; }
 #btn-tour[aria-pressed="true"] { background: var(--signal, #D92332); color: #fff; }
 @media (max-width: 760px) { .tour-caption { bottom: 140px; width: calc(100% - 32px); font-size: 13px; } }
+
+.ctrl-note { margin: 6px 0 0; font: 500 .78rem/1.4 var(--f-body); color: #526275; }
+.ctrl-note:empty { display: none; }
+.gallery-row { grid-template-columns: repeat(3, 1fr); }
