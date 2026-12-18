@@ -86,6 +86,11 @@
 ## 2026-12-18 (late): animated life in Street Studio
 New `src/builder/animatedLife.js` (self-contained) plus 5 lines in `src/play3d.js` (import, `life` instance, `life.populate` after the mamak block, `life.update(dt)` in `frame`, load alongside `loadKit`). Walkers on the kaki lima, cyclists on the track, satay seller or cat at each stall, birds overhead; node animation via AnimationMixer, ~14 actors, `assets/models/cute/anim/*.glb`. Verified in the real builder with Playwright (no console errors). Drop the play3d.js hunk to disable.
 
+## 2026-12-18 · Street Studio: timed challenge
+
+- **Challenge button** (`src/play-challenge.js`): loads the 2026 Federal Highway, starts a 90 s clock, red timer pill shows time and live score; reach score 85 to win. Best time is kept in localStorage `jk-street-challenge-best`. Also re-merged `claude/animated-life-builder` (batched actors, ~171 draw calls).
+- Open: before/after slider; challenge has a single fixed target and start street.
+
 ## 2026-12-18 · Street Studio: animated life merged
 
 - Merged `claude/animated-life-builder` (fast-forward): `src/builder/animatedLife.js` + `assets/models/cute/anim/*` plus the small hook in `play3d.js` (walkers, cyclists, satay sellers, cats, birds). Draw calls rise from ~152 to ~247 at 1440 px, so check fps with CPU throttling x4 on phones before shipping.
