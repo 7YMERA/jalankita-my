@@ -5,6 +5,7 @@ import * as THREE from 'three';
 import './story.css';
 import { Mesher } from './mesher.js';
 import { C } from './ground.js';
+import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { STORIES } from './stories.js';
 
 const $ = (s, el = document) => el.querySelector(s);
@@ -125,15 +126,28 @@ export function initStory(ctx) {
   }
 
   // ------------------------------------------------------------ people
+  // Animated cast (walking cycles) from assets/models/cute/anim; falls back to the static cute people if it fails to load.
+  const ANIM_ROOT = { kid: 'Cute_School_Girl', mum: 'Cute_Mum_Pram', chair: 'Cute_Wheelchair' };
+  let animScene = null; const mixers = [];
+  const animReady = new GLTFLoader().loadAsync(`${import.meta.env?.BASE_URL ?? './'}assets/models/cute/anim/cute_anim_people.glb`).then((g) => { animScene = g; }).catch((e) => console.warn('story: animated cast not loaded', e));
+  function animatedBody(kind) {
+    const src = animScene && animScene.scene.getObjectByName(ANIM_ROOT[kind]); if (!src) return null;
+    const root = src.clone(true); root.position.set(0, 0, 0); // the pack lays its eight figures out in a row
+    root.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
+    const mixer = new THREE.AnimationMixer(root); const names = new Set(); root.traverse((o) => names.add(o.name));
+    for (const clip of animScene.animations) if (names.has(clip.tracks[0]?.name.split('.')[0])) mixer.clipAction(clip).play();
+    mixers.length = 0; mixers.push(mixer); return root;
+  }
   const pin = new THREE.Mesh(new THREE.ConeGeometry(0.34, 0.8, 6), new THREE.MeshBasicMaterial({ color: 0xE8890C, toneMapped: false })); pin.rotation.x = Math.PI; root.add(pin);
   const person = new THREE.Group(); root.add(person); let personKind = '';
   function buildPerson(kind) {
     if (personKind === kind) return; personKind = kind; person.clear();
     const spec = { kid: ['Cute_Kid', 1], mum: ['Cute_Girl_Hijab', 1], rider: ['Cute_Delivery_Rider', 1], chair: ['Cute_Worker', 1] }[kind];
-    const body = obj(lib[spec[0]], 0, 0, 0, 0, spec[1]); person.add(body); person.userData.body = body;
+    mixers.length = 0; const animated = animatedBody(kind);
+    const body = animated || obj(lib[spec[0]], 0, 0, 0, 0, spec[1]); person.add(body); person.userData.body = body; person.userData.animated = !!animated;
     const box = new THREE.Box3(); body.updateMatrixWorld(true); box.setFromObject(body); person.userData.top = Math.max(1.4, box.max.y);
-    if (kind === 'mum') person.add(paint((m) => { m.box(-0.38, 0.3, 0.75, 0.38, 0.62, 1.75, C('#0E7C59')); m.box(-0.38, 0.62, 0.75, 0.38, 1.05, 1.15, C('#ffb259')); for (const x of [-0.4, 0.4]) for (const z of [0.85, 1.65]) m.box(x - 0.03, 0.05, z - 0.14, x + 0.03, 0.33, z + 0.14, C('#222')); }));
-    if (kind === 'chair') { body.scale.set(1, 0.78, 1); body.position.y = 0.36; person.add(paint((m) => { m.box(-0.34, 0.34, -0.3, 0.34, 0.44, 0.38, C('#3a4650')); m.box(-0.34, 0.44, -0.34, 0.34, 1.05, -0.26, C('#3a4650')); for (const x of [-0.5, 0.5]) m.box(x - 0.04, 0.02, -0.34, x + 0.04, 0.72, 0.3, C('#20272e')); })); }
+    if (kind === 'mum' && !animated) person.add(paint((m) => { m.box(-0.38, 0.3, 0.75, 0.38, 0.62, 1.75, C('#0E7C59')); m.box(-0.38, 0.62, 0.75, 0.38, 1.05, 1.15, C('#ffb259')); for (const x of [-0.4, 0.4]) for (const z of [0.85, 1.65]) m.box(x - 0.03, 0.05, z - 0.14, x + 0.03, 0.33, z + 0.14, C('#222')); }));
+    if (kind === 'chair' && !animated) { body.scale.set(1, 0.78, 1); body.position.y = 0.36; person.add(paint((m) => { m.box(-0.34, 0.34, -0.3, 0.34, 0.44, 0.38, C('#3a4650')); m.box(-0.34, 0.44, -0.34, 0.34, 1.05, -0.26, C('#3a4650')); for (const x of [-0.5, 0.5]) m.box(x - 0.04, 0.02, -0.34, x + 0.04, 0.72, 0.3, C('#20272e')); })); }
   }
   const MOVE_YAW = { kid: 0, mum: 0, rider: 0, chair: 0 }; // model faces +z at yaw 0 in this library
 
@@ -199,7 +213,8 @@ export function initStory(ctx) {
     document.querySelectorAll('.sm-seg button').forEach((x) => x.classList.toggle('on', x.dataset.v === st.view));
   }
   let prevMood = null;
-  function start(id) {
+  async function start(id) {
+    await Promise.race([animReady, new Promise((r) => setTimeout(r, 2500))]); personKind = '';
     st.story = STORIES.find((s) => s.id === id); if (!st.story) return;
     pick.classList.remove('open'); st.on = true; document.body.classList.add('story');
     prevMood = prevMood || env.mood; setMood(st.story.mood || 'morning', false);
@@ -230,7 +245,8 @@ export function initStory(ctx) {
     // person
     const pu = Math.min(1, st.t / (b.dur * 0.94)); const [px, pz, yaw] = at(b.walk, ease(pu) * 0.5 + pu * 0.5);
     const py = (b.y ?? 0.2); person.position.set(px, py, pz); person.rotation.y = yaw + MOVE_YAW[st.story.kind];
-    const bob = st.story.kind === 'rider' ? 0 : Math.abs(Math.sin(st.t * 7)) * 0.04 * (pu < 1 ? 1 : 0); person.position.y += bob;
+    const moving = pu < 1 && st.auto; for (const m of mixers) m.update(moving ? dt : 0);
+    const bob = person.userData.animated ? 0 : st.story.kind === 'rider' ? 0 : Math.abs(Math.sin(st.t * 7)) * 0.04 * (pu < 1 ? 1 : 0); person.position.y += bob;
     pin.position.set(px, py + person.userData.top + 0.75 + Math.sin(st.t * 3) * 0.08, pz); pin.rotation.y += dt * 2;
     // camera
     const c = b.cam;
@@ -240,6 +256,6 @@ export function initStory(ctx) {
     cam.yaw = Math.atan2(-_p.x, -_p.z); cam.pitch = Math.asin(THREE.MathUtils.clamp(_p.y, -1, 1));
   }
   /** test hook: jump to beat i at fraction u of its move, in a given view */
-  function seek(id, i, u, view) { if (!st.on || st.story.id !== id) start(id); st.auto = false; st.i = i; st.manual = true; st.t = u * beat().dur; st.view = view; showScene(beat().scene, view); caption(); update(0); }
+  async function seek(id, i, u, view) { if (!st.on || st.story.id !== id) await start(id); st.auto = false; st.i = i; st.manual = true; st.t = u * beat().dur; st.view = view; showScene(beat().scene, view); caption(); update(0); }
   return { update, start, stop, seek, active: () => st.on, state: st };
 }
