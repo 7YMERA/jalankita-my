@@ -2,6 +2,9 @@
 
 > Read this first alongside `7YMERA/skills/project-skills/alif-manifesto/SKILL.md`. Update it in the same commit as any change. Keep under ~200 lines.
 
+## 2026-12-18 (night): standing crowd poses
+`characters.py OUT MODE` now builds `cute_anim_people_idle`, `_umbrella` and `_fidget` (48 frame loops) next to the walk file, same roots and clip names so crowds can swap files. Verified in three r128.
+
 ## 2026-12-18 (late): characters, night details
 Added `cute_anim_people` (8 characters; kids now 0.62 scale, wheelchair pushes clearer), `shop/cute_shop_details.glb` (neon signs in Jawi, Chinese, Tamil and Latin, lit shop interiors, lit upper windows) and `anim/cute_anim_laundry`. Generators: `characters.py`, `signs.py`, `laundry.py`. Signs use PIL text with raqm shaping and the WenQuanYi, FreeSans and DejaVu fonts. Not wired into any scene yet.
 

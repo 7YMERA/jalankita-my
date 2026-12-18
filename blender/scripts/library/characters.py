@@ -5,6 +5,8 @@ import bpy, kl; from kl import *
 from cute import P
 from anim import blender_loc, part, key, group
 N = 24
+MODE = 'walk'   # walk | idle | umbrella | fidget
+STEP = 3
 
 def head(torso, p, o, y=0.9):
     sk = p[o.get("skin", "skin")]
@@ -39,16 +41,31 @@ def figure(name, o):
         arm = Asset(f"{name}_Arm{sx}"); arm.rbox(sh, 0, -0.42, 0, 0.12, 0.5, 0.12, 0.04); arm.sph(p[o.get("skin", "skin")], 0, -0.7, 0, 0.1, 0.1, 0.1, seg=6)
         am = part(arm, g, (sx * 0.31, 0.0, 0)); am.location = blender_loc(sx * 0.31, 1.25, 0)
         hold = o.get("hold_arm") == sx
-        for f in range(0, N + 1, 3):
+        for f in range(0, N + 1, STEP):
             a = 2 * math.pi * f / N
-            key(lg, f + 1, rot=(math.radians(35 * amp) * math.sin(a + ph), 0, 0))
-            key(am, f + 1, rot=(math.radians(-70) if hold else math.radians(-30 * amp) * math.sin(a + ph), 0, 0))
-    for f in range(0, N + 1, 3): key(tr, f + 1, loc=blender_loc(0, 0.7 + 0.03 * abs(math.sin(2 * math.pi * f / N * 2)), 0))
+            if MODE == "walk": lr = 35 * amp * math.sin(a + ph); ar = -70 if hold else -30 * amp * math.sin(a + ph)
+            elif MODE == "idle": lr = 2 * math.sin(a + ph); ar = -70 if hold else -4 * math.sin(a + ph)
+            elif MODE == "umbrella": lr = 9 * max(0, math.sin(2 * a)) if sx == 1 else 0; ar = -85 if sx == 1 else -3 * math.sin(a)
+            else: lr = 18 * math.sin(2 * a + ph); ar = -70 if hold else -50 * math.sin(2 * a + ph)
+            key(lg, f + 1, rot=(math.radians(lr), 0, 0)); key(am, f + 1, rot=(math.radians(ar), 0, 0))
+    yaw = {"walk": 0, "idle": 5, "umbrella": 3, "fidget": 12}[MODE]
+    for f in range(0, N + 1, STEP):
+        a = 2 * math.pi * f / N
+        if MODE == "walk": y = 0.7 + 0.03 * abs(math.sin(a * 2))
+        elif MODE == "fidget": y = 0.7 + 0.09 * abs(math.sin(a))
+        else: y = 0.7 + 0.012 * math.sin(a)
+        key(tr, f + 1, loc=blender_loc(0, y, 0), rot=(math.radians(lean), 0, math.radians(yaw) * math.sin(a * (2 if MODE == "fidget" else 1))))
+    if MODE == "umbrella":
+        u = Asset(name + "_Umbrella"); uc = mat("Cute_Umbrella_" + o["tag"], o.get("umb", ("#E8333F", "#1F66D1", "#F2C230", "#2CA66B")[len(o["tag"]) % 4]), 0.6)
+        u.cyl(p["dark"], 0, 0, 0, 0.025, 1.25, seg=6); u.cyl(uc, 0, 1.0, 0, 0.8, 0.32, r2=0.04, seg=10); u.sph(p["dark"], 0, 1.34, 0, 0.05, seg=6)
+        um = part(u, g, (0.42, 0.95, 0.38))
+        for f in range(0, N + 1, STEP):
+            a = 2 * math.pi * f / N; key(um, f + 1, rot=(0, 0, math.radians(3) * math.sin(a)))
     g.scale = (sc, sc, sc)
     if o.get("cane"):
         c = Asset(name + "_Cane"); c.cyl(p["bark"], 0, -0.9, 0, 0.04, 0.95, seg=6); c.rbox(p["bark"], 0, 0.04, 0.05, 0.05, 0.05, 0.2, 0.02)
         cm = part(c, g, (0.4, 1.0, 0.25))
-        for f in range(0, N + 1, 3): key(cm, f + 1, rot=(math.radians(15) * math.sin(2 * math.pi * f / N + math.pi), 0, 0))
+        for f in range(0, N + 1, STEP): key(cm, f + 1, rot=(math.radians(15 if MODE == 'walk' else 0) * math.sin(2 * math.pi * f / N + math.pi), 0, 0))
     return g
 
 def pram_mum():
@@ -63,7 +80,7 @@ def pram_mum():
         for sx in (-1, 1):
             w = Asset(f"Cute_PramWheel_{sx}_{z}"); w.cyl(p["tyre"], 0, 0, 0, 0.16, 0.06, seg=10, rz=90, c=True)
             wm = part(w, g, (sx * 0.34, 0.16, 0.95 + z))
-            for f in range(0, N + 1, 6): key(wm, f + 1, rot=(math.radians(-360) * f / N, 0, 0))
+            for f in range(0, N + 1, STEP * 2): key(wm, f + 1, rot=(math.radians(-360 if MODE == 'walk' else 0) * f / N, 0, 0))
     return g
 
 def wheelchair():
@@ -80,16 +97,16 @@ def wheelchair():
         w = Asset(f"Cute_WCWheel{sx}"); w.cyl(p["tyre"], 0, 0, 0, 0.36, 0.06, seg=14, rz=90, c=True); w.cyl(p["hub"], 0, 0, 0, 0.3, 0.07, seg=14, rz=90, c=True)
         w.rbox(p["tyre"], 0, 0, 0, 0.07, 0.62, 0.05, 0.01); w.rbox(p["tyre"], 0, 0, 0, 0.07, 0.05, 0.62, 0.01)
         wm = part(w, g, (sx * 0.34, 0.36, -0.1))
-        for f in range(0, N + 1, 6): key(wm, f + 1, rot=(math.radians(-360) * f / N, 0, 0))
+        for f in range(0, N + 1, STEP * 2): key(wm, f + 1, rot=(math.radians(-360 if MODE == 'walk' else 0) * f / N, 0, 0))
         fw = Asset(f"Cute_WCCaster{sx}"); fw.cyl(p["tyre"], 0, 0, 0, 0.12, 0.05, seg=8, rz=90, c=True)
         fm = part(fw, g, (sx * 0.2, 0.12, 0.45))
-        for f in range(0, N + 1, 6): key(fm, f + 1, rot=(math.radians(-720) * f / N, 0, 0))
+        for f in range(0, N + 1, STEP * 2): key(fm, f + 1, rot=(math.radians(-720 if MODE == 'walk' else 0) * f / N, 0, 0))
         arm = Asset(f"Cute_WCArm{sx}"); arm.rbox(sh, 0, -0.35, 0, 0.12, 0.45, 0.12, 0.04); arm.sph(p["skin2"], 0, -0.6, 0, 0.1, 0.1, 0.1, seg=6)
         am = part(arm, g, (sx * 0.3, 0.0, 0)); am.location = blender_loc(sx * 0.31, 1.05, -0.05)
-        for f in range(0, N + 1, 3): key(am, f + 1, rot=(math.radians(-25 + 50 * math.sin(2 * math.pi * f / N * 2)), 0, 0))
+        for f in range(0, N + 1, STEP): key(am, f + 1, rot=(math.radians(-25 + (50 if MODE == 'walk' else 3) * math.sin(2 * math.pi * f / N * 2)), 0, 0))
     bd = r
-    for f in range(0, N + 1, 3):
-        a = 2 * math.pi * f / N * 2
+    for f in range(0, N + 1, STEP):
+        a = 2 * math.pi * f / N * 2 * (1 if MODE == 'walk' else 0.5)
         key(bd, f + 1, loc=blender_loc(0, 0.02 * abs(math.sin(a)), 0), rot=(math.radians(-3 * math.sin(a)), 0, 0))
     return g
 
@@ -104,6 +121,8 @@ CAST = [
 
 if __name__ == "__main__":
     out = sys.argv[1]; os.makedirs(out, exist_ok=True)
+    mode = sys.argv[2] if len(sys.argv) > 2 else "walk"
+    MODE = mode; N = 24 if mode == "walk" else 48; STEP = N // 8
     kl.reset(); bpy.context.scene.render.fps = 24; roots = []
     for i, f in enumerate(CAST):
         r = f(); roots.append(r); r.location = blender_loc(i * 1.8, 0, 0)
@@ -112,6 +131,6 @@ if __name__ == "__main__":
     for r in roots:
         r.select_set(True)
         for c in r.children_recursive: c.select_set(True)
-    dst = os.path.join(out, "cute_anim_people.glb")
+    dst = os.path.join(out, "cute_anim_people.glb" if mode == "walk" else f"cute_anim_people_{mode}.glb")
     bpy.ops.export_scene.gltf(filepath=dst, export_format="GLB", use_selection=True, export_yup=True, export_apply=True, export_animations=True, export_animation_mode="SCENE", export_frame_range=True, export_cameras=False, export_lights=False)
-    print(f"OK people: {os.path.getsize(dst)/1024:.0f} KB")
+    print(f"OK people {mode}: {os.path.getsize(dst)/1024:.0f} KB")
