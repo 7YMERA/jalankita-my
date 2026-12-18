@@ -5,6 +5,7 @@
 ## 2026-12-18 · Pole fix and smaller loops (branch claude/share-trailer)
 
 - Story trailer re-filmed for the two island-stop clips with a higher, side-on camera (`off: [[9,3.0,-7],[10,2.4,-2]]`, set at runtime in the capture rig on the story branch, not committed there), so no palm trunk crosses the child or the wheelchair user. `story-trailer.mp4` 33 s, 6.4 MB.
+- `assets/share/story-vertical.mp4`: 9:16, 1080x1920, 15 s, 4.3 MB, with sound. Aina at the island stop, then Pak Hassan under the arcade, intro and end card. Filmed at a 720x1280 viewport (the story caption card is the phone layout).
 - `docs/hero` loops are now WebP only (1.5 MB city, 0.7 MB story, both under 2 MB, 480 px). GIF versions (2 to 4 MB) were taken out of git; they live in the project files folder `kakilima-trailer/gif/`. README uses the WebP.
 
 ## 2026-12-18 · Story trailer, loops and README hero (branch claude/share-trailer)
