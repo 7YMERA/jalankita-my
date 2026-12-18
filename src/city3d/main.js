@@ -16,6 +16,7 @@ import { buildSignage } from './signage.js';
 import { Fireworks, Lightning } from './fx.js';
 import { buildAnimated } from './animated.js';
 import { buildRiver } from './river.js';
+import { Drive } from './drive.js';
 import { XS, ZS, XHW, ZHW, GRID, WORLD, blocks, districtAt, BLVD, STATIONS } from './layout.js';
 
 const $ = (id) => document.getElementById(id);
@@ -60,7 +61,7 @@ const setBar = (p, msg) => { $('bar').style.width = Math.round(p * 100) + '%'; i
 let lib, S, env, traffic, mats, dist, cute = true;
 const emissiveMats = [], glassMats = [];
 const WINDOW = new THREE.Color('#5E8FC4');
-let rain, signals, fireworks, lightning, animated, river;
+let rain, signals, fireworks, lightning, animated, river, drv;
 const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 async function boot() {
@@ -79,6 +80,7 @@ async function boot() {
   fireworks = new Fireworks(scene, lite ? 8 : 14); lightning = new Lightning(scene);
   try { animated = await buildAnimated(scene, REDUCED); } catch (e) { console.warn('animated', e); }
   river = buildRiver(scene, REDUCED);
+  if (animated?.bike) drv = new Drive(scene, $('hud'), animated.bike, lib.Bus || raw.Cute_Bus);
   try { buildSignage(scene); } catch (e) { console.warn('signage', e); }
   const solidMesh = new THREE.Mesh(dist.solid.toGeometry(), mats.solid); solidMesh.castShadow = true; solidMesh.receiveShadow = true; scene.add(solidMesh);
   const waterMat = new THREE.MeshPhongMaterial({ vertexColors: true, specular: 0xffffff, shininess: 120, transparent: true, opacity: 0.92 });
@@ -163,8 +165,8 @@ function setPose(pos, look, mode) {
 const JUMPS = { blvd: [[22, 5, 270], [0, 9, 120], 'fly'], heritage: [[-47, 2.4, 1.6], [-190, 6, 1.6], 'walk'], market: [[66, 2.4, 104], [66, 4, 30], 'walk'], towers: [[-65, 14, -100], [-65, 70, -300], 'fly'], kampung: [[-210, 2.4, 262], [-210, 4, 330], 'walk'], lake: [[-65, 12, 250], [-65, 0, 330], 'fly'] };
 const colliders = () => dist.colliders;
 function setMode(m) {
-  cam.mode = m;
-  for (const [id, mm] of [['b-tour', 'tour'], ['b-walk', 'walk'], ['b-fly', 'fly'], ['b-mrt', 'mrt'], ['b-drive', 'drive']]) $(id).classList.toggle('on', mm === m);
+  cam.mode = m; if (m !== 'drive' && drv?.active) drv.stop();
+  for (const [id, mm] of [['b-tour', 'tour'], ['b-walk', 'walk'], ['b-fly', 'fly'], ['b-mrt', 'mrt']]) $(id).classList.toggle('on', mm === m);
   if (m === 'walk') cam.pos.y = Math.min(cam.pos.y, 40);
   $('hint').classList.toggle('hide', m === 'tour' || m === 'mrt');
   if (m === 'drive' && !coarse) { $('hint').textContent = 'W throttle · S brake · A D steer · Shift boost'; $('hint').classList.remove('hide'); }
@@ -182,8 +184,8 @@ $('b-walk').onclick = () => { setMode('walk'); };
 $('b-fly').onclick = () => { setMode('fly'); if (cam.pos.y < 12) cam.pos.y = 24; };
 $('b-mrt').onclick = () => setMode('mrt');
 // take the wheel: W/S throttle and brake, A/D steer, camera chases the motorbike
-const drive = { h: 0, v: 0 };
-$('b-drive').onclick = () => { if (!animated?.bike) return; const b = animated.bike; drive.h = Math.PI; drive.v = 0; b.position.set(25.6, 0.2, 60); setMode('drive'); };
+for (const [id, kind] of [['b-drive', 'moto'], ['b-bus', 'bus'], ['b-courier', 'courier']]) $(id).onclick = () => { if (!drv) return; drv.start(kind); setMode('drive'); };
+addEventListener('keydown', (e) => { if (e.code === 'KeyR' && cam.mode === 'drive' && drv?.kind === 'courier') drv.start('courier'); });
 
 // day-night cycle: morning, golden hour, night, back to morning, easing through the environment
 const CYCLE = ['morning', 'golden', 'night']; let cycleOn = false, cycleT = 0, cycleI = 1;
@@ -227,18 +229,11 @@ function updateCamera(dt) {
     tourPos.getPoint(u, cam.pos); tourLook.getPoint(u, _look);
     _f.copy(_look).sub(cam.pos).normalize(); const ty = Math.atan2(-_f.x, -_f.z), tp = Math.asin(_f.y);
     let dy = ty - cam.yaw; dy = Math.atan2(Math.sin(dy), Math.cos(dy)); cam.yaw += dy * Math.min(1, dt * 3); cam.pitch += (tp - cam.pitch) * Math.min(1, dt * 3);
-  } else if (cam.mode === 'drive' && animated?.bike) {
-    const b = animated.bike, up = KEYS.has('KeyW') || KEYS.has('ArrowUp') || stick.y < -0.3, dn = KEYS.has('KeyS') || KEYS.has('ArrowDown') || stick.y > 0.3;
-    const st = (KEYS.has('KeyA') || KEYS.has('ArrowLeft') ? 1 : 0) - (KEYS.has('KeyD') || KEYS.has('ArrowRight') ? 1 : 0) - stick.x;
-    const top = KEYS.has('ShiftLeft') ? 32 : 20;
-    drive.v += ((up ? top : dn ? -6 : 0) - drive.v) * Math.min(1, dt * (up || dn ? 1.4 : 0.8));
-    drive.h += st * Math.min(1, Math.abs(drive.v) / 6) * dt * 1.6 * Math.sign(drive.v || 1);
-    const fx = Math.sin(drive.h), fz = Math.cos(drive.h), nx = b.position.x + fx * drive.v * dt, nz = b.position.z + fz * drive.v * dt;
-    if (!blocked(nx, nz, 1)) { b.position.x = nx; b.position.z = nz; } else drive.v *= 0.3;
-    b.position.x = THREE.MathUtils.clamp(b.position.x, -480, 480); b.position.z = THREE.MathUtils.clamp(b.position.z, -380, 480);
-    b.rotation.y = drive.h; b.rotation.z = -st * Math.min(1, Math.abs(drive.v) / 20) * 0.25;
-    const tx = b.position.x - fx * 7, tz = b.position.z - fz * 7; cam.pos.lerp(_tmp.set(tx, 3.6, tz), Math.min(1, dt * 6));
-    _f.set(b.position.x + fx * 6 - cam.pos.x, 1.6 - cam.pos.y, b.position.z + fz * 6 - cam.pos.z).normalize(); cam.yaw = Math.atan2(-_f.x, -_f.z); cam.pitch = Math.asin(_f.y);
+  } else if (cam.mode === 'drive' && drv) {
+    const o = drv.vehicle();
+    const r = drv.update(dt, { up: KEYS.has('KeyW') || KEYS.has('ArrowUp') || stick.y < -0.3, down: KEYS.has('KeyS') || KEYS.has('ArrowDown') || stick.y > 0.3, steer: (KEYS.has('KeyA') || KEYS.has('ArrowLeft') ? 1 : 0) - (KEYS.has('KeyD') || KEYS.has('ArrowRight') ? 1 : 0) - stick.x, boost: KEYS.has('ShiftLeft') }, blocked);
+    cam.pos.lerp(_tmp.set(o.position.x - r.fx * r.back, r.height, o.position.z - r.fz * r.back), Math.min(1, dt * 6));
+    _f.set(o.position.x + r.fx * 6 - cam.pos.x, 1.6 - cam.pos.y, o.position.z + r.fz * 6 - cam.pos.z).normalize(); cam.yaw = Math.atan2(-_f.x, -_f.z); cam.pitch = Math.asin(_f.y);
   } else if (cam.mode === 'mrt') {
     const c = traffic.cab(0); cam.pos.lerp(c.pos, Math.min(1, dt * 12)); _f.copy(c.look).sub(c.pos).normalize(); const ty = Math.atan2(-_f.x, -_f.z);
     let dy = ty - cam.yaw; dy = Math.atan2(Math.sin(dy), Math.cos(dy)); cam.yaw += dy * Math.min(1, dt * 4); cam.pitch += (-0.04 - cam.pitch) * Math.min(1, dt * 4);

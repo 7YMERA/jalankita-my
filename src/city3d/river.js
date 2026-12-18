@@ -8,6 +8,30 @@ export function buildRiver(scene, reduced) {
   water.rotation.x = -Math.PI / 2; water.position.set(0, 0.22, RZ); water.receiveShadow = true; g.add(water);
   const bankMat = new THREE.MeshLambertMaterial({ color: 0xD6CBB8 });
   for (const s of [-1, 1]) { const b = new THREE.Mesh(new THREE.BoxGeometry(1600, 0.9, 3), bankMat); b.position.set(0, 0.35, RZ + s * (RW / 2 + 1.5)); b.receiveShadow = true; g.add(b); }
+  // riverside promenade on the city bank, with lamps, benches and trees
+  for (const sx of [-1, 1]) { const prom = new THREE.Mesh(new THREE.BoxGeometry(662, 0.3, 14), new THREE.MeshLambertMaterial({ color: 0xD6CBB8 })); prom.position.set(sx * 369, 0.2, RZ + RW / 2 + 12); prom.receiveShadow = true; g.add(prom); }
+  const appr = new THREE.Mesh(new THREE.BoxGeometry(76, 0.3, 30), new THREE.MeshLambertMaterial({ color: 0x4B5563 })); appr.position.set(0, 0.17, -370.5); appr.receiveShadow = true; g.add(appr);
+  const N = 56, pz = RZ + RW / 2 + 6.5;
+  const poles = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.12, 0.16, 5, 6), new THREE.MeshLambertMaterial({ color: 0x4B5563 }), N);
+  const heads = new THREE.InstancedMesh(new THREE.BoxGeometry(0.9, 0.35, 0.9), new THREE.MeshBasicMaterial({ color: 0xFFE29A }), N);
+  const trunks = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.3, 0.4, 4, 6), new THREE.MeshLambertMaterial({ color: 0x8A5A33 }), N);
+  const crowns = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(2.6, 0), new THREE.MeshLambertMaterial({ color: 0x3FA34D }), N);
+  const m4 = new THREE.Matrix4();
+  for (let i = 0; i < N; i++) { const x = -660 + i * 24; m4.makeTranslation(x, 2.7, pz); poles.setMatrixAt(i, m4); m4.makeTranslation(x, 5.3, pz); heads.setMatrixAt(i, m4); m4.makeTranslation(x + 12, 2.2, pz + 3.5); trunks.setMatrixAt(i, m4); m4.makeTranslation(x + 12, 5.6, pz + 3.5); crowns.setMatrixAt(i, m4); }
+  for (const m of [poles, heads, trunks, crowns]) { m.castShadow = m === crowns || m === trunks; g.add(m); }
+  // bridges: the great boulevard continues over the river, and two narrow city bridges
+  const deckMat = new THREE.MeshLambertMaterial({ color: 0x4B5563 }), pave = new THREE.MeshLambertMaterial({ color: 0xD6CBB8 }), rail = new THREE.MeshLambertMaterial({ color: 0x0047AB }), pier = new THREE.MeshLambertMaterial({ color: 0xE8E2D2 });
+  const bridge = (x, w) => {
+    const L = RW + 12, b = new THREE.Group();
+    const deck = new THREE.Mesh(new THREE.BoxGeometry(w, 1.1, L), deckMat); deck.position.set(0, -0.2, 0); deck.receiveShadow = true; b.add(deck);
+    for (const s of [-1, 1]) {
+      const walk = new THREE.Mesh(new THREE.BoxGeometry(3, 0.4, L), pave); walk.position.set(s * (w / 2 - 1.5), 0.5, 0); b.add(walk);
+      const r = new THREE.Mesh(new THREE.BoxGeometry(0.3, 1.1, L), rail); r.position.set(s * (w / 2 - 0.2), 1.1, 0); r.castShadow = true; b.add(r);
+    }
+    for (const dz of [-RW / 4, RW / 4]) { const p = new THREE.Mesh(new THREE.BoxGeometry(w - 2, 2.2, 2.4), pier); p.position.set(0, -1.5, dz); b.add(p); }
+    b.position.set(x, 0.55, RZ); g.add(b);
+  };
+  bridge(0, 76); bridge(-190, 18); bridge(190, 18);
   const mat = (c) => new THREE.MeshLambertMaterial({ color: c });
   const boat = (hull, roof, len = 9) => {
     const b = new THREE.Group();
