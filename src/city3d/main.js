@@ -14,6 +14,9 @@ import { Mesher } from './mesher.js';
 import { XS, ZS, XHW, ZHW, GRID, WORLD, blocks, districtAt, zoneAt, BLVD, STATIONS } from './layout.js';
 import { sharedAmbience } from '../ambience/engine.js';
 import { mountSoundPanel } from '../ambience/panel.js';
+import { buildSignage } from './signage.js';
+import { Fireworks, Lightning } from './fx.js';
+import { buildAnimated } from './animated.js';
 
 const $ = (id) => document.getElementById(id);
 const params = new URLSearchParams(location.search);
@@ -58,7 +61,8 @@ const setBar = (p, msg) => { $('bar').style.width = Math.round(p * 100) + '%'; i
 let lib, S, env, traffic, mats, dist, cute = true;
 const emissiveMats = [], glassMats = [];
 const WINDOW = new THREE.Color('#5E8FC4');
-let rain, signals;
+let rain, signals, fireworks, lightning, animated;
+const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 async function boot() {
   setBar(0.02, 'Loading the asset library');
@@ -73,6 +77,9 @@ async function boot() {
   buildGround(scene, mats);
   S = new Stamper(scene, 200);
   dist = populate(lib, proc, S, mats, tw);
+  fireworks = new Fireworks(scene, lite ? 8 : 14); lightning = new Lightning(scene);
+  try { animated = await buildAnimated(scene, REDUCED); } catch (e) { console.warn('animated', e); }
+  try { buildSignage(scene); } catch (e) { console.warn('signage', e); }
   const solidMesh = new THREE.Mesh(dist.solid.toGeometry(), mats.solid); solidMesh.castShadow = true; solidMesh.receiveShadow = true; scene.add(solidMesh);
   const waterMat = new THREE.MeshPhongMaterial({ vertexColors: true, specular: 0xffffff, shininess: 120, transparent: true, opacity: 0.92 });
   const waterMesh = new THREE.Mesh(dist.water.toGeometry(), waterMat); waterMesh.receiveShadow = true; scene.add(waterMesh);
@@ -167,11 +174,25 @@ function setMood(m, instant) {
   mood = m; env.set(m, instant);
   for (const k of MOODS) $('m-' + k).classList.toggle('on', k === m);
 }
+// reduced motion: no tour, no auto cycle, no lightning flashes, gentler rain
+if (REDUCED) { setTimeout(() => { setMode('fly'); }, 0); for (const id of ['b-cycle', 'b-fire']) { $(id).disabled = true; $(id).title = 'Off because reduced motion is on'; } }
 for (const k of MOODS) $('m-' + k).onclick = () => setMood(k);
 $('b-tour').onclick = () => setMode('tour');
 $('b-walk').onclick = () => { setMode('walk'); };
 $('b-fly').onclick = () => { setMode('fly'); if (cam.pos.y < 12) cam.pos.y = 24; };
 $('b-mrt').onclick = () => setMode('mrt');
+// day-night cycle: morning, golden hour, night, back to morning, easing through the environment
+const CYCLE = ['morning', 'golden', 'night']; let cycleOn = false, cycleT = 0, cycleI = 1;
+$('b-cycle').onclick = () => { cycleOn = !cycleOn; cycleT = 0; $('b-cycle').textContent = 'Day-night: ' + (cycleOn ? 'on' : 'off'); $('b-cycle').classList.toggle('on', cycleOn); cycleI = Math.max(0, CYCLE.indexOf(env.mood)); };
+// photo mode: hides the interface; Space or the button saves a PNG, Esc or P leaves
+let shoot = false;
+function photo(on) { document.body.classList.toggle('photo', on); }
+$('b-photo').onclick = () => photo(true);
+$('b-fire').onclick = () => { const on = !fireworks.on; fireworks.set(on); $('b-fire').classList.toggle('on', on); $('b-fire').textContent = 'Fireworks: ' + (on ? 'on' : 'off'); if (on) setMood('night'); };
+$('photo-snap').onclick = () => { shoot = true; };
+$('photo-exit').onclick = () => photo(false);
+addEventListener('keydown', (e) => { if (e.code === 'KeyP') photo(!document.body.classList.contains('photo')); if (e.code === 'Escape') photo(false); });
+
 $('b-style').onclick = () => { const u = new URL(location.href); u.searchParams.set('style', params.get('style') === 'detailed' ? 'cute' : 'detailed'); location.href = u; };
 $('b-style').textContent = params.get('style') === 'detailed' ? 'Style: detailed' : 'Style: cute';
 document.querySelectorAll('[data-go]').forEach((b) => b.onclick = () => { const j = JUMPS[b.dataset.go]; setPose(j[0], j[1], j[2]); });
@@ -267,8 +288,11 @@ function frame(dt) {
   // manual culling for instanced chunks (distance keeps shadow casters behind the camera)
   const cp = camera.position;
   for (const m of S.meshes) { const s = m.userData.sphere; m.visible = frustum.intersectsSphere(s) || s.center.distanceTo(cp) < s.radius + 140; }
-  bloom.strength = env.cur.bloom; gradePass.uniforms.uExp.value = env.cur.exp;
+  bloom.strength = env.cur.bloom; gradePass.uniforms.uExp.value = env.cur.exp + lightning.flash * 2.2;
+  if (cycleOn) { cycleT += dt; if (cycleT > 28) { cycleT = 0; cycleI = (cycleI + 1) % CYCLE.length; setMood(CYCLE[cycleI]); } }
+  animated?.update(dt); fireworks.update(dt, cam.pos); lightning.update(dt, env.mood === 'storm' && !REDUCED, cam.pos);
   composer.render(); if (window.CITY?.paused) drawMini();
+  if (shoot) { shoot = false; const a = document.createElement('a'); a.download = 'kota-kita.png'; a.href = renderer.domElement.toDataURL('image/png'); a.click(); }
 }
 // Phones: if frames stay slow for a second, render at a lower resolution (and recover when they speed up).
 let slowMs = 0, slowN = 0;

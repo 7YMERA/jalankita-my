@@ -43,3 +43,6 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
   .hint{bottom:calc(max(10px,env(safe-area-inset-bottom)) + 136px);font-size:.8rem;padding:6px 14px;max-width:calc(100vw - 24px);white-space:normal;border-radius:14px}
   .load-card{width:min(360px,82vw)}
 }
+.photobar{display:none;position:fixed;left:50%;transform:translateX(-50%);bottom:max(16px,env(safe-area-inset-bottom));gap:10px;z-index:5}
+body.photo .photobar{display:flex}
+body.photo .dock,body.photo .title,body.photo #mini,body.photo .jump,body.photo .hint,body.photo #stick{display:none!important}

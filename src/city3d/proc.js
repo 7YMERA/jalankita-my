@@ -11,6 +11,13 @@ export function procAsset(name, mesher, material) {
 
 export function makeProcAssets(mats) {
   const out = {};
+  // ---- KL-tower-style landmark: tapered shaft, pod, mast ------------------------------------
+  { const m = new Mesher(); const conc = C('#E8E2D2'), pod = C('#F4F1E8'), glassc = C('#5E8FC4'), gold = C('#FFB259'), red = C('#D92332');
+    m.cyl(0, 0, 0, 16, 11, 14, conc, 12); m.cyl(0, 14, 0, 11, 5.5, 150, conc, 12);
+    m.cyl(0, 164, 0, 5.5, 15, 6, pod, 14); m.cyl(0, 170, 0, 15, 15, 10, glassc, 14, 0.8); m.cyl(0, 180, 0, 15, 13, 5, gold, 14, 0.5); m.cyl(0, 185, 0, 13, 4, 8, pod, 14);
+    m.cyl(0, 193, 0, 2.2, 0.8, 70, conc, 8); m.cyl(0, 262, 0, 0.5, 0.1, 6, red, 6, 1.2);
+    out.klTower = procAsset('klTower', m, mats.solid); }
+
   // ---- kampung house on stilts (two roof/wall variants) --------------------------------
   const kampung = (wall, roof, trim, name) => {
     const m = new Mesher(); const post = C('#6B4A2F');
