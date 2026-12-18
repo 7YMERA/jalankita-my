@@ -5,7 +5,8 @@
 
 ## 2026-12-18 · City life moments
 - `animated.js` `setMoment(mood)`: golden hour shows a Friday-prayer crowd outside the surraus and a school-out crowd (kids at 0.62 scale, parents) at a school gate on the mosque plaza; rain and storm show people huddled in the five-foot way of every third shophouse row. Hidden otherwise. Poses are frozen-ish walk frames (no idle clip yet).
-- Open: school gate spot is a guess (mosque plaza, x -64 z -2); prayer crowd faces the surau, front side assumed +z.
+- Revised: the prayer crowd now stands in the mosque courtyard facing the masjid (the surau is only a small dome pavilion). The school is its own building (two floors, sign board, flagpole, gate, railings) in the last terrace row of the first terrace estate (`SPOTS.school`), always visible; its school-out crowd shows at golden hour. Playtest is `tools/city-playtest.cjs`.
+- Open: still frozen walk poses until idle clips land.
 
 ## 2026-12-18 Softer LOD switch and windows on far boxes
 - LOD switch distance is spread +-60 m per chunk (no visible ring) with 18 m hysteresis. A true cross-fade was not done: the baked material is shared and three r128 does not re-upload per-object uniforms between draws of one material.
@@ -41,7 +42,7 @@
 - City stats overlay (`stats.js`): modal share, average commute and CO2 per commuter reacting to five switchable ideas. Illustrative what-if model with round assumptions, not data. The bike-track idea also shows or hides the animated cyclists.
 
 ## 2026-12-18 Playtest, leaderboard, crowd, LRT halts
-- `tools/city-playtest.js`: scripted end-to-end check (bus boards and alights, throttle moves, courier drop, time-up saves score, R restarts, bus best saved on exit, no page errors). All 9 checks passed headless.
+- `tools/city-playtest.cjs`: scripted end-to-end check (bus boards and alights, throttle moves, courier drop, time-up saves score, R restarts, bus best saved on exit, no page errors). All 9 checks passed headless.
 - Leaderboard: localStorage `kk-city-scores` (top 5 courier by RM, best bus fare), shown in the HUD.
 - Ambient crowd at the stations and island stops; cute LRT platform halts scaled to fit between the tracks at z +-225.
 

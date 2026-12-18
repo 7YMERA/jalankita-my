@@ -7,7 +7,7 @@ const SL = 0.2; // slab height
 const TAU = Math.PI * 2;
 
 import { SHOP_ROWS } from './neon.js';
-export const SPOTS = { surau: [] };
+export const SPOTS = { surau: [], masjid: [], school: null };
 export function populate(lib, proc, S, mats, towers) {
   const solid = new Mesher(), water = new Mesher(), glow = new Mesher();
   const L = lib;
@@ -100,6 +100,7 @@ export function populate(lib, proc, S, mats, towers) {
       lampsAround(b);
     },
     M(b, r) { // mosque
+      SPOTS.masjid.push({ x: b.cx, z: b.cz });
       if (lib.Cute_Masjid) put(lib.Cute_Masjid, b.cx, b.cz - 4, 0, 2.5); else put(L.Blue_Mosque_Silhouette, b.cx, b.cz - 4, 0, 1.15);
       pond(b.cx - 8, b.cz + 16, b.cx + 8, b.cz + 24);
       for (let x = b.x0 + 8; x < b.x1 - 6; x += 9) { put(coconut, x, b.z1 - 3.5, r() * TAU); put(coconut, x + 4, b.z0 + 3.5, r() * TAU); stats.trees += 2; }
@@ -167,6 +168,7 @@ export function populate(lib, proc, S, mats, towers) {
       const rowsN = Math.floor((b.d - 8) / 24);
       for (let k = 0; k < rowsN; k++) {
         const z = b.z0 + 9 + k * 24 + 4;
+        if (k === rowsN - 1 && !SPOTS.school && rowsN > 1) { SPOTS.school = { x: b.cx, z }; colliders.push([b.cx - 17, b.cx + 17, z - 4.5, z + 4.5, 7]); continue; } // a school takes the last row of the first terrace estate
         for (let cI = 0; cI < (b.w > 62 ? 2 : 1); cI++) {
           const x = b.w > 62 ? b.cx + (cI ? 19 : -19) : b.cx;
           put(L.KL_Rumah_Teres_Row, x, z, 0, 1); stats.houses += 6;
