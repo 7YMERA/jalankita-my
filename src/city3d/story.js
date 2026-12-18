@@ -135,7 +135,7 @@ export function initStory(ctx) {
   function showScene(name, view) {
     unhideAll();
     for (const [k, sc] of Object.entries(SCENES)) { for (const v of ['before', 'after']) { const g = sc['_' + v]; if (g) g.visible = false; } }
-    root.visible = true; if (!name) return;
+    root.visible = true; traffic.hold = name === 'island' ? { c: 17.3, z: 22 } : null; if (!name) return;
     const sc = SCENES[name];
     for (const v of ['before', 'after']) { if (sc[v] && !sc['_' + v]) sc['_' + v] = sc[v](); if (sc['_' + v]) sc['_' + v].visible = v === view; }
     for (const b of (sc.hide?.[view] ? [sc.hide[view]] : [])) hideBox(b);
@@ -146,7 +146,7 @@ export function initStory(ctx) {
   // Animated cast (walking cycles) from assets/models/cute/anim; falls back to the static cute people if it fails to load.
   const ANIM_ROOT = { kid: ['people', 'Cute_School_Girl'], mum: ['people', 'Cute_Mum_Pram'], chair: ['people', 'Cute_Wheelchair'], office: ['people', 'Cute_Office_Woman'], rider: ['moto', 'Cute_Moto_Spin'] };
   const animPacks = {}; const base = import.meta.env?.BASE_URL ?? './';
-  const animReady = Promise.all([['people', 'cute_anim_people'], ['moto', 'cute_anim_moto']].map(([k, f]) => new GLTFLoader().loadAsync(`${base}assets/models/cute/anim/${f}.glb`).then((g) => { animPacks[k] = g; }).catch((e) => console.warn('story: animated cast not loaded', e)))); const mixers = [];
+  const animReady = Promise.all([['people', 'anim/cute_anim_people'], ['moto', 'anim/cute_anim_moto'], ['psd', 'station/cute_anim_psd']].map(([k, f]) => new GLTFLoader().loadAsync(`${base}assets/models/cute/${f}.glb`).then((g) => { animPacks[k] = g; }).catch((e) => console.warn('story: animated cast not loaded', e)))); const mixers = [];
   function animatedBody(kind) {
     const [pk, rn] = ANIM_ROOT[kind] || []; const pack = animPacks[pk]; const src = pack && pack.scene.getObjectByName(rn); if (!src) return null;
     const root = src.clone(true); root.position.set(0, 0, 0); // the pack lays its eight figures out in a row
@@ -186,11 +186,23 @@ export function initStory(ctx) {
   function platformTick(view, vt) {
     const [t0, t1] = traffic.trains; if (!t0 || !t1) return;
     t1.s = -300; t1.dwell = 999; t0.dwell = 999; t0.v = 0; board.visible = true; board.scale.setScalar(innerWidth / innerHeight < 0.8 ? 1.7 : 1);
-    if (view === 'before') { t0.s = -240; drawBoard('9 min', 'Next train · platform is full', false); return; }
+    buildPSD(); if (psdGroup) { psdGroup.visible = true; }
+    if (view === 'before') { setDoors(0); t0.s = -240; drawBoard('9 min', 'Next train · platform is full', false); return; }
     const a = ease(Math.min(1, vt / 5)); t0.s = 135 - 110 * (1 - a);
+    setDoors(a < 0.98 ? 0 : Math.min(1, (vt - 5) / 1.3));
     if (a < 0.98) drawBoard(vt < 2.5 ? '2 min' : '1 min', 'Train approaching', false); else drawBoard('NOW', 'Doors open · plenty of room', true);
   }
-  function releaseTrains() { board.visible = false; for (const t of traffic.trains) t.dwell = 0; }
+  // platform screen doors (station kit): three modules along the southbound platform edge, opened together once the train is in
+  const psds = []; let psdGroup = null;
+  function buildPSD() {
+    if (psdGroup || !animPacks.psd) return; psdGroup = new THREE.Group(); root.add(psdGroup);
+    for (const dz of [-10, 0, 10]) {
+      const m = animPacks.psd.scene.getObjectByName('Cute_PSD').clone(true); m.position.set(2.0, 8.72, 135 + dz); m.rotation.y = -Math.PI / 2; psdGroup.add(m);
+      const mx = new THREE.AnimationMixer(m); const acts = animPacks.psd.animations.map((c) => { const a = mx.clipAction(c); a.play(); a.paused = true; return a; }); psds.push({ mx, acts });
+    }
+  }
+  function setDoors(f) { for (const { mx, acts } of psds) { for (const a of acts) a.time = f <= 0 ? 0 : 1.5 + f * 1.55; mx.update(0); } } // the clip is a 6 s loop: closed to 1.5 s, fully open at about 3 s
+  function releaseTrains() { if (psdGroup) psdGroup.visible = false; board.visible = false; for (const t of traffic.trains) t.dwell = 0; }
 
   // ------------------------------------------------------------ state
   const st = { on: false, story: null, i: 0, t: 0, view: 'before', manual: false, auto: true, flipped: false };
@@ -325,7 +337,7 @@ export function initStory(ctx) {
     root.visible = true; person.visible = pin.visible = ring.visible = !b.ride; cue(st.view, b.cue || b.scene); say(`${b.title}. ${st.view === 'after' ? b.after : b.before}`);
   }
   function exit() {
-    st.on = false; releaseTrains(); document.body.classList.remove('story', 'sm-fixed'); showScene(null); root.visible = false; unhideAll(); synth?.cancel(); duck(0.8);
+    st.on = false; releaseTrains(); traffic.hold = null; document.body.classList.remove('story', 'sm-fixed'); showScene(null); root.visible = false; unhideAll(); synth?.cancel(); duck(0.8);
     if (prevMood) { setMood(prevMood, false); prevMood = null; }
     setMode('fly'); if (cam.pos.y < 8) cam.pos.y = 14;
   }
