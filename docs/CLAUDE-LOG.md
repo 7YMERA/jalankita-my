@@ -4,7 +4,7 @@
 
 ## 2026-12-18 · Cute models, branch `claude/lowpoly-lite`
 
-- **New:** `assets/models/cute/` (11 GLBs, `cute.py`): chunky redesigns of bus, LRT, cars, shophouses, people, rider, trees, station, tower, bus stop. Not wired into `src/`; known nits: LRT noses hard to see, shophouse roof joins show slits.
+- **New:** `assets/models/cute/` (17 GLBs, incl. mamak, wakaf, surau, footbridge, cyclist, lamp, `cute.py`): chunky redesigns of bus, LRT, cars, shophouses, people, rider, trees, station, tower, bus stop. Not wired into `src/`; known nits: LRT noses hard to see, shophouse roof joins show slits.
 
 ## 2026-12-18 · Lite models, branch `claude/lowpoly-lite`
 
