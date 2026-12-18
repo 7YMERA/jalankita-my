@@ -221,6 +221,9 @@
 .ctrl-note:empty { display: none; }
 .gallery-row { grid-template-columns: repeat(3, 1fr); }
 
+/* contrast: small emerald text on light tints was 4.2:1, now above 4.5:1 */
+.score-card__unlock.is-done, .kpi-delta.is-good { color: #0b6b4c; }
+
 .challenge-hud { position: absolute; left: 50%; top: 270px; transform: translateX(-50%); z-index: 6; margin: 0; padding: 9px 18px; border-radius: 999px; background: #D92332; color: #fff; font: 800 15px/1 "JetBrains Mono", monospace; letter-spacing: .04em; box-shadow: 0 8px 24px rgba(120,10,20,.3); pointer-events: none; }
 .challenge-hud[hidden] { display: none !important; }
 #btn-challenge[aria-pressed="true"] { background: var(--signal, #D92332); color: #fff; }

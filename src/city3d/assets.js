@@ -94,6 +94,26 @@ function rootToAsset(root) {
 }
 
 /** Collects instances per chunk and emits culled InstancedMeshes. */
+/** A 12-triangle stand-in for a heavy part: its bounding box, every vertex attribute set to the part's average (colour, emission, material). */
+const lodCache = new WeakMap();
+function impostorGeometry(p) {
+  if (lodCache.has(p)) return lodCache.get(p);
+  const g = p.geometry, bb = g.boundingBox || (g.computeBoundingBox(), g.boundingBox), size = bb.getSize(new THREE.Vector3()), c = bb.getCenter(new THREE.Vector3());
+  const box = new THREE.BoxGeometry(Math.max(size.x, 0.1), Math.max(size.y, 0.1), Math.max(size.z, 0.1)).translate(c.x, c.y, c.z).toNonIndexed();
+  const out = new THREE.BufferGeometry(); const n = box.attributes.position.count;
+  for (const k of Object.keys(g.attributes)) {
+    if (k === 'position' || k === 'normal') { out.setAttribute(k, box.attributes[k].clone()); continue; }
+    const a = g.attributes[k], sz = a.itemSize, avg = new Array(sz).fill(0), cnt = a.count, step = Math.max(1, Math.floor(cnt / 400));
+    let m = 0; for (let i = 0; i < cnt; i += step) { for (let j = 0; j < sz; j++) avg[j] += [a.getX, a.getY, a.getZ, a.getW][j].call(a, i); m++; }
+    const arr = new Float32Array(n * sz); for (let i = 0; i < n; i++) for (let j = 0; j < sz; j++) arr[i * sz + j] = k === 'uv' ? 0 : avg[j] / m;
+    out.setAttribute(k, new THREE.BufferAttribute(arr, sz));
+  }
+  // building stand-ins get a window grid in the shader (attribute win = 1)
+  if (/shophouse|terrace|flats|block|tower|temple|masjid|kopitiam|surau|mosque|podium/i.test(p.name || '')) out.setAttribute('win', new THREE.BufferAttribute(new Float32Array(n).fill(1), 1));
+  out.boundingBox = bb; lodCache.set(p, out); return out;
+}
+const triCount = (g) => (g.index ? g.index.count : g.attributes.position.count) / 3;
+
 export class Stamper {
   constructor(scene, chunkSize = 160) {
     this.scene = scene; this.cs = chunkSize; this.map = new Map(); this.count = 0;
@@ -141,6 +161,15 @@ export class Stamper {
       mesh.frustumCulled = false; // r128 has no per-instance bounds; we cull by our own sphere below
       mesh.userData.sphere = geo.boundingSphere;
       this.scene.add(mesh); this.meshes.push(mesh);
+      // far variant: same instance buffers, drawn as boxes beyond the LOD distance (the culling loop in main.js picks one of the two)
+      const sz = p.geometry.boundingBox.getSize(new THREE.Vector3());
+      if (!p.glass && triCount(p.geometry) >= 400 && sz.length() < 70) {
+        const far = new THREE.InstancedMesh(impostorGeometry(p), p.material, n);
+        far.instanceMatrix = mesh.instanceMatrix; if (mesh.instanceColor) far.instanceColor = mesh.instanceColor;
+        far.castShadow = false; far.receiveShadow = true; far.frustumCulled = false; far.visible = false;
+        far.userData = { sphere: mesh.userData.sphere, casts: false, far: true };
+        mesh.userData.farMesh = far; far.userData.pair = mesh; mesh.userData.jit = ((Math.abs(Math.round(mesh.userData.sphere.center.x * 7 + mesh.userData.sphere.center.z * 13)) % 97) / 97) * 120 - 60; this.scene.add(far); this.meshes.push(far);
+      } else if (p.glass && triCount(p.geometry) >= 300) mesh.userData.hideFar = true;
     }
   }
   /** per-frame manual frustum cull (r128 InstancedMesh has no bounds of its own) */

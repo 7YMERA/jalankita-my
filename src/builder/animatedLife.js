@@ -80,7 +80,7 @@ export function loadAnimKit() {
   if (loadPromise) return loadPromise;
   const loader = new GLTFLoader();
   loadPromise = Promise.all(FILES.map((f) => new Promise((res) => {
-    loader.load(`${BASE}cute_anim_${f}.glb`, (g) => res([f, g]), undefined, () => res([f, null]));
+    loader.load(`${BASE}life_anim_${f}.glb`, (g) => res([f, g]), undefined, () => res([f, null]));
   }))).then((list) => {
     const out = {};
     for (const [f, g] of list) {

@@ -50,6 +50,10 @@ body.photo .dock,body.photo .title,body.photo #mini,body.photo .jump,body.photo 
 .skip{position:fixed;left:8px;top:-60px;z-index:50;background:#fff;color:#0b1b33;padding:10px 14px;border-radius:8px;font:700 14px system-ui}
 .skip:focus{top:8px}
 #b-motion[aria-pressed=false]{opacity:.8}
+#hud{position:fixed;left:50%;transform:translateX(-50%);top:max(14px,env(safe-area-inset-top));max-width:min(92vw,820px);padding:10px 18px;border-radius:16px;background:rgba(0,40,120,.82);color:#fff;font-weight:600;font-size:.95rem;text-align:center;z-index:4;pointer-events:none}
+#hud[hidden]{display:none!important}
+body.photo #hud{display:none!important}
+
 
 /* Phones, with the extra Motion and Sound groups: they share one row under the two scrolling chip rows */
 @media (max-width:640px){

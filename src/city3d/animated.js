@@ -7,7 +7,7 @@ const load = (n) => new GLTFLoader().loadAsync(`${BASE}assets/models/cute/anim/c
 
 // Hero animated pieces (keyframed node transforms, played with AnimationMixer): spinning wau,
 // rippling flags, a bus with opening doors and a few walkers. Few instances, so no baking.
-export async function buildAnimated(scene, reduced) {
+export async function buildAnimated(scene, reduced, lite = false) {
   const mixers = [], walkers = [];
   const add = (src, x, y, z, yaw = 0, s = 1, speed = 1) => {
     const o = src.scene.clone(true);
@@ -45,7 +45,7 @@ export async function buildAnimated(scene, reduced) {
     setCyclists(on) { for (const r of riders) r.o.userData.off = !on; },
     update(dt, cam) {
       // distance culling: far pieces are hidden and not animated (keeps draw calls and CPU down)
-      for (let i = 0; i < mixers.length; i++) { const o = mixers[i].getRoot(); if (o === bike) { if (!reduced) mixers[i].update(dt); continue; } const far = cam && Math.hypot(o.position.x - cam.x, o.position.z - cam.z) > 150; const hide = far || o.userData.off; if (o.visible === hide) o.visible = !hide; if (!far && !reduced) mixers[i].update(dt); }
+      for (let i = 0; i < mixers.length; i++) { const o = mixers[i].getRoot(); if (o === bike) { if (!reduced) mixers[i].update(dt); continue; } const far = cam && Math.hypot(o.position.x - cam.x, o.position.z - cam.z) > (lite ? 90 : 150); const hide = far || o.userData.off; if (o.visible === hide) o.visible = !hide; if (!far && !reduced) mixers[i].update(dt); }
       if (reduced) return;
       for (const w of riders) { w.o.position.z += dt * w.speed * w.dir; if (w.o.position.z > 340) w.o.position.z = -340; if (w.o.position.z < -340) w.o.position.z = 340; }
       for (const w of walkers) {

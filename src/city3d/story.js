@@ -13,7 +13,7 @@ const ease = (t) => t * t * (3 - 2 * t);
 const HOLD = 4.5; // seconds a beat rests after the camera arrives
 
 export function initStory(ctx) {
-  const { scene, cam, lib, S, mats, setMode, setMood, env } = ctx;
+  const { scene, cam, lib, S, mats, setMode, setMood, env, traffic, audio } = ctx;
   const root = new THREE.Group(); root.visible = false; scene.add(root);
 
   // ------------------------------------------------------------ props
@@ -84,6 +84,15 @@ export function initStory(ctx) {
         [109, 130, 154].map((z) => obj(lib.KL_Motorbike_Row, 30.6, 0.26, z, Math.PI / 2)),
       ),
     },
+    // the last stretch to the MRT station: before, parked cars own the strip
+    station: {
+      hide: { before: [28.2, 37, 112, 158] },
+      before: () => group(
+        slab(23, 111, 36.4, 159), paint((m) => { m.strip(29.2, 111, 29.2, 159, 0.18, 0.3, C('#e9e9e9')); }),
+        [117, 127, 138, 149].map((z, i) => car(['Cute_Taxi', 'Cute_MPV_Mint', 'Cute_Hatch_Red', 'Cute_Sedan_Cobalt'][i], 33.2 + (i % 2) * 0.9, z, Math.PI / 2)),
+        obj(lib.KL_Motorbike_Row, 30.6, 0.26, 133, Math.PI / 2),
+      ),
+    },
     // the amber motorbike lane: before, it is just a squeeze beside the cars
     motolane: {
       hide: { before: [22.6, 29, 98, 172] },
@@ -127,22 +136,22 @@ export function initStory(ctx) {
 
   // ------------------------------------------------------------ people
   // Animated cast (walking cycles) from assets/models/cute/anim; falls back to the static cute people if it fails to load.
-  const ANIM_ROOT = { kid: 'Cute_School_Girl', mum: 'Cute_Mum_Pram', chair: 'Cute_Wheelchair' };
-  let animScene = null; const mixers = [];
-  const animReady = new GLTFLoader().loadAsync(`${import.meta.env?.BASE_URL ?? './'}assets/models/cute/anim/cute_anim_people.glb`).then((g) => { animScene = g; }).catch((e) => console.warn('story: animated cast not loaded', e));
+  const ANIM_ROOT = { kid: ['people', 'Cute_School_Girl'], mum: ['people', 'Cute_Mum_Pram'], chair: ['people', 'Cute_Wheelchair'], office: ['people', 'Cute_Office_Woman'], rider: ['moto', 'Cute_Moto_Spin'] };
+  const animPacks = {}; const base = import.meta.env?.BASE_URL ?? './';
+  const animReady = Promise.all([['people', 'cute_anim_people'], ['moto', 'cute_anim_moto']].map(([k, f]) => new GLTFLoader().loadAsync(`${base}assets/models/cute/anim/${f}.glb`).then((g) => { animPacks[k] = g; }).catch((e) => console.warn('story: animated cast not loaded', e)))); const mixers = [];
   function animatedBody(kind) {
-    const src = animScene && animScene.scene.getObjectByName(ANIM_ROOT[kind]); if (!src) return null;
+    const [pk, rn] = ANIM_ROOT[kind] || []; const pack = animPacks[pk]; const src = pack && pack.scene.getObjectByName(rn); if (!src) return null;
     const root = src.clone(true); root.position.set(0, 0, 0); // the pack lays its eight figures out in a row
     root.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
     const mixer = new THREE.AnimationMixer(root); const names = new Set(); root.traverse((o) => names.add(o.name));
-    for (const clip of animScene.animations) if (names.has(clip.tracks[0]?.name.split('.')[0])) mixer.clipAction(clip).play();
+    for (const clip of pack.animations) if (names.has(clip.tracks[0]?.name.split('.')[0])) mixer.clipAction(clip).play();
     mixers.length = 0; mixers.push(mixer); return root;
   }
   const pin = new THREE.Mesh(new THREE.ConeGeometry(0.34, 0.8, 6), new THREE.MeshBasicMaterial({ color: 0xE8890C, toneMapped: false })); pin.rotation.x = Math.PI; root.add(pin);
   const person = new THREE.Group(); root.add(person); let personKind = '';
   function buildPerson(kind) {
     if (personKind === kind) return; personKind = kind; person.clear();
-    const spec = { kid: ['Cute_Kid', 1], mum: ['Cute_Girl_Hijab', 1], rider: ['Cute_Delivery_Rider', 1], chair: ['Cute_Worker', 1] }[kind];
+    const spec = { kid: ['Cute_Kid', 1], mum: ['Cute_Girl_Hijab', 1], rider: ['Cute_Delivery_Rider', 1], chair: ['Cute_Worker', 1], office: ['Cute_Auntie', 1] }[kind];
     mixers.length = 0; const animated = animatedBody(kind);
     const body = animated || obj(lib[spec[0]], 0, 0, 0, 0, spec[1]); person.add(body); person.userData.body = body; person.userData.animated = !!animated;
     const box = new THREE.Box3(); body.updateMatrixWorld(true); box.setFromObject(body); person.userData.top = Math.max(1.4, box.max.y);
@@ -167,12 +176,19 @@ export function initStory(ctx) {
         <p class="lead">Pick a person. We follow them through the city, then flip each place between <b>how it is today</b> and <b>how the KakiLima ideas change it</b>: five-foot ways, island bus stops, protected bike lanes and motorbike tunnels.</p>
         <div class="sm-people"></div><div class="row"><button id="sm-close">Back to the city</button></div></div>
     </section>
+    <section class="sm-sum" role="dialog" aria-modal="true" aria-label="Day summary"><div class="card">
+      <p class="eyebrow" id="sum-eyebrow"></p><h2 id="sum-title"></h2><p class="lead" id="sum-lead"></p>
+      <div class="sum-grid"><div class="sum-box"><span>Time saved</span><b id="sum-time"></b><small>per day, illustrative</small></div>
+        <div class="sum-box"><span>Stress</span><div class="meter"><i id="sum-m-b"></i></div><small id="sum-sb"></small><div class="meter ok"><i id="sum-m-a"></i></div><small id="sum-sa"></small></div></div>
+      <ul id="sum-list"></ul>
+      <p class="note">Round-number what-if estimates from this model, not measured data.</p>
+      <div class="row"><button id="sum-replay">Replay</button><button id="sum-next">Next story</button><button id="sum-close" class="on">Back to the city</button></div></div></section>
     <div class="sm-hud" role="region" aria-label="Story controls">
       <div class="sm-cap" id="sm-cap" aria-live="polite"><div class="who"><span class="tag" id="sm-tag">Today</span><span id="sm-who"></span><span class="dots" id="sm-dots"></span></div><h3 id="sm-title"></h3><p id="sm-text"></p></div>
       <div class="sm-ctl">
         <button id="sm-prev" aria-label="Previous scene">Back</button>
         <div class="sm-seg" role="group" aria-label="Before and after"><button data-v="before" class="on">Before</button><button data-v="after">After</button></div>
-        <button id="sm-play">Pause</button><button id="sm-next">Next scene</button><button id="sm-skip" aria-hidden="true" hidden></button>
+        <button id="sm-play">Pause</button><button id="sm-next">Next scene</button><button id="sm-sound">Sound: off</button><button id="sm-say">Narrate: off</button>
         <button id="sm-exit">Exit story</button>
       </div>
     </div>`;
@@ -188,6 +204,29 @@ export function initStory(ctx) {
   const open = document.createElement('button'); open.id = 'story-open'; open.textContent = 'Story mode';
   $('.dock .group').prepend(open); open.onclick = () => pick.classList.add('open');
   $('#sm-exit').onclick = () => stop();
+  $('#sm-sound').onclick = () => { audio.toggle(); setTimeout(syncSound, 60); };
+  const syncSound = () => { $('#sm-sound').textContent = audio.on ? 'Sound: on' : 'Sound: off'; $('#sm-sound').classList.toggle('on', audio.on); };
+  // narration: the browser's own speech voice reads the captions, and the ambience ducks while it talks
+  let narrate = false; const synth = window.speechSynthesis;
+  const say = (text) => { if (!narrate || !synth) return; synth.cancel(); const u = new SpeechSynthesisUtterance(text); u.lang = 'en-GB'; u.rate = 0.98; u.onstart = () => duck(0.35); u.onend = () => duck(0.8); synth.speak(u); };
+  const duck = (g) => { if (audio.ctx && audio.on) audio.master.gain.setTargetAtTime(g, audio.ctx.currentTime, 0.25); };
+  $('#sm-say').onclick = () => { narrate = !narrate; $('#sm-say').textContent = 'Narrate: ' + (narrate ? 'on' : 'off'); $('#sm-say').classList.toggle('on', narrate); if (narrate) say(`${beat().title}. ${st.view === 'after' ? beat().after : beat().before}`); else { synth?.cancel(); duck(0.8); } };
+  if (!synth) $('#sm-say').hidden = true;
+  // short sound cues paired with each scene (procedural, through the ambience engine; silent while Sound is off)
+  const tone = (...a) => { if (audio.on) audio.tone(...a); };
+  const later = (ms, fn) => setTimeout(() => audio.on && fn(), ms);
+  const CUES = {
+    before: () => { tone(310, 270, 0.32, 0.05, 'square'); later(380, () => tone(300, 260, 0.25, 0.04, 'square')); },
+    fivefoot: () => { tone(660, 660, 0.3, 0.05); later(180, () => tone(880, 880, 0.35, 0.05)); },
+    island: () => { for (let k = 0; k < 3; k++) later(k * 260, () => tone(1040, 1040, 0.12, 0.05, 'square')); later(900, () => tone(520, 520, 0.5, 0.05)); }, // zebra pips, then the bus bell
+    bike: () => { tone(1800, 1800, 0.18, 0.05); later(230, () => tone(1800, 1800, 0.18, 0.05)); },
+    motolane: () => tone(110, 190, 0.9, 0.06, 'sawtooth'),
+    tunnel: () => { tone(90, 240, 1.1, 0.08, 'sawtooth'); later(900, () => tone(240, 120, 0.9, 0.06, 'sawtooth')); },
+    station: () => { tone(740, 740, 0.35, 0.05); later(300, () => tone(587, 587, 0.5, 0.05)); }, // door chime
+    ride: () => tone(120, 140, 1.4, 0.07, 'sawtooth'),
+  };
+  const cue = (view, scene) => { if (!audio.on) return; (view === 'before' ? CUES.before : CUES[scene] || CUES.fivefoot)(); };
+  const START_SOUND = () => syncSound();
   $('#sm-next').onclick = () => go(st.i + 1);
   $('#sm-prev').onclick = () => go(st.i - 1);
   $('#sm-play').onclick = () => { st.auto = !st.auto; $('#sm-play').textContent = st.auto ? 'Pause' : 'Play'; };
@@ -201,11 +240,11 @@ export function initStory(ctx) {
 
   function setView(v, quiet) {
     if (st.view === v && !quiet) return; st.view = v;
-    if (!quiet) { flash.classList.add('on'); requestAnimationFrame(() => requestAnimationFrame(() => flash.classList.remove('on'))); }
+    if (!quiet) { flash.classList.add('on'); requestAnimationFrame(() => requestAnimationFrame(() => flash.classList.remove('on'))); cue(v, beat().cue || beat().scene); say(v === 'after' ? beat().after : beat().before); }
     showScene(beat().scene, v); caption();
   }
   function caption() {
-    const b = beat(); $('#sm-cap').classList.toggle('after', st.view === 'after');
+    const b = beat(); $('#sm-cap').classList.toggle('after', st.view === 'after'); document.body.classList.toggle('sm-fixed', !!(b.fixed || b.ride));
     $('#sm-tag').textContent = st.view === 'after' ? 'With KakiLima ideas' : 'Today';
     $('#sm-who').textContent = `${st.story.name} · ${st.i + 1} of ${st.story.beats.length}`;
     $('#sm-title').textContent = b.title; $('#sm-text').textContent = st.view === 'after' ? b.after : b.before;
@@ -216,32 +255,50 @@ export function initStory(ctx) {
   async function start(id) {
     await Promise.race([animReady, new Promise((r) => setTimeout(r, 2500))]); personKind = '';
     st.story = STORIES.find((s) => s.id === id); if (!st.story) return;
-    pick.classList.remove('open'); st.on = true; document.body.classList.add('story');
+    pick.classList.remove('open'); sum.classList.remove('open'); st.on = true; document.body.classList.add('story');
     prevMood = prevMood || env.mood; setMood(st.story.mood || 'morning', false);
-    setMode('story'); buildPerson(st.story.kind); st.auto = true; $('#sm-play').textContent = 'Pause';
+    setMode('story'); buildPerson(st.story.kind); st.auto = true; $('#sm-play').textContent = 'Pause'; syncSound();
     go(0);
   }
   function go(i) {
-    if (i < 0) i = 0; if (i >= st.story.beats.length) return stop(true);
-    st.i = i; st.t = 0; st.manual = false; st.flipped = false; st.view = 'before'; showScene(beat().scene, 'before'); caption();
-    const b = beat(); const m = b.mood; if (m) setMood(m, false);
+    if (i < 0) i = 0; if (i >= st.story.beats.length) return finish();
+    st.i = i; st.t = 0; st.manual = false; const b = beat(); st.flipped = !!(b.fixed || b.ride); st.view = st.flipped ? 'after' : 'before';
+    showScene(b.scene, st.view); caption(); if (b.mood) setMood(b.mood, false);
+    root.visible = true; person.visible = pin.visible = !b.ride; cue(st.view, b.cue || b.scene); say(`${b.title}. ${st.view === 'after' ? b.after : b.before}`);
   }
-  function stop(finished) {
-    if (!st.on) return; st.on = false; document.body.classList.remove('story'); showScene(null); root.visible = false; unhideAll();
+  function exit() {
+    st.on = false; document.body.classList.remove('story', 'sm-fixed'); showScene(null); root.visible = false; unhideAll(); synth?.cancel(); duck(0.8);
     if (prevMood) { setMood(prevMood, false); prevMood = null; }
     setMode('fly'); if (cam.pos.y < 8) cam.pos.y = 14;
-    if (finished) pick.classList.add('open');
+  }
+  function stop() { if (st.on) exit(); }
+  // day summary: sums the per-scene estimates (minutes saved, stress before and after on a 0 to 10 scale)
+  const sum = $('.sm-sum');
+  function finish() {
+    const S0 = st.story, bs = S0.beats; exit();
+    const saved = bs.reduce((a, b) => a + (b.save || 0), 0), sb = bs.reduce((a, b) => a + b.stress[0], 0) / bs.length, sa = bs.reduce((a, b) => a + b.stress[1], 0) / bs.length;
+    $('#sum-eyebrow').textContent = 'Day summary'; $('#sum-title').textContent = `${S0.name}'s day`; $('#sum-lead').textContent = S0.summary;
+    $('#sum-time').textContent = `${saved} min`; $('#sum-m-b').style.width = sb * 10 + '%'; $('#sum-m-a').style.width = sa * 10 + '%';
+    $('#sum-sb').textContent = `Today: ${sb.toFixed(1)} out of 10`; $('#sum-sa').textContent = `With KakiLima ideas: ${sa.toFixed(1)} out of 10`;
+    $('#sum-list').innerHTML = bs.map((b) => `<li><b>${b.title}</b><span>${b.save ? '−' + b.save + ' min' : 'no change'} · stress ${b.stress[0]} → ${b.stress[1]}</span></li>`).join('');
+    const nx = STORIES[(STORIES.indexOf(S0) + 1) % STORIES.length]; $('#sum-next').textContent = `Next: ${nx.name}`;
+    $('#sum-replay').onclick = () => start(S0.id); $('#sum-next').onclick = () => start(nx.id); $('#sum-close').onclick = () => sum.classList.remove('open');
+    sum.classList.add('open'); say(`${S0.name}'s day. ${S0.summary}`);
   }
 
   // ------------------------------------------------------------ per-frame: runs while cam.mode === 'story'
   const _p = new THREE.Vector3();
   function update(dt) {
     if (!st.on) return;
-    const b = beat(); if (st.auto) st.t += dt;
+    const b = beat(); const talking = narrate && synth && synth.speaking; if (st.auto && !(talking && st.t > b.dur + HOLD - 0.1 && st.t < b.dur + HOLD + 12)) st.t += dt;
     const u = Math.min(1, st.t / b.dur), e = ease(u);
-    // auto flip from before to after at the middle of the beat, unless the viewer took over
-    if (st.auto && !st.manual && !st.flipped && u >= (b.flip ?? 0.5)) { st.flipped = true; setView('after'); }
+    // auto flip from before to after at the middle of the beat (after the narrator finishes), unless the viewer took over
+    if (st.auto && !st.manual && !st.flipped && u >= (b.flip ?? 0.5) && (!talking || u > 0.9)) { st.flipped = true; setView('after'); }
     if (st.auto && st.t > b.dur + HOLD) return go(st.i + 1);
+    if (b.ride) { // ride the MRT: the camera sits in the driver's cab for the beat
+      const c = traffic.cab(0); const k = 1 - e * 0.0; cam.pos.copy(c.pos); cam.pos.y -= 0.4; _p.copy(c.look).sub(c.pos).normalize();
+      cam.yaw = Math.atan2(-_p.x, -_p.z); cam.pitch = -0.05; for (const m of mixers) m.update(0); return;
+    }
     // person
     const pu = Math.min(1, st.t / (b.dur * 0.94)); const [px, pz, yaw] = at(b.walk, ease(pu) * 0.5 + pu * 0.5);
     const py = (b.y ?? 0.2); person.position.set(px, py, pz); person.rotation.y = yaw + MOVE_YAW[st.story.kind];
@@ -250,7 +307,7 @@ export function initStory(ctx) {
     pin.position.set(px, py + person.userData.top + 0.75 + Math.sin(st.t * 3) * 0.08, pz); pin.rotation.y += dt * 2;
     // camera
     const c = b.cam;
-    if (c.off) { const o = L3(c.off[0], c.off[1], e); cam.pos.set(px + o[0], py + o[1] + 0.8, pz + o[2]); _p.set(px, py + (c.lookY ?? -0.4), pz); } // aim a little low so the person sits above the caption card
+    if (c.off) { const o = L3(c.off[0], c.off[1], e); cam.pos.set(px + o[0], py + o[1] + 0.8, pz + o[2]); const la = c.lookAt && (Array.isArray(c.lookAt[0]) ? L3(c.lookAt[0], c.lookAt[1], e) : c.lookAt); _p.set(px + (la ? la[0] : 0), py + (la ? la[1] : (c.lookY ?? -0.4)), pz + (la ? la[2] : 0)); } // aim a little low so the person sits above the caption card
     else { const pp = L3(c.pos[0], c.pos[1], e), ll = L3(c.look[0], c.look[1], e); cam.pos.set(...pp); _p.set(...ll); }
     _p.sub(cam.pos); const l = _p.length() || 1; _p.divideScalar(l);
     cam.yaw = Math.atan2(-_p.x, -_p.z); cam.pitch = Math.asin(THREE.MathUtils.clamp(_p.y, -1, 1));

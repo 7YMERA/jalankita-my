@@ -4,3 +4,19 @@
 2. **three chunk:** it is `three` itself (515 kB, shared and cached once). It cannot shrink without moving off three 0.128, so I only set `chunkSizeWarningLimit` to 560 with a comment. Making the landing paint before three arrives needs a lazy import of the scene, which I did not attempt.
 3. **city3d reduced motion:** with `prefers-reduced-motion: reduce` the page starts in fly mode at the boulevard, traffic, trains, weather and sun cycle are frozen, and a new "Motion: on/off" dock button (`aria-pressed`) restarts them. Verified in Chromium: reduce gives mode `fly` and traffic time stays 0; normal gives `tour` and traffic advances.
 4. **city3d landmarks:** `<main>` around the controls, skip link, `role="img"` on both canvases with a longer description of the controls.
+
+### Follow-up 2: lazy 3D engine on the landing
+- The landing (`index.html`) runs `src/v2/app.js` and `src/v2/engine.js`; it never loads `src/scene.js`. `src/scene.js` and `src/main.js` are not referenced by any HTML page (dead code, about 234 kB of source, not removed here). So the "scene.js models" cannot be broken by the compression; the models that matter are loaded by `city3d/assets.js` (45 GLBs, verified, no errors) and `builder/cuteKit.js` (13, verified).
+- `engine.js` is now imported after the UI is built (`bootEngine()` in `app.js`). three.js and the engine (about 147 kB gzip) arrive after the panel paints. The engine replays year, time of day, rain, x-ray, layers, pins, persona, split, ride-bus and deep-linked district once it is ready, and canvas controls attach then. Verified at 1440 and 390 px, with and without `?district=section-13&year=2026&rain=1&perf=1`: no console errors, the scene renders, `?perf=1` HUD works. Main chunk 171 kB to 126 kB.
+- Note: first contentful paint in the headless run was already fast (0.2-1.5 s, noisy), so the gain shows mostly on slow networks. Time-to-interactive of the 3D view is unchanged or slightly later by design.
+
+## Follow-up 3: release-candidate audit and contrast sweep (2026-12-18)
+Merged `claude/release-candidate` (`f718b45`) into `claude/audit-fixes`, built, and ran the page audit and a contrast pass at 390 and 1440 px on `/`, `/city3d.html`, `/play.html`, `/transit.html`, `/city.html`.
+- **Clean on all five pages:** no console errors (city3d keeps its one three.js texture warning), no 404s, one `h1`, no duplicate ids, no missing `alt`, targets 24 px or larger.
+- **Fixed:**
+  - `transit.html` scrolled sideways at 390 px (a 524 px signage row): `.sign-stage` now scrolls inside itself.
+  - `city.html` had no `<main>`: added, and `role="img"` on its canvas.
+  - `play.html` top-bar links were icon-only on phones again in the release candidate: `aria-label`s re-applied.
+  - Dead code removed: `src/scene.js` and `src/main.js` (nothing loaded them). `src/app.js` and `src/whimsy.js` were only imported by `main.js` and look dead too; left for the owner to confirm.
+- **Contrast (WCAG AA, computed from the real background stack, text over images skipped):** city3d dock and jump buttons pass in all four moods (cobalt on near-white, white on cobalt). The builder had three failures, now fixed: white "On" label on the amber lane swatch (2.9:1, pill darkened to about 5.6:1), and small emerald text on light tints in the score card and KPI deltas (4.2-4.3:1, now `#0b6b4c`). Landing and transit pass. Not covered: text drawn directly over the 3D scene or photos (transit has 7 such labels), and states that need interaction (open popovers, dialogs).
+- **Still open:** landing `v2-tab__full` reports 1.12:1 in my script, but it sits on a dark pill drawn by a pseudo-element and reads fine in screenshots (false positive). `/` at 390 px logs a SwiftShader ReadPixels warning (finding 9). Third-party Google Fonts on city3d and transit (finding 5). city3d texture warning (finding 8).

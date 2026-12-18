@@ -6,7 +6,7 @@ import { C } from './ground.js';
 const P = {
   morning: { az: 55, el: 30, sun: '#FFF1D6', sunI: 2.4, sky: '#7FB6E8', hor: '#E8F2F4', glow: '#FFE7B8', hemiS: '#BFE0FF', hemiG: '#9FB38A', hemiI: 1.05, fog: '#CFE4F0', fogD: 0.0008, exp: 1.0, emit: 0.0, lamp: 0, stars: 0, bloom: 0.18, wet: 0 },
   golden: { az: 75, el: 16, sun: '#FFB45A', sunI: 3.4, sky: '#2A74D4', hor: '#FFD39A', glow: '#FFA23A', hemiS: '#A9CCF4', hemiG: '#C09A66', hemiI: 1.25, fog: '#F6D9A8', fogD: 0.00085, exp: 1.05, emit: 0.35, lamp: 0.25, stars: 0, bloom: 0.38, wet: 0 },
-  night: { az: 240, el: 38, sun: '#9DB9FF', sunI: 0.55, sky: '#05122E', hor: '#12305E', glow: '#2A5AA8', hemiS: '#1B3566', hemiG: '#14213A', hemiI: 0.55, fog: '#0B1D3D', fogD: 0.001, exp: 1.25, emit: 1.0, lamp: 1, stars: 1, bloom: 0.9, wet: 0 },
+  night: { az: 240, el: 38, sun: '#9DB9FF', sunI: 0.55, sky: '#05122E', hor: '#12305E', glow: '#2A5AA8', hemiS: '#2A4C8A', hemiG: '#1A2B4A', hemiI: 0.8, fog: '#0B1D3D', fogD: 0.001, exp: 1.35, emit: 1.0, lamp: 1, stars: 1, bloom: 0.9, wet: 0 },
   storm: { az: 100, el: 18, sun: '#8FA3B0', sunI: 0.35, sky: '#2B3A47', hor: '#5C6E78', glow: '#7C8E98', hemiS: '#6D8190', hemiG: '#3F4B45', hemiI: 0.7, fog: '#56676F', fogD: 0.0042, exp: 0.9, emit: 0.7, lamp: 0.7, stars: 0, bloom: 0.3, wet: 1 },
   rain: { az: 100, el: 25, sun: '#CFE0E8', sunI: 0.8, sky: '#6E8795', hor: '#B5C5CB', glow: '#C9D8DC', hemiS: '#A8BCC6', hemiG: '#6E7F70', hemiI: 0.95, fog: '#AEBFC5', fogD: 0.0026, exp: 0.95, emit: 0.3, lamp: 0.3, stars: 0, bloom: 0.25, wet: 1 },
 };
@@ -20,7 +20,9 @@ float noise(vec2 p){ vec2 i=floor(p), f=fract(p); f=f*f*(3.0-2.0*f); return mix(
 float fbm(vec2 p){ float a=0.5, s=0.0; for(int i=0;i<4;i++){ s+=a*noise(p); p*=2.03; a*=0.5; } return s; }
 void main(){
   vec3 d = normalize(vDir); float h = clamp(d.y, -0.2, 1.0);
-  vec3 col = mix(uHor, uTop, pow(clamp(h,0.0,1.0), 0.55));
+  // three-stop gradient with a cyan-leaning middle, so warm horizon and blue zenith never average into lilac
+  vec3 mid = mix(uHor, uTop, 0.5); mid = vec3(mid.r * 0.74, mid.g * 1.06, mid.b * 0.98);
+  vec3 col = mix(uHor, mid, smoothstep(0.0, 0.32, h)); col = mix(col, uTop, smoothstep(0.22, 0.95, h));
   float sd = max(dot(d, uSunDir), 0.0);
   col += uGlow * (pow(sd, 6.0) * 0.55 + pow(sd, 64.0) * 0.9);
   col += uSunCol * smoothstep(0.9993, 0.9998, sd) * 3.0;
