@@ -26,6 +26,14 @@
 - **city3d:** Photo, Day-night, Storm, Motion and Sound controls fit in three tidy rows; hint and stick moved clear of them.
 - All in `src/v2/mobile.css` and `src/city3d/city3d.css`, phone-only. Checked 390 and 430 px, no sideways scroll.
 
+## 2026-12-18 · Share cards and trailer (branch claude/share-trailer)
+
+- New 1200x630 OG cards in `assets/share/`: `og-card.jpg` (home), `og-play.jpg` (play.html), `og-city.jpg` (city3d.html), `og-street-studio.jpg` (ready for the Street Studio page, not wired: that page lives on `claude/project-thread-2rjp8m`). All use clean stills from the 3D city, same layout as the old card. OG/Twitter tags updated in `index.html`, `play.html`, `city3d.html` (the last had none).
+- `assets/share/trailer.mp4`: 40 s, 1280x720, 24 fps, 7.4 MB, silent. Captured frame by frame from `city3d.html?shot=1` (paused loop, `CITY.frame(1/24)`), morning, golden hour, night, with brand titles. `og:video` added on the home page.
+- Round 2 (same branch, merged with `claude/release-candidate`): soundtrack recorded from the shared ambience engine (`src/ambience/engine.js` on `claude/project-thread-kl8t6a`) in headless Chromium by capturing its output node in real time, with morning, golden and night scenes; muxed into `trailer.mp4` (now 8.0 MB). `trailer-vertical.mp4` is a 15 s 1080x1920 cut (4.0 MB). On release-candidate `play.html` is Street Studio, so it now uses `og-street-studio.jpg`; `og-play.jpg` (congestion game) is unused there.
+- The "40 -> 22 min" claim: HANDOFF and OWNER-STORIES say 40 min is measured, 22 min is a projection. The home card now says so, and the play card no longer names route 750 (site rule).
+- Open: `city.html` and `transit.html` (dev kit pages) have no OG tags; the ambience engine is not wired into the trailer pipeline as a script (one-off rig).
+
 ## 2026-12-18 · Release candidate (`claude/release-candidate`)
 
 - Merged into `claude/landing-epic`: `transit-network`, `mobile-clean`, `project-thread-kl8t6a` (ambience), `-wkdxs8` (map), `-2rjp8m` (builder), `-0lkg3d` (city), `audit-fixes`. Re-merge periodically.
@@ -264,6 +272,7 @@ New `src/builder/animatedLife.js` (self-contained) plus 5 lines in `src/play3d.j
 - Before/After: the city is the "after". "Before" scales to zero the instances inside a box (`hideBox`) and adds old-style props (parked motorbikes, pole and puddle bus stop, cars on the promenade, mixed junction); the tunnel scene adds portals as an "after" prop. All restored on exit.
 - `main.js` only gained the import, one `initStory(...)` call, a `story` mode branch in `updateCamera`. Test hook: `CITY.story.seek(id, beat, u, 'before'|'after')`.
 - Open: tunnel is portals only (ground is opaque, no real dig); Aina, Siti (with pram) and Hassan use the walking cast `assets/models/cute/anim/cute_anim_people.glb` (copied from `claude/lowpoly-lite`, node animations, one mixer); Faiz is still the static delivery rider; falls back to static people if the GLB fails to load.
+
 
 ## 2026-12-18 City round 3 (festive pieces, signage, day-night, photo mode)
 - Placed the 14 new cute pieces: Chinese temple and gopuram (scaled up), PPR flats and terrace houses, cendol and satay carts, trishaws, lantern strings (market, temple court, heritage street), Jalur Gemilang flag poles on the promenade, wau kites over the park, petrol stations in some terrace blocks.
