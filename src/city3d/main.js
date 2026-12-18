@@ -184,7 +184,16 @@ function setMode(m) {
   $('hint').classList.toggle('hide', m === 'tour' || m === 'mrt');
   if (m === 'drive' && !coarse) { $('hint').textContent = 'W throttle · S brake · A D steer · Shift boost'; $('hint').classList.remove('hide'); }
   $('stick').classList.toggle('active', m === 'walk' || m === 'fly' || m === 'drive');
+  document.body.classList.toggle('driving', m === 'drive'); touchBoost = false;
+  if (m === 'drive' && coarse) { $('hint').textContent = 'Stick: push up to go, down to brake, sideways to steer · hold Boost for a sprint'; $('hint').classList.remove('hide'); setTimeout(() => $('hint').classList.add('hide'), 7000); }
 }
+// Touch controls for the driving games: boost (hold), exit, and play again after a delivery run
+let touchBoost = false;
+{ const boost = $('dr-boost'), exit = $('dr-exit'), again = $('dr-again');
+  const on = (e) => { touchBoost = true; boost.classList.add('held'); e.preventDefault(); }, off = () => { touchBoost = false; boost.classList.remove('held'); };
+  boost.addEventListener('pointerdown', on); boost.addEventListener('pointerup', off); boost.addEventListener('pointercancel', off); boost.addEventListener('pointerleave', off);
+  exit.onclick = () => setMode('fly');
+  again.onclick = () => { if (drv?.kind === 'courier') drv.start('courier'); }; }
 let mood = 'golden';
 function setMood(m, instant) {
   mood = m; env.set(m, instant);
@@ -256,7 +265,7 @@ function updateCamera(dt) {
     let dy = ty - cam.yaw; dy = Math.atan2(Math.sin(dy), Math.cos(dy)); cam.yaw += dy * Math.min(1, dt * 3); cam.pitch += (tp - cam.pitch) * Math.min(1, dt * 3);
   } else if (cam.mode === 'drive' && drv) {
     const o = drv.vehicle();
-    const r = drv.update(dt, { up: KEYS.has('KeyW') || KEYS.has('ArrowUp') || stick.y < -0.3, down: KEYS.has('KeyS') || KEYS.has('ArrowDown') || stick.y > 0.3, steer: (KEYS.has('KeyA') || KEYS.has('ArrowLeft') ? 1 : 0) - (KEYS.has('KeyD') || KEYS.has('ArrowRight') ? 1 : 0) - stick.x, boost: KEYS.has('ShiftLeft') }, blocked);
+    const r = drv.update(dt, { up: KEYS.has('KeyW') || KEYS.has('ArrowUp') || stick.y < -0.3, down: KEYS.has('KeyS') || KEYS.has('ArrowDown') || stick.y > 0.3, steer: (KEYS.has('KeyA') || KEYS.has('ArrowLeft') ? 1 : 0) - (KEYS.has('KeyD') || KEYS.has('ArrowRight') ? 1 : 0) - stick.x, boost: KEYS.has('ShiftLeft') || touchBoost }, blocked);
     cam.pos.lerp(_tmp.set(o.position.x - r.fx * r.back, r.height, o.position.z - r.fz * r.back), Math.min(1, dt * 6));
     _f.set(o.position.x + r.fx * 6 - cam.pos.x, 1.6 - cam.pos.y, o.position.z + r.fz * 6 - cam.pos.z).normalize(); cam.yaw = Math.atan2(-_f.x, -_f.z); cam.pitch = Math.asin(_f.y);
   } else if (cam.mode === 'mrt') {
@@ -346,7 +355,7 @@ function adaptDpr(dt) {
 }
 function loop() {
   if (!window.CITY.paused) { const dt = Math.min(clock.getDelta(), 0.1); frame(dt); fcount++; adaptDpr(dt);
-    t0 += dt; if (t0 > 0.3) { t0 = 0; drawMini(); const d = districtAt(cam.pos.x, cam.pos.z); if (d !== lastDistrict) { lastDistrict = d; $('district').textContent = d; } updateSound(); } }
+    t0 += dt; if (t0 > 0.3) { t0 = 0; drawMini(); $('dr-again').hidden = !(drv?.active && drv.kind === 'courier' && drv.over); const d = districtAt(cam.pos.x, cam.pos.z); if (d !== lastDistrict) { lastDistrict = d; $('district').textContent = d; } updateSound(); } }
   requestAnimationFrame(loop);
 }
 if (coarse) $('hint').textContent = 'Drag to look · use the stick to move';

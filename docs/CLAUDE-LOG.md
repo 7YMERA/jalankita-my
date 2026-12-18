@@ -2,6 +2,13 @@
 
 > Read this first alongside `7YMERA/skills/project-skills/alif-manifesto/SKILL.md`. Update it in the same commit as any change. Keep under ~200 lines.
 
+## 2026-12-18 · Mobile round 4: driving games and time-lapse on phones (branch `claude/mobile-games`)
+
+- Branch = `claude/mobile-story` + `claude/project-thread-0lkg3d` (motorbike, bus and delivery games, stats, time-lapse). Conflicts in `city3d.html`, `city3d.css` and `main.js` resolved by keeping both; the older `CityAudio` and its Sound button were dropped in favour of the shared ambience engine.
+- Touch controls while driving: the existing stick steers and throttles; added a hold-to-sprint **Boost** button, **Exit game**, and **Play again** after a delivery run (it was a keyboard R only). The dock and map hide while driving, the HUD wraps under the title, and the hint explains the stick.
+- Time-lapse and City stats: panels sit clear of the year and the minimap on phones.
+- Open: playtested only in software rendering; the stick has no brake lock or reverse.
+
 ## 2026-12-18 · Mobile round 3: story mode, popovers (branch `claude/mobile-story`)
 
 - Branch = `claude/mobile-rc` + `claude/project-thread-p6yiad` (story mode) merged; conflicts only in `city3d/main.js` imports/`window.CITY` (kept the RC's fx, animated props and shared ambience, plus `initStory`).
