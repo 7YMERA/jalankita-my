@@ -1,7 +1,7 @@
 import './kit.css';
 import './signage.css';
 import './network.css';
-import { icon, lineBadge } from './icons.js';
+import { icon, lineBadge, iconPaths } from './icons.js';
 import { stationSign, crowding } from './signage.js';
 import { createFeed, mountBoard } from './feed.js';
 import { LINES, PAL } from './palette.js';
@@ -19,9 +19,9 @@ export const STATIONS = {
   sj:   { name: 'Subang Jaya',   sub: 'Subang Jaya', km: 5 },
   pj:   { name: 'Petaling Jaya', sub: 'Petaling Jaya', km: 8 },
   mv:   { name: 'Mid Valley',    sub: 'Mid Valley', km: 12 },
-  bsr:  { name: 'Bangsar',       sub: 'Bangsar', km: 13.2 },
+  bsr:  { name: 'Bangsar',       sub: 'Bangsar', km: 13.2, lift: false },
   kls:  { name: 'KL Sentral',    sub: 'Stesen Sentral Kuala Lumpur', km: 15 },
-  mj:   { name: 'Masjid Jamek',  sub: 'Masjid Jamek', km: 16.5 },
+  mj:   { name: 'Masjid Jamek',  sub: 'Masjid Jamek', km: 16.5, lift: false },
   klcc: { name: 'KLCC',          sub: 'Kuala Lumpur City Centre', km: 18.5 },
 };
 export const NET_LINES = [
@@ -33,16 +33,20 @@ export const NET_LINES = [
 ];
 export const DISTRICT_OF = { s13: 'section-13', std: 'section-13', sj: 'subang-pj', pj: 'subang-pj', mv: 'midvalley-okr', bsr: 'midvalley-okr', kls: 'kl-sentral', mj: 'kl-sentral', klcc: 'klcc-skyline' };
 const KMH = { '750': 22, BRT: 32, KTM: 45, LRT: 35, MRT: 50 };
+const ICONS = { walk: iconPaths('walk'), bike: iconPaths('bike'), feeder: iconPaths('bus') };
 const LANE_Y = (i) => 150 + i * 66;
 /** Cheapest route by minutes: ride time + dwell, 3 min walk plus half a headway per change, half a headway to board. */
-export function planRoute(from, to) {
+export function planRoute(from, to, { stepFree = false } = {}) {
   if (from === to) return null;
+  const ok = (id) => !stepFree || STATIONS[id].lift !== false;
+  if (!ok(from)) return { error: 'nolift', station: from };
+  if (!ok(to)) return { error: 'nolift', station: to };
   const nodes = []; NET_LINES.forEach((l) => l.stops.forEach((st) => nodes.push(st + '|' + l.id)));
   const dist = {}, prev = {}, done = new Set(); nodes.forEach((n) => (dist[n] = Infinity));
   NET_LINES.forEach((l) => { if (l.stops.includes(from)) { dist[from + '|' + l.id] = l.headway / 2; prev[from + '|' + l.id] = null; } });
   const edges = (n) => { const [st, lid] = n.split('|'), L = NET_LINES.find((x) => x.id === lid), i = L.stops.indexOf(st), out = [];
     [-1, 1].forEach((d) => { const j = L.stops[i + d]; if (j) out.push([j + '|' + lid, Math.abs(STATIONS[j].km - STATIONS[st].km) / KMH[lid] * 60 + 0.8, 'ride']); });
-    NET_LINES.forEach((o) => { if (o.id !== lid && o.stops.includes(st)) out.push([st + '|' + o.id, 3 + o.headway / 2, 'change']); });
+    NET_LINES.forEach((o) => { if (o.id !== lid && o.stops.includes(st) && ok(st)) out.push([st + '|' + o.id, 3 + o.headway / 2 + (stepFree ? 2 : 0), 'change']); });
     return out; };
   for (;;) {
     let u = null; nodes.forEach((n) => { if (!done.has(n) && dist[n] < Infinity && (u === null || dist[n] < dist[u])) u = n; });
@@ -55,7 +59,26 @@ export function planRoute(from, to) {
   const legs = []; chain.forEach((n) => { const [st, lid] = n.split('|'); const last = legs[legs.length - 1]; if (last && last.line === lid) last.stops.push(st); else legs.push({ line: lid, stops: [st] }); });
   legs.forEach((l) => { l.km = Math.abs(STATIONS[l.stops[l.stops.length - 1]].km - STATIONS[l.stops[0]].km); l.min = Math.round(l.km / KMH[l.line] * 60 + 0.8 * (l.stops.length - 1)); });
   const km = Math.abs(STATIONS[to].km - STATIONS[from].km);
-  return { legs, total: Math.round(dist[end]), changes: legs.length - 1, km, car: Math.round(km * 2.6 + 8) };
+  const lifts = []; if (stepFree) { [from, ...legs.slice(0, -1).map((l) => l.stops[l.stops.length - 1]), to].forEach((id) => { if (STATIONS[id].lift !== false && !lifts.includes(id)) lifts.push(id); }); }
+  return { legs, total: Math.round(dist[end]), changes: legs.length - 1, km, car: Math.round(km * 2.6 + 8), lifts, stepFree };
+}
+
+/** Illustrative per-leg money and carbon. Fares are capped per trip; 2036 fleet is electric. */
+const FARE = { '750': (km) => 1.0, BRT: (km) => 1.5, KTM: (km) => 1.2 + 0.25 * km, LRT: (km) => 1.2 + 0.3 * km, MRT: (km) => 1.2 + 0.3 * km };
+const CO2 = { '750': 0.045, BRT: 0.04, KTM: 0.03, LRT: 0.02, MRT: 0.02 };
+export const ACCESS = {
+  walk: { label: 'Walk', icon: 'walk', min: (id) => 5 + (id.charCodeAt(0) % 6), fare: 0, co2: 0 },
+  bike: { label: 'Bike', icon: 'bike', min: (id) => 2 + (id.charCodeAt(0) % 3), fare: 0, co2: 0 },
+  feeder: { label: 'Feeder bus', icon: 'bus', min: (id) => 11 + (id.charCodeAt(0) % 4), fare: 1.0, co2: 0.09 },
+};
+export function tripCosts(route, mode) {
+  const A = ACCESS[mode], a = A.min(route.legs[0].stops[0]), b = A.min(route.legs[route.legs.length - 1].stops.slice(-1)[0]);
+  const minutes = route.total + a + b;
+  const fare = Math.min(6, route.legs.reduce((t, l) => t + FARE[l.line](l.km), 0) - 0.5 * route.changes + 2 * A.fare);
+  const co2 = route.legs.reduce((t, l) => t + CO2[l.line] * l.km, 0) + 2 * A.co2;
+  const carKm = route.km * 1.25;
+  return { access: { a, b, mode }, minutes, fare: Math.max(1, fare), co2,
+    car: { minutes: Math.round(route.km * 2.6 + 8 + 10), cost: 0.28 * carKm + 2.5 + 12, co2: 0.17 * carKm } };
 }
 
 const NS = 'http://www.w3.org/2000/svg';
@@ -87,15 +110,22 @@ export function mountNetwork(root, { onOpenMap } = {}) {
       <div class="tkn-stats" aria-label="Network summary"><span><b>${NET_LINES.length}</b> lines</span><span><b>${Object.keys(STATIONS).length}</b> stations</span><span><b>${nHubs}</b> interchanges</span><span><b data-n="trains">${nTrains}</b> vehicles</span></div>
       <div class="tkn-legend" role="group" aria-label="Show or hide lines">${NET_LINES.map((l) => `<button type="button" class="tkn-chip is-on" data-line="${l.id}" aria-pressed="true" style="--tk-c:${LINES[l.id].color}">${icon(LINES[l.id].mode, { size: 18 })}<b>${l.id}</b></button>`).join('')}</div>
     </header>
+    <div class="tkn-main">
     <form class="tkn-plan" aria-label="Journey planner">
       <label>From<select data-from>${Object.entries(STATIONS).map(([k, v]) => `<option value="${k}">${v.name}</option>`).join('')}</select></label>
       <button type="button" class="tkn-swap" aria-label="Swap start and end">${icon('transfer', { size: 22 })}</button>
       <label>To<select data-to>${Object.entries(STATIONS).map(([k, v]) => `<option value="${k}"${k === 'klcc' ? ' selected' : ''}>${v.name}</option>`).join('')}</select></label>
+      <div class="tkn-opts">
+        <div class="tkn-seg" role="radiogroup" aria-label="First and last mile">${Object.entries(ACCESS).map(([k, v], i) => `<button type="button" role="radio" class="tkn-seg-b${i === 0 ? ' is-on' : ''}" data-access="${k}" aria-checked="${i === 0}">${icon(v.icon, { size: 18 })}${v.label}</button>`).join('')}</div>
+        <button type="button" class="tkn-seg-b tkn-sf" data-stepfree aria-pressed="false">${icon('access', { size: 18 })}Step-free</button>
+      </div>
       <div class="tkn-result" aria-live="polite"></div>
     </form>
     <div class="tkn-stage"><div class="tkn-scroll"><svg class="tkn-svg" viewBox="0 0 1180 520" role="group" aria-label="Transit network diagram, Section 13 to KLCC"></svg></div>
       <aside class="tkn-card" hidden aria-live="polite"></aside></div>
+    </div>
     <p class="tkn-hint">Tap a station for live departures. Vehicles are illustrative of the 2036 plan.</p>`;
+  let accessMode = 'walk', stepFree = false;
   const planEl = root.querySelector('.tkn-plan'), selFrom = planEl.querySelector('[data-from]'), selTo = planEl.querySelector('[data-to]'), resEl = planEl.querySelector('.tkn-result');
   const svg = root.querySelector('.tkn-svg'), card = root.querySelector('.tkn-card');
 
@@ -175,8 +205,9 @@ export function mountNetwork(root, { onOpenMap } = {}) {
   const laneIdx = (lid) => NET_LINES.findIndex((l) => l.id === lid);
   function drawRoute() {
     routeG.innerHTML = ''; routePath = null; you = null;
-    const from = selFrom.value, to = selTo.value, r = planRoute(from, to);
-    Object.values(laneEls).forEach((g) => g.classList.toggle('is-dim', !!r));
+    const from = selFrom.value, to = selTo.value, r = planRoute(from, to, { stepFree });
+    Object.values(laneEls).forEach((g) => g.classList.toggle('is-dim', !!r && !r.error));
+    if (r && r.error) { resEl.innerHTML = `<span class="tkn-warn">${icon('access', { size: 18 })} ${STATIONS[r.station].name} has no lift yet, so there is no step-free way to board or alight there. Pick another station or turn Step-free off.</span>`; return; }
     if (!r) { resEl.innerHTML = from === to ? '<span class="tkn-muted">Pick two different stations.</span>' : ''; return; }
     r.legs.forEach((l) => laneEls[l.line].classList.remove('is-dim'));
     let d = '', cx = KM(STATIONS[r.legs[0].stops[0]].km), cy = LANE_Y(laneIdx(r.legs[0].line));
@@ -187,14 +218,23 @@ export function mountNetwork(root, { onOpenMap } = {}) {
     routeLen = routePath.getTotalLength();
     routePath.style.strokeDasharray = routeLen; routePath.style.strokeDashoffset = reduce ? 0 : routeLen;
     [from, to].forEach((id, k) => { const g = el('g', { transform: `translate(${KM(STATIONS[id].km)},${LANE_Y(laneIdx(r.legs[k ? r.legs.length - 1 : 0].line))})` }, routeG); el('circle', { r: 13, class: k ? 'tkn-end' : 'tkn-start' }, g); const t = el('text', { y: 4.5, 'text-anchor': 'middle', class: 'tkn-endt' }, g); t.textContent = k ? 'B' : 'A'; });
+    [[from, 0], [to, 1]].forEach(([id, k]) => { const lane = r.legs[k ? r.legs.length - 1 : 0].line, x = KM(STATIONS[id].km), y = LANE_Y(laneIdx(lane)), dx = 0; const g = el('g', { class: 'tkn-stub', transform: `translate(${x},${y})` }, routeG); el('line', { x1: 0, x2: 0, y1: 0, y2: -30, class: 'tkn-stub-l' }, g); const gl = el('g', { transform: 'translate(-12,-54) scale(.75)' }, g); gl.innerHTML = '<rect width="32" height="32" rx="16" fill="#fff" stroke="#111b2b" stroke-width="2"/>'; const gi = el('g', { transform: 'translate(4 4) scale(.75)', style: 'color:#111b2b' }, gl); gi.innerHTML = ICONS[accessMode]; });
     you = el('g', { class: 'tkn-you' }, routeG); el('circle', { r: 11 }, you); el('circle', { r: 4, fill: '#fff' }, you);
     routeStart = performance.now();
-    resEl.innerHTML = `<div class="tkn-total"><b>${r.total}</b><small>min</small></div>
-      <div class="tkn-legs">${r.legs.map((l, i) => `${i ? '<span class="tkn-chg">change</span>' : ''}<span class="tkn-leg-pill">${lineBadge(l.line, { size: 'sm' })}<small>${STATIONS[l.stops[0]].name} to ${STATIONS[l.stops[l.stops.length - 1]].name}, ${l.min} min</small></span>`).join('')}</div>
-      <div class="tkn-vs"><span>Peak-hour car: about ${r.car} min</span><b>${r.car > r.total ? 'Saves ' + (r.car - r.total) + ' min' : 'Similar time'}</b></div>`;
+    const C = tripCosts(r, accessMode), AM = ACCESS[accessMode];
+    const pill = (l) => `<span class="tkn-leg-pill">${lineBadge(l.line, { size: 'sm' })}<small>${STATIONS[l.stops[0]].name} to ${STATIONS[l.stops[l.stops.length - 1]].name}, ${l.min} min</small></span>`;
+    const bar = (label, mine, car, fmt, better) => `<div class="tkn-cmp-row"><span>${label}</span><div class="tkn-bars"><i class="tkn-b tkn-b-me" style="--w:${Math.max(0.06, mine / Math.max(mine, car))}"></i><i class="tkn-b tkn-b-car" style="--w:${Math.max(0.06, car / Math.max(mine, car))}"></i></div><b>${fmt(mine)} <small>vs ${fmt(car)}</small></b></div>`;
+    resEl.innerHTML = `<div class="tkn-total"><b>${C.minutes}</b><small>min door to door</small></div>
+      <div class="tkn-legs"><span class="tkn-leg-pill tkn-access">${icon(AM.icon, { size: 16 })}<small>${AM.label} ${C.access.a} min</small></span>${r.legs.map((l, i) => `${i ? '<span class="tkn-chg">change</span>' : ''}${pill(l)}`).join('')}<span class="tkn-leg-pill tkn-access">${icon(AM.icon, { size: 16 })}<small>${AM.label} ${C.access.b} min</small></span></div>
+      ${r.stepFree ? `<div class="tkn-sfnote">${icon('lift', { size: 16 })} Step-free all the way. Lifts at ${r.lifts.map((id) => STATIONS[id].name).join(', ')}. Low-floor buses and gap-free boarding.</div>` : ''}
+      <div class="tkn-cmp"><div class="tkn-cmp-h"><span><i class="tkn-b tkn-b-me"></i> Jalan Kita</span><span><i class="tkn-b tkn-b-car"></i> Car at peak</span></div>
+        ${bar('Time', C.minutes, C.car.minutes, (v) => Math.round(v) + ' min')}${bar('Cost', C.fare, C.car.cost, (v) => 'RM ' + v.toFixed(2))}${bar('CO\u2082', C.co2, C.car.co2, (v) => v.toFixed(1) + ' kg')}
+        <p class="tkn-note">Illustrative: fares capped at RM 6, 2036 electric fleet, car includes fuel, toll and parking.</p></div>`;
   }
   const animateRoute = (now) => { if (!routePath) return; const t = (now - routeStart) / 1000, draw = Math.min(1, t / 1.6); routePath.style.strokeDashoffset = routeLen * (1 - draw);
     const k = reduce ? 1 : ((t % 7) / 6); const p = routePath.getPointAtLength(routeLen * Math.min(1, Math.max(0, k))); you.setAttribute('transform', `translate(${p.x},${p.y})`); you.classList.toggle('is-done', k >= 1); };
+  planEl.querySelectorAll('[data-access]').forEach((b) => b.addEventListener('click', () => { accessMode = b.dataset.access; planEl.querySelectorAll('[data-access]').forEach((x) => { const on = x === b; x.classList.toggle('is-on', on); x.setAttribute('aria-checked', String(on)); }); drawRoute(); }));
+  planEl.querySelector('[data-stepfree]').addEventListener('click', (e) => { stepFree = !stepFree; e.currentTarget.classList.toggle('is-on', stepFree); e.currentTarget.setAttribute('aria-pressed', String(stepFree)); drawRoute(); });
   selFrom.onchange = selTo.onchange = drawRoute;
   planEl.querySelector('.tkn-swap').onclick = () => { const a = selFrom.value; selFrom.value = selTo.value; selTo.value = a; drawRoute(); };
   planEl.addEventListener('submit', (e) => e.preventDefault());

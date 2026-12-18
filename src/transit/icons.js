@@ -53,6 +53,8 @@ const G = {
   pin: () => cut('M16 30.5S5 19.5 5 12.2a11 11 0 0 1 22 0C27 19.5 16 30.5 16 30.5Z' + ci(16, 12.2, 4.4)),
 };
 
+/** Inner SVG markup for an icon (for embedding inside an existing <svg>). */
+export const iconPaths = (name) => G[name]();
 export const ICON_NAMES = Object.keys(G).filter((k) => k !== 'pin');
 
 /** One icon as inline SVG. `size` in px, `title` makes it announced to screen readers. */
