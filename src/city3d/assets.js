@@ -108,6 +108,8 @@ function impostorGeometry(p) {
     const arr = new Float32Array(n * sz); for (let i = 0; i < n; i++) for (let j = 0; j < sz; j++) arr[i * sz + j] = k === 'uv' ? 0 : avg[j] / m;
     out.setAttribute(k, new THREE.BufferAttribute(arr, sz));
   }
+  // building stand-ins get a window grid in the shader (attribute win = 1)
+  if (/shophouse|terrace|flats|block|tower|temple|masjid|kopitiam|surau|mosque|podium/i.test(p.name || '')) out.setAttribute('win', new THREE.BufferAttribute(new Float32Array(n).fill(1), 1));
   out.boundingBox = bb; lodCache.set(p, out); return out;
 }
 const triCount = (g) => (g.index ? g.index.count : g.attributes.position.count) / 3;
@@ -166,7 +168,7 @@ export class Stamper {
         far.instanceMatrix = mesh.instanceMatrix; if (mesh.instanceColor) far.instanceColor = mesh.instanceColor;
         far.castShadow = false; far.receiveShadow = true; far.frustumCulled = false; far.visible = false;
         far.userData = { sphere: mesh.userData.sphere, casts: false, far: true };
-        mesh.userData.farMesh = far; this.scene.add(far); this.meshes.push(far);
+        mesh.userData.farMesh = far; far.userData.pair = mesh; mesh.userData.jit = ((Math.abs(Math.round(mesh.userData.sphere.center.x * 7 + mesh.userData.sphere.center.z * 13)) % 97) / 97) * 120 - 60; this.scene.add(far); this.meshes.push(far);
       } else if (p.glass && triCount(p.geometry) >= 300) mesh.userData.hideFar = true;
     }
   }
