@@ -116,6 +116,7 @@ export function populate(lib, proc, S, mats, towers) {
       edgeTrees(b, r, 18, [frangi, coconut]);
       // bunting of warm bulbs
       for (let x = b.x0 + 4; x < b.x1 - 4; x += 2.5) solid.box(x - 0.12, 5.6, b.cz - 21, x + 0.12, 5.9, b.cz - 20.7, C('#FFE29A'), 1);
+      if (lib.Cute_Durian_Stall) for (let k = 0; k < 4; k++) put(lib.Cute_Durian_Stall, b.x0 + 14 + k * 11, b.z0 + 5, Math.PI);
       lampsAround(b, 20);
     },
     C(b, r) { // central towers
@@ -168,6 +169,7 @@ export function populate(lib, proc, S, mats, towers) {
         if (r() < 0.5) put(L.KL_Motorbike_Row, x + 6, z + 8, r() * TAU, 1);
       }
       if (b.i % 2 === 0) put(L.Surau_Landmark, b.cx, b.cz + (r() - 0.5) * 6, 0, 0.9);
+      if (lib.Cute_Durian_Stall) put(lib.Cute_Durian_Stall, b.x0 + 6, b.z1 - 5, 0);
       for (let k = 0; k < 16; k++) { put(r.pick([coconut, coconut, bamboo, banana, trav]), b.x0 + 4 + r() * (b.w - 8), b.z0 + 4 + r() * (b.d - 8), r() * TAU, 0.9 + r() * 0.4); stats.trees++; }
       lampsAround(b, 32);
     },
@@ -193,6 +195,7 @@ export function populate(lib, proc, S, mats, towers) {
   }
   // island-stop modules: east carriageway as modelled, west carriageway turned 180 degrees
   for (const c of ISLAND_STOPS) { putRaw(L.KL_Island_Bus_Stop, 22, 0, c, 0); putRaw(L.KL_Island_Bus_Stop, -22, 0, c, Math.PI); }
+  if (lib.Cute_Bench_And_Bin) for (const [za, zb] of spans) for (const sx of [-1, 1]) for (let z = za + 20; z < zb - 10; z += 40) put(lib.Cute_Bench_And_Bin, sx * 33.2, z, sx > 0 ? -Math.PI / 2 : Math.PI / 2);
   // generic dressing: separators, hedges, promenade trees, median palms
   for (const [za, zb] of spans) for (const s of [-1, 1]) {
     for (let z = za + 6; z < zb - 4; z += 15) { put(r.pick([angsana, angsana, frangi]), s * 34.6, z + (r() - 0.5) * 2, r() * TAU, 0.9, 0.2); stats.trees++; }

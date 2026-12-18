@@ -6,6 +6,14 @@
 
 - New `src/v2/mobile.css` (linked from `index.html` and `play.html`, phone-only media queries): even tab bar, flush Plan and Take Action bottom sheets with grab handles, scroll-shadow map dock that hides while the drawer is open, Build tab with a 3-up preset row, bottom coach card, tidier panel sheets. `src/city3d/city3d.css`: compact title and map, two single-row chip bars. Also fixed "undefined min/trip" on Take Action.
 - Open: the full-page map (`mapMode`) was not separately reworked; no sideways scroll at 390 or 430.
+## 2026-12-18 · Shared ambience and music (city + builder)
+
+- New `src/ambience/`: `engine.js` (procedural Web Audio, no files), `panel.js` + `ambience.css` (big Sound button with a drawer: Turn off, Music, Distant call to prayer, Volume). Off until tapped; reduced motion = calmer (fewer one-shots, music starts off).
+- Beds: rain on zinc (+ roof ticks), traffic, wind, cicadas, night crickets, lake water, crowd murmur, mamak clatter, pasar malam sizzle and generator hum, train cabin. One-shots: motorbikes, MRT chime + muffled PA, LRT pass, temple bell, birds, frogs. Zoned by block letter (`zoneAt` in `city3d/layout.js`), time of day and weather; high flight muffles the mix.
+- Music: slendro-style generative bell phrase, soft pad, gong, lo-fi kick and brush, vinyl crackle; tempo, density and filter follow zone, time of day and rain.
+- Call to prayer: optional, off by default, mosque and kampung blocks at morning or golden only. The built-in voice is an abstract soft texture, not a recitation; pass `createAmbience({ prayerUrl })` to use a real recording the owner has the right to use.
+- Wired: `city3d.html` (Sound group in the dock, scene updated every 0.3 s, MRT mode = cabin) and `src/play-sound.js` (builder state: lanes, rain, tod, lrt, stops).
+- Checked in headless Chromium: no errors, every voice audible, silence when off. Not heard by a human yet; mix levels need the owner's ears.
 
 ## 2026-12-18 · Combined landing: round-4 tabs + Street Studio mounted + 3D City link
 
@@ -80,6 +88,14 @@
 
 - **Live 3D 36.0 m right-of-way engine (`src/play3d.js`):** Self-contained Three.js 0.128 corridor designer with per-material merged static geometry and instanced vehicles/pedestrians (`14–33` draw calls, `3.3k–8.8k` tris across all presets & Hujan rain), dynamic car/bus/moto/bike/noise-wall/kaki-lima widths, 1-draw 4:30 p.m. Hujan rain + wet sheen/puddles, 3 camera presets (*Elevated 3/4*, *Eye-Level*, *Top-Down*) + damped drag orbit/zoom, and `prefers-reduced-motion` parity.
 - **Civic dashboard & blueprint export (`play.html`, `src/play.js`, `src/play.css`):** Exact 36.0 m budget bar with smart car-lane auto-trade, 3 Malaysian presets (*2026 Federal Highway*, *Add One More Car Lane* induced demand trap, *2036 Jalan Kita Charter*), live sourced metrics + collapsible *Formula & sources* (Duranton & Turner 2011, NACTO/ITDP, PDRM/MIROS, WHO, 6-step noise hierarchy), `?cars=...` URL sync, `1200×630` Blueprint export (`123 KB`), and 390px thumb-first 3-tab bottom sheet with zero overlap.
+
+## 2026-12-18 · Kota Kita alive pass, branch `claude/project-thread-0lkg3d`
+
+- Cute round 2 (pasar malam stall, kopitiam, durian stall, delivery rider, national hatch, banana plant, bench and bin) pulled from `claude/lowpoly-lite` and placed: durian stalls in the night market and kampung blocks, benches along the promenades, delivery riders and national hatches in traffic.
+- **Buses pause** about 6-9 s at each island stop (`lane.stops`, `dwell` in `traffic.js`). **Pedestrians cross** zebras at ordinary intersections only while that street's cars are red (`cross`, windows in the 42 s signal cycle); boulevard crossings are not used.
+- **Sound** (old `cityaudio.js`, replaced on the ambience branch by the shared engine): all procedural WebAudio, no files. Traffic hush, birds by day, crickets at night, rain, train rumble near the viaduct, rare horn. Off until the Sound button is pressed (browser autoplay rule).
+- Open: no sound test on a real device, monsoon drain model not placed, transit-kit signs not merged.
+
 ## 2026-12-18 · Cute low-poly set in Kota Kita, branch `claude/project-thread-0lkg3d`
 
 - Pulled `assets/models/cute/` and `cute.py` from `claude/lowpoly-lite`. `city3d.html` now defaults to the cute style (`styleLibrary` in `assets.js` aliases detailed names to `Cute_*`); **Style** button or `?style=detailed` switches back (reloads). New in the city: cute bus stops on block kerbs and four footbridges over the boulevard carriageways. Shophouse width, bus and car lengths now come from asset sizes. Cute station and procedural lamps were not swapped in (the detailed viaduct station and lamps stay).
