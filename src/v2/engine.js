@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { createKlangValleyWorld, DISTRICT_VIEWS } from './klangValley.js';
 import { createMalaysianFleet } from './fleet.js';
+import { createTransitLines } from './transitLines.js';
 import { createProposals, DEFAULT_LAYERS } from './proposals.js';
 import { createWeatherSystem } from './weather.js';
 
@@ -80,6 +81,7 @@ export function createKlangValleyEngine(canvas) {
   world.add(valley.root);
 
   const fleet = createMalaysianFleet(world, { isPhone });
+  const transitLines = createTransitLines({ world, undergroundGroup: valley.undergroundGroup, isPhone });
   const proposals = createProposals(world, { isPhone });
   const weather = createWeatherSystem(scene, world, { hemiLight, sunLight, roadMat: valley.roadMat, isPhone });
 
@@ -281,6 +283,7 @@ export function createKlangValleyEngine(canvas) {
     valley.setXrayFactor(xrayNow);
     proposals.setXrayFactor(xrayNow);
     fleet.setXrayFactor(xrayNow);
+    transitLines.update(dt, { reducedMotion });
     fleet.update(dt, {
       yearT: pState.effectiveYear,
       busLaneOn: layers.busLane,

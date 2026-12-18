@@ -561,12 +561,23 @@ export function initMapMode({
     </aside>
 
     <div class="map-compass" aria-label="Map camera controls">
-      <button type="button" class="map-compass__btn" id="map-view-toggle" aria-pressed="false" title="Switch between valley overview and street view">Street</button>
-      <button type="button" class="map-compass__btn" id="map-zoom-in" aria-label="Zoom in" title="Zoom in (+)">+</button>
-      <button type="button" class="map-compass__btn" id="map-zoom-out" aria-label="Zoom out" title="Zoom out (-)">&minus;</button>
-      <button type="button" class="map-compass__btn" id="map-rot-left" aria-label="Rotate left" title="Rotate left (Q)">&olarr;</button>
-      <button type="button" class="map-compass__btn" id="map-rot-reset" aria-label="Reset camera north" title="Reset North">N</button>
-      <button type="button" class="map-compass__btn" id="map-rot-right" aria-label="Rotate right" title="Rotate right (E)">&orarr;</button>
+      <button type="button" class="map-compass__btn map-compass__btn--view" id="map-view-toggle" aria-pressed="false" title="Switch between valley overview and street view">Street</button>
+      <div class="map-compass__group" role="group" aria-label="Zoom">
+        <button type="button" class="map-compass__btn" id="map-zoom-in" aria-label="Zoom in" title="Zoom in (+)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+        <button type="button" class="map-compass__btn" id="map-zoom-out" aria-label="Zoom out" title="Zoom out (-)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14"/></svg></button>
+      </div>
+      <div class="map-compass__group" role="group" aria-label="Rotate">
+        <button type="button" class="map-compass__btn" id="map-rot-left" aria-label="Rotate left" title="Rotate left (Q)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg></button>
+        <button type="button" class="map-compass__btn map-compass__btn--north" id="map-rot-reset" aria-label="Reset camera north" title="Reset north"><svg class="map-compass__needle" id="map-compass-needle" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l4 10H8z" fill="#D92332"/><path d="M12 22l-4-10h8z" fill="currentColor" opacity=".45"/></svg></button>
+        <button type="button" class="map-compass__btn" id="map-rot-right" aria-label="Rotate right" title="Rotate right (E)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 4v5h-5"/></svg></button>
+      </div>
+    </div>
+
+    <div class="map-legend" id="map-legend" aria-label="Map legend">
+      <button type="button" class="map-legend__head" id="map-legend-toggle" aria-expanded="true">
+        <span>Legend</span><span class="map-legend__count" id="map-legend-count"></span>
+      </button>
+      <ul class="map-legend__list" id="map-legend-list"></ul>
     </div>
 
     <article class="map-place-card" id="map-place-card" aria-live="polite" hidden></article>
@@ -669,6 +680,8 @@ export function initMapMode({
       viewToggleBtn.textContent = state.overviewMode ? 'Street' : 'Valley';
       viewToggleBtn.setAttribute('aria-pressed', String(!state.overviewMode));
     }
+    const needle = document.getElementById('map-compass-needle');
+    if (needle) needle.style.transform = `rotate(${(state.cam.yaw - 0.35) * -57.2958}deg)`;
     const sc = getScene();
     if (sc && sc.setMapCamera) {
       sc.setMapCamera({ ...state.cam, instant: instant || reducedMq.matches });
@@ -686,6 +699,8 @@ export function initMapMode({
       yaw: target.yaw ?? state.cam.yaw,
       pitch: clamp(target.pitch ?? 0.58, 0.22, 1.32),
     };
+    const needle = document.getElementById('map-compass-needle');
+    if (needle) needle.style.transform = `rotate(${(state.cam.yaw - 0.35) * -57.2958}deg)`;
     const sc = getScene();
     if (sc && sc.flyToMapPoint) {
       sc.flyToMapPoint({ ...state.cam, instant: reducedMq.matches });
@@ -819,10 +834,12 @@ export function initMapMode({
     const is2036 = state.year >= 0.5;
     const l26 = hm.legend2026 || hm.before2026 || 'High exposure in 2026';
     const l36 = hm.legend2036 || hm.after2036 || 'Improved comfort in 2036';
-    const stopsHtml = Array.isArray(hm.stops) && hm.stops.length
-      ? `<div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:6px;">${hm.stops.map((s) => `<span style="display:inline-flex;align-items:center;gap:4px;font-size:0.68rem;font-weight:700;"><i style="width:8px;height:8px;border-radius:50%;background:${s.color};display:inline-block;"></i>${s.label}</span>`).join('')}</div>`
+    const stops = Array.isArray(hm.stops) ? hm.stops : [];
+    const bar = stops.length > 1
+      ? `<div class="map-hm-bar" style="background:linear-gradient(90deg,${stops.map((s) => s.color).join(',')})" role="img" aria-label="Colour scale from ${stops[0].label} to ${stops[stops.length - 1].label}"></div>
+         <div class="map-hm-ends"><span>${stops[0].label}</span><span>${stops[stops.length - 1].label}</span></div>`
       : '';
-    heatmapLegendEl.innerHTML = `<strong>${hm.label || hm.id} (${is2036 ? '2036' : '2026'})</strong><br>${is2036 ? l36 : l26}${stopsHtml}`;
+    heatmapLegendEl.innerHTML = `<strong>${hm.label || hm.id} <em>${is2036 ? '2036' : '2026'}</em></strong><p>${is2036 ? l36 : l26}</p>${bar}`;
   }
 
   function setHeatmap(type) {
@@ -848,15 +865,31 @@ export function initMapMode({
     syncBanner();
   }
 
+  const legendListEl = $('#map-legend-list');
+  const legendCountEl = $('#map-legend-count');
+  const legendEl = $('#map-legend');
+  function renderLegend() {
+    if (!legendListEl) return;
+    const on = layerDefs.filter((l) => state.layers[l.id]);
+    legendCountEl.textContent = `${on.length}/${layerDefs.length}`;
+    legendListEl.innerHTML = on.length
+      ? on.map((l) => `<li style="--c:${l.color || '#0047AB'}"><i aria-hidden="true"></i>${l.label}</li>`).join('')
+      : '<li class="is-empty">2026 as it is today</li>';
+  }
+  $('#map-legend-toggle').addEventListener('click', (e) => {
+    const collapsed = legendEl.classList.toggle('is-collapsed');
+    e.currentTarget.setAttribute('aria-expanded', String(!collapsed));
+  });
+  if (phoneMq.matches) { legendEl.classList.add('is-collapsed'); $('#map-legend-toggle').setAttribute('aria-expanded', 'false'); }
+
   function syncLayersToScene() {
     const sc = getScene();
     if (sc && sc.setLayerState) sc.setLayerState({ ...state.layers });
     layerListEl.querySelectorAll('.map-layer-btn').forEach((b) => {
       const on = Boolean(state.layers[b.dataset.layer]);
       b.setAttribute('aria-pressed', String(on));
-      const st = b.querySelector('.map-layer-btn__state');
-      if (st) st.textContent = on ? 'ON' : 'OFF';
     });
+    renderLegend();
     syncUrl();
   }
 
@@ -934,6 +967,7 @@ export function initMapMode({
     ].filter(Boolean);
 
     placeCardEl.innerHTML = `
+      <button type="button" class="map-place-card__grab" aria-label="Drag to expand or dismiss place card"><span></span></button>
       <div class="map-place-card__top">
         <div>
           <span class="map-place-card__eyebrow">${place.district || 'Klang Valley'}</span>
@@ -961,6 +995,29 @@ export function initMapMode({
     placeCardEl.hidden = false;
     requestAnimationFrame(() => placeCardEl.classList.add('is-open'));
 
+    placeCardEl.classList.remove('is-tall');
+    placeCardEl.style.transform = '';
+    const grab = placeCardEl.querySelector('.map-place-card__grab');
+    if (grab) {
+      let y0 = null; let dy = 0;
+      grab.addEventListener('pointerdown', (e) => { y0 = e.clientY; dy = 0; grab.setPointerCapture(e.pointerId); placeCardEl.style.transition = 'none'; });
+      grab.addEventListener('pointermove', (e) => {
+        if (y0 === null) return;
+        dy = e.clientY - y0;
+        if (dy > 0) placeCardEl.style.transform = `translate3d(0,${dy}px,0)`;
+      });
+      const end = () => {
+        if (y0 === null) return;
+        placeCardEl.style.transition = '';
+        placeCardEl.style.transform = '';
+        if (dy > 70) { if (placeCardEl.classList.contains('is-tall')) placeCardEl.classList.remove('is-tall'); else closePlaceCard(); }
+        else if (dy < -40) placeCardEl.classList.add('is-tall');
+        else if (Math.abs(dy) < 6) placeCardEl.classList.toggle('is-tall');
+        y0 = null;
+      };
+      grab.addEventListener('pointerup', end);
+      grab.addEventListener('pointercancel', end);
+    }
     const closeBtn = placeCardEl.querySelector('.map-place-card__close');
     if (closeBtn) closeBtn.addEventListener('click', closePlaceCard);
     const storyBtn = placeCardEl.querySelector('[data-jump-story]');
@@ -1334,20 +1391,35 @@ export function initMapMode({
       btn.style.setProperty('--layer-color', l.color || '#0047AB');
       btn.setAttribute('aria-pressed', 'true');
       const specText = l.plannerSpec || l.spec || '';
+      const row = document.createElement('div');
+      row.className = 'map-layer-row';
+      row.style.setProperty('--layer-color', l.color || '#0047AB');
       btn.innerHTML = `
         <span class="map-layer-btn__swatch" aria-hidden="true"></span>
-        <span class="map-layer-btn__copy">
-          <span class="map-layer-btn__name">${l.label}</span>
-          <span class="map-layer-btn__desc">${l.effect || l.desc || ''}</span>
-          ${specText ? `<span class="map-layer-btn__spec">${specText}</span>` : ''}
-        </span>
-        <span class="map-layer-btn__state">ON</span>
+        <span class="map-layer-btn__name">${l.label}</span>
+        <span class="map-layer-btn__state" aria-hidden="true"></span>
       `;
+      const info = document.createElement('button');
+      info.type = 'button';
+      info.className = 'map-layer-info';
+      info.setAttribute('aria-expanded', 'false');
+      info.setAttribute('aria-label', `About ${l.label}`);
+      info.textContent = 'i';
+      const more = document.createElement('div');
+      more.className = 'map-layer-more';
+      more.hidden = true;
+      more.innerHTML = `<p>${l.effect || l.desc || ''}</p>${specText ? `<p class="map-layer-btn__spec">${specText}</p>` : ''}`;
+      info.addEventListener('click', () => {
+        const open = more.hidden;
+        more.hidden = !open;
+        info.setAttribute('aria-expanded', String(open));
+      });
       btn.addEventListener('click', () => {
         state.layers[l.id] = !state.layers[l.id];
         syncLayersToScene();
       });
-      layerListEl.appendChild(btn);
+      row.append(btn, info, more);
+      layerListEl.appendChild(row);
     });
 
     const personas = getPersonas();
@@ -1365,6 +1437,7 @@ export function initMapMode({
       personaGridEl.appendChild(btn);
     });
     selectPersona(null);
+    renderLegend();
 
     todPresetsEl.innerHTML = '';
     getTodPresets().forEach((pr) => {

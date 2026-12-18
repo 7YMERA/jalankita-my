@@ -17,6 +17,14 @@
 - **3D on phones:** `city3d` now treats screens up to 820 px as lite and lowers its render resolution when frames stay slow (recovers when faster). Landing and builder already used pixel ratio 1 and no shadows on phones.
 - Open: no offline support; the adaptive resolution was checked only in software rendering, so real-device frame rates are untested.
 
+## 2026-12-18 · Map page polish pass 1 (branch claude/project-thread-wkdxs8)
+- **Pass 2:** phone place card is a bottom sheet with a grabber (drag down to dismiss, up or tap to expand), compass hides while it is open, and the heatmap legend shows a gradient colour bar with low/high ends.
+- **Merged `origin/claude/landing-combined`** into this branch (conflicts only in CLAUDE-LOG and mapMode.css, both kept). Note: its `index.html` now runs the v2 engine (`src/v2/`); the old `src/mapMode.js` polish above only applies to the legacy Map Mode.
+- **v2 map tab:** `src/v2/transitLines.js` adds streaming light pulses along the elevated LRT and the underground Dream Transit line plus breathing station beacons (texture-offset and transform/opacity only, reduced motion respected). Wired into `src/v2/engine.js`.
+- **Ported to v2 (`src/v2/app.js`, `v2.css`):** proposal rows now have switches, and an on-map Legend (right side, collapsed on phones) lists the proposals switched on.
+
+- **Map Mode (`src/mapMode.js`, `src/mapMode.css`):** layers are now compact switch rows with an (i) button for details, camera controls use icons plus a live compass needle, and a new on-map Legend lists the active layers (collapsed on phones). Transform/opacity only, no backdrop-filter. Based on `main`; rebase onto the round 2 branch when it lands.
+
 ## 2026-12-18 · Mobile pass (390 and 430 px)
 
 - New `src/v2/mobile.css` (linked from `index.html` and `play.html`, phone-only media queries): even tab bar, flush Plan and Take Action bottom sheets with grab handles, scroll-shadow map dock that hides while the drawer is open, Build tab with a 3-up preset row, bottom coach card, tidier panel sheets. `src/city3d/city3d.css`: compact title and map, two single-row chip bars. Also fixed "undefined min/trip" on Take Action.
