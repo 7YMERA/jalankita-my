@@ -70,7 +70,7 @@ def load(files):
                 continue
             x, y, z = f.get("at", (0, 0, 0))
             r.location = Vector(r.location) + Vector((x, -z, y))
-            r.rotation_euler[2] += math.radians(f.get("ry", 0))
+            r.rotation_mode = "XYZ"; r.rotation_euler[2] += math.radians(f.get("ry", 0))
             if f.get("scale"): r.scale = [s * f["scale"] for s in r.scale]
             objs.append(r)
     return objs

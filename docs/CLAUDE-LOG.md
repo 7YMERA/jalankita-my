@@ -4,11 +4,12 @@
 
 ## 2026-12-18 · Cute models, branch `claude/lowpoly-lite`
 
-- **New:** `assets/models/cute/` (25 GLBs, incl. mamak, wakaf, surau, footbridge, cyclist, lamp, pasar malam, durian, kopitiam, delivery rider, monsoon drain, `cute.py`): chunky redesigns of bus, LRT, cars, shophouses, people, rider, trees, station, tower, bus stop. Not wired into `src/`; known nits: LRT noses hard to see, shophouse roof joins show slits.
+- **New:** `assets/models/cute/` (39 GLBs, incl. temple, gopuram, flats, road tiles, trishaw, lanterns, mamak, wakaf, surau, footbridge, cyclist, lamp, pasar malam, durian, kopitiam, delivery rider, monsoon drain, `cute.py`): chunky redesigns of bus, LRT, cars, shophouses, people, rider, trees, station, tower, bus stop. Not wired into `src/`; known nits: LRT noses hard to see, shophouse roof joins show slits.
 
 ## 2026-12-18 · Lite models, branch `claude/lowpoly-lite`
 
 - **New:** `assets/models/lite/` (+ `meshopt/`), decimated drop-in copies of all old and library GLBs, see its CATALOG.md. Pipeline: `blender/scripts/library/lite.py`.
+- **Renderer fix:** `render.py` ignored `ry` on imported GLB roots (quaternion mode); fixed. Earlier hero stills placed with `ry` (01, 04, 06) were shot before this fix.
 - **Open:** these are decimations, not a restyle; no chunkier 'cute' redesign yet. Not wired into `src/`.
 
 ## 2026-12-18 · KL asset library (headless Blender), branch `claude/blender-asset-library`

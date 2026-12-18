@@ -7,3 +7,5 @@ Hand-built chunky low-poly redesigns (bevelled boxes, big wheels and heads, satu
 Added later: `cute_mamak_stall`, `cute_wakaf`, `cute_surau`, `cute_footbridge`, `cute_cyclist`, `cute_lamp_post`. Fixed: car cabins now boxy-bubble, shophouse roof slits, station roof clip, LRT noses.
 
 Round 2: `cute_pasar_malam_stall`, `cute_durian_stall`, `cute_kopitiam`, `cute_delivery_rider` (green box rider), `cute_national_hatch`, `cute_monsoon_drain`, `cute_banana_plant`, `cute_bench_bin`. Cyclist wheels smaller; footbridge has lift shafts, roof ribs and red rails.
+
+Round 3: `cute_trishaw`, `cute_chinese_temple`, `cute_gopuram`, `cute_ppr_flats`, `cute_terrace_houses`, `cute_cendol_cart`, `cute_satay_cart`, `cute_flag_pole` (Jalur Gemilang), `cute_lantern_string` (emissive), `cute_traffic_light`, `cute_road_straight` and `cute_road_crossing` (12 m tiles, road along Z, pavements at x +-7.2), `cute_petrol_station`, `cute_wau_kite`, plus `cute_lamp_post`. The showcase town used these (render in the project files, `kakilima-3d/town/`).
