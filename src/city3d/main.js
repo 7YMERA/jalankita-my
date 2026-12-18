@@ -3,7 +3,7 @@ import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer
 import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
 import { ShaderPass } from 'three/examples/jsm/postprocessing/ShaderPass.js';
-import { loadLibrary, Stamper, splitAssetX } from './assets.js';
+import { loadLibrary, Stamper, splitAssetX, styleLibrary } from './assets.js';
 import { makeMaterials, U } from './materials.js';
 import { buildGround, C } from './ground.js';
 import { makeProcAssets } from './proc.js';
@@ -52,14 +52,16 @@ function resize() {
 
 // ---------------------------------------------------------------- boot
 const setBar = (p, msg) => { $('bar').style.width = Math.round(p * 100) + '%'; if (msg) $('loadmsg').textContent = msg; };
-let lib, S, env, traffic, mats, dist;
+let lib, S, env, traffic, mats, dist, cute = true;
 const emissiveMats = [], glassMats = [];
 const WINDOW = new THREE.Color('#5E8FC4');
 let rain, signals;
 
 async function boot() {
   setBar(0.02, 'Loading the asset library');
-  lib = await loadLibrary((p) => setBar(0.05 + p * 0.6));
+  const raw = await loadLibrary((p) => setBar(0.05 + p * 0.6));
+  cute = params.get('style') !== 'detailed'; lib = styleLibrary(raw, cute);
+  lib.Cute_Bus_Stop = raw.Cute_Bus_Stop; lib.Cute_Footbridge = raw.Cute_Footbridge;
   setBar(0.7, 'Laying out streets and districts');
   await new Promise((r) => setTimeout(r, 30));
   mats = makeMaterials();
@@ -166,6 +168,8 @@ $('b-tour').onclick = () => setMode('tour');
 $('b-walk').onclick = () => { setMode('walk'); };
 $('b-fly').onclick = () => { setMode('fly'); if (cam.pos.y < 12) cam.pos.y = 24; };
 $('b-mrt').onclick = () => setMode('mrt');
+$('b-style').onclick = () => { const u = new URL(location.href); u.searchParams.set('style', params.get('style') === 'detailed' ? 'cute' : 'detailed'); location.href = u; };
+$('b-style').textContent = params.get('style') === 'detailed' ? 'Style: detailed' : 'Style: cute';
 document.querySelectorAll('[data-go]').forEach((b) => b.onclick = () => { const j = JUMPS[b.dataset.go]; setPose(j[0], j[1], j[2]); });
 
 addEventListener('keydown', (e) => { if (e.metaKey || e.ctrlKey) return; KEYS.add(e.code); if (['KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'KeyQ', 'KeyE', 'Space'].includes(e.code)) { if (cam.mode === 'tour' || cam.mode === 'mrt') setMode('fly'); e.preventDefault(); } });

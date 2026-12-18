@@ -51,7 +51,7 @@ export class Traffic {
       const len = lane.max - lane.min; const n = Math.floor(len / spacing * dens);
       for (let k = 0; k < n; k++) {
         const kind = r.pick(mix); const asset = kind === 'car' ? r.pick(cars) : kind === 'moto' ? r.pick(motos) : this.bus;
-        const length = kind === 'bus' ? 12 : kind === 'moto' ? 1.9 : 4.6;
+        const length = kind === 'bus' ? this.bus.size.z : kind === 'moto' ? 1.9 : asset.size.z;
         lane.vehicles.push({ asset, s: lane.min + (k + r()) * (len / n), v: speed * (0.7 + r() * 0.3), v0: speed * (0.85 + r() * 0.3), length, kind });
       }
       this.lanes.push(lane); return lane;

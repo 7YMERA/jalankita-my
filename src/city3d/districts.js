@@ -26,8 +26,8 @@ export function populate(lib, proc, S, mats, towers) {
   const inner = (b, m) => ({ x0: b.x0 + m, x1: b.x1 - m, z0: b.z0 + m, z1: b.z1 - m });
   const rect = (r) => ({ ...r, w: r.x1 - r.x0, d: r.z1 - r.z0, cx: (r.x0 + r.x1) / 2, cz: (r.z0 + r.z1) / 2 });
 
-  function perimeterRows(b, sides, R, depth = 8.56, inset = 1.1) {
-    const W = 18.08; const n = {};
+  function perimeterRows(b, sides, R, depth = L.Malaysian_Shophouse_Row.size.z, inset = 1.1) {
+    const W = L.Malaysian_Shophouse_Row.size.x; const n = {};
     const run = (len, fn) => { let k = Math.max(1, Math.round(len / W)); let s = len / (k * W); if (s > 1.14) { k += 1; s = len / (k * W); } if (s < 0.86) { k = Math.max(1, k - 1); s = len / (k * W); } for (let q = 0; q < k; q++) fn((q + 0.5) * len / k, s); };
     if (sides.includes('N')) run(b.w - 1.2, (t, s) => { put(L.Malaysian_Shophouse_Row, b.x0 + 0.6 + t, b.z0 + inset + depth / 2, Math.PI, [s, 1, 1]); stats.shophouses++; });
     if (sides.includes('S')) run(b.w - 1.2, (t, s) => { put(L.Malaysian_Shophouse_Row, b.x0 + 0.6 + t, b.z1 - inset - depth / 2, 0, [s, 1, 1]); stats.shophouses++; });
@@ -136,7 +136,7 @@ export function populate(lib, proc, S, mats, towers) {
       lampsAround(b, 22); edgeTrees(b, r, 30, [frangi], 14);
     },
     R(b, r) { // flats
-      const n = b.w > 60 ? 3 : 2;
+      const small = L.KL_Flat_Block_PPR.size.y < 30; const n = small ? (b.w > 60 ? 5 : 4) : (b.w > 60 ? 3 : 2);
       for (let k = 0; k < n; k++) put(L.KL_Flat_Block_PPR, b.x0 + 12 + k * (b.w - 24) / Math.max(1, n - 1), b.cz - 4 + (k % 2) * 8, k % 2 ? Math.PI : 0, 1);
       parkedCars(b.x0 + 6, b.z1 - 9, Math.floor((b.w - 12) / 6), 'x', r, 6);
       for (let k = 0; k < 9; k++) { put(r.pick([angsana, coconut, frangi]), b.x0 + 6 + r() * (b.w - 12), b.z0 + 5 + r() * (b.d - 24), r() * TAU); stats.trees++; }
@@ -179,7 +179,10 @@ export function populate(lib, proc, S, mats, towers) {
       lampsAround(b, 26);
     },
   };
-  for (const b of blocks()) fill[b.type]?.(b, rng(7000 + b.j * 8 + b.i));
+  const stop = lib.Cute_Bus_Stop;
+  for (const b of blocks()) { const r0 = rng(7000 + b.j * 8 + b.i); fill[b.type]?.(b, r0); if (stop && 'TREKCPH'.includes(b.type)) { put(stop, b.x0 + 16 + r0() * 10, b.z1 - 1.9, 0); put(stop, b.x1 - 16 - r0() * 10, b.z0 + 1.9, Math.PI); } }
+  // footbridges (jejantas) from the promenade to the green median, over each carriageway
+  if (lib.Cute_Footbridge) for (const z of [-118, 118]) for (const sx of [-1, 1]) putRaw(lib.Cute_Footbridge, sx * 24.5, 0.2, z, 0);
 
   // ---------- the boulevard -----------------------------------------------------------------
   const r = rng(99);

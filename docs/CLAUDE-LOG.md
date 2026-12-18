@@ -2,6 +2,10 @@
 
 > Read this first alongside `7YMERA/skills/project-skills/alif-manifesto/SKILL.md`. Update it in the same commit as any change. Keep under ~200 lines.
 
+## 2026-12-18 · Cute low-poly set in Kota Kita, branch `claude/project-thread-0lkg3d`
+
+- Pulled `assets/models/cute/` and `cute.py` from `claude/lowpoly-lite`. `city3d.html` now defaults to the cute style (`styleLibrary` in `assets.js` aliases detailed names to `Cute_*`); **Style** button or `?style=detailed` switches back (reloads). New in the city: cute bus stops on block kerbs and four footbridges over the boulevard carriageways. Shophouse width, bus and car lengths now come from asset sizes. Cute station and procedural lamps were not swapped in (the detailed viaduct station and lamps stay).
+
 ## 2026-12-18 · Kota Kita: one continuous Malaysian city, branch `claude/project-thread-0lkg3d`
 
 - **New page** `city3d.html` + `src/city3d/` (own Vite entry, no changes to `index.html`, so it can be mounted on either landing branch later). Built on the asset library branch, uses `assets/models/library/meshopt/*` and the older Round 2 packs (shophouse row, mosque, surau, wakaf, mamak, pasar malam, rain tree, TOD blocks, pedestrians, 750 bus).
