@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { stationSign, wayfinding, platformSign, exitSign, stopFlag, lineStrip, crowding, createFeed, mountBoard } from './index.js';
 import { icon, ICON_NAMES, lineBadge, stopMarker, routeStrip, arrivalBoard, tripChips, LINES } from './index.js';
+import { createStationPylon, createWayfindingSign, createStopTotem } from './signs3d.js';
 import { createMotorbike, createCyclist, createBusLaneStop, createMotoUnderpass, createBikeLane, createViaduct, createViaductStation } from './street.js';
 import { createBus, createTrain, createTrack, createBusStop, createStation } from './models.js';
 
@@ -33,22 +34,27 @@ const defs = {
   bus: () => createBus(),
   train: () => createTrain({ cars: 2 }),
   station: () => createStation(),
+  pylon: () => createStationPylon(),
+  wayfind: () => createWayfindingSign(),
+  totem: () => createStopTotem(),
   moto: () => createMotorbike(),
   cyclist: () => createCyclist(),
 };
-const dist = { stop: 17, bus: 20, train: 38, station: 44, moto: 5.2, cyclist: 5 };
+const dist = { stop: 17, bus: 20, train: 38, station: 44, moto: 5.2, cyclist: 5, pylon: 19, wayfind: 11, totem: 5 };
 const live = [];
 document.querySelectorAll('canvas[data-model]').forEach((c) => {
   const k = c.dataset.model; const s = stage(c);
   const m = defs[k](); s.scene.add(m);
   const ground = new THREE.Mesh(new THREE.CircleGeometry(60, 48), new THREE.MeshStandardMaterial({ color: 0xb9c7cf, roughness: 1 })); ground.rotation.x = -Math.PI / 2; ground.position.y = -0.02; s.scene.add(ground);
-  const o = { s, m, k, a: still ? 0.5 : Math.random() * 6, on: true };
+  const signs = ['pylon', 'wayfind', 'totem'].includes(k);
+  const o = { s, m, k, a: signs ? 1.2 : (still ? 0.5 : Math.random() * 6), on: true };
   live.push(o);
   new IntersectionObserver((e) => { o.on = e[0].isIntersecting; }).observe(c);
 });
 function frame(o, t) {
-  const a = o.a + (reduce || still ? 0 : t * 0.0004);
-  const d = dist[o.k]; o.s.cam.position.set(Math.cos(a) * d, d * 0.42, Math.sin(a) * d); o.s.cam.lookAt(0, o.k === 'station' ? 3 : o.k === 'moto' || o.k === 'cyclist' ? 0.8 : 1.4, 0);
+  const sg = ['pylon', 'wayfind', 'totem'].includes(o.k);
+  const a = o.a + (reduce || still ? 0 : sg ? Math.sin(t * 0.0006) * 0.5 : t * 0.0004);
+  const d = dist[o.k]; o.s.cam.position.set(Math.cos(a) * d, d * (sg ? 0.2 : 0.42), Math.sin(a) * d); o.s.cam.lookAt(0, o.k === 'station' ? 3 : o.k === 'moto' || o.k === 'cyclist' ? 0.8 : o.k === 'pylon' ? 4.8 : o.k === 'wayfind' ? 3.2 : o.k === 'totem' ? 2 : 1.4, 0);
   o.s.r.render(o.s.scene, o.s.cam);
 }
 

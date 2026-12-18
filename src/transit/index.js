@@ -11,3 +11,4 @@ export * from './palette.js';
 export * from './icons.js';
 export * from './signage.js';
 export * from './feed.js';
+// 3D signage lives in signs3d.js (needs three): import { createStationPylon, createWayfindingSign, createStopTotem } from './transit/signs3d.js'
