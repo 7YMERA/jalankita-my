@@ -184,11 +184,24 @@ function setMode(m) {
   $('hint').classList.toggle('hide', m === 'tour' || m === 'mrt');
   if (m === 'drive' && !coarse) { $('hint').textContent = 'W throttle · S brake · A D steer · Shift boost'; $('hint').classList.remove('hide'); }
   $('stick').classList.toggle('active', m === 'walk' || m === 'fly' || m === 'drive');
-  document.body.classList.toggle('driving', m === 'drive'); touchBoost = false;
-  if (m === 'drive' && coarse) { $('hint').textContent = 'Stick: push up to go, down to brake, sideways to steer · hold Boost for a sprint'; $('hint').classList.remove('hide'); setTimeout(() => $('hint').classList.add('hide'), 7000); }
+  document.body.classList.toggle('driving', m === 'drive'); touchBoost = false; touchBrake = false; if (m !== 'drive' && tilt.on) setTilt(false);
+  if (m === 'drive' && coarse) { $('hint').textContent = 'Stick: push up to go, down to brake, sideways to steer · hold Brake to stop, then reverse · hold Boost to sprint'; $('hint').classList.remove('hide'); setTimeout(() => $('hint').classList.add('hide'), 7000); }
 }
 // Touch controls for the driving games: boost (hold), exit, and play again after a delivery run
-let touchBoost = false;
+let touchBoost = false, touchBrake = false;
+// Tilt to steer: phone tilt (left/right) steers while the stick only needs to go up or down. Needs a tap to grant motion access on iPhone.
+const tilt = { on: false, v: 0 };
+function onTilt(e) { const ang = (screen.orientation?.angle ?? 0); const g = ang === 90 ? -e.beta : ang === 270 || ang === -90 ? e.beta : e.gamma; tilt.v = Math.max(-1, Math.min(1, (g || 0) / 28)); if (Math.abs(tilt.v) < 0.08) tilt.v = 0; }
+async function setTilt(on) {
+  const btn = $('dr-tilt');
+  if (on) {
+    if (typeof DeviceOrientationEvent !== 'undefined' && DeviceOrientationEvent.requestPermission) { try { if ((await DeviceOrientationEvent.requestPermission()) !== 'granted') { btn.textContent = 'Tilt: not allowed'; return; } } catch { btn.textContent = 'Tilt: not allowed'; return; } }
+    addEventListener('deviceorientation', onTilt); tilt.on = true; btn.textContent = 'Tilt: on'; btn.classList.add('on');
+  } else { removeEventListener('deviceorientation', onTilt); tilt.on = false; tilt.v = 0; btn.textContent = 'Tilt: off'; btn.classList.remove('on'); }
+}
+$('dr-tilt').onclick = () => setTilt(!tilt.on);
+{ const brake = $('dr-brake'); const on = (e) => { touchBrake = true; brake.classList.add('held'); e.preventDefault(); }, off = () => { touchBrake = false; brake.classList.remove('held'); };
+  brake.addEventListener('pointerdown', on); brake.addEventListener('pointerup', off); brake.addEventListener('pointercancel', off); brake.addEventListener('pointerleave', off); }
 { const boost = $('dr-boost'), exit = $('dr-exit'), again = $('dr-again');
   const on = (e) => { touchBoost = true; boost.classList.add('held'); e.preventDefault(); }, off = () => { touchBoost = false; boost.classList.remove('held'); };
   boost.addEventListener('pointerdown', on); boost.addEventListener('pointerup', off); boost.addEventListener('pointercancel', off); boost.addEventListener('pointerleave', off);
@@ -265,7 +278,7 @@ function updateCamera(dt) {
     let dy = ty - cam.yaw; dy = Math.atan2(Math.sin(dy), Math.cos(dy)); cam.yaw += dy * Math.min(1, dt * 3); cam.pitch += (tp - cam.pitch) * Math.min(1, dt * 3);
   } else if (cam.mode === 'drive' && drv) {
     const o = drv.vehicle();
-    const r = drv.update(dt, { up: KEYS.has('KeyW') || KEYS.has('ArrowUp') || stick.y < -0.3, down: KEYS.has('KeyS') || KEYS.has('ArrowDown') || stick.y > 0.3, steer: (KEYS.has('KeyA') || KEYS.has('ArrowLeft') ? 1 : 0) - (KEYS.has('KeyD') || KEYS.has('ArrowRight') ? 1 : 0) - stick.x, boost: KEYS.has('ShiftLeft') || touchBoost }, blocked);
+    const r = drv.update(dt, { up: KEYS.has('KeyW') || KEYS.has('ArrowUp') || stick.y < -0.3, down: KEYS.has('KeyS') || KEYS.has('ArrowDown') || stick.y > 0.3 || touchBrake, steer: (KEYS.has('KeyA') || KEYS.has('ArrowLeft') ? 1 : 0) - (KEYS.has('KeyD') || KEYS.has('ArrowRight') ? 1 : 0) - (tilt.on ? -tilt.v : stick.x), boost: KEYS.has('ShiftLeft') || touchBoost }, blocked);
     cam.pos.lerp(_tmp.set(o.position.x - r.fx * r.back, r.height, o.position.z - r.fz * r.back), Math.min(1, dt * 6));
     _f.set(o.position.x + r.fx * 6 - cam.pos.x, 1.6 - cam.pos.y, o.position.z + r.fz * 6 - cam.pos.z).normalize(); cam.yaw = Math.atan2(-_f.x, -_f.z); cam.pitch = Math.asin(_f.y);
   } else if (cam.mode === 'mrt') {
