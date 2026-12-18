@@ -30,7 +30,7 @@ const params = new URLSearchParams(location.search);
 const coarse = matchMedia('(pointer:coarse)').matches;
 const lite = coarse || innerWidth <= 820 || params.has('lite');
 // frame-cost limits: chunks farther than this are not drawn at all (the fog has swallowed them), shadows only near the camera
-const FAR_CULL = lite ? 520 : 1100, SHADOW_DIST = lite ? 110 : 190;
+const LOD_DIST = lite ? 170 : 400, FAR_CULL = lite ? 520 : 1100, SHADOW_DIST = lite ? 110 : 190;
 const canvas = $('c');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: !lite, powerPreference: 'high-performance', preserveDrawingBuffer: params.has('shot') });
 let dprMax = Math.min(window.devicePixelRatio || 1, lite ? 1.25 : 1.75), dpr = dprMax;
@@ -354,7 +354,12 @@ function frame(dt) {
   rain.visible = env.cur.wet > 0.02; rain.material.uniforms.uWet.value = env.cur.wet; rain.material.uniforms.uTime.value = simTime; rain.material.uniforms.uCam.value.copy(cam.pos);
   // manual culling for instanced chunks (distance keeps shadow casters behind the camera)
   const cp = camera.position;
-  for (const m of S.meshes) { const s = m.userData.sphere, d = s.center.distanceTo(cp); m.visible = (frustum.intersectsSphere(s) || d < s.radius + 140) && d < s.radius + FAR_CULL; m.castShadow = m.userData.casts !== false && d < s.radius + SHADOW_DIST; } // shadow map only covers the area around the camera
+  for (const m of S.meshes) {
+    const s = m.userData.sphere, d = s.center.distanceTo(cp), isFar = d > LOD_DIST; // heavy parts swap to box stand-ins beyond LOD_DIST
+    let vis = (frustum.intersectsSphere(s) || d < s.radius + 140) && d < s.radius + FAR_CULL;
+    if (m.userData.far) vis = vis && isFar; else if (m.userData.farMesh) vis = vis && !isFar; else if (m.userData.hideFar) vis = vis && d < LOD_DIST + 160;
+    m.visible = vis; m.castShadow = m.userData.casts !== false && d < s.radius + SHADOW_DIST;
+  } // shadow map only covers the area around the camera
   bloom.strength = env.cur.bloom; gradePass.uniforms.uExp.value = env.cur.exp + lightning.flash * 2.2;
   if (cycleOn) { cycleT += dt; if (cycleT > 28) { cycleT = 0; cycleI = (cycleI + 1) % CYCLE.length; setMood(CYCLE[cycleI]); } }
   animated?.update(dt, cam.pos); neon?.update(dt, cam.pos); river?.update(dt, clock.elapsedTime); fireworks.update(dt, cam.pos); lightning.update(dt, env.mood === 'storm' && !REDUCED, cam.pos);
