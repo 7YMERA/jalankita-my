@@ -2,9 +2,9 @@
 
 Every GLB under `assets/models/cute/**` has a copy in a sibling `meshopt/` folder (`gltf-transform meshopt --level high`, geometry only). Textures, node names, animation clips and materials are untouched. Load with `GLTFLoader.setMeshoptDecoder(MeshoptDecoder)` (`three/examples/jsm/libs/meshopt_decoder.module.js`). Draco is not used: the headless Blender build has no Draco encoder and the gltf-transform meshopt route is already 2 to 3 times smaller on this low-poly geometry.
 
-Total: **12100.7 MB to 4727.3 MB** (61% smaller) over 84 files.
+Total: **11.8 MB to 4.6 MB** (61% smaller) over 84 files.
 
-Checked: all 84 pairs rendered in three r128 at t = 0.4 s, max mean pixel difference 0.37 of 255, identical clip counts, no load errors. Sign textures: `shop/cute_shop_details.glb` keeps its embedded PNGs (the size barely changes because they are most of the file).
+Checked: all 84 pairs rendered in three r128 at t = 0.4 s, max mean pixel difference 0.37 of 255, identical clip counts, no load errors. Sign textures: `shop/cute_shop_details.glb` keeps its 8 embedded PNGs byte for byte (410 KB of the 618 KB that remain).
 
 | File | Plain KB | Meshopt KB | Saved | Textures | Clips |
 |---|---|---|---|---|---|
