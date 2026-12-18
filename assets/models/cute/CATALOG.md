@@ -43,3 +43,10 @@ Animated roots ride or run in place facing +Z; the scene moves them along their 
 - `cute_anim_flames` flickering flames, 2 s loop: `Cute_Pelita_Row` (12 lamps, 6 m, Raya), `Cute_Diya_Cluster` and `Cute_Diya_Row` (Deepavali). Flames are emissive, so they bloom at night.
 - `cute_anim_lion_dance` 4 s loop: `Cute_Lion_Red`, `Cute_Lion_Gold` (head bob, jaw, tail and legs of the two dancers) and `Cute_Lion_Drummer` striking a big drum.
 The busker's guitar in `weekend/cute_anim_busker` was rebuilt (body, hole, neck, headstock).
+
+## Transit-life set (`transit/`, all animated, one root each)
+- `cute_anim_feeder_bus` green MRT feeder bus: front door opens and closes, four indicators blink (5 s loop)
+- `cute_anim_ehail_car` plain white sedan with a green roof lamp: pulls over from 9 m back, brakes, hazards blink, rear door opens and shuts (6 s loop; `Cute_Ehail_Drive` node carries the movement, `Cute_Ehail_Car` root stays put)
+- `cute_anim_delivery_rider` motorbike with a plain teal food box and phone holder, wheels spin (2 s loop). No real brand colours or marks.
+- `cute_anim_ticket_gantry` gantry: card taps the reader, light red to green, flaps open and close (4 s loop)
+- `cute_anim_commuter_phone` standing commuter scrolling a phone (2 s loop); `cute_anim_commuter_walk_phone` walks with the phone raised (1 s loop)

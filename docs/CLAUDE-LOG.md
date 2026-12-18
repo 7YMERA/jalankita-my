@@ -2,6 +2,9 @@
 
 > Read this first alongside `7YMERA/skills/project-skills/alif-manifesto/SKILL.md`. Update it in the same commit as any change. Keep under ~200 lines.
 
+## 2026-12-18 (night): transit-life set
+`transit_life.py` builds feeder bus with doors, e-hailing car, delivery rider, ticket gantry and phone commuters (`assets/models/cute/transit/`). Verified in three r128. No real branding.
+
 ## 2026-12-18 (night): festive set
 `festive.py` builds Raya pelita and ketupat, CNY lion dance pair with drummer, Deepavali kolam and diyas (`assets/models/cute/festive/`). Busker guitar tidied in `weekend.py`. Verified in three r128.
 
