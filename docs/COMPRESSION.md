@@ -92,3 +92,31 @@ Checked: all 84 pairs rendered in three r128 at t = 0.4 s, max mean pixel differ
 | `weekend/cute_anim_cyclists_weekend.glb` | 179 | 65 | 64% | 0 | 15 |
 | `weekend/cute_anim_joggers.glb` | 190 | 47 | 75% | 0 | 15 |
 | `weekend/cute_popup_stalls.glb` | 485 | 157 | 68% | 0 | 0 |
+
+## Round 2: library packs and WebP textures
+
+The 15 library packs got fresh meshopt copies (`assets/models/library/meshopt/`). Every GLB with embedded PNG textures (4 library packs, `cute/shop/cute_shop_details`, `cute/station/cute_station_static`) now has its textures re-encoded as **WebP quality 92** inside the meshopt copy (`EXT_texture_webp`; three r128 `GLTFLoader` supports it and so does every current browser). KTX2/Basis was not used: no `toktx` or `basisu` encoder is available here, and WebP at q92 kept the sign type clean (mean error 0.6 to 2.3 of 255 per texture, worst pixel 69 at the glow edge; see `/mnt/project-files/kakilima-3d/sign-texture-png-vs-webp.png`). WebP is smaller on the wire but is still decoded to full RGBA on the GPU; if GPU memory is the problem on phones, the signs could be downscaled or moved to KTX2 later.
+
+The same three.js render check (plain against compressed, 0.4 s): worst mean pixel difference 0.18 of 255 over these 17 pairs, no load errors.
+
+| File | Textures | Plain KB | Compressed KB |
+|---|---|---|---|
+| `library/kl_active_travel_pack.glb` | 0 | 139 | 77 |
+| `library/kl_cars_pack.glb` | 0 | 280 | 116 |
+| `library/kl_fivefootway_pair.glb` | 4 | 407 | 143 |
+| `library/kl_hawker_pack.glb` | 0 | 129 | 57 |
+| `library/kl_island_bus_stop.glb` | 2 | 363 | 141 |
+| `library/kl_lrt_train_set.glb` | 0 | 47 | 15 |
+| `library/kl_motorbike_pack.glb` | 0 | 319 | 138 |
+| `library/kl_mrt_train.glb` | 0 | 119 | 30 |
+| `library/kl_protected_bike_lane.glb` | 2 | 190 | 77 |
+| `library/kl_rain_fx.glb` | 0 | 151 | 36 |
+| `library/kl_residential.glb` | 4 | 687 | 209 |
+| `library/kl_skyline_towers.glb` | 0 | 74 | 30 |
+| `library/kl_street_furniture.glb` | 0 | 68 | 44 |
+| `library/kl_tropical_flora.glb` | 0 | 332 | 116 |
+| `library/kl_viaduct_station.glb` | 0 | 230 | 56 |
+| `cute/shop/cute_shop_details.glb` | 8 | 1150 | 314 |
+| `cute/station/cute_station_static.glb` | 4 | 237 | 108 |
+
+Library total: 3542 KB to 1293 KB. The two cute files with textures dropped from 1387 KB to 422 KB (this replaces their rows in the first table).
