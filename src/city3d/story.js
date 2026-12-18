@@ -93,6 +93,13 @@ export function initStory(ctx) {
         obj(lib.KL_Motorbike_Row, 30.6, 0.26, 133, Math.PI / 2),
       ),
     },
+    // the MRT platform at z 135: before, a long wait and a crowd; after, a train is arriving and the board counts down
+    platform: {
+      hide: {},
+      before: () => group([[0.9, 119], [1.7, 121.5], [1.1, 124], [1.8, 126], [0.7, 128.5], [1.5, 130.5], [1.9, 133], [1.0, 134.5], [1.6, 137], [0.8, 139], [-1.4, 126], [-0.9, 131], [-1.3, 136]]
+        .map(([x, z], k) => obj(lib[['Cute_Boy', 'Cute_Auntie', 'Cute_Worker', 'Cute_Kid', 'Cute_Girl_Hijab'][k % 5]], x, 8.8, z, Math.PI / 2 + (k % 3) * 0.15 - 0.15))),
+      after: () => group([[1.6, 123], [1.5, 131], [1.0, 136]].map(([x, z], k) => obj(lib[['Cute_Auntie', 'Cute_Boy', 'Cute_Worker'][k]], x, 8.8, z, Math.PI / 2))),
+    },
     // the amber motorbike lane: before, it is just a squeeze beside the cars
     motolane: {
       hide: { before: [22.6, 29, 98, 172] },
@@ -160,6 +167,29 @@ export function initStory(ctx) {
   }
   const MOVE_YAW = { kid: 0, mum: 0, rider: 0, chair: 0 }; // model faces +z at yaw 0 in this library
 
+  // ------------------------------------------------------------ platform board and trains
+  const boardCv = document.createElement('canvas'); boardCv.width = 512; boardCv.height = 192; const bg = boardCv.getContext('2d');
+  const boardTex = new THREE.CanvasTexture(boardCv);
+  const board = new THREE.Mesh(new THREE.PlaneGeometry(5, 1.88), new THREE.MeshBasicMaterial({ map: boardTex, toneMapped: false }));
+  board.position.set(0.6, 11.3, 139); board.rotation.y = Math.PI; board.visible = false; root.add(board);
+  let boardKey = '';
+  function drawBoard(line1, line2, hot) {
+    const k = line1 + line2 + hot; if (k === boardKey) return; boardKey = k;
+    bg.fillStyle = '#071a33'; bg.fillRect(0, 0, 512, 192); bg.fillStyle = '#0047AB'; bg.fillRect(0, 0, 512, 54);
+    bg.fillStyle = '#fff'; bg.font = '700 34px "Albert Sans",sans-serif'; bg.textBaseline = 'middle'; bg.fillText('MRT · Stesen Tengah  >  Pusat Bandar', 16, 28);
+    bg.fillStyle = hot ? '#3DFF8A' : '#FFB259'; bg.font = '800 70px "Bricolage Grotesque",sans-serif'; bg.fillText(line1, 20, 108);
+    bg.fillStyle = '#c9d6e6'; bg.font = '500 30px "Albert Sans",sans-serif'; bg.fillText(line2, 20, 164); boardTex.needsUpdate = true;
+  }
+  /** called every frame while the platform scene shows: hold the two southbound trains where the story needs them */
+  function platformTick(view, vt) {
+    const [t0, t1] = traffic.trains; if (!t0 || !t1) return;
+    t1.s = -300; t1.dwell = 999; t0.dwell = 999; t0.v = 0; board.visible = true;
+    if (view === 'before') { t0.s = -240; drawBoard('9 min', 'Next train · platform is full', false); return; }
+    const a = ease(Math.min(1, vt / 5)); t0.s = 135 - 110 * (1 - a);
+    if (a < 0.98) drawBoard(vt < 2.5 ? '2 min' : '1 min', 'Train approaching', false); else drawBoard('NOW', 'Doors open · plenty of room', true);
+  }
+  function releaseTrains() { board.visible = false; for (const t of traffic.trains) t.dwell = 0; }
+
   // ------------------------------------------------------------ state
   const st = { on: false, story: null, i: 0, t: 0, view: 'before', manual: false, auto: true, flipped: false };
   const pathLen = (pts) => { let l = 0; for (let k = 1; k < pts.length; k++) l += Math.hypot(pts[k][0] - pts[k - 1][0], pts[k][1] - pts[k - 1][1]); return l; };
@@ -189,7 +219,7 @@ export function initStory(ctx) {
         <div class="sum-box"><span>Stress</span><div class="meter"><i id="sum-m-b"></i></div><small id="sum-sb"></small><div class="meter ok"><i id="sum-m-a"></i></div><small id="sum-sa"></small></div></div>
       <ul id="sum-list"></ul>
       <p class="note">Round-number what-if estimates from this model, not measured data.</p>
-      <div class="row"><button id="sum-replay">Replay</button><button id="sum-make">Make your own</button><button id="sum-next">Next story</button><button id="sum-close" class="on">Back to the city</button></div></div></section>
+      <div class="row"><button id="sum-card">Save postcard</button><button id="sum-replay">Replay</button><button id="sum-make">Make your own</button><button id="sum-next">Next story</button><button id="sum-close" class="on">Back to the city</button></div></div></section>
     <div class="sm-hud" role="region" aria-label="Story controls">
       <div class="sm-cap" id="sm-cap" aria-live="polite"><div class="who"><span class="tag" id="sm-tag">Today</span><span id="sm-who"></span><span class="dots" id="sm-dots"></span></div><h3 id="sm-title"></h3><p id="sm-text"></p></div>
       <div class="sm-ctl">
@@ -246,7 +276,7 @@ export function initStory(ctx) {
   }, true);
 
   function setView(v, quiet) {
-    if (st.view === v && !quiet) return; st.view = v;
+    if (st.view === v && !quiet) return; st.view = v; st.viewT = st.t;
     if (!quiet) { flash.classList.add('on'); requestAnimationFrame(() => requestAnimationFrame(() => flash.classList.remove('on'))); cue(v, beat().cue || beat().scene); say(v === 'after' ? beat().after : beat().before); }
     showScene(beat().scene, v); caption();
   }
@@ -260,7 +290,7 @@ export function initStory(ctx) {
   }
   // ---- make your own: pick a commuter and which ideas are on; places with an idea off stay as they are today
   const IDEAS = [['fivefoot', 'Clear five-foot ways'], ['island', 'Island bus stops'], ['promenade', 'Shaded promenades and bike tracks'], ['lane', 'Motorbike lane'], ['tunnel', 'Motorbike tunnels'], ['mrt', 'Frequent MRT']];
-  const IDEA_OF = { fivefoot: 'fivefoot', island: 'island', bike: 'promenade', station: 'promenade', motolane: 'lane', tunnel: 'tunnel' };
+  const IDEA_OF = { fivefoot: 'fivefoot', island: 'island', bike: 'promenade', station: 'promenade', motolane: 'lane', tunnel: 'tunnel', platform: 'mrt' };
   const ideaOf = (b) => (b.ride ? 'mrt' : IDEA_OF[b.scene]);
   const make = $('.sm-make'); const own = { who: STORIES[0].id, on: new Set(IDEAS.map((x) => x[0])) };
   const mkWho = $('.mk-who'), mkIdeas = $('.mk-ideas');
@@ -287,13 +317,13 @@ export function initStory(ctx) {
   }
   function go(i) {
     if (i < 0) i = 0; if (i >= st.story.beats.length) return finish();
-    st.i = i; st.t = 0; st.manual = false; const b = beat(); st.flipped = !!(b.fixed || b.ride); st.view = st.flipped ? 'after' : 'before';
+    st.i = i; st.t = 0; st.viewT = 0; st.manual = false; const b = beat(); st.flipped = !!(b.fixed || b.ride); st.view = st.flipped ? 'after' : 'before';
     if (st.custom && ideaOf(b)) { st.flipped = true; st.view = st.custom.has(ideaOf(b)) ? 'after' : 'before'; } // your choices decide what each place looks like
     showScene(b.scene, st.view); caption(); if (b.mood) setMood(b.mood, false);
     root.visible = true; person.visible = pin.visible = !b.ride; cue(st.view, b.cue || b.scene); say(`${b.title}. ${st.view === 'after' ? b.after : b.before}`);
   }
   function exit() {
-    st.on = false; document.body.classList.remove('story', 'sm-fixed'); showScene(null); root.visible = false; unhideAll(); synth?.cancel(); duck(0.8);
+    st.on = false; releaseTrains(); document.body.classList.remove('story', 'sm-fixed'); showScene(null); root.visible = false; unhideAll(); synth?.cancel(); duck(0.8);
     if (prevMood) { setMood(prevMood, false); prevMood = null; }
     setMode('fly'); if (cam.pos.y < 8) cam.pos.y = 14;
   }
@@ -310,8 +340,36 @@ export function initStory(ctx) {
     $('#sum-list').innerHTML = bs.map((b) => `<li><b>${b.title}</b><span>${onB(b) && b.save ? '−' + b.save + ' min' : 'no change'} · stress ${b.stress[0]} → ${b.stress[onB(b) ? 1 : 0]}</span></li>`).join('');
     if (false) 0; const nx = STORIES[(STORIES.indexOf(S0) + 1) % STORIES.length]; $('#sum-next').textContent = `Next: ${nx.name}`;
     $('#sum-replay').onclick = () => start(S0.id, C0); $('#sum-make').onclick = () => openMake(S0.id); $('#sum-next').onclick = () => start(nx.id); $('#sum-close').onclick = () => sum.classList.remove('open');
+    st.last = { story: S0, title: $('#sum-title').textContent, lead: $('#sum-lead').textContent, saved, sb, sa, rows: bs.map((b) => [b.title, onB(b) && b.save ? '-' + b.save + ' min' : 'no change', b.stress[0], b.stress[onB(b) ? 1 : 0]]) };
     sum.classList.add('open'); say(`${S0.name}'s day. ${S0.summary}`);
   }
+
+  // ------------------------------------------------------------ postcard: the summary card drawn to a 1200 x 800 PNG to save or share
+  function postcard() {
+    const L = st.last; if (!L) return; const W = 1200, H = 800, cv = document.createElement('canvas'); cv.width = W; cv.height = H; const g = cv.getContext('2d');
+    const rr = (x, y, w, h, r, fill) => { g.beginPath(); g.roundRect(x, y, w, h, r); g.fillStyle = fill; g.fill(); };
+    const wrap = (t, x, y, w, lh, font, color) => { g.font = font; g.fillStyle = color; let line = ''; for (const word of t.split(' ')) { const test = line + word + ' '; if (g.measureText(test).width > w && line) { g.fillText(line, x, y); line = word + ' '; y += lh; } else line = test; } g.fillText(line, x, y); return y; };
+    const grd = g.createLinearGradient(0, 0, W, H); grd.addColorStop(0, '#0a2a63'); grd.addColorStop(0.62, '#0047AB'); grd.addColorStop(1, '#FFB259'); g.fillStyle = grd; g.fillRect(0, 0, W, H);
+    rr(40, 40, W - 80, H - 80, 36, '#ffffff'); g.textBaseline = 'alphabetic';
+    g.beginPath(); g.arc(112, 128, 44, 0, 7); g.fillStyle = L.story.color; g.fill(); g.fillStyle = '#fff'; g.font = '800 48px "Bricolage Grotesque",sans-serif'; g.textAlign = 'center'; g.fillText(L.story.name[0], 112, 146); g.textAlign = 'left';
+    g.fillStyle = '#0E7C59'; g.font = '700 22px "Albert Sans",sans-serif'; g.fillText('DAY SUMMARY · KOTA KITA', 180, 100);
+    g.fillStyle = '#0047AB'; g.font = '800 58px "Bricolage Grotesque",sans-serif'; g.fillText(L.title, 180, 152);
+    const ly = wrap(L.lead, 84, 216, W - 168, 32, '500 24px "Albert Sans",sans-serif', '#1f3a46');
+    const by = ly + 36; rr(84, by, 360, 170, 24, '#eef4ff'); g.fillStyle = '#33505e'; g.font = '700 20px "Albert Sans",sans-serif'; g.fillText('TIME SAVED', 108, by + 40);
+    g.fillStyle = '#0E7C59'; g.font = '800 78px "Bricolage Grotesque",sans-serif'; g.fillText(L.saved + ' min', 108, by + 118); g.fillStyle = '#33505e'; g.font = '500 20px "Albert Sans",sans-serif'; g.fillText('per day, illustrative', 108, by + 150);
+    rr(468, by, W - 552, 170, 24, '#eef4ff'); g.fillStyle = '#33505e'; g.font = '700 20px "Albert Sans",sans-serif'; g.fillText('STRESS (0 to 10)', 492, by + 40);
+    const bw = W - 552 - 48; [[L.sb, '#D92332', 'Today'], [L.sa, '#0E7C59', 'With KakiLima ideas']].forEach(([v, c, n], k) => { const y = by + 62 + k * 56; rr(492, y, bw, 16, 8, '#d4deee'); rr(492, y, Math.max(16, bw * v / 10), 16, 8, c); g.fillStyle = '#33505e'; g.font = '500 20px "Albert Sans",sans-serif'; g.fillText(`${n}: ${v.toFixed(1)}`, 492, y + 38); });
+    let y = by + 216; for (const [t, sv, a, b] of L.rows) { rr(84, y - 28, W - 168, 42, 14, '#f4f7fb'); g.fillStyle = '#1f3a46'; g.font = '700 22px "Albert Sans",sans-serif'; g.fillText(t, 104, y); g.textAlign = 'right'; g.fillStyle = '#0E7C59'; g.fillText(`${sv} · stress ${a} → ${b}`, W - 104, y); g.textAlign = 'left'; y += 50; }
+    g.fillStyle = '#5a7380'; g.font = '500 18px "Albert Sans",sans-serif'; g.fillText('Round-number what-if estimates from the KakiLima story model, not measured data.', 84, H - 66);
+    g.fillStyle = '#0047AB'; g.font = '800 22px "Bricolage Grotesque",sans-serif'; g.textAlign = 'right'; g.fillText('Kota Kita · KakiLima', W - 84, H - 66); g.textAlign = 'left';
+    cv.toBlob(async (blob) => {
+      const file = new File([blob], `kota-kita-${L.story.id}-postcard.png`, { type: 'image/png' });
+      if (navigator.canShare && navigator.canShare({ files: [file] })) { try { await navigator.share({ files: [file], title: L.title }); return; } catch (e) { if (e.name === 'AbortError') return; } }
+      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = file.name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+    });
+    return cv;
+  }
+  $('#sum-card').onclick = () => postcard();
 
   // ------------------------------------------------------------ per-frame: runs while cam.mode === 'story'
   const _p = new THREE.Vector3();
@@ -322,6 +380,7 @@ export function initStory(ctx) {
     // auto flip from before to after at the middle of the beat (after the narrator finishes), unless the viewer took over
     if (st.auto && !st.manual && !st.flipped && u >= (b.flip ?? 0.5) && (!talking || u > 0.9)) { st.flipped = true; setView('after'); }
     if (st.auto && st.t > b.dur + HOLD) return go(st.i + 1);
+    if (b.scene === 'platform') platformTick(st.view, st.t - (st.viewT || 0)); else if (board.visible) releaseTrains();
     if (b.ride) { // ride the MRT: the camera sits in the driver's cab for the beat
       const c = traffic.cab(0); const k = 1 - e * 0.0; cam.pos.copy(c.pos); cam.pos.y -= 0.4; _p.copy(c.look).sub(c.pos).normalize();
       cam.yaw = Math.atan2(-_p.x, -_p.z); cam.pitch = -0.05; for (const m of mixers) m.update(0); return;
@@ -341,5 +400,5 @@ export function initStory(ctx) {
   }
   /** test hook: jump to beat i at fraction u of its move, in a given view */
   async function seek(id, i, u, view) { if (!st.on || st.story.id !== id) await start(id); st.auto = false; st.i = i; st.manual = true; st.t = u * beat().dur; st.view = view; showScene(beat().scene, view); caption(); update(0); }
-  return { update, start, stop, seek, active: () => st.on, state: st };
+  return { update, start, stop, seek, postcard, active: () => st.on, state: st };
 }
