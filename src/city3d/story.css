@@ -84,3 +84,15 @@ body.sm-fixed .sm-seg{display:none}
 .sm-sum .note{margin:.5rem 0 0;font-size:.82rem;color:#5a7380}
 .sm-sum .row{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;margin-top:14px}
 @media (max-width:560px){.sum-grid{grid-template-columns:1fr}#sum-list li{flex-direction:column;gap:2px}}
+
+/* Phones held sideways: a slim caption bar so the scene stays visible */
+@media (max-height:500px) and (orientation:landscape){
+  body.story .title{top:calc(clamp(22px,5.5vh,56px) + 6px);padding:4px 10px}
+  body.story #mini{display:none}
+  .sm-hud{width:min(560px,calc(100vw - 20px));left:auto;right:10px;transform:none;bottom:max(8px,env(safe-area-inset-bottom));gap:6px}
+  .sm-cap{padding:8px 12px 10px}
+  .sm-cap h3{font-size:1.05rem;margin:.15rem 0}
+  .sm-cap p{font-size:.86rem;line-height:1.3;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+  .sm-ctl{padding:4px;gap:6px;border-radius:16px}
+  .sm-seg button,.sm-ctl button{min-height:38px}
+}

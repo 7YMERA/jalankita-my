@@ -4,6 +4,19 @@
 
 
 
+
+## 2026-12-18 · Mobile round 6: 360 px, landscape, story mode (on `claude/mobile-builder`)
+
+- Checked the landing (map, drawer, plan, build) at 360x640 and story mode with the updated animated people at 390, 360 and sideways: no sideways scroll, no errors.
+- Phones held sideways (`max-height: 500px`, landscape): top bar icon-only, legend hidden, builder hero slimmer, story caption becomes a slim bar on the right with the minimap hidden.
+- Open: the full-page `mapMode` page is not in the combined landing; only its Map tab was checked.
+
+## 2026-12-18 · Mobile round 5: builder challenge, postcard, gallery (branch `claude/mobile-builder`)
+
+- Branch = `claude/mobile-games` + `claude/project-thread-2rjp8m` merged (conflict: `cute_anim_people.glb`, took the builder branch's newer file; log kept both).
+- Checked the Challenge timer, Postcard export, Street gallery and Festive/Time-of-day rows on `play.html` at 390 px: all usable, no sideways scroll. Tuned: challenge pill sits below the preset card, toast clears the bottom tab bar.
+- Open: the challenge timer and postcard were run in software rendering only.
+
 ## 2026-12-18 · Mobile round 4: driving games and time-lapse on phones (branch `claude/mobile-games`)
 
 - Branch = `claude/mobile-story` + `claude/project-thread-0lkg3d` (motorbike, bus and delivery games, stats, time-lapse). Conflicts in `city3d.html`, `city3d.css` and `main.js` resolved by keeping both; the older `CityAudio` and its Sound button were dropped in favour of the shared ambience engine.
@@ -91,6 +104,7 @@
 ## 2026-12-18 · Combined landing: round-4 tabs + Street Studio mounted + 3D City link
 
 - Branch `claude/landing-combined` = round-4 base + builder branch + `city3d.html` branch. The Build Street tab now calls `mountBuilder` (`src/builder/mount.js`) instead of an iframe; "3D City" link in the tab bar. The scroll story (Commute Line rail, `src/journey.*`) lives on `claude/project-thread-e1cps5` (main base) and is not in this tabbed page. The Plan tab now has a Commute Line (chapters as stations, "Build" as terminus, now/next stop; `buildCommuteLine` in `src/v2/app.js`, styles at the end of `src/v2/v2.css`). The full scroll story is still only on `claude/project-thread-e1cps5`.
+
 
 ## 2026-12-18 (late): animated life in Street Studio
 New `src/builder/animatedLife.js` (self-contained) plus 5 lines in `src/play3d.js` (import, `life` instance, `life.populate` after the mamak block, `life.update(dt)` in `frame`, load alongside `loadKit`). Walkers on the kaki lima, cyclists on the track, satay seller or cat at each stall, birds overhead; node animation via AnimationMixer, ~14 actors, `assets/models/cute/anim/*.glb`. Verified in the real builder with Playwright (no console errors). Drop the play3d.js hunk to disable.
