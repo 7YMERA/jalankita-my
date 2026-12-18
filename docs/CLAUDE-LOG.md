@@ -2,6 +2,9 @@
 
 > Read this first alongside `7YMERA/skills/project-skills/alif-manifesto/SKILL.md`. Update it in the same commit as any change. Keep under ~200 lines.
 
+## 2026-12-18 (night): library meshopt and WebP textures
+Regenerated `library/meshopt/` and re-encoded textures as WebP q92 in the meshopt copies of the shop details, station static and library packs with textures. Details in `docs/COMPRESSION.md`.
+
 ## 2026-12-18 (night): meshopt copies of every cute file
 Regenerated `meshopt/` beside all 84 cute GLBs (static, anim, weekend, festive, transit, station, shop); sizes and parity in `docs/COMPRESSION.md`.
 
