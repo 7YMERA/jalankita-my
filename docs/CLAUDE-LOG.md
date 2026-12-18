@@ -2,6 +2,14 @@
 
 > Read this first alongside `7YMERA/skills/project-skills/alif-manifesto/SKILL.md`. Update it in the same commit as any change. Keep under ~200 lines.
 
+## 2026-12-18 · Epic landing pass (desktop only, branch `claude/landing-epic` off `claude/landing-combined`)
+
+- New `src/v2/epic.css` + `src/v2/epic.js`, linked after `app.js` in `index.html` (all rules behind `min-width: 901px`; motion behind `prefers-reduced-motion: no-preference`). Does not touch `mobile.css`.
+- Hero on first load: "Selamat, *bukan nasib.*" in Instrument Serif over the live map, route line draws, count-up 18 km / 40 min, "Enter the map" and "Read the plan". Skipped for deep links (`?` or `#`). Esc or Enter skips.
+- Serif display titles and `[ bracket ]` eyebrows in panels. Sliding tab pill, travelling route light under the top bar, button sheen, breathing live dots, hover lift on cards.
+- Every tab never sits idle: panels slide in, their children rise in turn on each tab, subtab and plan-chapter change, and items below the fold reveal as you scroll the panel.
+- Open: the 3D canvas leaves a ~54 px dark band at the bottom on desktop (stage is 100svh minus the top bar); it was there before this pass.
+
 ## 2026-12-18 · Mobile pass (390 and 430 px)
 
 - New `src/v2/mobile.css` (linked from `index.html` and `play.html`, phone-only media queries): even tab bar, flush Plan and Take Action bottom sheets with grab handles, scroll-shadow map dock that hides while the drawer is open, Build tab with a 3-up preset row, bottom coach card, tidier panel sheets. `src/city3d/city3d.css`: compact title and map, two single-row chip bars. Also fixed "undefined min/trip" on Take Action.
