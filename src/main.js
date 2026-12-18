@@ -1,4 +1,5 @@
 import '../styles.css';
+import './revamp.css';
 import { createManifestoScene } from './scene.js';
 import { initApp } from './app.js';
 import { initWhimsy } from './whimsy.js';
