@@ -50,3 +50,10 @@ The busker's guitar in `weekend/cute_anim_busker` was rebuilt (body, hole, neck,
 - `cute_anim_delivery_rider` motorbike with a plain teal food box and phone holder, wheels spin (2 s loop). No real brand colours or marks.
 - `cute_anim_ticket_gantry` gantry: card taps the reader, light red to green, flaps open and close (4 s loop)
 - `cute_anim_commuter_phone` standing commuter scrolling a phone (2 s loop); `cute_anim_commuter_walk_phone` walks with the phone raised (1 s loop)
+
+## Station-interior kit (`station/`)
+- `cute_anim_psd` 12 m platform screen door module: three door pairs slide open, lamps red to green (6 s loop)
+- `cute_anim_escalator` 10 m incline escalator (5 m rise at 30 degrees, rises toward +Z, origin at the foot): 21 step nodes march up in a seamless 2 s loop, steps shrink out of sight under the comb plates
+- `cute_anim_lift` glass lift with sliding doors and a status lamp (4 s loop)
+- `cute_station_static` `Cute_Bench_Timber`, `Cute_Bench_Steel`, `Cute_Wayfinding_Pillar` (textured two-sided panels), `Cute_Kiosk` (lit hatch, awning, sign)
+`transit/cute_anim_ehail_car` now has four separate wheels that roll while it drives in.

@@ -40,21 +40,36 @@ def feeder_bus(n=120):
         for z in (3.3, -3.3): blinker(g, p, (sx * 1.0, 0.55, z), n, 0 if z > 0 else 1)
     return g
 
+def ehail_body(name, color):
+    a = Asset(name); p = P(); body = mat("Cute_Car_" + name, color, 0.4, 0.1); L = 3.6
+    a.rbox(body, 0, 0.35, 0, 1.75, 0.8, L, 0.3); a.rbox(p["glass"], 0, 0.95, -0.1, 1.5, 0.62, 1.9, 0.25); a.rbox(body, 0, 1.5, -0.1, 1.4, 0.14, 1.75, 0.06)
+    for sx in (-0.58, 0.58): a.sph(p["lamp"], sx, 0.78, L / 2, 0.2, 0.15, 0.08, seg=6); a.sph(p["red"], sx, 0.78, -L / 2, 0.17, 0.12, 0.06, seg=6)
+    for z in (L / 2 - 0.75, -L / 2 + 0.75):   # wheel arches as dark discs behind the spinning wheels
+        for sx in (-1, 1): a.cyl(p["dark"], sx * 0.86, 0.38, z, 0.42, 0.04, seg=12, rz=90, c=True)
+    return a
+
 def ehail_car(n=144):
-    root = group("Cute_Ehail_Car"); p = P()
-    car_ = car("Cute_Ehail_Body", "#E8F0F8", "sedan"); gcar = group("Cute_Ehail_Drive"); gcar.parent = root
-    car_.finish().parent = gcar
+    root = group("Cute_Ehail_Car"); p = P(); gcar = group("Cute_Ehail_Drive"); gcar.parent = root
+    ehail_body("Cute_Ehail_Body", "#E8F0F8").finish().parent = gcar
     glow = mat("Cute_RoofLamp", "#2CE08F", 0.4, emit="#2CE08F", es=2.5); l = Asset("Ehail_Roof"); l.rbox(glow, 0, 1.68, -0.1, 0.4, 0.14, 0.22, 0.05); l.rbox(p["dark"], 0, 1.62, -0.1, 0.5, 0.06, 0.3, 0.02); l.finish().parent = gcar
     rec = Asset("Ehail_Recess"); rec.rbox(p["dark"], 0.89, 0.45, -0.8, 0.04, 0.6, 0.85, 0.02); rec.finish().parent = gcar
+    for z in (1.05, -1.05):
+        for sx in (-1, 1):
+            w = Asset(f"Ehail_Wheel_{z}_{sx}"); w.cyl(p["tyre"], 0, 0, 0, 0.38, 0.25, seg=14, rz=90, c=True); w.cyl(p["hub"], 0, 0, 0, 0.21, 0.29, seg=10, rz=90, c=True)
+            for k in range(3): w.box(p["white"], 0, 0, 0, 0.3, 0.05, 0.6, rx=k * 60, c=True)
+            wp = part(w, gcar, (sx * 0.88, 0.38, z))
+            # rolls while driving in (frames 1-60, slowing), still afterwards; ~9 m at r 0.38 = 3.8 turns
+            for f in range(1, 62, 6):
+                t = (f - 1) / 60.0; e = 1 - (1 - t) ** 2; kf(wp, f, rot=(-2 * math.pi * 3.8 * e, 0, 0))
+            kf(wp, n + 1, rot=(-2 * math.pi * 3.8, 0, 0))
     d = Asset("Ehail_Door"); d.rbox(mat("Cute_Ehail_Door", "#E8F0F8", 0.4, 0.1), 0, 0.0, -0.42, 0.06, 0.62, 0.84, 0.04); d.rbox(p["glass"], 0, 0.45, -0.42, 0.07, 0.3, 0.7, 0.03)
-    door = part(d, gcar, (0.9, 0.2, -0.0))
+    door = part(d, gcar, (0.9, 0.2, 0.0))
     for f, ang in ((1, 0), (80, 0), (96, 70), (118, 70), (130, 0), (n + 1, 0)): kf(door, f, rot=(0, 0, math.radians(ang)))
-    for z in (1.1, -1.1):
-        for sx in (-1, 1): blinker(gcar, p, (sx * 0.8, 0.62, z * 1.55), n, 0 if z > 0 else 0)
-    # drive-in: z 9 -> 0 slows to a stop, drifting 1.5 m to the kerb (+x), nose dips on braking; hazards flash while stopped
+    for z in (1.7, -1.7):
+        for sx in (-1, 1): blinker(gcar, p, (sx * 0.8, 0.62, z), n, 0)
     for f in range(1, 62, 6):
         t = (f - 1) / 60.0; e = 1 - (1 - t) ** 2
-        kf(gcar, f, loc=blender_loc(-1.5 * (1 - e) , 0, 9 * (1 - e)), rot=(math.radians(-3.0 * max(0, (t - 0.7) / 0.3)), math.radians(-8 * (1 - e) * (1 if t < 0.9 else 0)) * 0 + math.radians(6 * math.sin(math.pi * e) * (1 - e)), 0))
+        kf(gcar, f, loc=blender_loc(-1.5 * (1 - e), 0, 9 * (1 - e)), rot=(math.radians(-3.0 * max(0, (t - 0.7) / 0.3)), math.radians(6 * math.sin(math.pi * e) * (1 - e)), 0))
     for f in (62, 100, 130, n + 1): kf(gcar, f, loc=blender_loc(0, 0, 0), rot=(0, 0, 0))
     return root
 
