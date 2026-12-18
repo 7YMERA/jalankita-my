@@ -71,3 +71,16 @@ body.sm-fixed .sm-seg{display:none}
 .sm-sum .note{margin:.5rem 0 0;font-size:.82rem;color:#5a7380}
 .sm-sum .row{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;margin-top:14px}
 @media (max-width:560px){.sum-grid{grid-template-columns:1fr}#sum-list li{flex-direction:column;gap:2px}}
+
+/* Phones: keep the district label and map clear of the letterbox bars, and give the caption card room */
+@media (max-width:640px){
+  body.story .title{top:calc(clamp(22px,5.5vh,56px) + 8px);padding:6px 10px}
+  body.story #mini{display:none}
+  .sm-hud{width:calc(100vw - 16px);gap:8px}
+  .sm-cap{padding:12px 14px 14px;border-radius:18px}
+  .sm-cap h3{font-size:1.2rem}
+  .sm-ctl{border-radius:20px;gap:6px}
+  .sm-ctl .gap{display:none}
+  .sm-pick{place-items:end center;padding:0}
+  .sm-pick .card{border-radius:24px 24px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom));max-height:92svh;overflow:auto}
+}
