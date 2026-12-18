@@ -3,6 +3,14 @@
 > Read this first alongside `7YMERA/skills/project-skills/alif-manifesto/SKILL.md`. Update it in the same commit as any change. Keep under ~200 lines.
 
 
+
+## 2026-12-18 · Mobile round 4: driving games and time-lapse on phones (branch `claude/mobile-games`)
+
+- Branch = `claude/mobile-story` + `claude/project-thread-0lkg3d` (motorbike, bus and delivery games, stats, time-lapse). Conflicts in `city3d.html`, `city3d.css` and `main.js` resolved by keeping both; the older `CityAudio` and its Sound button were dropped in favour of the shared ambience engine.
+- Touch controls while driving: the existing stick steers and throttles; added a hold-to-sprint **Boost** button, **Exit game**, and **Play again** after a delivery run (it was a keyboard R only). The dock and map hide while driving, the HUD wraps under the title, and the hint explains the stick.
+- Time-lapse and City stats: panels sit clear of the year and the minimap on phones.
+- Open: playtested only in software rendering; the stick has no brake lock or reverse.
+
 ## 2026-12-18 · Mobile round 3: story mode, popovers (branch `claude/mobile-story`)
 
 - Branch = `claude/mobile-rc` + `claude/project-thread-p6yiad` (story mode) merged; conflicts only in `city3d/main.js` imports/`window.CITY` (kept the RC's fx, animated props and shared ambience, plus `initStory`).
@@ -178,6 +186,20 @@ New `src/builder/animatedLife.js` (self-contained) plus 5 lines in `src/play3d.j
 
 - **Live 3D 36.0 m right-of-way engine (`src/play3d.js`):** Self-contained Three.js 0.128 corridor designer with per-material merged static geometry and instanced vehicles/pedestrians (`14–33` draw calls, `3.3k–8.8k` tris across all presets & Hujan rain), dynamic car/bus/moto/bike/noise-wall/kaki-lima widths, 1-draw 4:30 p.m. Hujan rain + wet sheen/puddles, 3 camera presets (*Elevated 3/4*, *Eye-Level*, *Top-Down*) + damped drag orbit/zoom, and `prefers-reduced-motion` parity.
 - **Civic dashboard & blueprint export (`play.html`, `src/play.js`, `src/play.css`):** Exact 36.0 m budget bar with smart car-lane auto-trade, 3 Malaysian presets (*2026 Federal Highway*, *Add One More Car Lane* induced demand trap, *2036 Jalan Kita Charter*), live sourced metrics + collapsible *Formula & sources* (Duranton & Turner 2011, NACTO/ITDP, PDRM/MIROS, WHO, 6-step noise hierarchy), `?cars=...` URL sync, `1200×630` Blueprint export (`123 KB`), and 390px thumb-first 3-tab bottom sheet with zero overlap.
+
+## 2026-12-18 Time-lapse, island-stop paint, story merge
+- `timelapse.js`: "Time-lapse 2026 -> 2036" button. 18 s camera glide with a year counter while lanes repaint (fade), the bike track fades in, canopies, car-park decks and the pasar street grow, MRT frequency doubles; the City stats panel updates live. Esc or tap the year to skip. Reduced motion jumps straight to the plan.
+- Island-stop modules now get the plain-road overlay too when lanes are off.
+- Merged `claude/project-thread-p6yiad` (Story mode) into this branch; conflicts were imports and `window.CITY` only.
+
+## 2026-12-18 Plan ideas that change the scene (aligned with docs/HANDOFF.md)
+- `ideas.js` + `traffic.setIdea`: six switches in the City stats panel, default ON (the 2036 plan); untick to see today. Goal 1 lanes (reserved lanes vs grey road, buses and cars share lane and slow when off), bike track, Goal 2 shaded five-foot ways and MRT every 3 min (2 vs 4 trains), Goal 3 car parks become green decks with trees, car-free pasar street (paving, stalls, no cars).
+- Stats are now measured against "today" (all off). Island-stop modules keep their baked paint when lanes are switched off. Draw calls aerial about 1020.
+
+## 2026-12-18 Diverse cast, perf pass, city stats
+- `cute_anim_people` (8 characters) now walks the promenades and loops around both stations; animated pieces are hidden and frozen beyond 150 m and do not cast shadows.
+- Perf: instanced chunks only cast shadows within ~190 m of the camera. Draw calls (all passes, headless count): aerial 1607 -> 1053, boulevard 1359 -> 972, station 697 -> 636. Triangles down about 40% in the aerial view.
+- City stats overlay (`stats.js`): modal share, average commute and CO2 per commuter reacting to five switchable ideas. Illustrative what-if model with round assumptions, not data. The bike-track idea also shows or hides the animated cyclists.
 
 ## 2026-12-18 Playtest, leaderboard, crowd, LRT halts
 - `tools/city-playtest.js`: scripted end-to-end check (bus boards and alights, throttle moves, courier drop, time-up saves score, R restarts, bus best saved on exit, no page errors). All 9 checks passed headless.

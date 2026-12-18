@@ -17,9 +17,12 @@ import { mountSoundPanel } from '../ambience/panel.js';
 import { buildSignage } from './signage.js';
 import { Fireworks, Lightning } from './fx.js';
 import { buildAnimated } from './animated.js';
+import { initStory } from './story.js';
 import { buildRiver } from './river.js';
 import { Drive } from './drive.js';
-import { initStory } from './story.js';
+import { buildStats } from './stats.js';
+import { buildIdeas } from './ideas.js';
+import { createTimelapse } from './timelapse.js';
 
 const $ = (id) => document.getElementById(id);
 const params = new URLSearchParams(location.search);
@@ -98,6 +101,8 @@ async function boot() {
   buildDistantHills();
   signals = buildSignals();
   traffic = new Traffic(scene, lib, lite ? 0.55 : 1);
+  ideas = buildIdeas(scene, dist, traffic, animated);
+  tlapse = createTimelapse({ ideas, cam, stats, setMode, el: $('tl-year'), onEnd: () => $('b-timelapse').classList.remove('on') });
   env = new Environment(scene, renderer);
   env.sun.shadow.mapSize.set(lite ? 1024 : 2048, lite ? 1024 : 2048);
   for (const a of Object.values(lib)) for (const p of a.parts) for (const m of Array.isArray(p.material) ? p.material : [p.material]) if (m.userData.emissive && !emissiveMats.includes(m)) emissiveMats.push(m);
@@ -109,7 +114,7 @@ async function boot() {
   setBar(1, 'Ready');
   const q = params.get('mood'); if (q && MOODS.includes(q)) setMood(q, true);
   $('loading').classList.add('done');
-  window.CITY = { get drv() { return drv; }, ready: true, camera, cam, setPose, setMood, frame, stats: dist.stats, S, traffic, env, renderer, scene, paused: false, amb, updateSound, setMode: (m) => setMode(m) };
+  window.CITY = { get drv() { return drv; }, get tl() { return tlapse; }, ready: true, camera, cam, setPose, setMood, frame, stats: dist.stats, S, traffic, env, renderer, scene, paused: false, amb, updateSound, setMode: (m) => setMode(m) };
   story = initStory({ scene, cam, lib, S, mats, setMode, setMood, env }); window.CITY.story = story; // Story mode: follow a person through the city
   if (params.has('shot')) window.CITY.paused = true;
   if (!motion) setPose([22, 5, 270], [0, 9, 120], 'fly');
@@ -179,7 +184,16 @@ function setMode(m) {
   $('hint').classList.toggle('hide', m === 'tour' || m === 'mrt');
   if (m === 'drive' && !coarse) { $('hint').textContent = 'W throttle · S brake · A D steer · Shift boost'; $('hint').classList.remove('hide'); }
   $('stick').classList.toggle('active', m === 'walk' || m === 'fly' || m === 'drive');
+  document.body.classList.toggle('driving', m === 'drive'); touchBoost = false;
+  if (m === 'drive' && coarse) { $('hint').textContent = 'Stick: push up to go, down to brake, sideways to steer · hold Boost for a sprint'; $('hint').classList.remove('hide'); setTimeout(() => $('hint').classList.add('hide'), 7000); }
 }
+// Touch controls for the driving games: boost (hold), exit, and play again after a delivery run
+let touchBoost = false;
+{ const boost = $('dr-boost'), exit = $('dr-exit'), again = $('dr-again');
+  const on = (e) => { touchBoost = true; boost.classList.add('held'); e.preventDefault(); }, off = () => { touchBoost = false; boost.classList.remove('held'); };
+  boost.addEventListener('pointerdown', on); boost.addEventListener('pointerup', off); boost.addEventListener('pointercancel', off); boost.addEventListener('pointerleave', off);
+  exit.onclick = () => setMode('fly');
+  again.onclick = () => { if (drv?.kind === 'courier') drv.start('courier'); }; }
 let mood = 'golden';
 function setMood(m, instant) {
   mood = m; env.set(m, instant);
@@ -207,6 +221,13 @@ $('b-cycle').onclick = () => { cycleOn = !cycleOn; cycleT = 0; $('b-cycle').text
 let shoot = false;
 function photo(on) { document.body.classList.toggle('photo', on); }
 $('b-photo').onclick = () => photo(true);
+let ideas = null;
+let tlapse = null;
+const stats = buildStats((on) => { if (ideas && !tlapse?.running) for (const k in on) ideas.set(k, on[k]); });
+$('b-timelapse').onclick = () => { if (!tlapse) return; if (tlapse.running) { tlapse.stop(true); return; } $('b-timelapse').classList.add('on'); tlapse.start(REDUCED); if (REDUCED) $('b-timelapse').classList.remove('on'); };
+$('tl-year').onclick = () => tlapse?.stop(true);
+addEventListener('keydown', (e) => { if (e.code === 'Escape') tlapse?.stop(true); });
+$('b-stats').onclick = () => { const o = stats.toggle(); $('b-stats').classList.toggle('on', o); };
 $('b-fire').onclick = () => { const on = !fireworks.on; fireworks.set(on); $('b-fire').classList.toggle('on', on); $('b-fire').textContent = 'Fireworks: ' + (on ? 'on' : 'off'); if (on) setMood('night'); };
 $('photo-snap').onclick = () => { shoot = true; };
 $('photo-exit').onclick = () => photo(false);
@@ -244,7 +265,7 @@ function updateCamera(dt) {
     let dy = ty - cam.yaw; dy = Math.atan2(Math.sin(dy), Math.cos(dy)); cam.yaw += dy * Math.min(1, dt * 3); cam.pitch += (tp - cam.pitch) * Math.min(1, dt * 3);
   } else if (cam.mode === 'drive' && drv) {
     const o = drv.vehicle();
-    const r = drv.update(dt, { up: KEYS.has('KeyW') || KEYS.has('ArrowUp') || stick.y < -0.3, down: KEYS.has('KeyS') || KEYS.has('ArrowDown') || stick.y > 0.3, steer: (KEYS.has('KeyA') || KEYS.has('ArrowLeft') ? 1 : 0) - (KEYS.has('KeyD') || KEYS.has('ArrowRight') ? 1 : 0) - stick.x, boost: KEYS.has('ShiftLeft') }, blocked);
+    const r = drv.update(dt, { up: KEYS.has('KeyW') || KEYS.has('ArrowUp') || stick.y < -0.3, down: KEYS.has('KeyS') || KEYS.has('ArrowDown') || stick.y > 0.3, steer: (KEYS.has('KeyA') || KEYS.has('ArrowLeft') ? 1 : 0) - (KEYS.has('KeyD') || KEYS.has('ArrowRight') ? 1 : 0) - stick.x, boost: KEYS.has('ShiftLeft') || touchBoost }, blocked);
     cam.pos.lerp(_tmp.set(o.position.x - r.fx * r.back, r.height, o.position.z - r.fz * r.back), Math.min(1, dt * 6));
     _f.set(o.position.x + r.fx * 6 - cam.pos.x, 1.6 - cam.pos.y, o.position.z + r.fz * 6 - cam.pos.z).normalize(); cam.yaw = Math.atan2(-_f.x, -_f.z); cam.pitch = Math.asin(_f.y);
   } else if (cam.mode === 'mrt') {
@@ -299,6 +320,7 @@ function updateSound() {
 // ---------------------------------------------------------------- loop
 const clock = new THREE.Clock(); let acc = 0, lastDistrict = '', frustum = new THREE.Frustum(), pv = new THREE.Matrix4(), t0 = 0, fcount = 0;
 function frame(dt) {
+  tlapse?.update(dt);
   updateCamera(dt);
   camera.updateMatrixWorld(); pv.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse); frustum.setFromProjectionMatrix(pv);
   const phase = phaseAt(traffic.t);
@@ -313,10 +335,10 @@ function frame(dt) {
   rain.visible = env.cur.wet > 0.02; rain.material.uniforms.uWet.value = env.cur.wet; rain.material.uniforms.uTime.value = simTime; rain.material.uniforms.uCam.value.copy(cam.pos);
   // manual culling for instanced chunks (distance keeps shadow casters behind the camera)
   const cp = camera.position;
-  for (const m of S.meshes) { const s = m.userData.sphere; m.visible = frustum.intersectsSphere(s) || s.center.distanceTo(cp) < s.radius + 140; }
+  for (const m of S.meshes) { const s = m.userData.sphere, d = s.center.distanceTo(cp); m.visible = frustum.intersectsSphere(s) || d < s.radius + 140; m.castShadow = m.userData.casts !== false && d < s.radius + 190; } // shadow map only covers the area around the camera
   bloom.strength = env.cur.bloom; gradePass.uniforms.uExp.value = env.cur.exp + lightning.flash * 2.2;
   if (cycleOn) { cycleT += dt; if (cycleT > 28) { cycleT = 0; cycleI = (cycleI + 1) % CYCLE.length; setMood(CYCLE[cycleI]); } }
-  animated?.update(dt); river?.update(dt, clock.elapsedTime); fireworks.update(dt, cam.pos); lightning.update(dt, env.mood === 'storm' && !REDUCED, cam.pos);
+  animated?.update(dt, cam.pos); river?.update(dt, clock.elapsedTime); fireworks.update(dt, cam.pos); lightning.update(dt, env.mood === 'storm' && !REDUCED, cam.pos);
   composer.render(); if (window.CITY?.paused) drawMini();
   if (shoot) { shoot = false; const a = document.createElement('a'); a.download = 'kota-kita.png'; a.href = renderer.domElement.toDataURL('image/png'); a.click(); }
 }
@@ -333,7 +355,7 @@ function adaptDpr(dt) {
 }
 function loop() {
   if (!window.CITY.paused) { const dt = Math.min(clock.getDelta(), 0.1); frame(dt); fcount++; adaptDpr(dt);
-    t0 += dt; if (t0 > 0.3) { t0 = 0; drawMini(); const d = districtAt(cam.pos.x, cam.pos.z); if (d !== lastDistrict) { lastDistrict = d; $('district').textContent = d; } updateSound(); } }
+    t0 += dt; if (t0 > 0.3) { t0 = 0; drawMini(); $('dr-again').hidden = !(drv?.active && drv.kind === 'courier' && drv.over); const d = districtAt(cam.pos.x, cam.pos.z); if (d !== lastDistrict) { lastDistrict = d; $('district').textContent = d; } updateSound(); } }
   requestAnimationFrame(loop);
 }
 if (coarse) $('hint').textContent = 'Drag to look · use the stick to move';

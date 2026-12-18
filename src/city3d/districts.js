@@ -49,7 +49,8 @@ export function populate(lib, proc, S, mats, towers) {
   const bench = (x, z, yaw) => { const c = Math.cos(yaw), s = Math.sin(yaw); /* axis-aligned only */ const along = Math.abs(c) > 0.7; if (along) solid.box(x - 0.9, SL + 0.4, z - 0.25, x + 0.9, SL + 0.5, z + 0.25, C('#8A5A33')), solid.box(x - 0.85, SL, z - 0.2, x - 0.7, SL + 0.4, z + 0.2, C('#4B5560')), solid.box(x + 0.7, SL, z - 0.2, x + 0.85, SL + 0.4, z + 0.2, C('#4B5560')); else solid.box(x - 0.25, SL + 0.4, z - 0.9, x + 0.25, SL + 0.5, z + 0.9, C('#8A5A33')); };
   const pathQuad = (x0, z0, x1, z1, col = C('#E6D9BC')) => { solid.box(x0, SL, z0, x1, SL + 0.03, z1, col, 0, 1 / 5); };
   const pond = (x0, z0, x1, z1) => water.quadUp(x0, z0, x1, z1, SL + 0.07, C('#2B8EA0'), 1 / 20);
-  const parkedCars = (x, z, n, along, r, gap = 6) => { for (let k = 0; k < n; k++) { const a = r.pick(cars); put(a, along === 'x' ? x + k * gap : x, along === 'x' ? z : z + k * gap, along === 'x' ? Math.PI / 2 * (r() < 0.5 ? 1 : -1) : (r() < 0.5 ? 0 : Math.PI), 1); } };
+  const lots = [];
+  const parkedCars = (x, z, n, along, r, gap = 6) => { if (along === 'x') lots.push({ x0: x - 3.4, x1: x + (n - 1) * gap + 3.4, z0: z - 2.6, z1: z + 2.6 }); for (let k = 0; k < n; k++) { const a = r.pick(cars); put(a, along === 'x' ? x + k * gap : x, along === 'x' ? z : z + k * gap, along === 'x' ? Math.PI / 2 * (r() < 0.5 ? 1 : -1) : (r() < 0.5 ? 0 : Math.PI), 1); } };
 
   // ---------- block fillers -----------------------------------------------------------------
   const fill = {
@@ -274,5 +275,5 @@ export function populate(lib, proc, S, mats, towers) {
   // distant towers on the horizon
   for (let k = 0; k < 14; k++) { const ang = (k / 14) * TAU + ro() * 0.2; const rad = 650 + ro() * 120; S.add(towers[k % towers.length], Math.cos(ang) * rad, -0.35, Math.sin(ang) * rad * 1.02, ro() * TAU, 1.3, { recentre: true }); }
 
-  return { solid, water, glow, stats, colliders };
+  return { solid, water, glow, stats, colliders, lots, spans };
 }

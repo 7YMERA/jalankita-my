@@ -75,6 +75,6 @@ export class Drive {
     const o = this.vehicle(), sp = Math.round(Math.abs(this.v) * 3.6);
     if (this.kind === 'moto') this.hud.textContent = `Motorbike · ${sp} km/h`;
     else if (this.kind === 'bus') { let n = null, d = 1e9; for (const s of this.stops) { const dd = Math.hypot(o.position.x - s.x, o.position.z - s.z); if (dd < d) { d = dd; n = s; } } this.hud.textContent = `Bus 750 · ${sp} km/h · Passengers ${this.pax}/20 · Fare RM ${this.fare} · Best RM ${Math.max(scores.best('bus'), this.fare)} · Nearest stop ${n.name} (${Math.round(d)} m, ${n.waiting} waiting)${this.msgT > 0 ? ' · ' + this.msg : ''}`; }
-    else this.hud.textContent = this.over ? `Time up! ${this.score} drops · RM ${this.fare}. Press R to play again · Best RM ${scores.best('courier')}${this.top ? ' · Top 5: ' + this.top.map((r) => 'RM ' + r.v).join(', ') : ''}` : `Delivery · ${Math.ceil(this.gameT)}s left · Drops ${this.score} · RM ${this.fare} · Follow the gold beam${this.msgT > 0 ? ' · ' + this.msg : ''}`;
+    else this.hud.textContent = this.over ? `Time up! ${this.score} drops · RM ${this.fare}. ${matchMedia('(pointer:coarse)').matches ? 'Tap Play again' : 'Press R to play again'} · Best RM ${scores.best('courier')}${this.top ? ' · Top 5: ' + this.top.map((r) => 'RM ' + r.v).join(', ') : ''}` : `Delivery · ${Math.ceil(this.gameT)}s left · Drops ${this.score} · RM ${this.fare} · Follow the gold beam${this.msgT > 0 ? ' · ' + this.msg : ''}`;
   }
 }
