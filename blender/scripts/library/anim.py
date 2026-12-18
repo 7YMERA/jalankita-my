@@ -121,7 +121,7 @@ if __name__ == "__main__":
         for i, f in enumerate(b):
             r = f(); roots.append(r)
             if n == "cute_anim_walkers": r.location = blender_loc(i * 1.4, 0, 0)
-        bpy.context.scene.frame_start = 1; bpy.context.scene.frame_end = 120
+        bpy.context.scene.frame_start = 1; bpy.context.scene.frame_end = {'cute_anim_wau': 97, 'cute_anim_flag': 49, 'cute_anim_walkers': 25, 'cute_anim_bus_doors': 120}.get(n, 1)
         for o in bpy.context.scene.objects: o.select_set(False)
         for r in roots:
             r.select_set(True)
