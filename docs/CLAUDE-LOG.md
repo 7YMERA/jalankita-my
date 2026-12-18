@@ -2,6 +2,12 @@
 
 > Read this first alongside `7YMERA/skills/project-skills/alif-manifesto/SKILL.md`. Update it in the same commit as any change. Keep under ~200 lines.
 
+## 2026-12-18 · KL asset library (headless Blender), branch `claude/blender-asset-library`
+
+- **New:** 15 GLB packs in `assets/models/library/` (MRT/LRT trains, viaduct station, island bus stop, protected bike lane, five-foot-way before/after, cars, motorbikes, cargo/scooter/bike-share, hawker carts, kopitiam, tropical flora, flats/terrace/towers, rain FX). Catalog: `assets/models/library/CATALOG.md`. `meshopt/` copies are 3-4x smaller (~0.7 MB total) and need `MeshoptDecoder`.
+- **Sources:** `blender/scripts/library/` (`kl.py` helpers, one script per family, `render.py` Cycles-CPU renderer, `build_all.sh`). Pure `pip install bpy`; Draco is not bundled in the headless build, so compression is `gltf-transform meshopt`.
+- **Not wired into the site yet.** Models are blocky low-poly; renders live in the project files folder, not the repo. Open: detail pass (trees, bus/train interiors), PBR textures, wire into `src/` loaders.
+
 ## 2026-12-09 · Slice R2-5: integrate Map Mode, Split-Wipe, Ride-Along, Night Finale & shorter 390px flow
 
 - **Story ↔ Map Mode integration (`index.html`, `src/app.js`, `styles.css`):** Wired topbar `"Map"` button, opening gate `"Explore the Map"` quick path, `?mode=map&...` direct deep-link boot past gate, Story-mode Split-Wipe (`mountSplitWipe`) & Ride-Along (`Bus`/`Moto`/`Cycle`/`Walk`) triggers on key stages, and replaced the static finale slider dock with a cinematic Dusk-to-Night finale leading directly into `"Explore the Klang Valley Map →"`.
