@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Kota Kita · a continuous Malaysian city</title>
+  <meta name="theme-color" content="#0047AB">
+  <meta name="description" content="Walk, ride and fly through one continuous Malaysian city: shophouse streets, a viaduct boulevard with island bus stops and bike lanes, a night market, a kampung, a mosque and temples.">
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Albert+Sans:wght@500;700&family=Bricolage+Grotesque:opsz,wght@12..96,800&display=swap">
+  <link rel="stylesheet" href="./src/city3d/city3d.css">
+</head>
+<body>
+  <canvas id="c" aria-label="Interactive 3D Malaysian city"></canvas>
+  <div id="loading" role="status"><div class="load-card"><h1>Kota Kita</h1><p>Building the city</p><div class="bar"><i id="bar"></i></div><small id="loadmsg">Loading models</small></div></div>
+  <header class="title"><b>Kota Kita</b><span id="district">Jalan Kita Boulevard</span></header>
+  <canvas id="mini" width="220" height="220" aria-label="City map. Tap to jump."></canvas>
+  <nav class="dock" aria-label="City controls">
+    <div class="group" role="group" aria-label="Camera">
+      <button id="b-tour" class="on">Cinematic tour</button>
+      <button id="b-walk">Walk the streets</button>
+      <button id="b-fly">Fly</button>
+      <button id="b-mrt">Ride the MRT</button>
+    </div>
+    <div class="group" role="group" aria-label="Time of day">
+      <button id="m-morning">Morning</button>
+      <button id="m-golden" class="on">Golden hour</button>
+      <button id="m-night">Night</button>
+      <button id="m-rain">Rain</button>
+    </div>
+  </nav>
+  <div class="jump" role="group" aria-label="Jump to a district">
+    <button data-go="blvd">Boulevard</button><button data-go="heritage">Shophouses</button><button data-go="market">Night market</button><button data-go="towers">Towers</button><button data-go="kampung">Kampung</button><button data-go="lake">Lake</button>
+  </div>
+  <div id="stick" aria-hidden="true"><i></i></div>
+  <p class="hint" id="hint">Drag to look · W A S D to move · Shift to run · Q / E down / up</p>
+  <script type="module" src="./src/city3d/main.js"></script>
+</body>
+</html>
