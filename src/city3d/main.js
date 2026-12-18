@@ -24,6 +24,19 @@ import { Drive } from './drive.js';
 import { buildStats } from './stats.js';
 import { buildIdeas } from './ideas.js';
 import { createTimelapse } from './timelapse.js';
+import { initStory } from './story.js';
+
+// Story mode talks to a small audio interface (on, toggle, tone, duck); this maps it onto the shared ambience engine.
+const storyAudio = (() => {
+  const a = sharedAmbience();
+  return {
+    get on() { return a.on; },
+    get ctx() { return null; },          // no raw context: ducking and raw tones are not available, cues use the engine's own sounds
+    master: { gain: { setTargetAtTime() {} } },
+    toggle() { a.toggle(); },
+    tone(f0) { a.cue(f0 > 1500 ? 'tick' : 'tap'); },
+  };
+})();
 
 const $ = (id) => document.getElementById(id);
 const params = new URLSearchParams(location.search);
@@ -119,7 +132,7 @@ async function boot() {
   const q = params.get('mood'); if (q && MOODS.includes(q)) setMood(q, true);
   $('loading').classList.add('done');
   window.CITY = { get drv() { return drv; }, get tl() { return tlapse; }, ready: true, camera, cam, setPose, setMood, frame, stats: dist.stats, S, traffic, env, renderer, scene, paused: false, amb, updateSound, setMode: (m) => setMode(m) };
-  story = initStory({ scene, cam, lib, S, mats, setMode, setMood, env }); window.CITY.story = story; // Story mode: follow a person through the city
+  story = initStory({ scene, cam, lib, S, mats, setMode, setMood, env, traffic, audio: storyAudio }); window.CITY.story = story; // Story mode: follow a person through the city
   if (params.has('shot')) window.CITY.paused = true;
   if (!motion) setPose([22, 5, 270], [0, 9, 120], 'fly');
   requestAnimationFrame(loop);
