@@ -658,3 +658,9 @@ body.studio-page {
 body.studio-page .builder-canvas { touch-action: none; }
 
 body.studio-page #builder-mount { margin-top: var(--nav-h); }
+
+/* contrast: white "On" text needs a darker pill on the amber swatch (2.9:1 -> 5.6:1) */
+.lane-toggle[aria-pressed="true"] .lane-toggle__state {
+  background: #101926;
+  background: color-mix(in srgb, var(--sw, var(--blue)) 68%, #000);
+}
