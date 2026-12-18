@@ -1,0 +1,164 @@
+import * as THREE from 'three';
+import { XS, ZS, XHW, ZHW, BLVD, STATIONS, WORLD, rng } from './layout.js';
+
+// ---- signals: two phases, N-S ('z') and E-W ('x') with an all-red gap -------------------
+export const SIGNAL = { green: 17, red: 4 };
+export function phaseAt(t) {
+  const T = (SIGNAL.green + SIGNAL.red) * 2, m = t % T;
+  if (m < SIGNAL.green) return 'z';
+  if (m < SIGNAL.green + SIGNAL.red) return '-';
+  if (m < SIGNAL.green * 2 + SIGNAL.red) return 'x';
+  return '-';
+}
+
+/** Instanced, per-frame-updated group of one asset type (vehicles, people, trains) */
+class Dyn {
+  constructor(scene, asset, cap) {
+    this.asset = asset; this.cap = cap; this.n = 0; this.meshes = [];
+    for (const p of asset.parts) {
+      const m = new THREE.InstancedMesh(p.geometry, p.material, cap); m.count = 0; m.frustumCulled = false; m.castShadow = !p.glass; m.receiveShadow = true;
+      m.instanceMatrix.setUsage(THREE.DynamicDrawUsage); scene.add(m); this.meshes.push([m, p]);
+    }
+    this.re = new THREE.Matrix4().makeTranslation(-asset.centre.x, 0, -asset.centre.z);
+    this.tmp = new THREE.Matrix4();
+  }
+  reset() { this.n = 0; }
+  push(place) {
+    if (this.n >= this.cap) return;
+    for (const [m, p] of this.meshes) { this.tmp.multiplyMatrices(place, this.re).multiply(p.local); m.setMatrixAt(this.n, this.tmp); }
+    this.n++;
+  }
+  flush() { for (const [m] of this.meshes) { m.count = this.n; m.instanceMatrix.needsUpdate = true; } }
+}
+
+const _q = new THREE.Quaternion(), _p = new THREE.Vector3(), _s = new THREE.Vector3(1, 1, 1), _m = new THREE.Matrix4(), _up = new THREE.Vector3(0, 1, 0);
+const place = (x, y, z, yaw, s = 1) => { _q.setFromAxisAngle(_up, yaw); _p.set(x, y, z); _s.set(s, s, s); return _m.compose(_p, _q, _s); };
+
+export class Traffic {
+  constructor(scene, lib, quality = 1) {
+    this.scene = scene; this.lib = lib; this.t = 0; const r = rng(31337); this.r = r;
+    const L = lib; const cars = [L.KL_Hatch_Cobalt, L.KL_Hatch_Red, L.KL_Sedan_White, L.KL_Sedan_Taxi, L.KL_MPV_Sand, L.KL_Pickup_Emerald];
+    const motos = [L.KL_Delivery_Rider, L.KL_Moto_Family];
+    this.groups = new Map();
+    const group = (a, cap) => { if (!this.groups.has(a)) this.groups.set(a, new Dyn(scene, a, cap)); return this.groups.get(a); };
+    cars.forEach((a) => group(a, 160)); motos.forEach((a) => group(a, 160)); group(L.Bus, 60);
+    this.bus = L.Bus;
+    this.cars = cars; this.motos = motos;
+    this.lanes = [];
+    const dens = quality;
+    const addLane = (axis, c, dir, min, max, zones, mix, speed, spacing) => {
+      const lane = { axis, c, dir, min: min - 90, max: max + 90, vis: [min, max], zones, mix, speed, vehicles: [] };
+      const len = lane.max - lane.min; const n = Math.floor(len / spacing * dens);
+      for (let k = 0; k < n; k++) {
+        const kind = r.pick(mix); const asset = kind === 'car' ? r.pick(cars) : kind === 'moto' ? r.pick(motos) : this.bus;
+        const length = kind === 'bus' ? this.bus.size.z : kind === 'moto' ? 1.9 : asset.size.z;
+        lane.vehicles.push({ asset, s: lane.min + (k + r()) * (len / n), v: speed * (0.7 + r() * 0.3), v0: speed * (0.85 + r() * 0.3), length, kind });
+      }
+      this.lanes.push(lane); return lane;
+    };
+    // boulevard: cars, bus lane (RapidKL), motorbike lane. Driving on the left, so the east carriageway runs south (+z).
+    const zones = (axis) => { const out = []; if (axis === 'z') for (let k = 1; k < ZS.length - 1; k++) out.push([ZS[k] - ZHW[k], ZS[k] + ZHW[k]]); else for (let i = 1; i < XS.length - 1; i++) out.push([XS[i] - XHW[i], XS[i] + XHW[i]]); return out; };
+    const Z0 = WORLD.minZ, Z1 = WORLD.maxZ, X0 = WORLD.minX, X1 = WORLD.maxX;
+    for (const [s, dir] of [[1, 1], [-1, -1]]) {
+      addLane('z', s * 13.25, dir, Z0, Z1, zones('z'), ['car', 'car', 'car', 'moto'], 12.5, 42);
+      addLane('z', s * 17.3, dir, Z0, Z1, zones('z'), ['bus'], 9.5, 150);
+      addLane('z', s * 25.6, dir, Z0, Z1, zones('z'), ['moto'], 8.5, 17);
+    }
+    // ordinary streets
+    for (let i = 1; i < XS.length - 1; i++) { if (i === 4) continue; for (const d of [1, -1]) addLane('z', XS[i] + d * 2.3, d, Z0, Z1, zones('z'), ['car', 'car', 'moto', 'car'], 9.5, 60); }
+    for (let k = 1; k < ZS.length - 1; k++) for (const d of [1, -1]) addLane('x', ZS[k] - d * (ZHW[k] > 8 ? 2.7 : 2.3), d, X0, X1, zones('x'), ['car', 'moto', 'car', 'bus'].slice(0, k % 3 === 0 ? 4 : 3), 9.5, 55);
+    // station-time cyclists and pedestrians
+    const walkers = [L.Ped_Child, L.Ped_Grandmother, L.Ped_Parent_Stroller, L.Ped_Student, L.Ped_Wheelchair, L.Ped_Worker];
+    this.walkers = walkers; walkers.forEach((a) => group(a, 160));
+    this.bikes = [L.KL_BicycleRider, L.KL_Cargo_Bike].filter(Boolean); this.bikes.forEach((a) => group(a, 60));
+    this.peds = []; this.cyc = [];
+    // pedestrians loop round block perimeters
+    const rb = rng(555);
+    for (let k = 0; k < 340 * quality; k++) {
+      const i = rb.int(0, 7), j = rb.int(0, 7);
+      const x0 = XS[i] + XHW[i] + 0.7, x1 = XS[i + 1] - XHW[i + 1] - 0.7, z0 = ZS[j] + ZHW[j] + 0.7, z1 = ZS[j + 1] - ZHW[j + 1] - 0.7;
+      this.peds.push({ asset: rb.pick(walkers), x0, x1, z0, z1, s: rb() * 2 * ((x1 - x0) + (z1 - z0)), dir: rb() < 0.5 ? 1 : -1, v: 1.0 + rb() * 0.6, ph: rb() * 6 });
+    }
+    for (let k = 0; k < 28 * quality; k++) { const s = rb() < 0.5 ? 1 : -1; this.cyc.push({ asset: rb.pick(this.bikes), x: s * (rb() < 0.5 ? 29.4 : 31.0), dir: rb() < 0.5 ? 1 : -1, z: Z0 + rb() * (Z1 - Z0), v: 4.2 + rb() * 1.2 }); }
+    // trains: two tracks, MRT and LRT, dwell at each station
+    this.trains = [];
+    const mk = (asset, x, dir, off) => this.trains.push({ asset, x, dir, s: off, v: 0, dwell: 0, next: 0 });
+    this.mrt = L.KL_MRT_Train; this.lrt = L.KL_LRT_Kelana; group(this.mrt, 4); group(this.lrt, 4);
+    mk(this.mrt, 3, 1, Z0 - 40); mk(this.lrt, 3, 1, 90); mk(this.mrt, -3, -1, Z1 + 40); mk(this.lrt, -3, -1, -80);
+    this.signalCache = '-';
+    this.cabCam = null;
+  }
+
+  _stopCheck(lane, v, ahead, phase) {
+    // distance to the stop line of the next red zone ahead (large if none)
+    const ok = lane.axis === phase; let d = 1e9;
+    if (ok) return d;
+    for (const [a, b] of lane.zones) {
+      const line = lane.dir > 0 ? a - 2.2 : b + 2.2; const gap = (line - ahead) * lane.dir;
+      if (gap > -0.3 && gap < d) d = gap + 0.3;
+    }
+    return d;
+  }
+
+  update(dt, phase, camPos) {
+    dt = Math.min(dt, 0.05); this.t += dt;
+    for (const g of this.groups.values()) g.reset();
+    const R2 = 330 * 330;
+    for (const lane of this.lanes) {
+      const veh = lane.vehicles; veh.sort((a, b) => (a.s - b.s) * lane.dir);
+      for (let i = 0; i < veh.length; i++) {
+        const v = veh[i], lead = veh[(i + 1) % veh.length]; // sorted ascending in travel direction -> next ahead is i+1
+        let gap = ((lead.s - v.s) * lane.dir) - (lead.length + v.length) / 2; if (i === veh.length - 1) gap = 1e3; else if (gap < -2) gap = 1e3;
+        let dl = (lead.v);
+        const front = v.s + lane.dir * v.length / 2;
+        const dStop = this._stopCheck(lane, v.v, front, phase);
+        if (dStop < gap) { gap = dStop; dl = 0; }
+        const sStar = 2.2 + v.v * 0.9 + v.v * (v.v - dl) / (2 * Math.sqrt(2.6 * 4));
+        const acc = 2.6 * (1 - Math.pow(v.v / v.v0, 4) - Math.pow(sStar / Math.max(gap, 0.1), 2));
+        v.v = Math.max(0, v.v + Math.max(-9, acc) * dt);
+        v.s += lane.dir * v.v * dt;
+        if (lane.dir > 0 ? v.s > lane.max : v.s < lane.min) v.s = lane.dir > 0 ? lane.min : lane.max;
+      }
+      for (const v of veh) {
+        if (v.s < lane.vis[0] || v.s > lane.vis[1]) continue;
+        const x = lane.axis === 'z' ? lane.c : v.s, z = lane.axis === 'z' ? v.s : lane.c;
+        if ((x - camPos.x) ** 2 + (z - camPos.z) ** 2 > R2) continue;
+        const yaw = lane.axis === 'z' ? (lane.dir > 0 ? 0 : Math.PI) : (lane.dir > 0 ? Math.PI / 2 : -Math.PI / 2);
+        this.groups.get(v.asset).push(place(x, 0.02, z, yaw));
+      }
+    }
+    // pedestrians
+    for (const p of this.peds) {
+      const W = p.x1 - p.x0, D = p.z1 - p.z0, per = 2 * (W + D); p.s = (p.s + p.dir * p.v * dt + per) % per;
+      let s = p.s, x, z, yaw;
+      if (s < W) { x = p.x0 + s; z = p.z0; yaw = Math.PI / 2; } else if (s < W + D) { x = p.x1; z = p.z0 + (s - W); yaw = 0; } else if (s < 2 * W + D) { x = p.x1 - (s - W - D); z = p.z1; yaw = -Math.PI / 2; } else { x = p.x0; z = p.z1 - (s - 2 * W - D); yaw = Math.PI; }
+      if (p.dir < 0) yaw += Math.PI;
+      if ((x - camPos.x) ** 2 + (z - camPos.z) ** 2 > 200 * 200) continue;
+      this.groups.get(p.asset).push(place(x, 0.2 + Math.abs(Math.sin(this.t * 6 * p.v + p.ph)) * 0.035, z, yaw));
+    }
+    for (const c of this.cyc) {
+      c.z += c.dir * c.v * dt; if (c.z > WORLD.maxZ + 40) c.z = WORLD.minZ - 40; if (c.z < WORLD.minZ - 40) c.z = WORLD.maxZ + 40;
+      if ((c.x - camPos.x) ** 2 + (c.z - camPos.z) ** 2 > 220 * 220) continue;
+      this.groups.get(c.asset).push(place(c.x, 0.17, c.z, c.dir > 0 ? 0 : Math.PI));
+    }
+    // trains
+    const stops = STATIONS;
+    for (const tr of this.trains) {
+      const half = tr.asset.size.z / 2;
+      if (tr.dwell > 0) { tr.dwell -= dt; tr.v = 0; }
+      else {
+        // next stop ahead in travel direction
+        let target = null; for (const sz of (tr.dir > 0 ? stops : [...stops].reverse())) if ((sz - tr.s) * tr.dir > 1) { target = sz; break; }
+        const vmax = 23; let want = vmax;
+        if (target !== null) { const d = (target - tr.s) * tr.dir; want = Math.min(vmax, Math.sqrt(2 * 1.1 * Math.max(d - 0.4, 0)) + 0.6); if (d < 0.5 && tr.v < 1.2) { tr.dwell = 11; tr.s = target; tr.v = 0; } }
+        tr.v += Math.sign(want - tr.v) * Math.min(Math.abs(want - tr.v), 1.2 * dt * (want > tr.v ? 1 : 1.6));
+        tr.s += tr.dir * tr.v * dt;
+        if (tr.dir > 0 && tr.s > WORLD.maxZ + 70) tr.s = WORLD.minZ - 70; if (tr.dir < 0 && tr.s < WORLD.minZ - 70) tr.s = WORLD.maxZ + 70;
+      }
+      this.groups.get(tr.asset).push(place(tr.x, 8.72, tr.s, tr.dir > 0 ? 0 : Math.PI));
+    }
+    for (const g of this.groups.values()) g.flush();
+  }
+  /** front-of-train pose for the ride-along camera */
+  cab(i = 0) { const tr = this.trains[i]; const f = tr.asset.size.z / 2 + 0.6; return { pos: new THREE.Vector3(tr.x, 8.72 + 3.1, tr.s + tr.dir * f), look: new THREE.Vector3(tr.x, 8.72 + 2.5, tr.s + tr.dir * (f + 60)), dir: tr.dir }; }
+}
