@@ -34,6 +34,7 @@ const FILES = {
   bus: 'rapidkl_750_bus',
   bicycle: 'kl_bicycle_rider',
   rider: 'kl_motorbike_rider',
+  c_trishaw: 'cute/meshopt/cute_trishaw', c_temple: 'cute/meshopt/cute_chinese_temple', c_gopuram: 'cute/meshopt/cute_gopuram', c_ppr: 'cute/meshopt/cute_ppr_flats', c_terrace: 'cute/meshopt/cute_terrace_houses', c_cendol: 'cute/meshopt/cute_cendol_cart', c_satay: 'cute/meshopt/cute_satay_cart', c_flag: 'cute/meshopt/cute_flag_pole', c_lantern: 'cute/meshopt/cute_lantern_string', c_wau: 'cute/meshopt/cute_wau_kite', c_petrol: 'cute/meshopt/cute_petrol_station', c_tlight: 'cute/meshopt/cute_traffic_light',
   c_bus: 'cute/meshopt/cute_bus', c_stop: 'cute/meshopt/cute_bus_stop', c_cars: 'cute/meshopt/cute_cars', c_palm: 'cute/meshopt/cute_coconut_palm', c_cyc: 'cute/meshopt/cute_cyclist',
   c_bridge: 'cute/meshopt/cute_footbridge', c_lrt: 'cute/meshopt/cute_lrt', c_mamak: 'cute/meshopt/cute_mamak_stall', c_moto: 'cute/meshopt/cute_moto_rider', c_ppl: 'cute/meshopt/cute_people',
   c_tree: 'cute/meshopt/cute_rain_tree', c_shop: 'cute/meshopt/cute_shophouse_row', c_surau: 'cute/meshopt/cute_surau', c_tower: 'cute/meshopt/cute_tower_block', c_wakaf: 'cute/meshopt/cute_wakaf', c_pasar: 'cute/meshopt/cute_pasar_malam_stall', c_durian: 'cute/meshopt/cute_durian_stall', c_kopi: 'cute/meshopt/cute_kopitiam', c_deliv: 'cute/meshopt/cute_delivery_rider', c_nat: 'cute/meshopt/cute_national_hatch', c_banana: 'cute/meshopt/cute_banana_plant', c_bench: 'cute/meshopt/cute_bench_bin',
@@ -204,7 +205,7 @@ const CUTE = {
   KL_MPV_Sand: 'Cute_MPV_Mint', KL_Pickup_Emerald: 'Cute_National_Hatch', KL_Delivery_Rider: 'Cute_Delivery_Rider', KL_Moto_Family: 'Cute_Moto_Rider', KL_BicycleRider: 'Cute_Cyclist', KL_Cargo_Bike: 'Cute_Cyclist',
   Ped_Child: 'Cute_Kid', Ped_Grandmother: 'Cute_Auntie', Ped_Parent_Stroller: 'Cute_Girl_Hijab', Ped_Student: 'Cute_Boy', Ped_Wheelchair: 'Cute_Worker', Ped_Worker: 'Cute_Worker',
   KL_MRT_Train: 'Cute_LRT', KL_LRT_Kelana: 'Cute_LRT', KL_Coconut_Palm: 'Cute_Coconut_Palm', Rain_Tree: 'Cute_Rain_Tree', KL_Angsana_Tree: 'Cute_Rain_Tree',
-  Mamak_Corner: 'Cute_Mamak_Stall', Wakaf_Pavilion: 'Cute_Wakaf', Surau_Landmark: 'Cute_Surau', KL_Flat_Block_PPR: 'Cute_Tower_Block',
+  Mamak_Corner: 'Cute_Mamak_Stall', Wakaf_Pavilion: 'Cute_Wakaf', Surau_Landmark: 'Cute_Surau', KL_Flat_Block_PPR: 'Cute_PPR_Flats', KL_Rumah_Teres_Row: 'Cute_Terrace_Houses', KL_Cendol_Cart: 'Cute_Cendol_Cart', KL_Satay_Grill: 'Cute_Satay_Cart',
   Pasar_Malam_Stall: 'Cute_Pasar_Malam_Stall', KL_Kopitiam_Corner: 'Cute_Kopitiam', Banana_Cluster: 'Cute_Banana_Plant',
 };
 export function styleLibrary(lib, cute) {

@@ -73,6 +73,8 @@ export function populate(lib, proc, S, mats, towers) {
         for (let k = 0; k < 6; k++) { put(r.pick([coconut, trav, angsana]), c.x0 + 4 + r() * (c.w - 8), c.z0 + 4 + r() * (c.d - 8), r() * TAU); stats.trees++; }
         put(L.KL_Kopitiam_Corner, c.cx, c.cz, Math.PI / 2);
       }
+      if (lib.Cute_Trishaw) { put(lib.Cute_Trishaw, b.x0 + 12, b.z1 - 1.6, 0, 1.2); put(lib.Cute_Trishaw, b.x1 - 20, b.z0 + 1.6, Math.PI, 1.2); }
+      if (lib.Cute_Lantern_String) for (let x = b.x0 + 12; x < b.x1 - 12; x += 8) put(lib.Cute_Lantern_String, x, b.z1 - 1.2, 0, 1, 4.2);
       lampsAround(b);
       for (let x = b.x0 + 10; x < b.x1 - 10; x += 22) { put(L.KL_Motorbike_Row, x, b.z0 + 0.7, 0, 1); put(L.KL_Motorbike_Row, x + 7, b.z1 - 0.7, 0, 1); }
     },
@@ -80,7 +82,10 @@ export function populate(lib, proc, S, mats, towers) {
       const chinese = b.j === 3;
       const c = perimeterRows(b, 'NS', r);
       const cx = b.cx, cz = b.cz;
-      if (chinese) put(proc.temple, cx, cz, 0, 1); else put(proc.gopuram, cx, cz - 6, 0, 1.15);
+      if (chinese) { if (lib.Cute_Chinese_Temple) put(lib.Cute_Chinese_Temple, cx, cz, 0, 3); else put(proc.temple, cx, cz, 0, 1); }
+      else if (lib.Cute_Gopuram) { put(lib.Cute_Gopuram, cx, cz - 6, 0, 2.6); put(lib.Cute_Gopuram, cx - 22, cz + 6, 0, 1.4); put(lib.Cute_Gopuram, cx + 22, cz + 6, 0, 1.4); } else put(proc.gopuram, cx, cz - 6, 0, 1.15);
+      if (lib.Cute_Lantern_String) for (let x = cx - 24; x < cx + 24; x += 8) put(lib.Cute_Lantern_String, x + 4, cz + 13, 0, 1, 1.5);
+      if (lib.Cute_Flag_Pole) for (const sx of [-1, 1]) put(lib.Cute_Flag_Pole, cx + sx * 14, cz + 18, 0, 1.2);
       for (const [dx, dz] of [[-24, -16], [24, -16], [-24, 22], [24, 22]]) { put(r.pick([coconut, angsana, frangi]), cx + dx, cz + dz, r() * TAU); stats.trees++; }
       put(L.KL_Pot_Plants, cx - 8, cz + 17, 0); put(L.KL_Pot_Plants, cx + 8, cz + 17, 0);
       // lantern string across the temple court
@@ -102,6 +107,8 @@ export function populate(lib, proc, S, mats, towers) {
       for (let k = 0; k < 7; k++) { put(rainTree, b.x0 + 8 + r() * (b.w - 16), b.z0 + 8 + r() * (b.d - 16), r() * TAU); stats.trees++; }
       for (let k = 0; k < 10; k++) { put(r.pick([coconut, angsana, trav, bamboo]), b.x0 + 5 + r() * (b.w - 10), b.z0 + 5 + r() * (b.d - 10), r() * TAU, 0.9 + r() * 0.3); stats.trees++; }
       put(L.Wakaf_Pavilion, b.cx + 14, b.cz + 6, 0); put(L.Wakaf_Pavilion, b.cx - 15, b.cz - 20, Math.PI / 2);
+      if (lib.Cute_Wau_Kite) for (let k = 0; k < 5; k++) putRaw(lib.Cute_Wau_Kite, b.x0 + 10 + r() * (b.w - 20), 26 + r() * 22, b.z0 + 10 + r() * (b.d - 20), r() * TAU, 2.4);
+      if (lib.Cute_Satay_Cart) put(lib.Cute_Satay_Cart, b.cx - 20, b.cz + 14, Math.PI);
       for (let k = 0; k < 8; k++) bench(b.cx - 11 + k * 3, b.cz + 12, 0);
       put(L.Banana_Cluster, b.x0 + 8, b.z1 - 10, 0); put(L.Banana_Cluster, b.x1 - 8, b.z0 + 10, 0);
       lampsAround(b, 24);
@@ -117,6 +124,8 @@ export function populate(lib, proc, S, mats, towers) {
       // bunting of warm bulbs
       for (let x = b.x0 + 4; x < b.x1 - 4; x += 2.5) solid.box(x - 0.12, 5.6, b.cz - 21, x + 0.12, 5.9, b.cz - 20.7, C('#FFE29A'), 1);
       if (lib.Cute_Durian_Stall) for (let k = 0; k < 4; k++) put(lib.Cute_Durian_Stall, b.x0 + 14 + k * 11, b.z0 + 5, Math.PI);
+      if (lib.Cute_Lantern_String) for (const z of [b.cz - 20, b.cz - 4, b.cz + 8]) for (let x = b.x0 + 6; x < b.x1 - 6; x += 8) put(lib.Cute_Lantern_String, x + 4, z, 0, 1, 2.2);
+      if (lib.Cute_Trishaw) for (let k = 0; k < 3; k++) put(lib.Cute_Trishaw, b.x0 + 8 + k * 5, b.z0 + 12, Math.PI / 2, 1.2);
       lampsAround(b, 20);
     },
     C(b, r) { // central towers
@@ -138,13 +147,14 @@ export function populate(lib, proc, S, mats, towers) {
     },
     R(b, r) { // flats
       const small = L.KL_Flat_Block_PPR.size.y < 30; const n = small ? (b.w > 60 ? 5 : 4) : (b.w > 60 ? 3 : 2);
-      for (let k = 0; k < n; k++) put(L.KL_Flat_Block_PPR, b.x0 + 12 + k * (b.w - 24) / Math.max(1, n - 1), b.cz - 4 + (k % 2) * 8, k % 2 ? Math.PI : 0, 1);
+      for (let k = 0; k < n; k++) put(L.KL_Flat_Block_PPR, b.x0 + 12 + k * (b.w - 24) / Math.max(1, n - 1), b.cz - 4 + (k % 2) * 8, k % 2 ? Math.PI : 0, small ? 1.6 : 1);
       parkedCars(b.x0 + 6, b.z1 - 9, Math.floor((b.w - 12) / 6), 'x', r, 6);
       for (let k = 0; k < 9; k++) { put(r.pick([angsana, coconut, frangi]), b.x0 + 6 + r() * (b.w - 12), b.z0 + 5 + r() * (b.d - 24), r() * TAU); stats.trees++; }
       put(L.Surau_Landmark, b.x1 - 12, b.z1 - 24, 0, 0.9);
       lampsAround(b, 24);
     },
     E(b, r) { // terrace estate
+      if (lib.Cute_Petrol_Station && (b.i + b.j) % 3 === 0) { put(lib.Cute_Petrol_Station, b.x1 - 14, b.z0 + 8, Math.PI, 1.5); put(lib.Cute_Flag_Pole, b.x0 + 6, b.z0 + 5, 0, 1); }
       const rowsN = Math.floor((b.d - 8) / 24);
       for (let k = 0; k < rowsN; k++) {
         const z = b.z0 + 9 + k * 24 + 4;
@@ -183,6 +193,8 @@ export function populate(lib, proc, S, mats, towers) {
   };
   const stop = lib.Cute_Bus_Stop;
   for (const b of blocks()) { const r0 = rng(7000 + b.j * 8 + b.i); fill[b.type]?.(b, r0); if (stop && 'TREKCPH'.includes(b.type)) { put(stop, b.x0 + 16 + r0() * 10, b.z1 - 1.9, 0); put(stop, b.x1 - 16 - r0() * 10, b.z0 + 1.9, Math.PI); } }
+  // Jalur Gemilang flag poles along the promenade
+  if (lib.Cute_Flag_Pole) for (const z of [-300, -200, -60, 60, 200, 300]) for (const sx of [-1, 1]) put(lib.Cute_Flag_Pole, sx * 35.2, z, 0, 1);
   // footbridges (jejantas) from the promenade to the green median, over each carriageway
   if (lib.Cute_Footbridge) for (const z of [-118, 118]) for (const sx of [-1, 1]) putRaw(lib.Cute_Footbridge, sx * 24.5, 0.2, z, 0);
 

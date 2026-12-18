@@ -2,6 +2,12 @@
 
 > Read this first alongside `7YMERA/skills/project-skills/alif-manifesto/SKILL.md`. Update it in the same commit as any change. Keep under ~200 lines.
 
+## 2026-12-18 City round 3 (festive pieces, signage, day-night, photo mode)
+- Placed the 14 new cute pieces: Chinese temple and gopuram (scaled up), PPR flats and terrace houses, cendol and satay carts, trishaws, lantern strings (market, temple court, heritage street), Jalur Gemilang flag poles on the promenade, wau kites over the park, petrol stations in some terrace blocks.
+- Transit-kit signage (`src/city3d/signage.js`, imports `src/transit/signs3d.js` from `claude/transit-kit`): station pylons, wayfinding gantries, bus-stop totems.
+- Day-night button (auto cycle, 28 s per mood) and Photo mode (P key, hides UI, Save photo downloads a PNG).
+- Open: bus totems and traffic lights not yet checked up close, no real-device fps.
+
 ## 2026-12-18 · Kota Kita alive pass, branch `claude/project-thread-0lkg3d`
 
 - Cute round 2 (pasar malam stall, kopitiam, durian stall, delivery rider, national hatch, banana plant, bench and bin) pulled from `claude/lowpoly-lite` and placed: durian stalls in the night market and kampung blocks, benches along the promenades, delivery riders and national hatches in traffic.

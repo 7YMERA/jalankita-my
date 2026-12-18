@@ -12,6 +12,7 @@ import { Traffic, phaseAt } from './traffic.js';
 import { Environment, MOODS } from './env.js';
 import { Mesher } from './mesher.js';
 import { CityAudio } from './cityaudio.js';
+import { buildSignage } from './signage.js';
 import { XS, ZS, XHW, ZHW, GRID, WORLD, blocks, districtAt, BLVD, STATIONS } from './layout.js';
 
 const $ = (id) => document.getElementById(id);
@@ -71,6 +72,7 @@ async function boot() {
   buildGround(scene, mats);
   S = new Stamper(scene, 200);
   dist = populate(lib, proc, S, mats, tw);
+  try { buildSignage(scene); } catch (e) { console.warn('signage', e); }
   const solidMesh = new THREE.Mesh(dist.solid.toGeometry(), mats.solid); solidMesh.castShadow = true; solidMesh.receiveShadow = true; scene.add(solidMesh);
   const waterMat = new THREE.MeshPhongMaterial({ vertexColors: true, specular: 0xffffff, shininess: 120, transparent: true, opacity: 0.92 });
   const waterMesh = new THREE.Mesh(dist.water.toGeometry(), waterMat); waterMesh.receiveShadow = true; scene.add(waterMesh);
@@ -169,6 +171,16 @@ $('b-tour').onclick = () => setMode('tour');
 $('b-walk').onclick = () => { setMode('walk'); };
 $('b-fly').onclick = () => { setMode('fly'); if (cam.pos.y < 12) cam.pos.y = 24; };
 $('b-mrt').onclick = () => setMode('mrt');
+// day-night cycle: morning, golden hour, night, back to morning, easing through the environment
+const CYCLE = ['morning', 'golden', 'night']; let cycleOn = false, cycleT = 0, cycleI = 1;
+$('b-cycle').onclick = () => { cycleOn = !cycleOn; cycleT = 0; $('b-cycle').textContent = 'Day-night: ' + (cycleOn ? 'on' : 'off'); $('b-cycle').classList.toggle('on', cycleOn); cycleI = Math.max(0, CYCLE.indexOf(env.mood)); };
+// photo mode: hides the interface; Space or the button saves a PNG, Esc or P leaves
+let shoot = false;
+function photo(on) { document.body.classList.toggle('photo', on); }
+$('b-photo').onclick = () => photo(true);
+$('photo-snap').onclick = () => { shoot = true; };
+$('photo-exit').onclick = () => photo(false);
+addEventListener('keydown', (e) => { if (e.code === 'KeyP') photo(!document.body.classList.contains('photo')); if (e.code === 'Escape') photo(false); });
 const audio = new CityAudio();
 $('b-sound').onclick = () => { if (audio.on) { audio.stop(); $('b-sound').textContent = 'Sound: off'; $('b-sound').classList.remove('on'); } else { audio.start(); $('b-sound').textContent = 'Sound: on'; $('b-sound').classList.add('on'); } };
 $('b-style').onclick = () => { const u = new URL(location.href); u.searchParams.set('style', params.get('style') === 'detailed' ? 'cute' : 'detailed'); location.href = u; };
@@ -257,7 +269,9 @@ function frame(dt) {
   for (const m of S.meshes) { const s = m.userData.sphere; m.visible = frustum.intersectsSphere(s) || s.center.distanceTo(cp) < s.radius + 140; }
   { let td = 1e9; for (const tr of traffic.trains) td = Math.min(td, Math.hypot(tr.x - cam.pos.x, tr.s - cam.pos.z, 8.7 - cam.pos.y)); audio.update(dt, { night: env.cur.stars, wet: env.cur.wet }, cam.pos.y, td); }
   bloom.strength = env.cur.bloom; gradePass.uniforms.uExp.value = env.cur.exp;
+  if (cycleOn) { cycleT += dt; if (cycleT > 28) { cycleT = 0; cycleI = (cycleI + 1) % CYCLE.length; setMood(CYCLE[cycleI]); } }
   composer.render(); if (window.CITY?.paused) drawMini();
+  if (shoot) { shoot = false; const a = document.createElement('a'); a.download = 'kota-kita.png'; a.href = renderer.domElement.toDataURL('image/png'); a.click(); }
 }
 function loop() {
   if (!window.CITY.paused) { const dt = Math.min(clock.getDelta(), 0.1); frame(dt); fcount++;
