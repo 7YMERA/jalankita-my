@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { BufferGeometryUtils } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+import { AnimatedLife } from './builder/animatedLife.js';
 import { loadKit, getKit, ModelSet, VariantSet, GLOW } from './builder/cuteKit.js';
 import { buildElements, normalizeElements, makeElementMaterials, stopSwing, stopCentres, tunnelY, zebraZs, TUN, LRT } from './play3d-elements.js';
 
@@ -398,6 +399,7 @@ export function createStreetStudio3D(canvas, initialConfig, opts = {}) {
   const CAR_PALETTE = [0xd92332, 0xe8e4dc, 0x3b4d63, 0xc7a25e, 0x2a5f6b, 0x525d69].map((h) => new THREE.Color(h));
 
   const streetGroup = new THREE.Group();
+  const life = new AnimatedLife();
   const actorsGroup = new THREE.Group();
   scene.add(streetGroup, actorsGroup);
 
@@ -756,6 +758,7 @@ export function createStreetStudio3D(canvas, initialConfig, opts = {}) {
         set.instanceMatrix.needsUpdate = true;
         stallZs.push(...spots);
       }
+      life.populate(scene, { L, length: LENGTH, stallSpots: stallZs.slice(), phone: isPhone });
       if (KK && KK.wakaf && L.walk >= 4.4) {
         const spots = [[-1, -8], [1, -8]];
         const set = addSet(new ModelSet(KK.wakaf.parts, spots.length, { shadow: !isPhone }));
@@ -1232,7 +1235,7 @@ export function createStreetStudio3D(canvas, initialConfig, opts = {}) {
 
   rebuildStreet(currentCfg);
   updateCamera(1);
-  loadKit().then(() => {
+  Promise.all([loadKit(), life.load()]).then(() => {
     if (disposed) return;
     rebuildStreet(currentCfg);
     if (reducedMotion) { updateCamera(1); renderer.render(scene, camera); }
@@ -1311,6 +1314,7 @@ export function createStreetStudio3D(canvas, initialConfig, opts = {}) {
     if (rainSys.mesh.visible) rainSys.uniforms.uTime.value = elapsed;
 
     stepActors(dt);
+    life.update(dt);
     updateCamera(reducedMotion ? 1 : Math.min(1, dt * 6.5));
     renderer.render(scene, camera);
     raf = requestAnimationFrame(frame);
