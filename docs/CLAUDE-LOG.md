@@ -2,6 +2,25 @@
 
 > Read this first alongside `7YMERA/skills/project-skills/alif-manifesto/SKILL.md`. Update it in the same commit as any change. Keep under ~200 lines.
 
+## 2026-12-18 Sky check and frame-cost pass
+- Morning, rain and storm skies sampled: no pink (R never above G and B at the sky). Screens `q-sky-*.png`.
+- Chunks beyond FAR_CULL (1100 m full, 520 m lite) are not drawn, shadow-casting chunks only within 190 m (110 m lite), animated pieces frozen and hidden beyond 90 m in lite, laundry poles hidden beyond 110 m (they were ~400 draw calls).
+- Draw calls, all passes, headless: aerial 1436 -> 1072 (full), 696 (lite); boulevard 1299 -> 1005 / 785. Triangles still 4-6 M per frame in all passes; no phone has been tested, only counts.
+
+## 2026-12-18 Neon merge, lit interiors, sky grade
+- Merged `claude/city-night-details` (neon blade signs, fascias, swaying laundry poles).
+- Lit shop interiors (Kopitiam, Sundry, Tailor) instanced into the arcade bays in front of the dark shutters (the shophouse model has solid shutters, so they do not show through glass). Neon and interior emission follows the time of day. Shopfront-style glass gets clearer at night (opacity 0.86 -> 0.52), which also affects tower glass.
+- Sky shader: three-stop gradient with a cyan-leaning middle so the golden-hour sky no longer averages into lilac (no pink/purple rule). Night lifted slightly (hemi 0.8, exposure 1.35).
+
+## 2026-12-18 Time-lapse, island-stop paint, story merge
+- `timelapse.js`: "Time-lapse 2026 -> 2036" button. 18 s camera glide with a year counter while lanes repaint (fade), the bike track fades in, canopies, car-park decks and the pasar street grow, MRT frequency doubles; the City stats panel updates live. Esc or tap the year to skip. Reduced motion jumps straight to the plan.
+- Island-stop modules now get the plain-road overlay too when lanes are off.
+- Merged `claude/project-thread-p6yiad` (Story mode) into this branch; conflicts were imports and `window.CITY` only.
+
+## 2026-12-18 Plan ideas that change the scene (aligned with docs/HANDOFF.md)
+- `ideas.js` + `traffic.setIdea`: six switches in the City stats panel, default ON (the 2036 plan); untick to see today. Goal 1 lanes (reserved lanes vs grey road, buses and cars share lane and slow when off), bike track, Goal 2 shaded five-foot ways and MRT every 3 min (2 vs 4 trains), Goal 3 car parks become green decks with trees, car-free pasar street (paving, stalls, no cars).
+- Stats are now measured against "today" (all off). Island-stop modules keep their baked paint when lanes are switched off. Draw calls aerial about 1020.
+
 ## 2026-12-18 Diverse cast, perf pass, city stats
 - `cute_anim_people` (8 characters) now walks the promenades and loops around both stations; animated pieces are hidden and frozen beyond 150 m and do not cast shadows.
 - Perf: instanced chunks only cast shadows within ~190 m of the camera. Draw calls (all passes, headless count): aerial 1607 -> 1053, boulevard 1359 -> 972, station 697 -> 636. Triangles down about 40% in the aerial view.
