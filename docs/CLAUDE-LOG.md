@@ -2,6 +2,10 @@
 
 > Read this first alongside `7YMERA/skills/project-skills/alif-manifesto/SKILL.md`. Update it in the same commit as any change. Keep under ~200 lines.
 
+## 2026-12-18 · Journey polish: Commute Line rail + portfolio-style type
+
+- `src/journey.js` + `src/journey.css`: a fixed right-hand "Commute Line" rail (17 stations, now/next stop, click to jump, aria-current), serif-italic highlight words, mono bracket badges; transform/opacity only, hidden on phones, reduced motion respected. Branch `claude/journey-polish` off main (round 2 branch not on remote yet). Open: copy pass per stage, mobile bottom line.
+
 ## 2026-12-09 · Slice R2-5: integrate Map Mode, Split-Wipe, Ride-Along, Night Finale & shorter 390px flow
 
 - **Story ↔ Map Mode integration (`index.html`, `src/app.js`, `styles.css`):** Wired topbar `"Map"` button, opening gate `"Explore the Map"` quick path, `?mode=map&...` direct deep-link boot past gate, Story-mode Split-Wipe (`mountSplitWipe`) & Ride-Along (`Bus`/`Moto`/`Cycle`/`Walk`) triggers on key stages, and replaced the static finale slider dock with a cinematic Dusk-to-Night finale leading directly into `"Explore the Klang Valley Map →"`.
