@@ -94,7 +94,7 @@ function initV2App() {
 
   // ── Application State ─────────────────────────────────────────────────────
   const state = {
-    mainTab: 'map', // 'map' | 'plan' | 'studio' | 'action'
+    mainTab: 'map', // 'map' | 'network' | 'plan' | 'studio' | 'action'
     subTab: 'districts',
     drawerOpen: !phoneMq.matches,
     districtId: 'section-13',
@@ -149,6 +149,7 @@ function initV2App() {
   const studioPanel = $('#v2-studio-panel');
   const studioMount = $('#v2-studio-mount');
   const actionPanel = $('#v2-action-panel');
+  const networkPanel = $('#v2-network-panel');
 
   const modeBanner = $('#v2-mode-banner');
   const modeBannerText = $('#v2-mode-banner-text');
@@ -188,7 +189,7 @@ function initV2App() {
   // ── Mode Banner Sync ──────────────────────────────────────────────────────
   function syncModeBanner() {
     if (!modeBanner || !modeBannerText) return;
-    if (state.mainTab === 'studio' || state.mainTab === 'action') {
+    if (state.mainTab === 'studio' || state.mainTab === 'action' || state.mainTab === 'network') {
       modeBanner.hidden = true;
       return;
     }
@@ -428,7 +429,7 @@ function initV2App() {
 
   // ── Main 4-Tab Router ─────────────────────────────────────────────────────
   function setMainTab(tabId) {
-    const valid = ['map', 'plan', 'studio', 'action'].includes(tabId) ? tabId : 'map';
+    const valid = ['map', 'network', 'plan', 'studio', 'action'].includes(tabId) ? tabId : 'map';
     const prevTab = state.mainTab;
     state.mainTab = valid;
     document.body.dataset.activeTab = valid;
@@ -453,6 +454,7 @@ function initV2App() {
     if (planPanel) planPanel.hidden = valid !== 'plan';
     if (studioPanel) studioPanel.hidden = valid !== 'studio';
     if (actionPanel) actionPanel.hidden = valid !== 'action';
+    if (networkPanel) networkPanel.hidden = valid !== 'network';
 
     if (valid !== 'map') {
       if (state.pinMode) setPinMode(false);
@@ -460,6 +462,15 @@ function initV2App() {
       if (state.rideBus) setRideBus(false);
     }
     syncModeBanner();
+
+    if (valid === 'network') {
+      if (engine && engine.setPaused) engine.setPaused(true);
+      if (state.builder && state.builder.setActive) state.builder.setActive(false);
+      if (networkPanel && !state.network) {
+        state.network = 'loading';
+        import('../transit/network.js').then((m) => { state.network = m.mountNetwork(networkPanel, { onOpenMap: () => setMainTab('map') }); if (state.mainTab !== 'network') state.network.setActive(false); }).catch(() => { state.network = null; networkPanel.innerHTML = '<p class="v2-studio__loading">The network diagram could not load.</p>'; });
+      } else if (state.network && state.network.setActive) state.network.setActive(true);
+    } else if (state.network && state.network.setActive) state.network.setActive(false);
 
     if (valid === 'studio') {
       if (engine && engine.setPaused) engine.setPaused(true);
@@ -470,7 +481,7 @@ function initV2App() {
           .catch(() => { studioMount.innerHTML = '<p class="v2-studio__loading">The builder could not load. <a href="./play.html">Open it on its own page</a>.</p>'; state.studioLoaded = false; });
       }
       if (state.builder && state.builder.setActive) state.builder.setActive(true);
-    } else {
+    } else if (valid !== 'network') {
       if (engine && engine.setPaused) engine.setPaused(false);
       if (state.builder && state.builder.setActive) state.builder.setActive(false);
     }
