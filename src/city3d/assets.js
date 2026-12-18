@@ -36,7 +36,7 @@ const FILES = {
   rider: 'kl_motorbike_rider',
   c_bus: 'cute/meshopt/cute_bus', c_stop: 'cute/meshopt/cute_bus_stop', c_cars: 'cute/meshopt/cute_cars', c_palm: 'cute/meshopt/cute_coconut_palm', c_cyc: 'cute/meshopt/cute_cyclist',
   c_bridge: 'cute/meshopt/cute_footbridge', c_lrt: 'cute/meshopt/cute_lrt', c_mamak: 'cute/meshopt/cute_mamak_stall', c_moto: 'cute/meshopt/cute_moto_rider', c_ppl: 'cute/meshopt/cute_people',
-  c_tree: 'cute/meshopt/cute_rain_tree', c_shop: 'cute/meshopt/cute_shophouse_row', c_surau: 'cute/meshopt/cute_surau', c_tower: 'cute/meshopt/cute_tower_block', c_wakaf: 'cute/meshopt/cute_wakaf',
+  c_tree: 'cute/meshopt/cute_rain_tree', c_shop: 'cute/meshopt/cute_shophouse_row', c_surau: 'cute/meshopt/cute_surau', c_tower: 'cute/meshopt/cute_tower_block', c_wakaf: 'cute/meshopt/cute_wakaf', c_pasar: 'cute/meshopt/cute_pasar_malam_stall', c_durian: 'cute/meshopt/cute_durian_stall', c_kopi: 'cute/meshopt/cute_kopitiam', c_deliv: 'cute/meshopt/cute_delivery_rider', c_nat: 'cute/meshopt/cute_national_hatch', c_banana: 'cute/meshopt/cute_banana_plant', c_bench: 'cute/meshopt/cute_bench_bin',
 };
 
 export async function loadLibrary(onProgress) {
@@ -201,10 +201,11 @@ export function splitAssetX(asset, gap = 2.5) {
 /** Swap the detailed models for the chunky "cute" low-poly redesigns (same names, so every district just works). */
 const CUTE = {
   Malaysian_Shophouse_Row: 'Cute_Shophouse_Row', Bus: 'Cute_Bus', KL_Hatch_Cobalt: 'Cute_Sedan_Cobalt', KL_Hatch_Red: 'Cute_Hatch_Red', KL_Sedan_White: 'Cute_Taxi', KL_Sedan_Taxi: 'Cute_Taxi',
-  KL_MPV_Sand: 'Cute_MPV_Mint', KL_Pickup_Emerald: 'Cute_Hatch_Red', KL_Delivery_Rider: 'Cute_Moto_Rider', KL_Moto_Family: 'Cute_Moto_Rider', KL_BicycleRider: 'Cute_Cyclist', KL_Cargo_Bike: 'Cute_Cyclist',
+  KL_MPV_Sand: 'Cute_MPV_Mint', KL_Pickup_Emerald: 'Cute_National_Hatch', KL_Delivery_Rider: 'Cute_Delivery_Rider', KL_Moto_Family: 'Cute_Moto_Rider', KL_BicycleRider: 'Cute_Cyclist', KL_Cargo_Bike: 'Cute_Cyclist',
   Ped_Child: 'Cute_Kid', Ped_Grandmother: 'Cute_Auntie', Ped_Parent_Stroller: 'Cute_Girl_Hijab', Ped_Student: 'Cute_Boy', Ped_Wheelchair: 'Cute_Worker', Ped_Worker: 'Cute_Worker',
   KL_MRT_Train: 'Cute_LRT', KL_LRT_Kelana: 'Cute_LRT', KL_Coconut_Palm: 'Cute_Coconut_Palm', Rain_Tree: 'Cute_Rain_Tree', KL_Angsana_Tree: 'Cute_Rain_Tree',
   Mamak_Corner: 'Cute_Mamak_Stall', Wakaf_Pavilion: 'Cute_Wakaf', Surau_Landmark: 'Cute_Surau', KL_Flat_Block_PPR: 'Cute_Tower_Block',
+  Pasar_Malam_Stall: 'Cute_Pasar_Malam_Stall', KL_Kopitiam_Corner: 'Cute_Kopitiam', Banana_Cluster: 'Cute_Banana_Plant',
 };
 export function styleLibrary(lib, cute) {
   if (!cute) return lib;

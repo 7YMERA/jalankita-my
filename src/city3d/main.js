@@ -11,7 +11,9 @@ import { populate } from './districts.js';
 import { Traffic, phaseAt } from './traffic.js';
 import { Environment, MOODS } from './env.js';
 import { Mesher } from './mesher.js';
-import { XS, ZS, XHW, ZHW, GRID, WORLD, blocks, districtAt, BLVD, STATIONS } from './layout.js';
+import { XS, ZS, XHW, ZHW, GRID, WORLD, blocks, districtAt, zoneAt, BLVD, STATIONS } from './layout.js';
+import { createAmbience } from '../ambience/engine.js';
+import { mountSoundPanel } from '../ambience/panel.js';
 
 const $ = (id) => document.getElementById(id);
 const params = new URLSearchParams(location.search);
@@ -95,7 +97,7 @@ async function boot() {
   setBar(1, 'Ready');
   const q = params.get('mood'); if (q && MOODS.includes(q)) setMood(q, true);
   $('loading').classList.add('done');
-  window.CITY = { ready: true, camera, cam, setPose, setMood, frame, stats: dist.stats, S, traffic, env, renderer, scene, paused: false, setMode: (m) => setMode(m) };
+  window.CITY = { ready: true, camera, cam, setPose, setMood, frame, stats: dist.stats, S, traffic, env, renderer, scene, paused: false, amb, updateSound, setMode: (m) => setMode(m) };
   if (params.has('shot')) window.CITY.paused = true;
   requestAnimationFrame(loop);
 }
@@ -160,8 +162,9 @@ function setMode(m) {
   $('hint').classList.toggle('hide', m === 'tour' || m === 'mrt');
   $('stick').classList.toggle('active', m === 'walk' || m === 'fly');
 }
+let mood = 'golden';
 function setMood(m, instant) {
-  env.set(m, instant);
+  mood = m; env.set(m, instant);
   for (const k of MOODS) $('m-' + k).classList.toggle('on', k === m);
 }
 for (const k of MOODS) $('m-' + k).onclick = () => setMood(k);
@@ -236,6 +239,17 @@ function drawMini() {
 }
 mini.addEventListener('pointerdown', (e) => { const r = mini.getBoundingClientRect(); const u = (e.clientX - r.left) / r.width, v = (e.clientY - r.top) / r.height; const x = u * (WORLD.maxX - WORLD.minX + 20) + WORLD.minX - 10, z = v * (WORLD.maxZ - WORLD.minZ + 20) + WORLD.minZ - 10; if (cam.mode === 'tour' || cam.mode === 'mrt') setMode('fly'); cam.pos.set(x, cam.mode === 'walk' ? 2 : Math.max(cam.pos.y, 30), z); e.stopPropagation(); });
 
+// ---------------------------------------------------------------- sound (off until the visitor taps)
+const amb = createAmbience();
+mountSoundPanel($('sound-slot'), amb);
+amb.onChange(() => updateSound());
+function updateSound() {
+  if (!amb.on || !env) return;
+  let trainDist = 1e9; for (const tr of traffic.trains) trainDist = Math.min(trainDist, Math.hypot(tr.x - cam.pos.x, tr.s - cam.pos.z, 8.7 - cam.pos.y));
+  const z = zoneAt(cam.pos.x, cam.pos.z), cabin = cam.mode === 'mrt';
+  amb.setScene({ tod: mood === 'rain' ? 'noon' : mood, rain: env.cur.wet || 0, zone: cabin ? 'blvd' : z.zone, station: z.station && cam.pos.y < 30, lrt: trainDist < 120, cabin, altitude: Math.min(1, Math.max(0, (cam.pos.y - 8) / 160)) });
+}
+
 // ---------------------------------------------------------------- loop
 const clock = new THREE.Clock(); let acc = 0, lastDistrict = '', frustum = new THREE.Frustum(), pv = new THREE.Matrix4(), t0 = 0, fcount = 0;
 function frame(dt) {
@@ -269,7 +283,7 @@ function adaptDpr(dt) {
 }
 function loop() {
   if (!window.CITY.paused) { const dt = Math.min(clock.getDelta(), 0.1); frame(dt); fcount++; adaptDpr(dt);
-    t0 += dt; if (t0 > 0.3) { t0 = 0; drawMini(); const d = districtAt(cam.pos.x, cam.pos.z); if (d !== lastDistrict) { lastDistrict = d; $('district').textContent = d; } } }
+    t0 += dt; if (t0 > 0.3) { t0 = 0; drawMini(); const d = districtAt(cam.pos.x, cam.pos.z); if (d !== lastDistrict) { lastDistrict = d; $('district').textContent = d; } updateSound(); } }
   requestAnimationFrame(loop);
 }
 if (coarse) $('hint').textContent = 'Drag to look · use the stick to move';
