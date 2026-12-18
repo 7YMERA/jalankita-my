@@ -4,7 +4,7 @@
 
 ## 2026-12-18 · Journey polish: Commute Line rail + portfolio-style type
 
-- `src/journey.js` + `src/journey.css`: a fixed right-hand "Commute Line" rail (17 stations, now/next stop, click to jump, aria-current), serif-italic highlight words, mono bracket badges; transform/opacity only, hidden on phones, reduced motion respected. Branch `claude/journey-polish` off main (round 2 branch not on remote yet). Open: copy pass per stage, mobile bottom line.
+- `src/journey.js` + `src/journey.css`: a fixed right-hand "Commute Line" rail (17 stations, now/next stop, click to jump, aria-current), serif-italic highlight words, mono bracket badges; transform/opacity only, hidden on phones, reduced motion respected. Branch `claude/journey-polish` off main (round 2 branch not on remote yet). Also: `#build-your-own` finale section with `#builder-mount` (lazy `mountBuilder(el)` from `src/builder/mount.js`, supplied by the builder thread), topbar "Build yours", rail station, finale CTA. Open: copy pass per stage, mobile bottom line.
 
 ## 2026-12-09 · Slice R2-5: integrate Map Mode, Split-Wipe, Ride-Along, Night Finale & shorter 390px flow
 

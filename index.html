@@ -90,9 +90,9 @@
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"/><line x1="8" y1="2" x2="8" y2="18"/><line x1="16" y1="6" x2="16" y2="22"/></svg>
           <span>Map</span>
         </button>
-        <a class="top-link top-link--play" href="./play.html" aria-label="Play the congestion game">
+        <a class="top-link top-link--play" href="#build-your-own" aria-label="Build your own street">
           <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
-          <span>Play</span>
+          <span>Build yours</span>
         </a>
         <a class="top-link" href="https://kakilima-iota.vercel.app" target="_blank" rel="noopener" aria-label="KakiLima: report broken walkways" title="KakiLima: report broken walkways">
           <img class="nav-logo" src="./assets/icons/kakilima-logo.svg" alt="" width="20" height="20">
@@ -985,12 +985,13 @@
     <section class="city-showcase" id="city-showcase" aria-label="2036 Dusk-to-Night Kuala Lumpur Corridor Finale">
       <div class="finale-overlay">
         <span class="finale-overlay__eyebrow">Klang Valley &middot; 2036 Dusk</span>
-        <h2 class="finale-overlay__title">One corridor, lit for people. Now roam the whole map.</h2>
+        <h2 class="finale-overlay__title">One corridor, lit for people. Now it's your turn to design a street.</h2>
         <div class="finale-overlay__actions">
           <button type="button" class="tour-cta tour-cta--map" id="finale-map-btn" data-open-map>
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"/><line x1="8" y1="2" x2="8" y2="18"/><line x1="16" y1="6" x2="16" y2="22"/></svg>
             <span>Explore the Klang Valley Map &rarr;</span>
           </button>
+          <a class="tour-cta tour-cta--build" href="#build-your-own" data-build-cta><span>Now build your own street &darr;</span></a>
         </div>
         <div class="showcase-share-row">
           <button type="button" class="stage-share-btn stage-share-btn--solid" data-story-split="finale" aria-pressed="false" aria-label="Toggle live 2026 vs 2036 split wipe">
@@ -1010,6 +1011,18 @@
             <span>Save Postcard</span>
           </button>
         </div>
+      </div>
+    </section>
+
+    <!-- BUILD YOUR OWN: the centrepiece. The street builder mounts into #builder-mount (src/journey.js). -->
+    <section class="byo" id="build-your-own" aria-labelledby="byo-title">
+      <div class="byo__head">
+        <span class="eyebrow">[ Your turn ]</span>
+        <h2 id="byo-title" class="byo__title">You've seen my 2036. <mark class="hl">Build yours.</mark></h2>
+        <p class="byo__sub">Pick lanes, bus stops, bike tracks and crossings for a real Klang Valley street. See who it works for, what it costs and how many people it moves, then share it.</p>
+      </div>
+      <div class="byo__stage" id="builder-mount" aria-live="polite">
+        <p class="byo__loading">Loading the street builder&hellip;</p>
       </div>
     </section>
   </main>

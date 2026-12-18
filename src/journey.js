@@ -6,7 +6,7 @@ const STATIONS = [
   ['goal-1', 'Goal 1 · Own lanes'], ['stage-stops', 'Safe bus stops'], ['stage-underline', 'Under the line'],
   ['goal-2', 'Goal 2 · Station city'], ['stage-transit', 'Dream transit'], ['stage-bridges', 'Footbridges'],
   ['goal-3', 'Safe, not lucky'], ['stage-jalan', 'Jalan-jalan'], ['goal-shared', 'Goal 3 · Car parks'],
-  ['stage-connect', 'Door to door'], ['phase-4', '2036 · 7:40 a.m.'],
+  ['stage-connect', 'Door to door'], ['phase-4', '2036 · 7:40 a.m.'], ['build-your-own', 'Build your own'],
 ];
 
 export function initJourneyRail() {
@@ -55,6 +55,7 @@ export function initJourneyRail() {
     const top = items[0].el.getBoundingClientRect().top;
     nav.classList.toggle('is-on', top < innerHeight * 0.2);
     set(best);
+    document.body.classList.toggle('in-byo', items[best].id === 'build-your-own');
   }
   addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
   addEventListener('resize', update);
@@ -67,4 +68,21 @@ export function initJourneyRail() {
     t.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
   });
   update();
+}
+
+// Lazy-mount the street builder into the landing page finale.
+// The builder thread exports mountBuilder(containerEl) from src/builder/mount.js; absent until it lands.
+const builderModules = import.meta.glob('./builder/mount.js');
+export function initBuilderMount() {
+  const host = document.getElementById('builder-mount');
+  if (!host) return;
+  const load = builderModules['./builder/mount.js'];
+  if (!load) { host.querySelector('.byo__loading').textContent = 'The street builder lands here.'; return; }
+  const io = new IntersectionObserver((es) => {
+    if (!es.some((e) => e.isIntersecting)) return;
+    io.disconnect();
+    load().then((m) => { host.innerHTML = ''; return m.mountBuilder(host); })
+      .catch(() => { host.innerHTML = '<p class="byo__loading">The builder could not load. <a href="./play.html">Open it on its own page</a>.</p>'; });
+  }, { rootMargin: '600px 0px' });
+  io.observe(host);
 }
