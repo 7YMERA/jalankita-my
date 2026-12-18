@@ -9,8 +9,8 @@ import { PAL, LINES, hex } from './palette.js';
  */
 
 const M = {};
-function mat(key, make) { return M[key] || (M[key] = make()); }
-const std = (color, o = {}) => new THREE.MeshStandardMaterial(Object.assign({ color, roughness: 0.55, metalness: 0.05 }, o));
+export function mat(key, make) { return M[key] || (M[key] = make()); }
+export const std = (color, o = {}) => new THREE.MeshStandardMaterial(Object.assign({ color, roughness: 0.55, metalness: 0.05 }, o));
 export const materials = {
   white:  () => mat('white',  () => std(hex(PAL.paper), { roughness: 0.4 })),
   cobalt: () => mat('cobalt', () => std(hex(PAL.cobalt), { roughness: 0.32, metalness: 0.15 })),

@@ -99,8 +99,8 @@ export function createBusLaneStop({ length = 90, line = '750', name = 'Section 1
   const g = P.build();
   const stop = createBusStop({ line, name }); stop.position.set(0, 0, 0.2); g.add(stop);
   // decals
-  [-34, 30].forEach((x) => { const d = decal('BAS SAHAJA', 9, 2.2, '', '#ffffff', 74); d.position.set(x, 0.03, 4.2); d.rotation.set(-Math.PI / 2, 0, -Math.PI / 2); g.add(d); });
-  const dm = decal('MOTOSIKAL 50', 9, 2.0, '', '#7a4a00', 70); dm.position.set(-34, 0.03, 0); dm.rotation.set(-Math.PI / 2, 0, -Math.PI / 2); g.add(dm);
+  [-34, 30].forEach((x) => { const d = decal('BAS SAHAJA', 7.2, 1.8, '', '#ffffff', 66); d.position.set(x, 0.03, 4.2); d.rotation.set(-Math.PI / 2, 0, 0); g.add(d); });
+  const dm = decal('MOTOSIKAL 50', 7.2, 1.6, '', '#7a4a00', 60); dm.position.set(-34, 0.03, 0); dm.rotation.set(-Math.PI / 2, 0, 0); g.add(dm);
   g.userData.kit = { kind: 'busLaneStop', length, laneZ: { bus: 4.2, moto: (x) => pts.length ? -5.4 * (smooth((x + 24) / 12) - smooth((x - 12) / 12)) : 0 } };
   return g;
 }
