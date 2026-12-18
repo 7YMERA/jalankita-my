@@ -136,3 +136,45 @@
   .v2-plan, .v2-action, .v2-studio { animation: none !important; }
   .v2-tab:active, .v2-dock-btn:active, .v2-btn:active, .builder-root .preset-pill:active { transform: none; }
 }
+
+/* ── Five tabs fill the top bar alone; sound, music and sources float as one small cluster ── */
+@media (max-width: 780px) {
+  .v2-topbar__inner { gap: 6px; }
+  .v2-tab { font-size: .76rem; }
+  .v2-top-right {
+    position: fixed; z-index: 39;
+    top: calc(var(--v2-topbar-h) + 6px); left: max(8px, env(safe-area-inset-left, 0px));
+    display: flex; align-items: center; gap: 4px; padding: 4px;
+    background: var(--v2-ivory, #fcf9f3); border: 1px solid var(--v2-border, rgba(17,27,43,.13));
+    border-radius: 16px; box-shadow: 0 6px 18px rgba(16, 25, 38, .14);
+  }
+  .v2-top-right .v2-music-pill { border: 0; background: transparent; }
+  .v2-top-right .v2-music-pill__play, .v2-top-right .v2-top-btn, .v2-top-right .amb--down .amb-main {
+    min-width: 40px; min-height: 40px; border-radius: 12px; padding: 0 8px; box-shadow: none;
+  }
+  .v2-top-right .amb--down .amb-drawer { left: 0; right: auto; width: min(300px, calc(100vw - 24px)); }
+  .v2-studio__title { display: none; }
+  .v2-studio__bar { min-height: 56px; justify-content: flex-end; }
+}
+@media (max-width: 400px) { .v2-tab { font-size: .72rem; letter-spacing: -.01em; } }
+@media (max-width: 900px) { .v2-tabs .epic-tab-pill { display: none; } }
+
+/* ── Network tab: a bottom sheet under the floating cluster, scrolling as one page ── */
+@media (max-width: 780px) {
+  body.v2-body .tkn {
+    inset: auto 0 0 0; top: calc(var(--v2-topbar-h) + 64px);
+    border-radius: var(--m-radius) var(--m-radius) 0 0; border-width: 1px 0 0;
+    overflow-y: auto; overscroll-behavior: contain; padding-bottom: env(safe-area-inset-bottom, 0px);
+    animation: m-sheet-in .32s cubic-bezier(.2, .8, .2, 1) both;
+  }
+  body.v2-body .tkn[hidden] { display: none; }
+  .tkn-head { padding: 14px 16px 8px; gap: 8px 16px; }
+  .tkn-head h2 { font-size: 1.3rem; }
+  .tkn-stats { gap: 12px; font-size: .78rem; flex-wrap: wrap; }
+  body.v2-body .tkn-main { flex: 0 0 auto; height: auto; min-height: 0; }
+  body.v2-body .tkn-plan { margin: 0 12px 6px; max-height: none; overflow: visible; }
+  .tkn-plan label { flex: 1 1 130px; }
+  .tkn-plan select { width: 100%; min-width: 0; }
+  .tkn-stage { flex: 0 0 auto; height: 340px; }
+  .tkn-hint { padding: 6px 16px 14px; }
+}
