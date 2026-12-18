@@ -247,6 +247,11 @@ New `src/builder/animatedLife.js` (self-contained) plus 5 lines in `src/play3d.j
 - **Live 3D 36.0 m right-of-way engine (`src/play3d.js`):** Self-contained Three.js 0.128 corridor designer with per-material merged static geometry and instanced vehicles/pedestrians (`14–33` draw calls, `3.3k–8.8k` tris across all presets & Hujan rain), dynamic car/bus/moto/bike/noise-wall/kaki-lima widths, 1-draw 4:30 p.m. Hujan rain + wet sheen/puddles, 3 camera presets (*Elevated 3/4*, *Eye-Level*, *Top-Down*) + damped drag orbit/zoom, and `prefers-reduced-motion` parity.
 - **Civic dashboard & blueprint export (`play.html`, `src/play.js`, `src/play.css`):** Exact 36.0 m budget bar with smart car-lane auto-trade, 3 Malaysian presets (*2026 Federal Highway*, *Add One More Car Lane* induced demand trap, *2036 Jalan Kita Charter*), live sourced metrics + collapsible *Formula & sources* (Duranton & Turner 2011, NACTO/ITDP, PDRM/MIROS, WHO, 6-step noise hierarchy), `?cars=...` URL sync, `1200×630` Blueprint export (`123 KB`), and 390px thumb-first 3-tab bottom sheet with zero overlap.
 
+## 2026-12-18 · City life moments
+- `animated.js` `setMoment(mood)`: golden hour shows a Friday-prayer crowd outside the surraus and a school-out crowd (kids at 0.62 scale, parents) at a school gate on the mosque plaza; rain and storm show people huddled in the five-foot way of every third shophouse row. Hidden otherwise. Poses are frozen-ish walk frames (no idle clip yet).
+- Revised: the prayer crowd now stands in the mosque courtyard facing the masjid (the surau is only a small dome pavilion). The school is its own building (two floors, sign board, flagpole, gate, railings) in the last terrace row of the first terrace estate (`SPOTS.school`), always visible; its school-out crowd shows at golden hour. Playtest is `tools/city-playtest.cjs`.
+- Open: still frozen walk poses until idle clips land.
+
 ## 2026-12-18 Softer LOD switch and windows on far boxes
 - LOD switch distance is spread +-60 m per chunk (no visible ring) with 18 m hysteresis. A true cross-fade was not done: the baked material is shared and three r128 does not re-upload per-object uniforms between draws of one material.
 - Far building boxes (shophouse, terrace, flats, tower, temple, masjid, etc.) get a procedural window grid in the baked material shader (attribute `win`): dark glass by day, warm lit windows at night. `defaultAttributeValues = { win: [0] }` keeps normal meshes unaffected.
@@ -284,7 +289,7 @@ New `src/builder/animatedLife.js` (self-contained) plus 5 lines in `src/play3d.j
 - City stats overlay (`stats.js`): modal share, average commute and CO2 per commuter reacting to five switchable ideas. Illustrative what-if model with round assumptions, not data. The bike-track idea also shows or hides the animated cyclists.
 
 ## 2026-12-18 Playtest, leaderboard, crowd, LRT halts
-- `tools/city-playtest.js`: scripted end-to-end check (bus boards and alights, throttle moves, courier drop, time-up saves score, R restarts, bus best saved on exit, no page errors). All 9 checks passed headless.
+- `tools/city-playtest.cjs`: scripted end-to-end check (bus boards and alights, throttle moves, courier drop, time-up saves score, R restarts, bus best saved on exit, no page errors). All 9 checks passed headless.
 - Leaderboard: localStorage `kk-city-scores` (top 5 courier by RM, best bus fare), shown in the HUD.
 - Ambient crowd at the stations and island stops; cute LRT platform halts scaled to fit between the tracks at z +-225.
 

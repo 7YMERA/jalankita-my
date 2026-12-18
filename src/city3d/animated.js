@@ -7,7 +7,7 @@ const load = (n) => new GLTFLoader().loadAsync(`${BASE}assets/models/cute/anim/c
 
 // Hero animated pieces (keyframed node transforms, played with AnimationMixer): spinning wau,
 // rippling flags, a bus with opening doors and a few walkers. Few instances, so no baking.
-export async function buildAnimated(scene, reduced, lite = false) {
+export async function buildAnimated(scene, reduced, lite = false, spots = {}) {
   const mixers = [], walkers = [];
   const add = (src, x, y, z, yaw = 0, s = 1, speed = 1) => {
     const o = src.scene.clone(true);
@@ -32,6 +32,39 @@ export async function buildAnimated(scene, reduced, lite = false) {
     for (let k = 0; k < 16; k++) { const o = add(cast[k % cast.length], (k % 2 ? 1 : -1) * (32.4 + (k % 3) * 0.8), 0.2, -320 + k * 40, k % 2 ? 0 : Math.PI, 1, 1); walkers.push({ o, dir: k % 2 ? 1 : -1, speed: 1.2 + (k % 4) * 0.2 }); }
     for (const sz of STATIONS) for (let k = 0; k < 8; k++) { const sx = k % 2 ? 1 : -1; const o = add(cast[(k + 3) % cast.length], sx * (32.8 + (k % 3) * 0.7), 0.2, sz - 30 + k * 3, k % 2 ? 0 : Math.PI, 1, 1); walkers.push({ o, dir: k % 2 ? 1 : -1, speed: 0.9, home: sz - 22, range: 14 }); }
   }
+  // City-life moments, shown by time of day: Friday-prayer crowd at the surraus, school-out at the gate
+  // (golden hour = early afternoon), and people huddled in the five-foot way when it rains.
+  const moments = { prayer: [], school: [], rain: [] };
+  if (cast.length) {
+    let ci = 0;
+    const person = (grp, x, z, yaw, sc = 1) => {
+      const o = add(cast[ci++ % cast.length], x, 0.2, z, yaw, sc, 0.12);
+      mixers[mixers.length - 1].setTime(Math.random() * 1.2); o.userData.off = true; grp.push(o); return o;
+    };
+    const rot = (r, lx, lz) => [r.x + lx * Math.cos(r.yaw) + lz * Math.sin(r.yaw), r.z - lx * Math.sin(r.yaw) + lz * Math.cos(r.yaw)];
+    // Friday prayer: rows of worshippers on the courtyard in front of each mosque, facing it (mosque front is +z)
+    (spots.masjid || []).slice(0, lite ? 3 : 6).forEach((m) => {
+      for (let row = 0; row < 3; row++) for (let k = 0; k < 9; k++) person(moments.prayer, m.x + (k - 4) * 1.3, m.z + 10.8 + row * 1.5, Math.PI, 0.95);
+    });
+    const sc = spots.school; // { x, z }: its own school building, gate and yard
+    if (sc) {
+      const grp = new THREE.Group(), wall = new THREE.MeshLambertMaterial({ color: 0xf1e8d4 }), blue = new THREE.MeshLambertMaterial({ color: 0x0047ab }), red = new THREE.MeshLambertMaterial({ color: 0xd92332 }), glass = new THREE.MeshLambertMaterial({ color: 0x9fd3e8 }), sand = new THREE.MeshLambertMaterial({ color: 0xd6cbb8 }), steel = new THREE.MeshLambertMaterial({ color: 0xb5bcc4 });
+      const box = (m, w, h, d, x, y, z) => { const o = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); o.position.set(x, y, z); grp.add(o); return o; };
+      box(wall, 32, 6.4, 8, 0, 3.2, 0); box(blue, 33, 0.6, 9, 0, 6.7, 0); box(red, 33, 0.35, 9.1, 0, 6.2, 0); // two floors, roof band
+      for (let f = 0; f < 2; f++) for (let k = 0; k < 9; k++) box(glass, 2.2, 1.7, 0.1, (k - 4) * 3.4, 1.9 + f * 3.1, 4.05);
+      box(blue, 5, 3.2, 0.3, 0, 4.9, 4.2); box(sand, 4.6, 0.7, 0.2, 0, 5.1, 4.38); // entrance sign board
+      box(steel, 0.18, 11, 0.18, 12, 5.5, 8.5); box(red, 1.8, 0.9, 0.05, 12.95, 10.3, 8.5); box(blue, 1.8, 0.9, 0.05, 12.95, 9.4, 8.5); // flagpole
+      for (const sx of [-4.2, 4.2]) box(sand, 0.9, 3, 0.9, sx, 1.5, 11.5); box(blue, 9.5, 0.7, 0.8, 0, 3.2, 11.5); // gate posts and beam
+      for (const sx of [-1, 1]) for (let k = 0; k < 7; k++) box(steel, 0.1, 1.6, 0.1, sx * (5 + k * 2), 0.8, 11.5); // railings
+      box(steel, 28, 0.1, 0.1, 0, 1.5, 11.5).scale.set(1, 1, 1);
+      grp.position.set(sc.x, 0.2, sc.z); grp.userData.school = true; scene.add(grp);
+      for (let k = 0; k < 16; k++) { const kid = k % 4 !== 0, a = (k / 16) * 6.28, rr = 1.6 + (k % 4) * 0.9; person(moments.school, sc.x + Math.cos(a) * rr * 1.7, sc.z + 14.2 + Math.sin(a) * rr, a + 1.2, kid ? 0.62 : 1); }
+    }
+    const rows = spots.shops || [];
+    rows.filter((_, i) => i % 3 === 0).slice(0, lite ? 4 : 8).forEach((r) => {
+      for (let k = 0; k < 6; k++) { const [x, z] = rot({ x: r.x, z: r.z, yaw: r.yaw }, (k - 2.5) * 1.6 * r.s, 4.7 - r.cz); person(moments.rain, x, z, r.yaw + (k % 2 ? 0.3 : -0.3), 1); }
+    });
+  }
   const riders = [];
   if (cyc) for (let k = 0; k < 4; k++) { const o = add(cyc, 30.2, 0.2, -250 + k * 140, k % 2 ? 0 : Math.PI, 1, 1); riders.push({ o, dir: k % 2 ? 1 : -1, speed: 4.5 }); if (k % 2 === 0) o.position.x = 30.2; }
   if (satay) { add(satay, 56, 0.2, 77, Math.PI, 1); add(satay, 74, 0.2, 77, Math.PI, 1); }
@@ -42,6 +75,11 @@ export async function buildAnimated(scene, reduced, lite = false) {
   return {
     bike,
     cyclists: riders,
+    // phase: 'day' | 'golden' | 'night' | 'wet'
+    setMoment(mood) {
+      const on = { prayer: mood === 'golden', school: mood === 'golden', rain: mood === 'rain' || mood === 'storm' };
+      for (const k of ['prayer', 'school', 'rain']) for (const o of moments[k]) o.userData.off = !on[k];
+    },
     setCyclists(on) { for (const r of riders) r.o.userData.off = !on; },
     update(dt, cam) {
       // distance culling: far pieces are hidden and not animated (keeps draw calls and CPU down)
