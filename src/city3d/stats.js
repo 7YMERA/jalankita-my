@@ -43,5 +43,6 @@ export function buildStats(onChange) {
   };
   ideas.addEventListener('change', (e) => { on[e.target.dataset.id] = e.target.checked; render(); });
   render();
-  return { el, on, toggle() { el.hidden = !el.hidden; return !el.hidden; } };
+  const setAll = (id, v) => { on[id] = v; const c = el.querySelector(`[data-id="${id}"]`); if (c) c.checked = v; };
+  return { el, on, setAll, refresh: render, toggle() { el.hidden = !el.hidden; return !el.hidden; } };
 }

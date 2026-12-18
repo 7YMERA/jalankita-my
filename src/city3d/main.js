@@ -19,6 +19,7 @@ import { buildRiver } from './river.js';
 import { Drive } from './drive.js';
 import { buildStats } from './stats.js';
 import { buildIdeas } from './ideas.js';
+import { createTimelapse } from './timelapse.js';
 import { initStory } from './story.js';
 import { XS, ZS, XHW, ZHW, GRID, WORLD, blocks, districtAt, BLVD, STATIONS } from './layout.js';
 
@@ -99,6 +100,7 @@ async function boot() {
   signals = buildSignals();
   traffic = new Traffic(scene, lib, lite ? 0.55 : 1);
   ideas = buildIdeas(scene, dist, traffic, animated);
+  tlapse = createTimelapse({ ideas, cam, stats, setMode, el: $('tl-year'), onEnd: () => $('b-timelapse').classList.remove('on') });
   env = new Environment(scene, renderer);
   env.sun.shadow.mapSize.set(lite ? 1024 : 2048, lite ? 1024 : 2048);
   for (const a of Object.values(lib)) for (const p of a.parts) for (const m of Array.isArray(p.material) ? p.material : [p.material]) if (m.userData.emissive && !emissiveMats.includes(m)) emissiveMats.push(m);
@@ -110,7 +112,7 @@ async function boot() {
   setBar(1, 'Ready');
   const q = params.get('mood'); if (q && MOODS.includes(q)) setMood(q, true);
   $('loading').classList.add('done');
-  window.CITY = { get drv() { return drv; }, ready: true, camera, cam, setPose, setMood, frame, stats: dist.stats, S, traffic, env, renderer, scene, paused: false, setMode: (m) => setMode(m) };
+  window.CITY = { get drv() { return drv; }, get tl() { return tlapse; }, ready: true, camera, cam, setPose, setMood, frame, stats: dist.stats, S, traffic, env, renderer, scene, paused: false, setMode: (m) => setMode(m) };
   story = initStory({ scene, cam, lib, S, mats, setMode, setMood, env }); window.CITY.story = story; // Story mode: follow a person through the city
   if (params.has('shot')) window.CITY.paused = true;
   requestAnimationFrame(loop);
@@ -200,7 +202,11 @@ let shoot = false;
 function photo(on) { document.body.classList.toggle('photo', on); }
 $('b-photo').onclick = () => photo(true);
 let ideas = null;
-const stats = buildStats((on) => { if (ideas) for (const k in on) ideas.set(k, on[k]); });
+let tlapse = null;
+const stats = buildStats((on) => { if (ideas && !tlapse?.running) for (const k in on) ideas.set(k, on[k]); });
+$('b-timelapse').onclick = () => { if (!tlapse) return; if (tlapse.running) { tlapse.stop(true); return; } $('b-timelapse').classList.add('on'); tlapse.start(REDUCED); if (REDUCED) $('b-timelapse').classList.remove('on'); };
+$('tl-year').onclick = () => tlapse?.stop(true);
+addEventListener('keydown', (e) => { if (e.code === 'Escape') tlapse?.stop(true); });
 $('b-stats').onclick = () => { const o = stats.toggle(); $('b-stats').classList.toggle('on', o); };
 $('b-fire').onclick = () => { const on = !fireworks.on; fireworks.set(on); $('b-fire').classList.toggle('on', on); $('b-fire').textContent = 'Fireworks: ' + (on ? 'on' : 'off'); if (on) setMood('night'); };
 $('photo-snap').onclick = () => { shoot = true; };
@@ -284,6 +290,7 @@ mini.addEventListener('pointerdown', (e) => { const r = mini.getBoundingClientRe
 // ---------------------------------------------------------------- loop
 const clock = new THREE.Clock(); let acc = 0, lastDistrict = '', frustum = new THREE.Frustum(), pv = new THREE.Matrix4(), t0 = 0, fcount = 0;
 function frame(dt) {
+  tlapse?.update(dt);
   updateCamera(dt);
   camera.updateMatrixWorld(); pv.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse); frustum.setFromProjectionMatrix(pv);
   const phase = phaseAt(traffic.t);

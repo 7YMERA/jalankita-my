@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { BufferGeometryUtils } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
-import { BLVD, XS, ZS, STATIONS } from './layout.js';
+import { BLVD, XS, ZS, STATIONS, ISLAND_STOPS } from './layout.js';
 
 // The plan ideas, as things you can see. Each idea has an overlay group (shown when the idea is ON) and/or a "today" overlay
 // (shown when it is OFF). Traffic changes live in traffic.setIdea.
@@ -19,6 +19,8 @@ export function buildIdeas(scene, dist, traffic, animated) {
     for (const r of [BLVD.bus, BLVD.moto]) { const [x, w] = strip(r); plain.push(box(w, 0.02, L, x, 0.075, zc)); }
     { const [x, w] = strip(BLVD.bike); bikePlain.push(box(w, 0.02, L, x, 0.18, zc)); }
   }
+  // island-stop modules carry their own baked paint: cover their flat lane quads too
+  for (const c of ISLAND_STOPS) for (const s of [-1, 1]) plain.push(box(13.2, 0.02, 42, s * 21.85, 0.078, c));
   const a = merged(plain), b = merged(bikePlain);
   if (a) { const m = new THREE.Mesh(a, mat(0x4A5058)); m.receiveShadow = true; g.lanePlain.add(m); }
   if (b) { const m = new THREE.Mesh(b, mat(0x6E7378)); m.receiveShadow = true; g.bikePlain.add(m); }
@@ -49,9 +51,21 @@ export function buildIdeas(scene, dist, traffic, animated) {
     for (let z = z0 + 2; z < z1 - 2; z += 2.2) bulbs.push(box(0.3, 0.3, 0.3, x - 0.6 + Math.sin(z * 0.8) * 0.2, 4.6, z));
     for (const [list, c, basic] of [[red, 0xD92332], [white, 0xF4F1E8], [posts, 0x8A5A33], [bulbs, 0xFFE29A, true]]) { const gm = merged(list); if (gm) { const m = new THREE.Mesh(gm, basic ? new THREE.MeshBasicMaterial({ color: c }) : mat(c)); m.castShadow = !basic; g.pasar.add(m); } } }
 
+  g.lanePlain.traverse((o) => { if (o.material) o.material.transparent = true; }); g.bikePlain.traverse((o) => { if (o.material) o.material.transparent = true; });
+  const ease = (t) => { t = Math.min(1, Math.max(0, t)); return 1 - Math.pow(1 - t, 3) + Math.sin(t * Math.PI) * 0.06 * (1 - t); };
+  const fade = (grp, o) => grp.traverse((m) => { if (m.material) m.material.opacity = o; });
+  /** partial state for the time-lapse: t 0 (today) to 1 (plan) */
+  const anim = (id, t) => {
+    const e = ease(t);
+    if (id === 'lane') { g.lanePlain.visible = t < 1; fade(g.lanePlain, 1 - Math.min(1, t * 1.2)); g.lane.visible = true; traffic.setIdea('lane', t > 0.5); }
+    if (id === 'bike') { g.bikePlain.visible = t < 1; fade(g.bikePlain, 1 - t); animated?.setCyclists(t > 0.5); }
+    for (const k of ['shade', 'park', 'pasar']) if (id === k) { g[k].visible = t > 0.001; g[k].scale.set(1, Math.max(0.001, e), 1); if (k === 'pasar') traffic.setIdea('pasar', t > 0.5); }
+    if (id === 'mrt') traffic.setIdea('mrt', t > 0.5);
+  };
+  const finish = () => { for (const k of ['lanePlain', 'bikePlain']) fade(g[k], 1); for (const k of ['shade', 'park', 'pasar']) g[k].scale.set(1, 1, 1); };
   const state = { lane: true, bike: true, shade: true, park: true, pasar: true, mrt: true };
   const set = (id, on) => {
-    state[id] = on;
+    state[id] = on; finish();
     if (id === 'lane') { g.lane.visible = on; g.lanePlain.visible = !on; traffic.setIdea('lane', on); }
     if (id === 'bike') { g.bike.visible = on; g.bikePlain.visible = !on; animated?.setCyclists(on); }
     if (id === 'shade') g.shade.visible = on;
@@ -60,5 +74,5 @@ export function buildIdeas(scene, dist, traffic, animated) {
     if (id === 'mrt') traffic.setIdea('mrt', on);
   };
   for (const id of Object.keys(state)) set(id, state[id]);
-  return { set, state };
+  return { set, state, anim, finish };
 }
