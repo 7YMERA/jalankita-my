@@ -5,7 +5,7 @@ import * as THREE from 'three';
 import './story.css';
 import { Mesher } from './mesher.js';
 import { C } from './ground.js';
-import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import { loadCute } from './glb.js';
 import { STORIES } from './stories.js';
 
 const $ = (s, el = document) => el.querySelector(s);
@@ -129,7 +129,7 @@ export function initStory(ctx) {
   // Animated cast (walking cycles) from assets/models/cute/anim; falls back to the static cute people if it fails to load.
   const ANIM_ROOT = { kid: 'Cute_School_Girl', mum: 'Cute_Mum_Pram', chair: 'Cute_Wheelchair' };
   let animScene = null; const mixers = [];
-  const animReady = new GLTFLoader().loadAsync(`${import.meta.env?.BASE_URL ?? './'}assets/models/cute/anim/cute_anim_people.glb`).then((g) => { animScene = g; }).catch((e) => console.warn('story: animated cast not loaded', e));
+  const animReady = loadCute('assets/models/cute/anim/cute_anim_people.glb').then((g) => { animScene = g; }).catch((e) => console.warn('story: animated cast not loaded', e));
   function animatedBody(kind) {
     const src = animScene && animScene.scene.getObjectByName(ANIM_ROOT[kind]); if (!src) return null;
     const root = src.clone(true); root.position.set(0, 0, 0); // the pack lays its eight figures out in a row

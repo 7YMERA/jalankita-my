@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { Mesher } from './mesher.js';
 import { C, COL } from './ground.js';
-import { rng, XS, ZS, BLVD, STATIONS, ISLAND_STOPS, blocks, boulevardIntervals, WORLD } from './layout.js';
+import { rng, XS, ZS, BLVD, ENT, STATIONS, ISLAND_STOPS, blocks, boulevardIntervals, WORLD } from './layout.js';
 
 const SL = 0.2; // slab height
 const TAU = Math.PI * 2;
@@ -236,8 +236,9 @@ export function populate(lib, proc, S, mats, towers) {
   }
   // median: rain trees, palms, benches, footpath, hedgerows (full length between cross streets)
   for (const [za, zb] of boulevardIntervals()) {
-    for (let z = za + 8; z < zb - 6; z += 17) { for (const x of [-7, 7]) { put(r.pick([rainTree, coconut, coconut, trav]), x + (r() - 0.5) * 2, z + (r() - 0.5) * 4, r() * TAU, 1, 0.235); stats.trees++; } }
-    for (let z = za + 5; z < zb - 4; z += 9) { put(coconut, -9.3, z, r() * TAU, 0.9, 0.235); put(coconut, 9.3, z + 4, r() * TAU, 0.9, 0.235); }
+    const inEnt = (x, z) => STATIONS.some((sz) => Math.abs(x) > 5.8 && Math.abs(x) < 11.6 && z > sz + ENT.z - 5.6 && z < sz + ENT.z + 5.6); // keep the station forecourts clear
+    for (let z = za + 8; z < zb - 6; z += 17) { for (const x of [-7, 7]) { if (inEnt(x, z)) continue; put(r.pick([rainTree, coconut, coconut, trav]), x + (r() - 0.5) * 2, z + (r() - 0.5) * 4, r() * TAU, 1, 0.235); stats.trees++; } }
+    for (let z = za + 5; z < zb - 4; z += 9) { if (!inEnt(-9.3, z)) put(coconut, -9.3, z, r() * TAU, 0.9, 0.235); if (!inEnt(9.3, z + 4)) put(coconut, 9.3, z + 4, r() * TAU, 0.9, 0.235); }
     for (const s of [-1, 1]) solid.box(s * 3.2 - 0.3, 0.235, za, s * 3.2 + 0.3, 0.26, zb, C('#E6D9BC'), 0, 1 / 5);
     for (let z = za + 14; z < zb - 10; z += 28) for (const s of [-1, 1]) bench(s * 4.6, z, 0);
   }

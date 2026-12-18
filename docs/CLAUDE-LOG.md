@@ -7,6 +7,12 @@
 
 
 
+
+## 2026-12-18 · Forecourt fixes, meshopt copies
+- Station forecourts: median palms/trees inside the footprint are skipped (`ENT` in layout.js, `inEnt` in districts.js), full canopy back (emerald roof, cobalt underside and top, no red), escalator dropped (the footbridge stairs are the way up), lift kept, gantries tinted gold and scaled 1.3.
+- All runtime GLB loads now go through `glb.js` (`loadCute`, meshopt decoder) and read the `meshopt/` copies (anim, weekend, transit, station, festive, shop). story.js too. Plain copies stay in the repo for reference.
+- Open: the ticket gantries still cannot be seen in my check shots even at 1.3x, so I do not know if they render properly; look at one in a browser.
+
 ## 2026-12-18 · Station entrance forecourts
 - `animated.js`: at each station and side, a paved forecourt on the median kerb where the footbridge stairs land (`ENT` x 9.8, z +17 from the station), with a short awning, kiosk, wayfinding pillar, bench, two ticket gantries, an escalator and a lift from the station kit. Stair foot position is eyeballed from a screenshot.
 - Open: the gantries, escalator and lift are hard to make out in my check shot (white-on-white), look at them in a real browser; the escalator has no link to the viaduct; palms on the median stand inside the forecourt.
