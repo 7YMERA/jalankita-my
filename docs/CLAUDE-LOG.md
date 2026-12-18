@@ -2,9 +2,12 @@
 
 > Read this first alongside `7YMERA/skills/project-skills/alif-manifesto/SKILL.md`. Update it in the same commit as any change. Keep under ~200 lines.
 
-## 2026-12-18 · Visual overhaul (branch claude/project-thread-fnq5b7, not pushed)
+## 2026-12-18 · Visual overhaul in the 7ymera.github.io style (feature branch, not pushed)
 
-- New `src/revamp.css` (imported last in `src/main.js`): "transit wayfinding" look. Dark station-board top bar with the blue-red-green route stripe, gold primary actions, signage-weight headlines with underline highlights, route-topped cards. Paint only; no ids, camera or 3D changes.
+- `src/revamp.css` (imported last in `src/main.js`): airy blue-tinted white sheets, navy ink, Instrument Serif headings with italic emphasis (`mark.hl` is now italic, no box), `[ mono ]` bracket labels, white pill top bar with a thin blue-red-green route line, navy "Play" pill. Gate headline: "Every morning." is italic gold (`<em>` in `index.html`).
+- `src/hud.js`: four corner brackets and a right-hand diamond chapter index (Reality, Lanes, Stations, Crossings, Car parks, 2036). Hidden while gated, in Map Mode and below 1100 px.
+- `tools/smoke.mjs`: browser smoke test taken from the portfolio's `tools/check.js` (errors, 4xx, broken images, sideways scroll at 1300 and 390 px; bans `backdrop-filter`). Run: `NODE_PATH=<playwright dir> node tools/smoke.mjs` with `npm run dev` up.
+- Paint only: no section ids, camera or 3D change. Open: goal-stage body copy over bright 3D could use a stronger scrim.
 
 ## 2026-12-09 · Slice R2-5: integrate Map Mode, Split-Wipe, Ride-Along, Night Finale & shorter 390px flow
 
