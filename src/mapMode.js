@@ -687,10 +687,12 @@ export function initMapMode({
     const is2036 = state.year >= 0.5;
     const l26 = hm.legend2026 || hm.before2026 || 'High exposure in 2026';
     const l36 = hm.legend2036 || hm.after2036 || 'Improved comfort in 2036';
-    const stopsHtml = Array.isArray(hm.stops) && hm.stops.length
-      ? `<div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:6px;">${hm.stops.map((s) => `<span style="display:inline-flex;align-items:center;gap:4px;font-size:0.68rem;font-weight:700;"><i style="width:8px;height:8px;border-radius:50%;background:${s.color};display:inline-block;"></i>${s.label}</span>`).join('')}</div>`
+    const stops = Array.isArray(hm.stops) ? hm.stops : [];
+    const bar = stops.length > 1
+      ? `<div class="map-hm-bar" style="background:linear-gradient(90deg,${stops.map((s) => s.color).join(',')})" role="img" aria-label="Colour scale from ${stops[0].label} to ${stops[stops.length - 1].label}"></div>
+         <div class="map-hm-ends"><span>${stops[0].label}</span><span>${stops[stops.length - 1].label}</span></div>`
       : '';
-    heatmapLegendEl.innerHTML = `<strong>${hm.label || hm.id} (${is2036 ? '2036' : '2026'})</strong><br>${is2036 ? l36 : l26}${stopsHtml}`;
+    heatmapLegendEl.innerHTML = `<strong>${hm.label || hm.id} <em>${is2036 ? '2036' : '2026'}</em></strong><p>${is2036 ? l36 : l26}</p>${bar}`;
   }
 
   function setHeatmap(type) {
@@ -818,6 +820,7 @@ export function initMapMode({
     ].filter(Boolean);
 
     placeCardEl.innerHTML = `
+      <button type="button" class="map-place-card__grab" aria-label="Drag to expand or dismiss place card"><span></span></button>
       <div class="map-place-card__top">
         <div>
           <span class="map-place-card__eyebrow">${place.district || 'Klang Valley'}</span>
@@ -845,6 +848,29 @@ export function initMapMode({
     placeCardEl.hidden = false;
     requestAnimationFrame(() => placeCardEl.classList.add('is-open'));
 
+    placeCardEl.classList.remove('is-tall');
+    placeCardEl.style.transform = '';
+    const grab = placeCardEl.querySelector('.map-place-card__grab');
+    if (grab) {
+      let y0 = null; let dy = 0;
+      grab.addEventListener('pointerdown', (e) => { y0 = e.clientY; dy = 0; grab.setPointerCapture(e.pointerId); placeCardEl.style.transition = 'none'; });
+      grab.addEventListener('pointermove', (e) => {
+        if (y0 === null) return;
+        dy = e.clientY - y0;
+        if (dy > 0) placeCardEl.style.transform = `translate3d(0,${dy}px,0)`;
+      });
+      const end = () => {
+        if (y0 === null) return;
+        placeCardEl.style.transition = '';
+        placeCardEl.style.transform = '';
+        if (dy > 70) { if (placeCardEl.classList.contains('is-tall')) placeCardEl.classList.remove('is-tall'); else closePlaceCard(); }
+        else if (dy < -40) placeCardEl.classList.add('is-tall');
+        else if (Math.abs(dy) < 6) placeCardEl.classList.toggle('is-tall');
+        y0 = null;
+      };
+      grab.addEventListener('pointerup', end);
+      grab.addEventListener('pointercancel', end);
+    }
     const closeBtn = placeCardEl.querySelector('.map-place-card__close');
     if (closeBtn) closeBtn.addEventListener('click', closePlaceCard);
     const storyBtn = placeCardEl.querySelector('[data-jump-story]');
