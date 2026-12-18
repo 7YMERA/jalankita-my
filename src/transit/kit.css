@@ -1,0 +1,47 @@
+/* Jalan Kita transit kit. Animates transform and opacity only. No backdrop-filter. Respects reduced motion. */
+.tk-icon { display: inline-block; vertical-align: middle; flex: none; }
+.tk-badge { --tk-c: #0047AB; --tk-ink: #fff; display: inline-flex; align-items: center; gap: 6px; padding: 5px 11px 5px 8px; border-radius: 999px; background: var(--tk-c); color: var(--tk-ink); font: 700 .9rem/1 "JetBrains Mono", ui-monospace, monospace; letter-spacing: .02em; box-shadow: 0 1px 0 rgba(255,255,255,.25) inset, 0 3px 10px -4px var(--tk-c); }
+.tk-badge b { font-weight: 700; }
+.tk-badge.tk-sm { padding: 4px 9px 4px 6px; font-size: .78rem; }
+.tk-badge.tk-lg { padding: 8px 16px 8px 11px; font-size: 1.15rem; gap: 8px; }
+
+.tk-marker { --tk-c: #0047AB; position: relative; display: inline-flex; flex-direction: column; align-items: center; width: 44px; }
+.tk-pin { position: relative; z-index: 1; filter: drop-shadow(0 6px 6px rgba(0,30,70,.28)); transition: transform .25s cubic-bezier(.2,.8,.2,1); transform-origin: 50% 100%; }
+.tk-marker:hover .tk-pin, .tk-marker.is-active .tk-pin { transform: translateY(-4px) scale(1.12); }
+.tk-halo { position: absolute; left: 50%; top: 30px; width: 34px; height: 34px; margin-left: -17px; border-radius: 50%; background: var(--tk-c); opacity: 0; transform: scale(.4); }
+.tk-marker.is-active .tk-halo { animation: tk-pulse 2s ease-out infinite; }
+.tk-tag { margin-top: 2px; padding: 3px 9px; border-radius: 8px; background: #fff; color: #0f1e24; font: 600 .75rem/1.2 "Albert Sans", system-ui, sans-serif; white-space: nowrap; box-shadow: 0 2px 8px rgba(0,30,70,.18); }
+.tk-hub .tk-pin { transform: scale(1.18); transform-origin: 50% 100%; }
+@keyframes tk-pulse { 0% { opacity: .5; transform: scale(.4); } 100% { opacity: 0; transform: scale(2.4); } }
+
+.tk-route { --tk-c: #0047AB; list-style: none; margin: 0; padding: 0; position: relative; }
+.tk-route li { position: relative; display: flex; align-items: center; gap: 12px; padding: 9px 0 9px 4px; font: 500 .95rem/1.2 "Albert Sans", system-ui, sans-serif; color: #0f1e24; }
+.tk-route li::before { content: ""; position: absolute; left: 12px; top: 0; bottom: 0; width: 6px; margin-left: -3px; background: var(--tk-c); }
+.tk-route li:first-child::before { top: 50%; }
+.tk-route li:last-child::before { bottom: 50%; }
+.tk-route li.is-past::before { opacity: .35; }
+.tk-dot { position: relative; z-index: 1; width: 18px; height: 18px; border-radius: 50%; background: #fff; border: 4px solid var(--tk-c); flex: none; }
+.tk-route .is-hub .tk-dot { width: 24px; height: 24px; margin: 0 -3px; border-width: 5px; }
+.tk-route .is-here .tk-dot { background: var(--tk-c); box-shadow: 0 0 0 5px rgba(0,71,171,.2); }
+.tk-route .is-hub { font-weight: 700; }
+.tk-route em { margin-left: auto; font: 700 .7rem/1 "JetBrains Mono", monospace; text-transform: uppercase; letter-spacing: .06em; padding: 4px 8px; border-radius: 6px; background: var(--tk-c); color: #fff; }
+
+.tk-board { width: 100%; max-width: 360px; border-radius: 16px; overflow: hidden; background: #0b1a26; color: #ffd28a; box-shadow: 0 14px 30px -14px rgba(0,30,70,.55); font-family: "JetBrains Mono", ui-monospace, monospace; }
+.tk-board header { display: flex; justify-content: space-between; align-items: center; padding: 11px 14px; background: #00307a; color: #fff; font: 700 .85rem/1 "Albert Sans", system-ui, sans-serif; }
+.tk-board header span:first-child { display: inline-flex; align-items: center; gap: 8px; }
+.tk-live { display: inline-flex; align-items: center; gap: 5px; color: #ffb259; font: 700 .7rem/1 "JetBrains Mono", monospace; text-transform: uppercase; letter-spacing: .08em; animation: tk-blink 2.4s ease-in-out infinite; }
+.tk-row { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 12px; padding: 11px 14px; border-top: 1px solid rgba(255,255,255,.07); }
+.tk-to { color: #eaf1f5; font: 500 .9rem/1.2 "Albert Sans", system-ui, sans-serif; }
+.tk-min { font-weight: 600; font-size: .95rem; text-align: right; min-width: 3.6em; }
+.tk-min.is-due { color: #6be3b0; animation: tk-blink 1.4s ease-in-out infinite; }
+@keyframes tk-blink { 50% { opacity: .55; } }
+
+.tk-trip { display: inline-flex; align-items: center; flex-wrap: wrap; gap: 4px; }
+.tk-leg { display: inline-flex; align-items: center; gap: 5px; padding: 6px 11px 6px 8px; border-radius: 999px; background: #eaf1fb; color: #0047AB; font: 600 .85rem/1 "Albert Sans", system-ui, sans-serif; }
+.tk-leg small { opacity: .7; }
+.tk-m-walk, .tk-m-bike { background: #e3f4ec; color: #0E7C59; }
+.tk-m-moto { background: #fff1de; color: #9a5a00; }
+.tk-m-train { background: #fde8ea; color: #b01624; }
+.tk-sep { width: 14px; height: 2px; border-radius: 2px; background: currentColor; opacity: .25; }
+
+@media (prefers-reduced-motion: reduce) { .tk-halo, .tk-live, .tk-min, .tk-pin { animation: none !important; transition: none !important; } }
