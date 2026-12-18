@@ -250,3 +250,40 @@
   }
   .v2-viz i { animation: none !important; }
 }
+
+/* Plan chapter pills: 44 px wide, one row that scrolls sideways and snaps; Explore Map stays put */
+@media (max-width: 780px) {
+  .v2-plan__head { gap: 10px; padding-left: 12px; padding-right: 12px; }
+  .v2-plan__pills { flex: 1 1 auto; min-width: 0; overflow-x: auto; scroll-snap-type: x proximity; scrollbar-width: none; gap: 6px; padding: 2px; margin: -2px; overscroll-behavior-x: contain; touch-action: pan-x; }
+  .v2-plan__pills::-webkit-scrollbar { display: none; }
+  .v2-plan-pill { flex: 0 0 auto; min-width: 44px; min-height: 44px; scroll-snap-align: center; }
+  .v2-plan-to-map, #v2-plan-to-map { flex: 0 0 auto; }
+  .v2-cline__stop { min-width: 44px; }
+}
+
+/* ── Tablets ───────────────────────────────────────────────────────────── */
+/* Portrait iPads (up to 780 px use the phone layout): centre the bottom sheets at a readable width instead of stretching them edge to edge. */
+@media (min-width: 600px) and (max-width: 780px) {
+  .v2-plan, .v2-action, body.v2-body .tkn, .v2-drawer {
+    left: 0; right: 0; margin-left: auto; margin-right: auto; width: min(640px, 100%); max-width: 640px;
+  }
+  .v2-plan, .v2-action { border-width: 1px; max-height: 70svh; }
+  .v2-dock { left: 50%; right: auto; transform: translateX(-50%); width: max-content; max-width: calc(100% - 20px); }
+  .builder-root .studio-controls, .builder-root .studio-metrics { left: 50%; right: auto; width: min(640px, 100%); margin-left: calc(min(640px, 100%) / -2); border-left-width: 1px; border-right-width: 1px; }
+  .builder-root .studio-mobile-tabs { padding-left: calc(50% - 320px); padding-right: calc(50% - 320px); }
+  .builder-root .coach__card { max-width: 480px; }
+}
+/* iPad landscape and small laptops: keep the top bar on one line. */
+@media (min-width: 781px) and (max-width: 1200px) {
+  .v2-brand__sub, .v2-top-btn__label, .v2-music-pill__label, .v2-top-right .amb-lbl { display: none; }
+  .v2-top-btn--kakilima { display: none; }
+  .v2-top-right .amb--down .amb-main { min-width: 44px; padding: 0 10px; }
+  .v2-top-right .v2-music-pill__play, .v2-top-right .v2-top-btn, .v2-top-right .v2-music-pill__menu { min-width: 44px; min-height: 44px; }
+  .v2-tab { min-height: 44px; }
+  .v2-drawer__handle, .v2-subtab, .v2-dist-pill, .v2-plan-pill, .v2-dock-btn, .v2-year-seg__btn { min-height: 44px; }
+}
+@media (min-width: 781px) and (max-width: 1080px) {
+  .builder-root .studio-controls, .builder-root .studio-metrics { left: 50%; right: auto; width: min(640px, 100%); margin-left: calc(min(640px, 100%) / -2); border-left-width: 1px; border-right-width: 1px; }
+  .builder-root .studio-mobile-tabs { padding-left: calc(50% - 320px); padding-right: calc(50% - 320px); }
+  .builder-root .coach__card { max-width: 480px; }
+}

@@ -67,3 +67,11 @@ export function initSheetDismiss() {
   };
   document.addEventListener('pointerup', end); document.addEventListener('pointercancel', end);
 }
+
+// Keep the current Plan chapter pill in view as the chapter changes.
+export function initPillScroll() {
+  const row = document.getElementById('v2-plan-pills');
+  if (!row) return;
+  const keep = () => row.querySelector('.is-active')?.scrollIntoView({ inline: 'center', block: 'nearest', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+  new MutationObserver(keep).observe(row, { attributes: true, subtree: true, attributeFilter: ['class'] });
+}
