@@ -11,7 +11,7 @@
  */
 
 import { MusicEngine, TRACKS } from './music.js';
-import { sharedAmbience } from '../ambience/engine.js';
+import { lazyAmbience } from '../ambience/lazy.js';
 import { mountSoundPanel } from '../ambience/panel.js';
 import {
   DISTRICTS,
@@ -354,7 +354,7 @@ function initV2App() {
   }
 
   // ── Street ambience (shared engine: rain, traffic, mamak, MRT chimes, UI cues). Music is the track player's job here.
-  const amb = sharedAmbience(); amb.setMusic(false);
+  const amb = lazyAmbience(); amb.setMusic(false);
   const ambHost = document.querySelector('.v2-top-right');
   if (ambHost) { const slot = document.createElement('span'); slot.className = 'v2-amb-slot'; ambHost.insertBefore(slot, ambHost.firstChild); mountSoundPanel(slot, amb, { label: 'Ambience', musicRow: false, down: true }); }
   const TAB_ZONE = { map: { zone: 'blvd', station: false, crowd: 0.35, traffic: 0.55 }, plan: { zone: 'P', station: false, crowd: 0.15, traffic: 0.2 }, action: { zone: 'S', station: false, crowd: 0.6, traffic: 0.4 } };

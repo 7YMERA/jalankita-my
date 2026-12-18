@@ -209,7 +209,7 @@ export function initStory(ctx) {
   // narration: the browser's own speech voice reads the captions, and the ambience ducks while it talks
   let narrate = false; const synth = window.speechSynthesis;
   const say = (text) => { if (!narrate || !synth) return; synth.cancel(); const u = new SpeechSynthesisUtterance(text); u.lang = 'en-GB'; u.rate = 0.98; u.onstart = () => duck(0.35); u.onend = () => duck(0.8); synth.speak(u); };
-  const duck = (g) => { if (audio.ctx && audio.on) audio.master.gain.setTargetAtTime(g, audio.ctx.currentTime, 0.25); };
+  const duck = (g) => { if (audio.on) audio.duck(g / 0.8); };
   $('#sm-say').onclick = () => { narrate = !narrate; $('#sm-say').textContent = 'Narrate: ' + (narrate ? 'on' : 'off'); $('#sm-say').classList.toggle('on', narrate); if (narrate) say(`${beat().title}. ${st.view === 'after' ? beat().after : beat().before}`); else { synth?.cancel(); duck(0.8); } };
   if (!synth) $('#sm-say').hidden = true;
   // short sound cues paired with each scene (procedural, through the ambience engine; silent while Sound is off)
