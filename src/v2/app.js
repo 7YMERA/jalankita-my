@@ -468,7 +468,7 @@ function initV2App() {
       if (state.builder && state.builder.setActive) state.builder.setActive(false);
       if (networkPanel && !state.network) {
         state.network = 'loading';
-        import('../transit/network.js').then((m) => { state.network = m.mountNetwork(networkPanel, { onOpenMap: () => setMainTab('map') }); if (state.mainTab !== 'network') state.network.setActive(false); }).catch(() => { state.network = null; networkPanel.innerHTML = '<p class="v2-studio__loading">The network diagram could not load.</p>'; });
+        import('../transit/network.js').then((m) => { state.network = m.mountNetwork(networkPanel, { onOpenMap: (sid) => { setMainTab('map'); selectDistrict(m.DISTRICT_OF[sid] || 'section-13'); } }); if (state.mainTab !== 'network') state.network.setActive(false); }).catch(() => { state.network = null; networkPanel.innerHTML = '<p class="v2-studio__loading">The network diagram could not load.</p>'; });
       } else if (state.network && state.network.setActive) state.network.setActive(true);
     } else if (state.network && state.network.setActive) state.network.setActive(false);
 

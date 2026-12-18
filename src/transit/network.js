@@ -31,7 +31,33 @@ export const NET_LINES = [
   { id: 'LRT', stops: ['pj', 'mv', 'bsr', 'kls', 'mj', 'klcc'], headway: 5, trains: 3, speed: 100 },
   { id: 'MRT', stops: ['sj', 'mv', 'kls', 'klcc'], headway: 4, trains: 3, speed: 130 },
 ];
+export const DISTRICT_OF = { s13: 'section-13', std: 'section-13', sj: 'subang-pj', pj: 'subang-pj', mv: 'midvalley-okr', bsr: 'midvalley-okr', kls: 'kl-sentral', mj: 'kl-sentral', klcc: 'klcc-skyline' };
+const KMH = { '750': 22, BRT: 32, KTM: 45, LRT: 35, MRT: 50 };
 const LANE_Y = (i) => 150 + i * 66;
+/** Cheapest route by minutes: ride time + dwell, 3 min walk plus half a headway per change, half a headway to board. */
+export function planRoute(from, to) {
+  if (from === to) return null;
+  const nodes = []; NET_LINES.forEach((l) => l.stops.forEach((st) => nodes.push(st + '|' + l.id)));
+  const dist = {}, prev = {}, done = new Set(); nodes.forEach((n) => (dist[n] = Infinity));
+  NET_LINES.forEach((l) => { if (l.stops.includes(from)) { dist[from + '|' + l.id] = l.headway / 2; prev[from + '|' + l.id] = null; } });
+  const edges = (n) => { const [st, lid] = n.split('|'), L = NET_LINES.find((x) => x.id === lid), i = L.stops.indexOf(st), out = [];
+    [-1, 1].forEach((d) => { const j = L.stops[i + d]; if (j) out.push([j + '|' + lid, Math.abs(STATIONS[j].km - STATIONS[st].km) / KMH[lid] * 60 + 0.8, 'ride']); });
+    NET_LINES.forEach((o) => { if (o.id !== lid && o.stops.includes(st)) out.push([st + '|' + o.id, 3 + o.headway / 2, 'change']); });
+    return out; };
+  for (;;) {
+    let u = null; nodes.forEach((n) => { if (!done.has(n) && dist[n] < Infinity && (u === null || dist[n] < dist[u])) u = n; });
+    if (u === null) break; done.add(u);
+    edges(u).forEach(([v, w, kind]) => { if (dist[u] + w < dist[v]) { dist[v] = dist[u] + w; prev[v] = [u, kind]; } });
+  }
+  let end = null; NET_LINES.forEach((l) => { const n = to + '|' + l.id; if (dist[n] < Infinity && (end === null || dist[n] < dist[end])) end = n; });
+  if (!end) return null;
+  const chain = []; for (let n = end; n; n = prev[n] ? prev[n][0] : null) chain.unshift(n);
+  const legs = []; chain.forEach((n) => { const [st, lid] = n.split('|'); const last = legs[legs.length - 1]; if (last && last.line === lid) last.stops.push(st); else legs.push({ line: lid, stops: [st] }); });
+  legs.forEach((l) => { l.km = Math.abs(STATIONS[l.stops[l.stops.length - 1]].km - STATIONS[l.stops[0]].km); l.min = Math.round(l.km / KMH[l.line] * 60 + 0.8 * (l.stops.length - 1)); });
+  const km = Math.abs(STATIONS[to].km - STATIONS[from].km);
+  return { legs, total: Math.round(dist[end]), changes: legs.length - 1, km, car: Math.round(km * 2.6 + 8) };
+}
+
 const NS = 'http://www.w3.org/2000/svg';
 const el = (tag, attrs = {}, parent) => { const n = document.createElementNS(NS, tag); Object.entries(attrs).forEach(([k, v]) => n.setAttribute(k, v)); if (parent) parent.appendChild(n); return n; };
 
@@ -61,15 +87,22 @@ export function mountNetwork(root, { onOpenMap } = {}) {
       <div class="tkn-stats" aria-label="Network summary"><span><b>${NET_LINES.length}</b> lines</span><span><b>${Object.keys(STATIONS).length}</b> stations</span><span><b>${nHubs}</b> interchanges</span><span><b data-n="trains">${nTrains}</b> vehicles</span></div>
       <div class="tkn-legend" role="group" aria-label="Show or hide lines">${NET_LINES.map((l) => `<button type="button" class="tkn-chip is-on" data-line="${l.id}" aria-pressed="true" style="--tk-c:${LINES[l.id].color}">${icon(LINES[l.id].mode, { size: 18 })}<b>${l.id}</b></button>`).join('')}</div>
     </header>
+    <form class="tkn-plan" aria-label="Journey planner">
+      <label>From<select data-from>${Object.entries(STATIONS).map(([k, v]) => `<option value="${k}">${v.name}</option>`).join('')}</select></label>
+      <button type="button" class="tkn-swap" aria-label="Swap start and end">${icon('transfer', { size: 22 })}</button>
+      <label>To<select data-to>${Object.entries(STATIONS).map(([k, v]) => `<option value="${k}"${k === 'klcc' ? ' selected' : ''}>${v.name}</option>`).join('')}</select></label>
+      <div class="tkn-result" aria-live="polite"></div>
+    </form>
     <div class="tkn-stage"><div class="tkn-scroll"><svg class="tkn-svg" viewBox="0 0 1180 520" role="group" aria-label="Transit network diagram, Section 13 to KLCC"></svg></div>
       <aside class="tkn-card" hidden aria-live="polite"></aside></div>
     <p class="tkn-hint">Tap a station for live departures. Vehicles are illustrative of the 2036 plan.</p>`;
+  const planEl = root.querySelector('.tkn-plan'), selFrom = planEl.querySelector('[data-from]'), selTo = planEl.querySelector('[data-to]'), resEl = planEl.querySelector('.tkn-result');
   const svg = root.querySelector('.tkn-svg'), card = root.querySelector('.tkn-card');
 
   // ruler + gridlines
   const rg = el('g', { class: 'tkn-ruler' }, svg);
   for (let k = 0; k <= 18; k += 2) { el('line', { x1: KM(k), x2: KM(k), y1: 96, y2: 470, class: 'tkn-grid' }, rg); const t = el('text', { x: KM(k), y: 492, class: 'tkn-km', 'text-anchor': 'middle' }, rg); t.textContent = k + ' km'; }
-  const lanes = el('g', {}, svg), stationsG = el('g', {}, svg), trainsG = el('g', {}, svg);
+  const lanes = el('g', {}, svg), stationsG = el('g', {}, svg), routeG = el('g', { class: 'tkn-route-g' }, svg), trainsG = el('g', {}, svg);
   const laneEls = {};
   NET_LINES.forEach((l, i) => {
     const y = LANE_Y(i), c = LINES[l.id].color, xs = l.stops.map((s) => KM(STATIONS[s].km));
@@ -114,7 +147,6 @@ export function mountNetwork(root, { onOpenMap } = {}) {
   function select(id) {
     sel = id; const s = STATIONS[id], ls = stationLines[id];
     Object.entries(stEls).forEach(([k, g]) => g.classList.toggle('is-sel', k === id));
-    Object.entries(laneEls).forEach(([k, g]) => g.classList.toggle('is-dim', !ls.includes(k)));
     const routes = [];
     ls.forEach((lid, n) => { const L = NET_LINES.find((x) => x.id === lid), a = STATIONS[L.stops[0]].name, b = STATIONS[L.stops[L.stops.length - 1]].name;
       if (L.stops[L.stops.length - 1] !== id) routes.push({ line: lid, to: b, headway: L.headway, offset: n });
@@ -123,8 +155,10 @@ export function mountNetwork(root, { onOpenMap } = {}) {
     const walk = ls.length > 1 ? `<div class="tkn-conn">${icon('transfer', { size: 18 })}<span>Change here: ${ls.map((l) => lineBadge(l, { size: 'sm' })).join(' ')}</span></div>` : '';
     card.innerHTML = `<button class="tkn-x" type="button" aria-label="Close station card">&times;</button>${stationSign({ name: s.name, sub: s.sub, lines: ls, interchange: ls.length > 1 })}${walk}
       <div class="tkn-board"></div><div class="tkn-meta">${crowding(1 + (id.length % 3))}<span>${icon('lift', { size: 16 })} Lift &amp; step-free</span></div>
-      <div class="tkn-actions"><button type="button" class="tkn-btn" data-map>Show on the 3D map</button></div>`;
-    card.querySelector('.tkn-x').onclick = () => { sel = null; card.hidden = true; root.classList.remove('has-card'); if (stopBoard) stopBoard(); Object.values(stEls).forEach((g) => g.classList.remove('is-sel')); Object.values(laneEls).forEach((g) => g.classList.remove('is-dim')); };
+      <div class="tkn-actions"><button type="button" class="tkn-btn tkn-btn--ghost" data-from>Route from here</button><button type="button" class="tkn-btn tkn-btn--ghost" data-to>Route to here</button><button type="button" class="tkn-btn" data-map>Fly to it on the 3D map</button></div>`;
+    card.querySelector('.tkn-x').onclick = () => { sel = null; card.hidden = true; root.classList.remove('has-card'); if (stopBoard) stopBoard(); Object.values(stEls).forEach((g) => g.classList.remove('is-sel')); drawRoute(); };
+    card.querySelector('[data-from]').onclick = () => { selFrom.value = id; drawRoute(); };
+    card.querySelector('[data-to]').onclick = () => { selTo.value = id; drawRoute(); };
     card.querySelector('[data-map]').onclick = () => onOpenMap && onOpenMap(id);
     if (stopBoard) stopBoard();
     stopBoard = mountBoard(card.querySelector('.tkn-board'), s.name, createFeed({ routes, seed: id.length * 13 + 5 }), { limit: 5 });
@@ -136,9 +170,39 @@ export function mountNetwork(root, { onOpenMap } = {}) {
     root.querySelector('[data-n="trains"]').textContent = NET_LINES.filter((l) => !hidden.has(l.id)).reduce((a, l) => a + l.trains, 0);
   }));
 
+  // ── journey planner ──
+  let routePath = null, you = null, routeStart = 0, routeLen = 0;
+  const laneIdx = (lid) => NET_LINES.findIndex((l) => l.id === lid);
+  function drawRoute() {
+    routeG.innerHTML = ''; routePath = null; you = null;
+    const from = selFrom.value, to = selTo.value, r = planRoute(from, to);
+    Object.values(laneEls).forEach((g) => g.classList.toggle('is-dim', !!r));
+    if (!r) { resEl.innerHTML = from === to ? '<span class="tkn-muted">Pick two different stations.</span>' : ''; return; }
+    r.legs.forEach((l) => laneEls[l.line].classList.remove('is-dim'));
+    let d = '', cx = KM(STATIONS[r.legs[0].stops[0]].km), cy = LANE_Y(laneIdx(r.legs[0].line));
+    d = `M${cx},${cy}`;
+    r.legs.forEach((l, i) => { const y = LANE_Y(laneIdx(l.line)); if (y !== cy) d += ` L${cx},${y}`; cy = y; cx = KM(STATIONS[l.stops[l.stops.length - 1]].km); d += ` L${cx},${cy}`; });
+    el('path', { d, class: 'tkn-route-case' }, routeG);
+    routePath = el('path', { d, class: 'tkn-route-line' }, routeG);
+    routeLen = routePath.getTotalLength();
+    routePath.style.strokeDasharray = routeLen; routePath.style.strokeDashoffset = reduce ? 0 : routeLen;
+    [from, to].forEach((id, k) => { const g = el('g', { transform: `translate(${KM(STATIONS[id].km)},${LANE_Y(laneIdx(r.legs[k ? r.legs.length - 1 : 0].line))})` }, routeG); el('circle', { r: 13, class: k ? 'tkn-end' : 'tkn-start' }, g); const t = el('text', { y: 4.5, 'text-anchor': 'middle', class: 'tkn-endt' }, g); t.textContent = k ? 'B' : 'A'; });
+    you = el('g', { class: 'tkn-you' }, routeG); el('circle', { r: 11 }, you); el('circle', { r: 4, fill: '#fff' }, you);
+    routeStart = performance.now();
+    resEl.innerHTML = `<div class="tkn-total"><b>${r.total}</b><small>min</small></div>
+      <div class="tkn-legs">${r.legs.map((l, i) => `${i ? '<span class="tkn-chg">change</span>' : ''}<span class="tkn-leg-pill">${lineBadge(l.line, { size: 'sm' })}<small>${STATIONS[l.stops[0]].name} to ${STATIONS[l.stops[l.stops.length - 1]].name}, ${l.min} min</small></span>`).join('')}</div>
+      <div class="tkn-vs"><span>Peak-hour car: about ${r.car} min</span><b>${r.car > r.total ? 'Saves ' + (r.car - r.total) + ' min' : 'Similar time'}</b></div>`;
+  }
+  const animateRoute = (now) => { if (!routePath) return; const t = (now - routeStart) / 1000, draw = Math.min(1, t / 1.6); routePath.style.strokeDashoffset = routeLen * (1 - draw);
+    const k = reduce ? 1 : ((t % 7) / 6); const p = routePath.getPointAtLength(routeLen * Math.min(1, Math.max(0, k))); you.setAttribute('transform', `translate(${p.x},${p.y})`); you.classList.toggle('is-done', k >= 1); };
+  selFrom.onchange = selTo.onchange = drawRoute;
+  planEl.querySelector('.tkn-swap').onclick = () => { const a = selFrom.value; selFrom.value = selTo.value; selTo.value = a; drawRoute(); };
+  planEl.addEventListener('submit', (e) => e.preventDefault());
+  drawRoute();
+
   let last = 0;
-  function loop(now) { if (!active) { raf = 0; return; } if (now - last > 30) { place(now); pulse(now); last = now; } raf = requestAnimationFrame(loop); }
-  function setActive(v) { active = v; if (v && !raf && !reduce) raf = requestAnimationFrame(loop); if (v && reduce) { place(0); pulse(0); } if (!v && stopBoard) { /* keep board ticking cheaply */ } }
+  function loop(now) { if (!active) { raf = 0; return; } if (now - last > 30) { place(now); pulse(now); animateRoute(now); last = now; } raf = requestAnimationFrame(loop); }
+  function setActive(v) { active = v; if (v && !raf && !reduce) raf = requestAnimationFrame(loop); if (v && reduce) { place(0); pulse(0); animateRoute(performance.now()); } if (!v && stopBoard) { /* keep board ticking cheaply */ } }
   if (!reduce) raf = requestAnimationFrame(loop);
   return { setActive, select, destroy() { active = false; cancelAnimationFrame(raf); if (stopBoard) stopBoard(); root.innerHTML = ''; } };
 }
