@@ -9,7 +9,8 @@
 - Branch = `claude/mobile-story` + `claude/project-thread-0lkg3d` (motorbike, bus and delivery games, stats, time-lapse). Conflicts in `city3d.html`, `city3d.css` and `main.js` resolved by keeping both; the older `CityAudio` and its Sound button were dropped in favour of the shared ambience engine.
 - Touch controls while driving: the existing stick steers and throttles; added a hold-to-sprint **Boost** button, **Exit game**, and **Play again** after a delivery run (it was a keyboard R only). The dock and map hide while driving, the HUD wraps under the title, and the hint explains the stick.
 - Time-lapse and City stats: panels sit clear of the year and the minimap on phones.
-- Open: playtested only in software rendering; the stick has no brake lock or reverse.
+- Added a hold **Brake / reverse** button (holding it stops, then reverses) and an optional **Tilt: on/off** steer using the phone's motion sensor (asks permission on iPhone; the stick then only handles go and brake). Tilt untested on a real device.
+- Open: playtested only in software rendering.
 
 ## 2026-12-18 · Mobile round 3: story mode, popovers (branch `claude/mobile-story`)
 
