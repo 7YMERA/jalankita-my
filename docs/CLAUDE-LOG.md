@@ -270,10 +270,21 @@ New `src/builder/animatedLife.js` (self-contained) plus 5 lines in `src/play3d.j
 - **Civic dashboard & blueprint export (`play.html`, `src/play.js`, `src/play.css`):** Exact 36.0 m budget bar with smart car-lane auto-trade, 3 Malaysian presets (*2026 Federal Highway*, *Add One More Car Lane* induced demand trap, *2036 Jalan Kita Charter*), live sourced metrics + collapsible *Formula & sources* (Duranton & Turner 2011, NACTO/ITDP, PDRM/MIROS, WHO, 6-step noise hierarchy), `?cars=...` URL sync, `1200×630` Blueprint export (`123 KB`), and 390px thumb-first 3-tab bottom sheet with zero overlap.
 
 
+
+
+## 2026-12-18 · Transit life, CNY lions on the pavement
+- `animated.js`: phone commuters at the first four island stops, phone walkers on the promenade, parked feeder buses (not in lite) at z +-160, an e-hail car pulling over beside each station (moto lane), delivery riders on the moto lane. Lions and drummer now stand in the five-foot way (`festival.js`) instead of on the street. Ketupat strings hang at the upper-floor window line (checked).
+- Open: ticket gantries NOT placed, the station platform geometry is not known well enough to set them without sitting on the track; the feeder bus is static apart from its doors and blinkers.
+
+## 2026-12-18 · Festival dressing
+- `festival.js` + "Festival" button cycles off / Hari Raya / Chinese New Year / Deepavali. Raya: pelita rows at shophouse kerbs and mosque courtyards, ketupat strings; CNY: gold and red lions with a drummer; Deepavali: kolam and diya rows. Flame materials join `neonMats`, so they glow with the night.
+- Open: the ketupat strings (hung at y 3.7, 4.5 m out from the row) were not seen in my night shot, check their height; lions walk through traffic on the heritage street.
+
 ## 2026-12-18 · Weekend mode and idle clips
 - Mood bar button "Weekend: on/off": no cars or motorbikes on the boulevard (buses keep running), 12 extra cyclists, 18 joggers (walk clip at 1.7x) and 38 pop-up stalls (two instanced meshes). `traffic.setWeekend`, `animated.setWeekend`.
 - People moments use the real clips from `claude/city-night-details`: idle for prayer crowd and parents, fidget for school kids, umbrella for rain huddles (the pram mum keeps idle, no umbrella).
 - Weekend now uses the artist's `assets/models/cute/weekend/` set (weekend cyclists, joggers, busker, bubble seller, pop-up stalls + bunting); the box stalls and sped-up walkers remain only as fallbacks if those files fail to load. Weekend does not change the sky or sound.
+- Weekend extras: stalls batched into InstancedMeshes (kinds x meshes), chalk drawings (hopscotch, sun, flower; one merged mesh), strolling families, weekend crowd culled beyond 85 m (55 m lite). Draw calls at the boulevard pose: off 868, on 1011 (lite 704 / 753).
 
 ## 2026-12-18 · City life moments
 - `animated.js` `setMoment(mood)`: golden hour shows a Friday-prayer crowd outside the surraus and a school-out crowd (kids at 0.62 scale, parents) at a school gate on the mosque plaza; rain and storm show people huddled in the five-foot way of every third shophouse row. Hidden otherwise. Poses are frozen-ish walk frames (no idle clip yet).
