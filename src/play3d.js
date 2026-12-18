@@ -1245,11 +1245,12 @@ export function createStreetStudio3D(canvas, initialConfig, opts = {}) {
 
   rebuildStreet(currentCfg);
   updateCamera(1);
+  if (host) host.setAttribute('data-loading', '1');
   Promise.all([loadKit(), life.load(), night.load()]).then(() => {
     if (disposed) return;
     rebuildStreet(currentCfg);
     if (reducedMotion) { updateCamera(1); renderer.render(scene, camera); }
-  }).catch(() => {});
+  }).catch(() => {}).finally(() => { if (host) host.removeAttribute('data-loading'); });
 
   let disposed = false;
   let raf = 0;
