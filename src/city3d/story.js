@@ -74,6 +74,7 @@ export function initStory(ctx) {
         car('Cute_Hatch_Red', 24.6, 38, 0), car('Cute_Taxi', 28.4, 56, Math.PI), car('Cute_MPV_Mint', 21.5, 30, 0),
         obj(lib.Cute_Bus, 17.3, 0.26, 49, 0), obj(lib.Cute_Moto_Rider, 30.3, 0.26, 36, 0.1), obj(lib.Cute_Moto_Rider, 30.2, 0.26, 52, 0.1),
       ),
+      after: () => group(obj(lib.Cute_Bus, 17.7, 0.02, 47.5, 0)), // a bus waiting flush with the island platform
     },
     // promenade taken over by parked cars: no safe walk, no bike track
     bike: {
@@ -155,6 +156,7 @@ export function initStory(ctx) {
     mixers.length = 0; mixers.push(mixer); return root;
   }
   const pin = new THREE.Mesh(new THREE.ConeGeometry(0.34, 0.8, 6), new THREE.MeshBasicMaterial({ color: 0xE8890C, toneMapped: false })); pin.rotation.x = Math.PI; root.add(pin);
+  const ring = new THREE.Mesh(new THREE.RingGeometry(0.62, 0.78, 40), new THREE.MeshBasicMaterial({ color: 0xFFB259, transparent: true, opacity: 0.7, depthWrite: false, toneMapped: false, side: THREE.DoubleSide })); ring.rotation.x = -Math.PI / 2; ring.renderOrder = 6; root.add(ring);
   const person = new THREE.Group(); root.add(person); let personKind = '';
   function buildPerson(kind) {
     if (personKind === kind) return; personKind = kind; person.clear();
@@ -165,13 +167,13 @@ export function initStory(ctx) {
     if (kind === 'mum' && !animated) person.add(paint((m) => { m.box(-0.38, 0.3, 0.75, 0.38, 0.62, 1.75, C('#0E7C59')); m.box(-0.38, 0.62, 0.75, 0.38, 1.05, 1.15, C('#ffb259')); for (const x of [-0.4, 0.4]) for (const z of [0.85, 1.65]) m.box(x - 0.03, 0.05, z - 0.14, x + 0.03, 0.33, z + 0.14, C('#222')); }));
     if (kind === 'chair' && !animated) { body.scale.set(1, 0.78, 1); body.position.y = 0.36; person.add(paint((m) => { m.box(-0.34, 0.34, -0.3, 0.34, 0.44, 0.38, C('#3a4650')); m.box(-0.34, 0.44, -0.34, 0.34, 1.05, -0.26, C('#3a4650')); for (const x of [-0.5, 0.5]) m.box(x - 0.04, 0.02, -0.34, x + 0.04, 0.72, 0.3, C('#20272e')); })); }
   }
-  const MOVE_YAW = { kid: 0, mum: 0, rider: 0, chair: 0 }; // model faces +z at yaw 0 in this library
+  const MOVE_YAW = { kid: 0, mum: 0, rider: 0, chair: 0, office: 0 }; // model faces +z at yaw 0 in this library
 
   // ------------------------------------------------------------ platform board and trains
   const boardCv = document.createElement('canvas'); boardCv.width = 512; boardCv.height = 192; const bg = boardCv.getContext('2d');
   const boardTex = new THREE.CanvasTexture(boardCv);
-  const board = new THREE.Mesh(new THREE.PlaneGeometry(5, 1.88), new THREE.MeshBasicMaterial({ map: boardTex, toneMapped: false }));
-  board.position.set(0.6, 11.3, 139); board.rotation.y = Math.PI; board.visible = false; root.add(board);
+  const board = new THREE.Mesh(new THREE.PlaneGeometry(7.2, 2.7), new THREE.MeshBasicMaterial({ map: boardTex, toneMapped: false }));
+  board.position.set(0.4, 11.2, 138); board.rotation.y = Math.PI; board.visible = false; root.add(board);
   let boardKey = '';
   function drawBoard(line1, line2, hot) {
     const k = line1 + line2 + hot; if (k === boardKey) return; boardKey = k;
@@ -183,7 +185,7 @@ export function initStory(ctx) {
   /** called every frame while the platform scene shows: hold the two southbound trains where the story needs them */
   function platformTick(view, vt) {
     const [t0, t1] = traffic.trains; if (!t0 || !t1) return;
-    t1.s = -300; t1.dwell = 999; t0.dwell = 999; t0.v = 0; board.visible = true;
+    t1.s = -300; t1.dwell = 999; t0.dwell = 999; t0.v = 0; board.visible = true; board.scale.setScalar(innerWidth / innerHeight < 0.8 ? 1.7 : 1);
     if (view === 'before') { t0.s = -240; drawBoard('9 min', 'Next train · platform is full', false); return; }
     const a = ease(Math.min(1, vt / 5)); t0.s = 135 - 110 * (1 - a);
     if (a < 0.98) drawBoard(vt < 2.5 ? '2 min' : '1 min', 'Train approaching', false); else drawBoard('NOW', 'Doors open · plenty of room', true);
@@ -320,7 +322,7 @@ export function initStory(ctx) {
     st.i = i; st.t = 0; st.viewT = 0; st.manual = false; const b = beat(); st.flipped = !!(b.fixed || b.ride); st.view = st.flipped ? 'after' : 'before';
     if (st.custom && ideaOf(b)) { st.flipped = true; st.view = st.custom.has(ideaOf(b)) ? 'after' : 'before'; } // your choices decide what each place looks like
     showScene(b.scene, st.view); caption(); if (b.mood) setMood(b.mood, false);
-    root.visible = true; person.visible = pin.visible = !b.ride; cue(st.view, b.cue || b.scene); say(`${b.title}. ${st.view === 'after' ? b.after : b.before}`);
+    root.visible = true; person.visible = pin.visible = ring.visible = !b.ride; cue(st.view, b.cue || b.scene); say(`${b.title}. ${st.view === 'after' ? b.after : b.before}`);
   }
   function exit() {
     st.on = false; releaseTrains(); document.body.classList.remove('story', 'sm-fixed'); showScene(null); root.visible = false; unhideAll(); synth?.cancel(); duck(0.8);
@@ -390,10 +392,12 @@ export function initStory(ctx) {
     const py = (b.y ?? 0.2); person.position.set(px, py, pz); person.rotation.y = yaw + MOVE_YAW[st.story.kind];
     const moving = pu < 1 && st.auto; for (const m of mixers) m.update(moving ? dt : 0);
     const bob = person.userData.animated ? 0 : st.story.kind === 'rider' ? 0 : Math.abs(Math.sin(st.t * 7)) * 0.04 * (pu < 1 ? 1 : 0); person.position.y += bob;
+    ring.position.set(px, py + 0.04, pz); ring.scale.setScalar(1 + Math.sin(st.t * 3) * 0.06);
     pin.position.set(px, py + person.userData.top + 0.75 + Math.sin(st.t * 3) * 0.08, pz); pin.rotation.y += dt * 2;
     // camera
     const c = b.cam;
-    if (c.off) { const o = L3(c.off[0], c.off[1], e); cam.pos.set(px + o[0], py + o[1] + 0.8, pz + o[2]); const la = c.lookAt && (Array.isArray(c.lookAt[0]) ? L3(c.lookAt[0], c.lookAt[1], e) : c.lookAt); _p.set(px + (la ? la[0] : 0), py + (la ? la[1] : (c.lookY ?? -0.4)), pz + (la ? la[2] : 0)); } // aim a little low so the person sits above the caption card
+    const portrait = innerWidth / innerHeight < 0.8, kd = portrait ? 1.4 : 1; // on a phone: stand further back and aim lower, so the person clears the taller caption card
+    if (c.off) { const o = L3(c.off[0], c.off[1], e); cam.pos.set(px + o[0] * kd, py + o[1] * (portrait ? 1.2 : 1) + 0.8, pz + o[2] * kd); const la = c.lookAt && (Array.isArray(c.lookAt[0]) ? L3(c.lookAt[0], c.lookAt[1], e) : c.lookAt); _p.set(px + (la ? la[0] : 0), py + (la ? la[1] : (c.lookY ?? -0.4)) - (portrait ? 1.1 : 0), pz + (la ? la[2] : 0)); } // aim a little low so the person sits above the caption card
     else { const pp = L3(c.pos[0], c.pos[1], e), ll = L3(c.look[0], c.look[1], e); cam.pos.set(...pp); _p.set(...ll); }
     _p.sub(cam.pos); const l = _p.length() || 1; _p.divideScalar(l);
     cam.yaw = Math.atan2(-_p.x, -_p.z); cam.pitch = Math.asin(THREE.MathUtils.clamp(_p.y, -1, 1));
