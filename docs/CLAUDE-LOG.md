@@ -3,6 +3,20 @@
 > Read this first alongside `7YMERA/skills/project-skills/alif-manifesto/SKILL.md`. Update it in the same commit as any change. Keep under ~200 lines.
 
 
+## 2026-12-18 · Mobile round 11: landscape iPad splash and full phone walkthrough (on `claude/mobile-builder`, merged with the latest `claude/release-candidate`)
+
+- Landscape splash images for iPad, iPad Air and iPad Pro.
+- Walked the latest RC at 390 px: landing and onboarding, map drawer, Network, all six Plan chapters, Build (preset, coach), Take Action, Ambience, city, story (picker and a run), night mood. No page errors, no failed requests, no sideways scroll on any step.
+- Fixed: the city's **Story mode** chip was scrolled out of sight in the phone dock (the row opens scrolled to the active chip), so it is now its own gold pill under the title on phones. The story picker's fifth card (Nadia) now spans the row.
+- Merge: `story.css` (kept my tablet rules and the RC's phone rules), `play.html` (RC's share image plus my theme-colour pair), log (kept both).
+
+## 2026-12-18 · Mobile round 10: city on tablets, status bar, splash (on `claude/mobile-builder`)
+
+- **City and story mode on iPads (768 and 1024):** centred dock, the hint moves to the top so it no longer sits on the chip rows, bigger minimap hidden during stories, story label kept under the letterbox bars, chooser as a centred card. Driving controls moved for the wider screen.
+- **Status bar:** `theme-color` now has light and dark values (ivory and deep teal for the landing and builder, navy for the city). iOS standalone uses the `default` status bar on the landing and builder (it follows the system light or dark setting and no longer draws white text over the ivory top bar) and `black-translucent` on the city page. Manifest `theme_color` ivory, `background_color` navy.
+- **Splash screens:** 11 portrait `apple-touch-startup-image` files in `assets/pwa/splash/` (iPhone 8 up to 15 Pro Max, iPad, iPad Air and Pro) in the cobalt-to-golden gradient with the app icon; Android builds its own from the manifest. Landscape iPad launches show the portrait image's colour only if iOS falls back, otherwise a white flash.
+- Open: no true dark theme for the site itself; only the system chrome follows dark mode. Splash images not checked on a device.
+
 
 
 ## 2026-12-18 · Mobile round 9: Plan pills and tablets (on `claude/mobile-builder`)
@@ -18,6 +32,9 @@
 - **Offline:** `sw.js` + `offline.html` (copied into `dist` by `vite.config.js`). The worker caches only the offline page and shows it when a page load fails; nothing else is cached, so deploys show up straight away. Registered from `src/v2/app.js` on https and localhost. Tested with the preview build and the browser set offline.
 - **Reduced motion:** a phone-wide rule in `mobile.css`, `city3d.css` and `story.css` collapses animation and transition time when the phone asks for reduced motion (the 3D engines already honoured the setting). No in-app toggle; it follows the system setting only.
 - Open: the Vercel `cleanUrls` redirect on `/offline.html` is handled by re-wrapping the cached copy; not tested on the live host.
+
+
+
 
 ## 2026-12-18 · Mobile round 7: touch feel (on `claude/mobile-builder`)
 

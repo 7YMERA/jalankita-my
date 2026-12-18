@@ -96,6 +96,18 @@ body.sm-fixed .sm-seg{display:none}
   .sm-ctl{padding:4px;gap:6px;border-radius:16px}
   .sm-seg button,.sm-ctl button{min-height:38px}
 }
+
+@media (prefers-reduced-motion:reduce){.sm-hud,.sm-cap,.sm-pick{transition:none!important;animation:none!important}}
+
+/* Tablets: keep the label under the letterbox bars and the caption a comfortable width */
+@media (min-width:641px) and (max-width:1180px){
+  body.story .title{top:calc(clamp(22px,5.5vh,56px) + 10px)}
+  body.story #mini{display:none}
+  .sm-hud{width:min(680px,calc(100vw - 32px))}
+  .sm-pick{place-items:center;padding:24px}
+  .sm-pick .card{width:min(720px,100%)}
+}
+
 /* Phones: keep the district label and map clear of the letterbox bars, and give the caption card room */
 @media (max-width:640px){
   body.story .title{top:calc(clamp(22px,5.5vh,56px) + 8px);padding:6px 10px}
@@ -119,3 +131,6 @@ body.sm-fixed .sm-seg{display:none}
 .mk-idea{background:#fbe5e7;color:var(--red)}.mk-idea.on{background:var(--emerald);color:#fff}
 .mk-chip.dim{opacity:.55}
 .sm-make .row{gap:8px;flex-wrap:wrap}
+
+/* An odd last card (five people) spans the row instead of leaving a gap */
+.sm-people .sm-person:last-child:nth-child(odd){grid-column:1 / -1}
