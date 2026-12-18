@@ -170,6 +170,35 @@
 
 - **Live 3D 36.0 m right-of-way engine (`src/play3d.js`):** Self-contained Three.js 0.128 corridor designer with per-material merged static geometry and instanced vehicles/pedestrians (`14–33` draw calls, `3.3k–8.8k` tris across all presets & Hujan rain), dynamic car/bus/moto/bike/noise-wall/kaki-lima widths, 1-draw 4:30 p.m. Hujan rain + wet sheen/puddles, 3 camera presets (*Elevated 3/4*, *Eye-Level*, *Top-Down*) + damped drag orbit/zoom, and `prefers-reduced-motion` parity.
 - **Civic dashboard & blueprint export (`play.html`, `src/play.js`, `src/play.css`):** Exact 36.0 m budget bar with smart car-lane auto-trade, 3 Malaysian presets (*2026 Federal Highway*, *Add One More Car Lane* induced demand trap, *2036 Jalan Kita Charter*), live sourced metrics + collapsible *Formula & sources* (Duranton & Turner 2011, NACTO/ITDP, PDRM/MIROS, WHO, 6-step noise hierarchy), `?cars=...` URL sync, `1200×630` Blueprint export (`123 KB`), and 390px thumb-first 3-tab bottom sheet with zero overlap.
+## 2026-12-18 Time-lapse, island-stop paint, story merge
+- `timelapse.js`: "Time-lapse 2026 -> 2036" button. 18 s camera glide with a year counter while lanes repaint (fade), the bike track fades in, canopies, car-park decks and the pasar street grow, MRT frequency doubles; the City stats panel updates live. Esc or tap the year to skip. Reduced motion jumps straight to the plan.
+- Island-stop modules now get the plain-road overlay too when lanes are off.
+- Merged `claude/project-thread-p6yiad` (Story mode) into this branch; conflicts were imports and `window.CITY` only.
+
+## 2026-12-18 Plan ideas that change the scene (aligned with docs/HANDOFF.md)
+- `ideas.js` + `traffic.setIdea`: six switches in the City stats panel, default ON (the 2036 plan); untick to see today. Goal 1 lanes (reserved lanes vs grey road, buses and cars share lane and slow when off), bike track, Goal 2 shaded five-foot ways and MRT every 3 min (2 vs 4 trains), Goal 3 car parks become green decks with trees, car-free pasar street (paving, stalls, no cars).
+- Stats are now measured against "today" (all off). Island-stop modules keep their baked paint when lanes are switched off. Draw calls aerial about 1020.
+
+## 2026-12-18 Diverse cast, perf pass, city stats
+- `cute_anim_people` (8 characters) now walks the promenades and loops around both stations; animated pieces are hidden and frozen beyond 150 m and do not cast shadows.
+- Perf: instanced chunks only cast shadows within ~190 m of the camera. Draw calls (all passes, headless count): aerial 1607 -> 1053, boulevard 1359 -> 972, station 697 -> 636. Triangles down about 40% in the aerial view.
+- City stats overlay (`stats.js`): modal share, average commute and CO2 per commuter reacting to five switchable ideas. Illustrative what-if model with round assumptions, not data. The bike-track idea also shows or hides the animated cyclists.
+
+## 2026-12-18 Playtest, leaderboard, crowd, LRT halts
+- `tools/city-playtest.js`: scripted end-to-end check (bus boards and alights, throttle moves, courier drop, time-up saves score, R restarts, bus best saved on exit, no page errors). All 9 checks passed headless.
+- Leaderboard: localStorage `kk-city-scores` (top 5 courier by RM, best bus fare), shown in the HUD.
+- Ambient crowd at the stations and island stops; cute LRT platform halts scaled to fit between the tracks at z +-225.
+
+## 2026-12-18 Bus driving, delivery game, bridges and promenade
+- `drive.js`: three drive modes. Motorbike (free), bus (stop at island stops: alight, fare, board up to 20, waiting passengers regrow), delivery game (60 s, gold beam drops, +14 s per drop, R restarts). HUD is `#hud`.
+- River: boulevard bridge (76 m) with approach road, two narrow bridges at x +-190, riverside promenade with lamps and trees.
+- Open: cute LRT island platform not placed. Not play-tested by hand, only started and driven a few frames.
+
+## 2026-12-18 River, driving, more animated pieces
+- `river.js`: river along the north edge (z -410) with five cruising boats; plantation belt skips it.
+- Drive mode ("Drive a motorbike"): chase camera on the animated moto, W/S/A/D, Shift boost, uses the walk colliders. Stick works on touch.
+- Animated cyclists (bike lane), satay sellers (market), cats, circling birds.
+- Open: cute LRT island platform not placed; no boats-under-bridge, no bus driving.
 
 ## 2026-12-18 Animated hero pieces
 - `src/city3d/animated.js`: plays the `cute/anim` GLBs with AnimationMixer (spinning wau, rippling flags, bus with opening doors, walkers that stroll the promenade). Few instances, not baked. Frozen under reduced motion.

@@ -20,6 +20,8 @@
   <canvas id="c" role="img" aria-label="Interactive 3D Malaysian city, a continuous street scene. Use the controls below, or W A S D and the mouse, to move."></canvas>
   <div id="loading" role="status"><div class="load-card"><h1>Kota Kita</h1><p>Building the city</p><div class="bar"><i id="bar"></i></div><small id="loadmsg">Loading models</small></div></div>
   <header class="title"><b>Kota Kita</b><span id="district">Jalan Kita Boulevard</span></header>
+  <div id="hud" hidden></div>
+  <div id="tl-year" hidden aria-live="off"></div>
   <canvas id="mini" width="220" height="220" role="img" aria-label="City map. Tap to jump."></canvas>
   <main id="main">
   <nav class="dock" id="dock" aria-label="City controls">
@@ -28,6 +30,11 @@
       <button id="b-walk">Walk the streets</button>
       <button id="b-fly">Fly</button>
       <button id="b-mrt">Ride the MRT</button>
+      <button id="b-drive">Ride a motorbike</button>
+      <button id="b-bus">Drive the bus</button>
+      <button id="b-courier">Delivery game</button>
+      <button id="b-stats">City stats</button>
+      <button id="b-timelapse">Time-lapse 2026 → 2036</button>
       <button id="b-photo">Photo mode</button>
     </div>
     <div class="group" role="group" aria-label="Time of day">
