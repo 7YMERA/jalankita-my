@@ -38,6 +38,11 @@
 
 ## 2026-12-18 City round 4 pieces
 - Placed cute masjid (M block), kampung houses (mixed into K blocks), clock towers (park, heritage courtyards), food trucks (night market, heritage courtyards), Saga sedan, compact hatch and green feeder bus (traffic and parked cars). Models pulled from `claude/lowpoly-lite`.
+## 2026-12-18 City Story mode (branch `claude/project-thread-p6yiad`, off `claude/project-thread-0lkg3d`)
+- New: `src/city3d/story.js` (engine, HUD, Before/After scenes), `stories.js` (cast and captions), `story.css`. Gold **Story mode** button in the dock opens a chooser: Aina (schoolkid), Puan Siti (mum + pram), Faiz (delivery rider), Pak Hassan (wheelchair). Each has 3 scenes with a cinematic camera that follows them, a caption, and a big Before / After toggle (auto flips mid-scene; B key, arrows, Esc work).
+- Before/After: the city is the "after". "Before" scales to zero the instances inside a box (`hideBox`) and adds old-style props (parked motorbikes, pole and puddle bus stop, cars on the promenade, mixed junction); the tunnel scene adds portals as an "after" prop. All restored on exit.
+- `main.js` only gained the import, one `initStory(...)` call, a `story` mode branch in `updateCamera`. Test hook: `CITY.story.seek(id, beat, u, 'before'|'after')`.
+- Open: tunnel is portals only (ground is opaque, no real dig); Aina, Siti (with pram) and Hassan use the walking cast `assets/models/cute/anim/cute_anim_people.glb` (copied from `claude/lowpoly-lite`, node animations, one mixer); Faiz is still the static delivery rider; falls back to static people if the GLB fails to load.
 
 ## 2026-12-18 City round 3 (festive pieces, signage, day-night, photo mode)
 - Placed the 14 new cute pieces: Chinese temple and gopuram (scaled up), PPR flats and terrace houses, cendol and satay carts, trishaws, lantern strings (market, temple court, heritage street), Jalur Gemilang flag poles on the promenade, wau kites over the park, petrol stations in some terrace blocks.
