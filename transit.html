@@ -7,6 +7,7 @@
   <meta name="theme-color" content="#0047ab">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Albert+Sans:wght@400;500;600;700&family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=JetBrains+Mono:wght@500;700&display=swap">
   <link rel="stylesheet" href="./src/transit/kit.css">
+  <link rel="stylesheet" href="./src/transit/signage.css">
   <link rel="stylesheet" href="./src/transit/preview.css">
 </head>
 <body>
@@ -43,6 +44,14 @@
         <figure><canvas data-scene="under" class="wide"></canvas><figcaption><b>Motorbike underpass</b> ramps, covered middle, LED strips, cobalt band, planters</figcaption></figure>
         <figure><canvas data-scene="bike" class="wide"></canvas><figcaption><b>Protected bike lane</b> kerb, hedge buffer, tactile strip, trees, hoops</figcaption></figure>
         <figure><canvas data-scene="viaduct" class="wide"></canvas><figcaption><b>Viaduct station</b> island platform, canopy, heritage concourse, lift tower</figcaption></figure>
+      </div>
+    </section>
+    <section><h2>Station signage and wayfinding</h2>
+      <div class="sign-stage">
+        <div id="s-station"></div>
+        <div class="row" style="align-items:flex-start"><div id="s-way"></div><div class="col"><div id="s-platform"></div><div id="s-exit"></div></div></div>
+        <div id="s-strip"></div>
+        <div class="row" style="align-items:flex-start;gap:22px"><div id="s-flag"></div><div id="s-live"></div><div id="s-crowd" class="col"></div></div>
       </div>
     </section>
     <section><h2>Icons</h2><div id="icons" class="icons"></div></section>

@@ -106,7 +106,7 @@ export function arrivalBoard(stopName, rows) {
     ${rows
       .map(
         (r) => `<div class="tk-row">${lineBadge(r.line, { size: 'sm' })}<span class="tk-to">${r.to}</span>
-        <span class="tk-min${r.min <= 1 ? ' is-due' : ''}">${r.min <= 1 ? 'Due' : r.min + ' min'}</span></div>`
+        <span class="tk-min${r.min <= 1 ? ' is-due' : ''}">${r.delayed ? '<em class="tk-delay">Delayed</em> ' : ''}${r.min <= 1 ? 'Due' : r.min + ' min'}</span></div>`
       )
       .join('')}
   </section>`;

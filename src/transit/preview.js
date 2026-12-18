@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { stationSign, wayfinding, platformSign, exitSign, stopFlag, lineStrip, crowding, createFeed, mountBoard } from './index.js';
 import { icon, ICON_NAMES, lineBadge, stopMarker, routeStrip, arrivalBoard, tripChips, LINES } from './index.js';
 import { createMotorbike, createCyclist, createBusLaneStop, createMotoUnderpass, createBikeLane, createViaduct, createViaductStation } from './street.js';
 import { createBus, createTrain, createTrack, createBusStop, createStation } from './models.js';
@@ -121,3 +122,24 @@ document.querySelectorAll('canvas[data-scene]').forEach((c) => {
   addEventListener('resize', () => s.r.render(s.scene, s.cam));
   s.r.render(s.scene, s.cam);
 });
+
+/* signage */
+$('#s-station').innerHTML = stationSign({ name: 'KL Sentral', sub: 'Stesen Sentral Kuala Lumpur', lines: ['LRT', 'MRT'], interchange: true });
+$('#s-way').innerHTML = wayfinding([
+  { icon: 'train', text: 'LRT platforms', ms: 'Platform LRT', dir: 'right', lines: ['LRT'] },
+  { icon: 'train', text: 'MRT platforms', ms: 'Platform MRT', dir: 'upRight', lines: ['MRT'] },
+  { icon: 'bus', text: 'Bus bay and Bus 750', ms: 'Hentian bas', dir: 'left', lines: ['750', 'BRT'] },
+  { icon: 'lift', text: 'Lift to street level', ms: 'Lif', dir: 'down' },
+], { title: 'Concourse level' });
+$('#s-platform').innerHTML = platformSign({ platform: 2, line: 'LRT', towards: 'Putra Heights', next: ['2 min', '9 min', '16 min'] });
+$('#s-exit').innerHTML = exitSign({ text: 'Exit 3, Section 13 side', ms: 'Keluar 3', dir: 'up' });
+$('#s-strip').innerHTML = lineStrip('LRT', [{ name: 'Subang Alam' }, { name: 'Section 13' }, { name: 'Stadium', }, { name: 'Glenmarie', hub: true }, { name: 'KL Sentral', hub: true }, { name: 'Bangsar' }], { at: 2 });
+$('#s-flag').innerHTML = stopFlag({ name: 'Section 13', code: 'SA 4021', routes: ['750', 'BRT', 'T1'] });
+const feed = createFeed({ routes: [
+  { line: '750', to: 'KL Sentral', headway: 8, offset: 0, delayEvery: 7, delayMin: 3 },
+  { line: 'BRT', to: 'Subang Jaya', headway: 6, offset: 2 },
+  { line: 'T1', to: 'Shah Alam LRT', headway: 15, offset: 5 },
+  { line: '750', to: 'Section 13 loop', headway: 12, offset: 3 },
+] });
+mountBoard($('#s-live'), 'Section 13', feed);
+$('#s-crowd').innerHTML = [1, 2, 3].map((l) => crowding(l)).join('');
