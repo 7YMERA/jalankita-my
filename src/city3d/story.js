@@ -201,7 +201,7 @@ export function initStory(ctx) {
       const mx = new THREE.AnimationMixer(m); const acts = animPacks.psd.animations.map((c) => { const a = mx.clipAction(c); a.play(); a.paused = true; return a; }); psds.push({ mx, acts });
     }
   }
-  function setDoors(f) { for (const { mx, acts } of psds) { for (const a of acts) a.time = f <= 0 ? 0 : 1.5 + f * 1.55; mx.update(0); } // the clip is a 6 s loop: closed to 1.5 s, fully open at about 3 s }
+  function setDoors(f) { for (const { mx, acts } of psds) { for (const a of acts) a.time = f <= 0 ? 0 : 1.5 + f * 1.55; mx.update(0); } } // the clip is a 6 s loop: closed to 1.5 s, fully open at about 3 s
   function releaseTrains() { if (psdGroup) psdGroup.visible = false; board.visible = false; for (const t of traffic.trains) t.dwell = 0; }
 
   // ------------------------------------------------------------ state
