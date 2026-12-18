@@ -14,6 +14,7 @@ import { Mesher } from './mesher.js';
 import { CityAudio } from './cityaudio.js';
 import { buildSignage } from './signage.js';
 import { Fireworks, Lightning } from './fx.js';
+import { buildAnimated } from './animated.js';
 import { XS, ZS, XHW, ZHW, GRID, WORLD, blocks, districtAt, BLVD, STATIONS } from './layout.js';
 
 const $ = (id) => document.getElementById(id);
@@ -58,7 +59,7 @@ const setBar = (p, msg) => { $('bar').style.width = Math.round(p * 100) + '%'; i
 let lib, S, env, traffic, mats, dist, cute = true;
 const emissiveMats = [], glassMats = [];
 const WINDOW = new THREE.Color('#5E8FC4');
-let rain, signals, fireworks, lightning;
+let rain, signals, fireworks, lightning, animated;
 const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 async function boot() {
@@ -75,6 +76,7 @@ async function boot() {
   S = new Stamper(scene, 200);
   dist = populate(lib, proc, S, mats, tw);
   fireworks = new Fireworks(scene, lite ? 8 : 14); lightning = new Lightning(scene);
+  try { animated = await buildAnimated(scene, REDUCED); } catch (e) { console.warn('animated', e); }
   try { buildSignage(scene); } catch (e) { console.warn('signage', e); }
   const solidMesh = new THREE.Mesh(dist.solid.toGeometry(), mats.solid); solidMesh.castShadow = true; solidMesh.receiveShadow = true; scene.add(solidMesh);
   const waterMat = new THREE.MeshPhongMaterial({ vertexColors: true, specular: 0xffffff, shininess: 120, transparent: true, opacity: 0.92 });
@@ -276,7 +278,7 @@ function frame(dt) {
   { let td = 1e9; for (const tr of traffic.trains) td = Math.min(td, Math.hypot(tr.x - cam.pos.x, tr.s - cam.pos.z, 8.7 - cam.pos.y)); audio.update(dt, { night: env.cur.stars, wet: env.cur.wet }, cam.pos.y, td); }
   bloom.strength = env.cur.bloom; gradePass.uniforms.uExp.value = env.cur.exp + lightning.flash * 2.2;
   if (cycleOn) { cycleT += dt; if (cycleT > 28) { cycleT = 0; cycleI = (cycleI + 1) % CYCLE.length; setMood(CYCLE[cycleI]); } }
-  fireworks.update(dt, cam.pos); lightning.update(dt, env.mood === 'storm' && !REDUCED, cam.pos);
+  animated?.update(dt); fireworks.update(dt, cam.pos); lightning.update(dt, env.mood === 'storm' && !REDUCED, cam.pos);
   composer.render(); if (window.CITY?.paused) drawMini();
   if (shoot) { shoot = false; const a = document.createElement('a'); a.download = 'kota-kita.png'; a.href = renderer.domElement.toDataURL('image/png'); a.click(); }
 }

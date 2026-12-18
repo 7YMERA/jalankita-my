@@ -2,6 +2,10 @@
 
 > Read this first alongside `7YMERA/skills/project-skills/alif-manifesto/SKILL.md`. Update it in the same commit as any change. Keep under ~200 lines.
 
+## 2026-12-18 Animated hero pieces
+- `src/city3d/animated.js`: plays the `cute/anim` GLBs with AnimationMixer (spinning wau, rippling flags, bus with opening doors, walkers that stroll the promenade). Few instances, not baked. Frozen under reduced motion.
+- Not placed: `cute_lrt_platform`, still open with river/boats and drivable vehicles.
+
 ## 2026-12-18 City round 5: weather, fireworks, landmark, reduced motion
 - Storm mood with lightning (`fx.js` Lightning: exposure flash + bolt), Fireworks button (night, pooled round points), KL-tower-style landmark (`proc.klTower`, two placed outside the grid).
 - Reduced motion: no tour (starts in fly), auto day-night and fireworks disabled, no lightning flashes.
