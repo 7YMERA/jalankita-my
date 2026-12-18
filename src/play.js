@@ -1,7 +1,8 @@
 import '../styles.css';
 import './play.css';
 import './play-polish.css';
-import { createPolish, countTo } from './play-polish.js';
+import { createPolish, countTo, scoreStreet } from './play-polish.js';
+import { createExpansion } from './play-expand.js';
 import { createStreetStudio3D, computeLayout, ROW_TOTAL, WIDTHS } from './play3d.js';
 
 /**
@@ -57,6 +58,7 @@ function parseInitialConfig() {
   if (sp.has('wall')) base.wall = sp.get('wall') === '1' || sp.get('wall') === 'true';
   if (sp.has('walk')) base.walk = Math.max(1.5, Math.min(6.0, Number(sp.get('walk')) || base.walk));
   if (sp.has('rain')) base.rain = sp.get('rain') === '1' || sp.get('rain') === 'true';
+  base.tod = ['morning', 'noon', 'golden', 'night'].includes(sp.get('tod')) ? sp.get('tod') : 'noon';
   return base;
 }
 
@@ -217,6 +219,7 @@ function buildShareUrl() {
   url.searchParams.set('wall', state.wall ? '1' : '0');
   url.searchParams.set('walk', Number(state.walk).toFixed(1));
   if (state.rain) url.searchParams.set('rain', '1');
+  if (state.tod && state.tod !== 'noon') url.searchParams.set('tod', state.tod);
   return url.toString();
 }
 
@@ -259,6 +262,14 @@ const polish = createPolish({
   getState: () => state,
   applyState: (snap) => { Object.assign(state, snap); renderUI(); },
   showToast
+});
+
+const expansion = createExpansion({
+  presets: PRESETS,
+  getState: () => state,
+  applyConfig: (cfg) => { Object.assign(state, cfg); renderUI(); },
+  showToast,
+  baselineEv: evaluateStreet(PRESETS.federal)
 });
 
 function renderUI() {
@@ -367,6 +378,7 @@ function renderUI() {
 
   if (studio3d) studio3d.setConfig(state);
   polish.update(ev, state);
+  expansion.update(ev, state);
 
   try {
     window.history.replaceState(null, '', buildShareUrl());
@@ -482,12 +494,12 @@ if (el.exportBtn) {
 
     // Subtle top badge over 3D render
     g.fillStyle = 'rgba(16, 25, 38, 0.88)';
-    g.fillRect(28, 22, 430, 44);
+    g.fillRect(28, 22, 600, 44);
     g.fillStyle = '#ffb259';
     g.fillRect(28, 22, 6, 44);
     g.fillStyle = '#fefbf5';
     g.font = '700 18px "JetBrains Mono", monospace';
-    g.fillText('JALAN KITA · 36.0 M STREET BLUEPRINT', 48, 50);
+    g.fillText(`JALAN KITA · 36.0 M STREET BLUEPRINT · SCORE ${scoreStreet(ev)}`, 48, 50);
 
     // Bottom Warm Sandstone Editorial Bar (190 px)
     g.fillStyle = '#f6f1e7';

@@ -265,6 +265,28 @@ export function createStreetStudio3D(canvas, initialConfig) {
   const RAIN_SKY = new THREE.Color(0x6c7f93);
   const SUN_LIGHT = new THREE.Color(0xffe7c2);
   const RAIN_LIGHT = new THREE.Color(0xb8c8d8);
+  const TOD = {
+    morning: { sky: 0xe9dcc6, sun: 0xffd6a0, sunI: 1.25, hemiI: 0.82, pos: [-46, 30, 36], night: 0 },
+    noon:    { sky: 0xc8e0f2, sun: 0xffe7c2, sunI: 1.65, hemiI: 0.92, pos: [42, 62, 34], night: 0 },
+    golden:  { sky: 0xf5d9b5, sun: 0xffb259, sunI: 1.45, hemiI: 0.74, pos: [58, 20, 18], night: 0 },
+    night:   { sky: 0x0d1b2e, sun: 0x9db8dc, sunI: 0.32, hemiI: 0.34, pos: [30, 50, 20], night: 1 }
+  };
+  const todCur = { sky: new THREE.Color(TOD.noon.sky), sun: new THREE.Color(TOD.noon.sun), sunI: 1.65, hemiI: 0.92, pos: new THREE.Vector3(42, 62, 34), night: 0 };
+  const todTgt = { sky: new THREE.Color(), sun: new THREE.Color(), sunI: 0, hemiI: 0, pos: new THREE.Vector3(), night: 0 };
+  function setTodTarget(key) {
+    const t = TOD[key] || TOD.noon;
+    todTgt.sky.setHex(t.sky); todTgt.sun.setHex(t.sun);
+    todTgt.sunI = t.sunI; todTgt.hemiI = t.hemiI; todTgt.pos.set(t.pos[0], t.pos[1], t.pos[2]); todTgt.night = t.night;
+  }
+  function stepTod(k) {
+    todCur.sky.lerp(todTgt.sky, k); todCur.sun.lerp(todTgt.sun, k); todCur.pos.lerp(todTgt.pos, k);
+    todCur.sunI += (todTgt.sunI - todCur.sunI) * k;
+    todCur.hemiI += (todTgt.hemiI - todCur.hemiI) * k;
+    todCur.night += (todTgt.night - todCur.night) * k;
+  }
+  function todSettled() {
+    return Math.abs(todCur.sunI - todTgt.sunI) < 0.004 && Math.abs(todCur.night - todTgt.night) < 0.004 && todCur.sky.getHex() === todTgt.sky.getHex();
+  }
   const tmpColor = new THREE.Color();
   const tmpDummy = new THREE.Object3D();
 
@@ -385,6 +407,10 @@ export function createStreetStudio3D(canvas, initialConfig) {
   let currentLayout = computeLayout(currentCfg);
   let rainTarget = currentCfg.rain ? 1 : 0;
   let rainNow = rainTarget;
+  setTodTarget(currentCfg.tod);
+  stepTod(1);
+  let lampMesh = null;
+  let lampGlow = null;
 
   function clearGroup(group) {
     while (group.children.length) group.remove(group.children[0]);
@@ -458,6 +484,8 @@ export function createStreetStudio3D(canvas, initialConfig) {
     const L = computeLayout(currentCfg);
     currentLayout = L;
     rainTarget = currentCfg.rain ? 1 : 0;
+    setTodTarget(currentCfg.tod);
+    if (reducedMotion) stepTod(1);
 
     clearGroup(streetGroup);
     clearGroup(actorsGroup);
@@ -763,20 +791,55 @@ export function createStreetStudio3D(canvas, initialConfig) {
       actorsGroup.add(pm, um);
     }
 
+    // Street lamps (lit at night only): one instanced post + one glow head per 15 m, both kerbs
+    {
+      const zs = [];
+      for (let z = -84; z <= 84; z += 15) zs.push(z);
+      const n = zs.length * 2;
+      const postGeo = new THREE.CylinderGeometry(0.07, 0.09, 5.2, 6);
+      const headGeo = new THREE.BoxGeometry(0.9, 0.14, 0.4);
+      const glowGeo = new THREE.CircleGeometry(4.2, 20);
+      glowGeo.rotateX(-Math.PI / 2);
+      dynamicDisposables.push(postGeo, headGeo, glowGeo);
+      const glowMat = new THREE.MeshBasicMaterial({ color: 0xffb259, transparent: true, opacity: 0, depthWrite: false });
+      dynamicDisposables.push(glowMat);
+      const posts = new THREE.InstancedMesh(postGeo, mats.metalDark, n);
+      lampMesh = new THREE.InstancedMesh(headGeo, mats.amberGlow, n);
+      lampGlow = new THREE.InstancedMesh(glowGeo, glowMat, n);
+      let i = 0;
+      for (const side of [-1, 1]) {
+        for (const z of zs) {
+          const x = side * (L.walkOut - 0.5);
+          tmpDummy.rotation.set(0, 0, 0); tmpDummy.scale.set(1, 1, 1);
+          tmpDummy.position.set(x, 2.6, z); tmpDummy.updateMatrix(); posts.setMatrixAt(i, tmpDummy.matrix);
+          tmpDummy.position.set(x - side * 0.4, 5.25, z); tmpDummy.updateMatrix(); lampMesh.setMatrixAt(i, tmpDummy.matrix);
+          tmpDummy.position.set(x - side * 0.4, 0.07, z); tmpDummy.updateMatrix(); lampGlow.setMatrixAt(i, tmpDummy.matrix);
+          i++;
+        }
+      }
+      lampGlow.renderOrder = 2;
+      actorsGroup.add(posts, lampMesh, lampGlow);
+    }
+
     syncActorMatrices();
     applyAtmosphere(rainTarget);
   }
 
   function applyAtmosphere(r) {
-    tmpColor.copy(SUN_SKY).lerp(RAIN_SKY, r);
+    tmpColor.copy(todCur.sky).lerp(RAIN_SKY, r * (1 - todCur.night * 0.6));
     scene.background.copy(tmpColor);
     scene.fog.color.copy(tmpColor);
     scene.fog.density = 0.0052 + r * 0.0044;
 
-    tmpColor.copy(SUN_LIGHT).lerp(RAIN_LIGHT, r);
+    tmpColor.copy(todCur.sun).lerp(RAIN_LIGHT, r * (1 - todCur.night));
     sun.color.copy(tmpColor);
-    sun.intensity = 1.65 - r * 0.72;
-    hemi.intensity = 0.92 - r * 0.24;
+    sun.position.copy(todCur.pos);
+    sun.intensity = todCur.sunI - r * 0.72 * (todCur.sunI / 1.65);
+    hemi.intensity = todCur.hemiI - r * 0.24 * (todCur.hemiI / 0.92);
+    groundMat.color.setHex(0x7b985f).multiplyScalar(1 - todCur.night * 0.7);
+    if (lampGlow) lampGlow.material.opacity = todCur.night * 0.32;
+    if (lampMesh) lampMesh.visible = todCur.night > 0.05;
+    if (lampGlow) lampGlow.visible = todCur.night > 0.05;
 
     mats.asphalt.roughness = 0.88 - r * 0.62;
     mats.asphalt.metalness = 0.05 + r * 0.28;
@@ -906,10 +969,13 @@ export function createStreetStudio3D(canvas, initialConfig) {
     lastTs = ts;
     elapsed += dt;
 
+    let atmo = false;
     if (Math.abs(rainTarget - rainNow) > 0.004) {
       rainNow += (rainTarget - rainNow) * (reducedMotion ? 1 : Math.min(1, dt * 4.5));
-      applyAtmosphere(rainNow);
+      atmo = true;
     }
+    if (!todSettled()) { stepTod(reducedMotion ? 1 : Math.min(1, dt * 3.2)); atmo = true; }
+    if (atmo) applyAtmosphere(rainNow);
     if (rainSys.mesh.visible) rainSys.uniforms.uTime.value = elapsed;
 
     stepActors(dt);

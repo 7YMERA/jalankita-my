@@ -2,6 +2,11 @@
 
 > Read this first alongside `7YMERA/skills/project-skills/alif-manifesto/SKILL.md`. Update it in the same commit as any change. Keep under ~200 lines.
 
+## 2026-12-18 · Street Studio expansion: missions, people, cost, time of day, saved designs
+
+- **New (`src/play-expand.js`, `src/play-polish.css`, `play.html`, `src/play3d.js`):** panel tabs (Design / Missions / Saved; Outcome / Who it's for / Cost). Six missions with 1-3 stars (stored locally). Five-person lens (school child, bus commuter, rider, cyclist, elder with pram) with quotes. Illustrative RM-per-km build cost with a people-per-RM efficiency figure. Time of day (morning, midday, golden hour, night) with instanced street lamps at night (`tod` in the share URL). Six saved designs compared with the current street. Score now printed on the exported blueprint.
+- Open: the transit-kit branch (`claude/transit-kit`) was not on the remote, so bus stops and trains are not pulled in yet. Cost and persona numbers are illustrative.
+
 ## 2026-12-18 · Street Studio polish: score, goals, undo, coach
 
 - **Build/play page (`play.html`, `src/play.js`, new `src/play-polish.js` + `play-polish.css`):** animated 0-100 street score (ring + hero pill, tiers Car trap to Charter grade, best score kept in localStorage), five goals with tick animation and toasts, "Charter grade reached" banner, deltas vs the 2026 highway on every KPI, count-up numbers, Undo / Redo / Start over history (keys Z, Shift+Z), first-run 3-step coach plus a labelled "How it works" button, "Hide panels" for a full-screen city (key H), keys 1-3 presets and R rain. Fixed wrapping lane labels; slimmer 390px hero (more 3D visible).

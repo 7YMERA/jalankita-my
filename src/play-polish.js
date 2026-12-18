@@ -81,6 +81,7 @@ export function createPolish({ baseline, getState, applyState, showToast }) {
   let lastMet = new Set();
   let bannerTimer = 0;
   let charterShown = false;
+  let booted = false;
 
   // KPI delta chips vs 2026
   const deltas = {};
@@ -104,7 +105,7 @@ export function createPolish({ baseline, getState, applyState, showToast }) {
   let idx = -1;
   let lastPush = 0;
   let restoring = false;
-  const snap = (s) => JSON.stringify({ cars: s.cars, bus: s.bus, moto: s.moto, bike: s.bike, wall: s.wall, walk: Number(s.walk.toFixed(1)), rain: s.rain });
+  const snap = (s) => JSON.stringify({ cars: s.cars, bus: s.bus, moto: s.moto, bike: s.bike, wall: s.wall, walk: Number(s.walk.toFixed(1)), rain: s.rain, tod: s.tod });
   function record(s) {
     if (restoring) return;
     const k = snap(s);
@@ -205,12 +206,12 @@ export function createPolish({ baseline, getState, applyState, showToast }) {
       if (li) li.classList.toggle('is-met', ok);
     });
     const fresh = [...met].filter((k) => !lastMet.has(k));
-    if (lastMet.size && fresh.length && met.size < GOALS.length) {
+    if (booted && fresh.length && met.size < GOALS.length) {
       const label = GOALS.find((g) => g[0] === fresh[0])[1];
       showToast(`Goal met: ${label}`);
     }
     const complete = met.size === GOALS.length;
-    if (complete && !charterShown && lastMet.size) {
+    if (complete && !charterShown && booted) {
       charterShown = true;
       ui.banner.hidden = false;
       requestAnimationFrame(() => ui.banner.classList.add('is-in'));
@@ -223,6 +224,7 @@ export function createPolish({ baseline, getState, applyState, showToast }) {
       ui.unlock.textContent = complete ? 'All five goals met. This is a street worth building.' : `${met.size} of ${GOALS.length} goals met`;
       ui.unlock.classList.toggle('is-done', complete);
     }
+    if (!booted) { booted = true; if (complete) charterShown = true; }
     lastMet = met;
 
     // deltas vs 2026
