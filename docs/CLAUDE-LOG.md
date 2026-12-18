@@ -2,6 +2,13 @@
 
 > Read this first alongside `7YMERA/skills/project-skills/alif-manifesto/SKILL.md`. Update it in the same commit as any change. Keep under ~200 lines.
 
+## 2026-12-18 · Release candidate (`claude/release-candidate`)
+
+- Merged into `claude/landing-epic`: `transit-network`, `mobile-clean`, `project-thread-kl8t6a` (ambience), `-wkdxs8` (map), `-2rjp8m` (builder), `-0lkg3d` (city), `audit-fixes`. Re-merge periodically.
+- Conflicts: CLAUDE-LOG (kept both), `city3d.html`, `city3d.css`, `city3d/main.js` (kept the shared ambience engine and its Sound panel; dropped the city branch's older `CityAudio` and its Sound button; kept photo mode, fireworks, storm, signage, animated props), `transit/palette.js` (kept the version with `teal` for BRT).
+- Fixed in the merge: epic tab pill followed stale widths once the Network tab and Ambience button appeared (now a ResizeObserver); an empty selector on the Build tab.
+- Open: at 390 px the top bar wraps the tab row onto a second line now that there are five tabs plus the Ambience button.
+
 ## 2026-12-18 · Epic landing pass (desktop only, branch `claude/landing-epic` off `claude/landing-combined`)
 
 - New `src/v2/epic.css` + `src/v2/epic.js`, linked after `app.js` in `index.html` (all rules behind `min-width: 901px`; motion behind `prefers-reduced-motion: no-preference`). Does not touch `mobile.css`.

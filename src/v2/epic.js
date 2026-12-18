@@ -23,6 +23,7 @@ function initTabPill() {
   place();
   new MutationObserver(place).observe(tabs, { subtree: true, attributes: true, attributeFilter: ['class'] });
   window.addEventListener('resize', place);
+  if ('ResizeObserver' in window) { const ro = new ResizeObserver(place); ro.observe(tabs); tabs.querySelectorAll('.v2-tab').forEach((t) => ro.observe(t)); }
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(place);
 }
 
@@ -64,7 +65,8 @@ function initPanels() {
   const tabPanels = { map: '.v2-subpanel:not([hidden])', plan: '#v2-plan-body', action: '.v2-action__scroll' };
   const run = () => {
     const tab = document.body.dataset.activeTab;
-    const target = tab === 'map' ? $('.v2-subpanel:not([hidden])') : $(tabPanels[tab] || '');
+    const sel = tab === 'map' ? '.v2-subpanel:not([hidden])' : tabPanels[tab];
+    const target = sel ? $(sel) : null;
     rise(target);
   };
   new MutationObserver(run).observe(document.body, { attributes: true, attributeFilter: ['data-active-tab'] });
