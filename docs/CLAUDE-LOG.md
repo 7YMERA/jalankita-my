@@ -2,6 +2,9 @@
 
 > Read this first alongside `7YMERA/skills/project-skills/alif-manifesto/SKILL.md`. Update it in the same commit as any change. Keep under ~200 lines.
 
+## 2026-12-18 (late): animated life in Street Studio
+New `src/builder/animatedLife.js` (self-contained) plus 5 lines in `src/play3d.js` (import, `life` instance, `life.populate` after the mamak block, `life.update(dt)` in `frame`, load alongside `loadKit`). Walkers on the kaki lima, cyclists on the track, satay seller or cat at each stall, birds overhead; node animation via AnimationMixer, ~14 actors, `assets/models/cute/anim/*.glb`. Verified in the real builder with Playwright (no console errors). Drop the play3d.js hunk to disable.
+
 ## 2026-12-18 · Street Studio: street gallery, lighter stamp, share sheet
 
 - **Street gallery** (Design panel): one-tap Jalan Petaling (night market, CNY lanterns), Bangsar (bus lane, bike track, golden hour) and Brickfields (LRT, footbridge, Deepavali) setups. Loose illustrative takes, not surveyed. Petaling scores 66 thanks to the people-first rule below.

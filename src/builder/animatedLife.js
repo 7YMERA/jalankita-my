@@ -1,0 +1,171 @@
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+
+/**
+ * Animated life for the Street Studio (assets/models/cute/anim).
+ * Walkers on the kaki lima, cyclists on the protected track, a satay seller beside each
+ * mamak stall, cats and a flock of birds. Every figure is a small node-animated group
+ * (no skins), so it is cloned with Object3D.clone and driven by its own AnimationMixer.
+ * Cost is deliberately tiny: <= ~14 actors, ~9 meshes each, shared geometry and materials.
+ *
+ * Usage (see docs/animated-life-hook.md):
+ *   const life = new AnimatedLife();   life.load();               // once
+ *   life.populate(parentGroup, { L, length, stallSpots, phone }); // after each street rebuild
+ *   life.update(dt);                                              // once per frame
+ *   life.clear();                                                 // before a rebuild
+ */
+const BASE = (import.meta.env && import.meta.env.BASE_URL ? import.meta.env.BASE_URL : '/') + 'assets/models/cute/anim/';
+const FILES = ['walkers', 'cyclist', 'satay_seller', 'cats', 'birds', 'wau', 'flag'];
+
+let loadPromise = null;
+let kit = null;
+
+function stripTextures(root) {
+  root.traverse((o) => { if (o.isMesh && o.material && o.material.map) { o.material = o.material.clone(); o.material.map = null; } });
+}
+
+/** One actor template: a clone-able root plus only the clips whose tracks target its subtree. */
+function makeTemplate(root, clips) {
+  const names = new Set();
+  root.traverse((o) => names.add(o.name));
+  const mine = clips.filter((c) => c.tracks.length && names.has(c.tracks[0].name.split('.')[0]));
+  return { root, clips: mine };
+}
+
+export function loadAnimKit() {
+  if (kit) return Promise.resolve(kit);
+  if (loadPromise) return loadPromise;
+  const loader = new GLTFLoader();
+  loadPromise = Promise.all(FILES.map((f) => new Promise((res) => {
+    loader.load(`${BASE}cute_anim_${f}.glb`, (g) => res([f, g]), undefined, () => res([f, null]));
+  }))).then((list) => {
+    const out = {};
+    for (const [f, g] of list) {
+      if (!g) continue;
+      stripTextures(g.scene);
+      const split = f === 'walkers' || f === 'cats';
+      out[f] = split
+        ? g.scene.children.map((c) => { c.position.set(0, 0, 0); return makeTemplate(c, g.animations); })
+        : [makeTemplate(g.scene, g.animations)];
+    }
+    kit = out;
+    return kit;
+  });
+  return loadPromise;
+}
+
+function spawn(tpl, parent, mixers, shadow) {
+  const obj = tpl.root.clone(true);
+  obj.traverse((o) => { if (o.isMesh) { o.castShadow = shadow; o.receiveShadow = true; } });
+  parent.add(obj);
+  const mixer = new THREE.AnimationMixer(obj);
+  tpl.clips.forEach((c) => mixer.clipAction(c).play());
+  mixer.update(Math.random() * 2);
+  mixers.push(mixer);
+  return obj;
+}
+
+export class AnimatedLife {
+  constructor() {
+    this.group = new THREE.Group();
+    this.mixers = [];
+    this.walkers = [];
+    this.cyclists = [];
+    this.birds = null;
+    this.t = 0;
+  }
+
+  load() { return loadAnimKit(); }
+
+  clear() {
+    this.mixers.forEach((m) => m.stopAllAction());
+    this.mixers.length = 0;
+    this.walkers.length = 0;
+    this.cyclists.length = 0;
+    this.birds = null;
+    while (this.group.children.length) this.group.remove(this.group.children[0]);
+  }
+
+  /**
+   * L: the street layout ({ walk, walkIn, walkOut, walkC, bike, bikeC }), length: street length,
+   * stallSpots: [[side, z], ...] where mamak stalls stand, phone: reduce the count.
+   */
+  populate(parent, { L, length = 156, stallSpots = [], phone = false } = {}) {
+    this.clear();
+    if (!kit) return;
+    if (this.group.parent !== parent) parent.add(this.group);
+    const half = length / 2;
+    const shadow = !phone;
+    const pick = (arr, i) => arr[i % arr.length];
+
+    // Walkers on both kaki lima, some each way, slightly different speeds
+    if (kit.walkers && L.walk > 0.8) {
+      const n = phone ? 4 : 8;
+      for (let i = 0; i < n; i += 1) {
+        const side = i % 2 ? 1 : -1;
+        const dir = (i >> 1) % 2 ? 1 : -1;
+        const o = spawn(pick(kit.walkers, i), this.group, this.mixers, shadow);
+        const lane = (i % 3) - 1;
+        o.scale.setScalar(0.62);
+        this.walkers.push({ o, x: side * (L.walkC + lane * Math.min(0.5, L.walk * 0.18)), z: -half + ((i * 37) % length), dir, v: 0.9 + (i % 4) * 0.12 });
+        o.position.set(this.walkers[i].x, 0.2, this.walkers[i].z);
+        o.rotation.y = dir > 0 ? 0 : Math.PI;
+      }
+    }
+
+    // Cyclists on the protected track, one per lane, riding the way the traffic runs
+    if (kit.cyclist && L.bike) {
+      [-1, 1].forEach((side, i) => {
+        for (let k = 0; k < (phone ? 1 : 2); k += 1) {
+          const o = spawn(kit.cyclist[0], this.group, this.mixers, shadow);
+          o.scale.setScalar(0.8);
+          const dir = side < 0 ? 1 : -1;
+          this.cyclists.push({ o, x: side * L.bikeC, z: -half + ((i * 53 + k * 71) % length), dir, v: 3.2 + k * 0.7 });
+          o.rotation.y = dir > 0 ? 0 : Math.PI;
+          o.position.set(side * L.bikeC, 0.12, this.cyclists[this.cyclists.length - 1].z);
+        }
+      });
+    }
+
+    // Satay seller beside every second stall, a cat under the others
+    stallSpots.forEach(([sd, z], i) => {
+      const x = sd * (L.walkOut - 1.5);
+      if (kit.satay_seller && i % 2 === 0) {
+        const o = spawn(kit.satay_seller[0], this.group, this.mixers, shadow);
+        o.scale.setScalar(0.6);
+        o.position.set(x - sd * 1.6, 0.2, z + 1.2);
+        o.rotation.y = sd < 0 ? -Math.PI / 2 : Math.PI / 2;
+      } else if (kit.cats) {
+        const o = spawn(pick(kit.cats, i), this.group, this.mixers, false);
+        o.scale.setScalar(0.5);
+        o.position.set(x - sd * 1.2, 0.2, z - 1.6);
+        o.rotation.y = sd < 0 ? Math.PI / 2 : -Math.PI / 2;
+      }
+    });
+
+    // A flock above the street
+    if (kit.birds && !phone) {
+      const o = spawn(kit.birds[0], this.group, this.mixers, false);
+      o.scale.setScalar(1.4);
+      o.position.set(0, 4, 0);
+      this.birds = o;
+    }
+  }
+
+  update(dt) {
+    if (!this.mixers.length) return;
+    this.t += dt;
+    for (const m of this.mixers) m.update(dt);
+    const half = 78;
+    for (const w of this.walkers) {
+      w.z += w.dir * w.v * dt;
+      if (w.z > half) w.z = -half; else if (w.z < -half) w.z = half;
+      w.o.position.z = w.z;
+    }
+    for (const c of this.cyclists) {
+      c.z += c.dir * c.v * dt;
+      if (c.z > half) c.z = -half; else if (c.z < -half) c.z = half;
+      c.o.position.z = c.z;
+    }
+  }
+}
