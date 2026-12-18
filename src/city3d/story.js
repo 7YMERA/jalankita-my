@@ -84,6 +84,15 @@ export function initStory(ctx) {
         [109, 130, 154].map((z) => obj(lib.KL_Motorbike_Row, 30.6, 0.26, z, Math.PI / 2)),
       ),
     },
+    // the last stretch to the MRT station: before, parked cars own the strip
+    station: {
+      hide: { before: [28.2, 37, 112, 158] },
+      before: () => group(
+        slab(23, 111, 36.4, 159), paint((m) => { m.strip(29.2, 111, 29.2, 159, 0.18, 0.3, C('#e9e9e9')); }),
+        [117, 127, 138, 149].map((z, i) => car(['Cute_Taxi', 'Cute_MPV_Mint', 'Cute_Hatch_Red', 'Cute_Sedan_Cobalt'][i], 33.2 + (i % 2) * 0.9, z, Math.PI / 2)),
+        obj(lib.KL_Motorbike_Row, 30.6, 0.26, 133, Math.PI / 2),
+      ),
+    },
     // the amber motorbike lane: before, it is just a squeeze beside the cars
     motolane: {
       hide: { before: [22.6, 29, 98, 172] },
@@ -298,7 +307,7 @@ export function initStory(ctx) {
     pin.position.set(px, py + person.userData.top + 0.75 + Math.sin(st.t * 3) * 0.08, pz); pin.rotation.y += dt * 2;
     // camera
     const c = b.cam;
-    if (c.off) { const o = L3(c.off[0], c.off[1], e); cam.pos.set(px + o[0], py + o[1] + 0.8, pz + o[2]); const la = c.lookAt; _p.set(px + (la ? la[0] : 0), py + (la ? la[1] : (c.lookY ?? -0.4)), pz + (la ? la[2] : 0)); } // aim a little low so the person sits above the caption card
+    if (c.off) { const o = L3(c.off[0], c.off[1], e); cam.pos.set(px + o[0], py + o[1] + 0.8, pz + o[2]); const la = c.lookAt && (Array.isArray(c.lookAt[0]) ? L3(c.lookAt[0], c.lookAt[1], e) : c.lookAt); _p.set(px + (la ? la[0] : 0), py + (la ? la[1] : (c.lookY ?? -0.4)), pz + (la ? la[2] : 0)); } // aim a little low so the person sits above the caption card
     else { const pp = L3(c.pos[0], c.pos[1], e), ll = L3(c.look[0], c.look[1], e); cam.pos.set(...pp); _p.set(...ll); }
     _p.sub(cam.pos); const l = _p.length() || 1; _p.divideScalar(l);
     cam.yaw = Math.atan2(-_p.x, -_p.z); cam.pitch = Math.asin(THREE.MathUtils.clamp(_p.y, -1, 1));

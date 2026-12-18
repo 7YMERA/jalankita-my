@@ -230,6 +230,7 @@ New `src/builder/animatedLife.js` (self-contained) plus 5 lines in `src/play3d.j
 - Triangles (all passes, headless): aerial 5.66 M -> 3.29 M full, 1.88 M lite (at 260 m the full-quality aerial dropped to 2.53 M but looked too boxy, so full uses 400 m). Draw calls unchanged (~1050 full).
 - Knob: `LOD_DIST` in main.js. Heaviest parts were shophouse rows (3042 tris), bamboo clumps (4480), motorbike rows (2640), coconut palms, frangipani.
 
+
 ## 2026-12-18 Sky check and frame-cost pass
 - Morning, rain and storm skies sampled: no pink (R never above G and B at the sky). Screens `q-sky-*.png`.
 - Chunks beyond FAR_CULL (1100 m full, 520 m lite) are not drawn, shadow-casting chunks only within 190 m (110 m lite), animated pieces frozen and hidden beyond 90 m in lite, laundry poles hidden beyond 110 m (they were ~400 draw calls).
@@ -248,6 +249,7 @@ New `src/builder/animatedLife.js` (self-contained) plus 5 lines in `src/play3d.j
 ## 2026-12-18 Plan ideas that change the scene (aligned with docs/HANDOFF.md)
 - `ideas.js` + `traffic.setIdea`: six switches in the City stats panel, default ON (the 2036 plan); untick to see today. Goal 1 lanes (reserved lanes vs grey road, buses and cars share lane and slow when off), bike track, Goal 2 shaded five-foot ways and MRT every 3 min (2 vs 4 trains), Goal 3 car parks become green decks with trees, car-free pasar street (paving, stalls, no cars).
 - Stats are now measured against "today" (all off). Island-stop modules keep their baked paint when lanes are switched off. Draw calls aerial about 1020.
+
 
 
 ## 2026-12-18 Diverse cast, perf pass, city stats
@@ -291,11 +293,13 @@ New `src/builder/animatedLife.js` (self-contained) plus 5 lines in `src/play3d.j
 
 
 
+
 ## 2026-12-18 City Story mode (branch `claude/project-thread-p6yiad`, off `claude/project-thread-0lkg3d`)
 - New: `src/city3d/story.js` (engine, HUD, Before/After scenes), `stories.js` (cast and captions), `story.css`. Gold **Story mode** button in the dock opens a chooser: Aina (schoolkid), Puan Siti (mum + pram), Faiz (delivery rider), Pak Hassan (wheelchair). Each has 3 scenes with a cinematic camera that follows them, a caption, and a big Before / After toggle (auto flips mid-scene; B key, arrows, Esc work).
 - Before/After: the city is the "after". "Before" scales to zero the instances inside a box (`hideBox`) and adds old-style props (parked motorbikes, pole and puddle bus stop, cars on the promenade, mixed junction); the tunnel scene adds portals as an "after" prop. All restored on exit.
 - `main.js` only gained the import, one `initStory(...)` call, a `story` mode branch in `updateCamera`. Test hook: `CITY.story.seek(id, beat, u, 'before'|'after')`.
 - Round 2: Faiz rides the animated moto (`cute_anim_moto.glb`); fifth story **Nadia** (office worker: promenade, station, MRT cab view, `ride` and `fixed` beats have no toggle); **day summary** card after each story (sums per-beat `save` minutes and `stress` 0 to 10, labelled illustrative); **Sound** and **Narrate** buttons in the HUD (browser speech voice reads captions and ducks the ambience; short procedural cues per scene through `audio.tone`).
+- Round 3: merged the latest city branch (new people model). Nadia is now fivefoot, `station` (Before/After: parked cars vs promenade; camera sits road-side and pans from her to the station, clear of the promenade trees), MRT ride (still fixed, no visual change to toggle). Copied the phone story CSS from `claude/mobile-story` (did not merge that branch: it carries the whole release candidate).
 - Open: tunnel is portals only (ground is opaque, no real dig); Aina, Siti (with pram) and Hassan use the walking cast `assets/models/cute/anim/cute_anim_people.glb` (copied from `claude/lowpoly-lite`, node animations, one mixer); Faiz is still the static delivery rider; falls back to static people if the GLB fails to load.
 
 
