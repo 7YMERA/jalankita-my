@@ -2,6 +2,11 @@
 
 > Read this first alongside `7YMERA/skills/project-skills/alif-manifesto/SKILL.md`. Update it in the same commit as any change. Keep under ~200 lines.
 
+
+## 2026-12-18 · City life moments
+- `animated.js` `setMoment(mood)`: golden hour shows a Friday-prayer crowd outside the surraus and a school-out crowd (kids at 0.62 scale, parents) at a school gate on the mosque plaza; rain and storm show people huddled in the five-foot way of every third shophouse row. Hidden otherwise. Poses are frozen-ish walk frames (no idle clip yet).
+- Open: school gate spot is a guess (mosque plaza, x -64 z -2); prayer crowd faces the surau, front side assumed +z.
+
 ## 2026-12-18 Softer LOD switch and windows on far boxes
 - LOD switch distance is spread +-60 m per chunk (no visible ring) with 18 m hysteresis. A true cross-fade was not done: the baked material is shared and three r128 does not re-upload per-object uniforms between draws of one material.
 - Far building boxes (shophouse, terrace, flats, tower, temple, masjid, etc.) get a procedural window grid in the baked material shader (attribute `win`): dark glass by day, warm lit windows at night. `defaultAttributeValues = { win: [0] }` keeps normal meshes unaffected.

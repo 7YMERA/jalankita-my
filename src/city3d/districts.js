@@ -7,6 +7,7 @@ const SL = 0.2; // slab height
 const TAU = Math.PI * 2;
 
 import { SHOP_ROWS } from './neon.js';
+export const SPOTS = { surau: [] };
 export function populate(lib, proc, S, mats, towers) {
   const solid = new Mesher(), water = new Mesher(), glow = new Mesher();
   const L = lib;
@@ -14,6 +15,7 @@ export function populate(lib, proc, S, mats, towers) {
   const SOLID = /Shophouse_Row|TOD_Block|Flat_Block|Teres_Row|Mosque|Surau|temple|gopuram|kampung|market|Tower|podium/i;
   const put = (a, x, z, yaw = 0, s = 1, y = SL, tint) => {
     if (!a) return; S.add(a, x, y, z, yaw, s, { recentre: true, tint });
+    if (/Surau/.test(a.name)) SPOTS.surau.push({ x, z, yaw });
     if (/Shophouse_Row/.test(a.name)) SHOP_ROWS.push({ x, z, yaw, s: typeof s === 'number' ? s : s[0], cz: a.centre ? a.centre.z : 0 });
     if (SOLID.test(a.name)) { const sx = typeof s === 'number' ? s : s[0]; const rot = Math.abs(Math.sin(yaw)) > 0.7; let hx = a.size.x * sx / 2, hz = a.size.z / 2; if (rot) [hx, hz] = [hz, hx]; if (/market|podium/.test(a.name)) return; colliders.push([x - hx, x + hx, z - hz, z + hz, a.size.y + 1]); }
   };

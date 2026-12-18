@@ -7,7 +7,8 @@ import { loadLibrary, Stamper, splitAssetX, styleLibrary } from './assets.js';
 import { makeMaterials, U, bakedGlass } from './materials.js';
 import { buildGround, C } from './ground.js';
 import { makeProcAssets } from './proc.js';
-import { populate } from './districts.js';
+import { populate, SPOTS } from './districts.js';
+import { SHOP_ROWS } from './neon.js';
 import { Traffic, phaseAt } from './traffic.js';
 import { Environment, MOODS } from './env.js';
 import { Mesher } from './mesher.js';
@@ -85,7 +86,7 @@ async function boot() {
   S = new Stamper(scene, 200);
   dist = populate(lib, proc, S, mats, tw);
   fireworks = new Fireworks(scene, lite ? 8 : 14); lightning = new Lightning(scene);
-  try { animated = await buildAnimated(scene, REDUCED, lite); } catch (e) { console.warn('animated', e); }
+  try { animated = await buildAnimated(scene, REDUCED, lite, { surau: SPOTS.surau, shops: SHOP_ROWS, school: { x: -64, z: -2, yaw: 0 } }); } catch (e) { console.warn('animated', e); }
   try { neon = await buildNeon(scene, REDUCED); } catch (e) { console.warn('neon', e); }
   river = buildRiver(scene, REDUCED);
   if (animated?.bike) drv = new Drive(scene, $('hud'), animated.bike, lib.Bus || raw.Cute_Bus);
@@ -114,9 +115,10 @@ async function boot() {
   makeComposer(); resize(); addEventListener('resize', resize);
   drawMiniBase();
   setBar(1, 'Ready');
+  animated?.setMoment?.(env.mood);
   const q = params.get('mood'); if (q && MOODS.includes(q)) setMood(q, true);
   $('loading').classList.add('done');
-  window.CITY = { get drv() { return drv; }, get tl() { return tlapse; }, ready: true, camera, cam, setPose, setMood, frame, stats: dist.stats, S, traffic, env, renderer, scene, paused: false, setMode: (m) => setMode(m) };
+  window.CITY = { get drv() { return drv; }, get tl() { return tlapse; }, ready: true, spots: SPOTS, rows: SHOP_ROWS, camera, cam, setPose, setMood, frame, stats: dist.stats, S, traffic, env, renderer, scene, paused: false, setMode: (m) => setMode(m) };
   story = initStory({ scene, cam, lib, S, mats, setMode, setMood, env }); window.CITY.story = story; // Story mode: follow a person through the city
   if (params.has('shot')) window.CITY.paused = true;
   requestAnimationFrame(loop);
@@ -184,7 +186,7 @@ function setMode(m) {
   $('stick').classList.toggle('active', m === 'walk' || m === 'fly' || m === 'drive');
 }
 function setMood(m, instant) {
-  env.set(m, instant);
+  env.set(m, instant); animated?.setMoment?.(m);
   for (const k of MOODS) $('m-' + k).classList.toggle('on', k === m);
 }
 // reduced motion: no tour, no auto cycle, no lightning flashes, gentler rain
