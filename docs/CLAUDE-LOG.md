@@ -2,6 +2,11 @@
 
 > Read this first alongside `7YMERA/skills/project-skills/alif-manifesto/SKILL.md`. Update it in the same commit as any change. Keep under ~200 lines.
 
+## 2026-12-18 Impostor LOD for heavy far parts
+- `Stamper.build` adds a box stand-in (12 tris, averaged colour/emission/material) for every non-glass part with 400+ triangles and a bounding diagonal under 70 m. It shares the instance buffers; `main.js` swaps it in beyond `LOD_DIST` (400 m full, 170 m lite) and hides far shophouse glass. Towers and landmarks keep full detail so the skyline stays.
+- Triangles (all passes, headless): aerial 5.66 M -> 3.29 M full, 1.88 M lite (at 260 m the full-quality aerial dropped to 2.53 M but looked too boxy, so full uses 400 m). Draw calls unchanged (~1050 full).
+- Knob: `LOD_DIST` in main.js. Heaviest parts were shophouse rows (3042 tris), bamboo clumps (4480), motorbike rows (2640), coconut palms, frangipani.
+
 ## 2026-12-18 Sky check and frame-cost pass
 - Morning, rain and storm skies sampled: no pink (R never above G and B at the sky). Screens `q-sky-*.png`.
 - Chunks beyond FAR_CULL (1100 m full, 520 m lite) are not drawn, shadow-casting chunks only within 190 m (110 m lite), animated pieces frozen and hidden beyond 90 m in lite, laundry poles hidden beyond 110 m (they were ~400 draw calls).
