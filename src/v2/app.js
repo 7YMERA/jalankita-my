@@ -604,9 +604,31 @@ function initV2App() {
       const id = btn.getAttribute('data-prop-id');
       btn.setAttribute('aria-pressed', String(Boolean(state.layers[id])));
     });
+    renderMapLegend();
+  }
+
+  // On-map legend of the proposals currently switched on
+  const legendEl = document.createElement('aside');
+  legendEl.className = 'v2-legend';
+  legendEl.setAttribute('aria-label', 'Map legend');
+  legendEl.innerHTML = '<button type="button" class="v2-legend__head" aria-expanded="true"><span>Legend</span><span class="v2-legend__count"></span></button><ul class="v2-legend__list"></ul>';
+  document.body.appendChild(legendEl);
+  const legendHead = legendEl.querySelector('.v2-legend__head');
+  legendHead.addEventListener('click', () => {
+    const c = legendEl.classList.toggle('is-collapsed');
+    legendHead.setAttribute('aria-expanded', String(!c));
+  });
+  if (window.matchMedia('(max-width: 780px)').matches) { legendEl.classList.add('is-collapsed'); legendHead.setAttribute('aria-expanded', 'false'); }
+  function renderMapLegend() {
+    const on = PROPOSALS.filter((p) => state.layers[p.id]);
+    legendEl.querySelector('.v2-legend__count').textContent = `${on.length}/${PROPOSALS.length}`;
+    legendEl.querySelector('.v2-legend__list').innerHTML = on.length
+      ? on.map((p) => `<li style="--c:${p.color}"><i aria-hidden="true"></i>${p.id === 'dreamTransit' ? 'Dream Transit' : p.label}</li>`).join('')
+      : '<li class="is-empty">2026 as it is today</li>';
   }
 
   function buildProposalsUI() {
+    renderMapLegend();
     if (!propSigEl || !propSupEl) return;
     propSigEl.innerHTML = '';
     propSupEl.innerHTML = '';
@@ -627,6 +649,7 @@ function initV2App() {
           </span>
           <p class="v2-prop-desc">${p.impact}</p>
         </span>
+        <span class="v2-prop-switch" aria-hidden="true"></span>
       `;
       btn.addEventListener('click', () => {
         const next = !state.layers[p.id];
