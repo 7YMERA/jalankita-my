@@ -244,8 +244,9 @@ mountSoundPanel($('sound-slot'), amb);
 amb.onChange(() => updateSound());
 function updateSound() {
   if (!amb.on || !env) return;
+  let trainDist = 1e9; for (const tr of traffic.trains) trainDist = Math.min(trainDist, Math.hypot(tr.x - cam.pos.x, tr.s - cam.pos.z, 8.7 - cam.pos.y));
   const z = zoneAt(cam.pos.x, cam.pos.z), cabin = cam.mode === 'mrt';
-  amb.setScene({ tod: mood === 'rain' ? 'noon' : mood, rain: env.cur.wet || 0, zone: cabin ? 'blvd' : z.zone, station: z.station && cam.pos.y < 30, lrt: cam.pos.y < 60 && Math.abs(cam.pos.x) < 120, cabin, altitude: Math.min(1, Math.max(0, (cam.pos.y - 8) / 160)) });
+  amb.setScene({ tod: mood === 'rain' ? 'noon' : mood, rain: env.cur.wet || 0, zone: cabin ? 'blvd' : z.zone, station: z.station && cam.pos.y < 30, lrt: trainDist < 120, cabin, altitude: Math.min(1, Math.max(0, (cam.pos.y - 8) / 160)) });
 }
 
 // ---------------------------------------------------------------- loop
