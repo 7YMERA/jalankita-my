@@ -1204,7 +1204,7 @@ function initV2App() {
   function syncActionPassSummary() {
     const c = getCommuteState();
     if (passStatEl && c) {
-      passStatEl.textContent = `Illustrative: ~${c.hoursPerYear} hrs/yr back (${c.minutesSaved} min/trip)`;
+      passStatEl.textContent = `Illustrative: ~${c.hoursPerYear ?? 307} hrs/yr back (${c.minutesSaved ?? 18} min/trip)`;
     }
     if (witnessBtn) {
       witnessBtn.classList.toggle('is-stamped', state.witnessed);
