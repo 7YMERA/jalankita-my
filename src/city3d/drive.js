@@ -11,6 +11,13 @@ export function assetToObject(a) {
 }
 const STOP_NAMES = ['Jalan Kita', 'Taman Kota', 'Pasar Malam', 'Masjid Raya', 'Kampung Baru', 'Stesen Sentral'];
 
+const KEY = 'kk-city-scores';
+export const scores = {
+  get() { try { return JSON.parse(localStorage.getItem(KEY)) || { courier: [], bus: [] }; } catch { return { courier: [], bus: [] }; } },
+  add(kind, value, extra = 0) { const s = this.get(); const a = (s[kind] ||= []); a.push({ v: value, e: extra, d: new Date().toISOString().slice(0, 10) }); a.sort((x, y) => y.v - x.v || y.e - x.e); s[kind] = a.slice(0, 5); try { localStorage.setItem(KEY, JSON.stringify(s)); } catch {} return s[kind]; },
+  best(kind) { const a = this.get()[kind] || []; return a.length ? a[0].v : 0; },
+};
+
 export class Drive {
   constructor(scene, hud, bike, busAsset) {
     this.scene = scene; this.hud = hud; this.bike = bike; this.active = false; this.kind = 'moto';
@@ -31,7 +38,7 @@ export class Drive {
     if (kind === 'courier') { this.gameT = 60; this.next(); }
     this.beacon.visible = kind === 'courier'; this.hud.hidden = false; this.render();
   }
-  stop() { this.active = false; this.beacon.visible = false; this.hud.hidden = true; this.bike.visible = true; if (this.bus) this.bus.visible = false; }
+  stop() { if (this.kind === 'bus' && this.fare > 0) scores.add('bus', this.fare, this.pax); this.active = false; this.beacon.visible = false; this.hud.hidden = true; this.bike.visible = true; if (this.bus) this.bus.visible = false; }
   next() { const b = this.blocks[Math.floor(Math.random() * this.blocks.length)]; this.target = { x: b.cx + (Math.random() - 0.5) * 30, z: b.z1 + 5 }; this.beacon.position.set(this.target.x, 45, this.target.z); }
   update(dt, k, blocked) {
     const o = this.vehicle(), bus = this.kind === 'bus';
@@ -59,7 +66,7 @@ export class Drive {
   }
   courier(dt, o) {
     if (this.over) return;
-    this.gameT -= dt; if (this.gameT <= 0) { this.over = true; this.gameT = 0; this.v = 0; }
+    this.gameT -= dt; if (this.gameT <= 0) { this.over = true; this.gameT = 0; this.v = 0; this.top = scores.add('courier', this.fare, this.score); }
     if (this.target && Math.hypot(o.position.x - this.target.x, o.position.z - this.target.z) < 7) { this.score++; this.fare += 8 + Math.round(this.gameT / 6); this.gameT += 14; this.msg = 'Delivered!'; this.msgT = 2; this.next(); }
     this.msgT = Math.max(0, (this.msgT || 0) - dt);
     this.beacon.material.opacity = 0.3 + 0.15 * Math.sin(this.t * 4);
@@ -67,7 +74,7 @@ export class Drive {
   render() {
     const o = this.vehicle(), sp = Math.round(Math.abs(this.v) * 3.6);
     if (this.kind === 'moto') this.hud.textContent = `Motorbike · ${sp} km/h`;
-    else if (this.kind === 'bus') { let n = null, d = 1e9; for (const s of this.stops) { const dd = Math.hypot(o.position.x - s.x, o.position.z - s.z); if (dd < d) { d = dd; n = s; } } this.hud.textContent = `Bus 750 · ${sp} km/h · Passengers ${this.pax}/20 · Fare RM ${this.fare} · Nearest stop ${n.name} (${Math.round(d)} m, ${n.waiting} waiting)${this.msgT > 0 ? ' · ' + this.msg : ''}`; }
-    else this.hud.textContent = this.over ? `Time up! ${this.score} drops · RM ${this.fare}. Press R to play again` : `Delivery · ${Math.ceil(this.gameT)}s left · Drops ${this.score} · RM ${this.fare} · Follow the gold beam${this.msgT > 0 ? ' · ' + this.msg : ''}`;
+    else if (this.kind === 'bus') { let n = null, d = 1e9; for (const s of this.stops) { const dd = Math.hypot(o.position.x - s.x, o.position.z - s.z); if (dd < d) { d = dd; n = s; } } this.hud.textContent = `Bus 750 · ${sp} km/h · Passengers ${this.pax}/20 · Fare RM ${this.fare} · Best RM ${Math.max(scores.best('bus'), this.fare)} · Nearest stop ${n.name} (${Math.round(d)} m, ${n.waiting} waiting)${this.msgT > 0 ? ' · ' + this.msg : ''}`; }
+    else this.hud.textContent = this.over ? `Time up! ${this.score} drops · RM ${this.fare}. Press R to play again · Best RM ${scores.best('courier')}${this.top ? ' · Top 5: ' + this.top.map((r) => 'RM ' + r.v).join(', ') : ''}` : `Delivery · ${Math.ceil(this.gameT)}s left · Drops ${this.score} · RM ${this.fare} · Follow the gold beam${this.msgT > 0 ? ' · ' + this.msg : ''}`;
   }
 }

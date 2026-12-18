@@ -23,3 +23,4 @@ One clip per moving node; play all with `gltf.animations.forEach(c => mixer.clip
 - `cute_anim_satay_seller` fanning arm, rising smoke puffs (2 s loop)
 - `cute_anim_cats` ginger and grey cat, breathing, head tilt, tail swish (2 s loop)
 - `cute_anim_birds` three birds circling with flapping wings (4 s loop)
+- `cute_anim_people` eight walking characters in one file, each a top-level root (school boy and tudung school girl, baju kurung girl, office man and woman, uncle with cane, tudung mum with pram, wheelchair user); 1 s loop walking toward +Z, wheels roll. Clips are per node, so split by root as `src/builder/animatedLife.js` does.

@@ -106,7 +106,7 @@ async function boot() {
   setBar(1, 'Ready');
   const q = params.get('mood'); if (q && MOODS.includes(q)) setMood(q, true);
   $('loading').classList.add('done');
-  window.CITY = { ready: true, camera, cam, setPose, setMood, frame, stats: dist.stats, S, traffic, env, renderer, scene, paused: false, setMode: (m) => setMode(m) };
+  window.CITY = { get drv() { return drv; }, ready: true, camera, cam, setPose, setMood, frame, stats: dist.stats, S, traffic, env, renderer, scene, paused: false, setMode: (m) => setMode(m) };
   if (params.has('shot')) window.CITY.paused = true;
   requestAnimationFrame(loop);
 }
