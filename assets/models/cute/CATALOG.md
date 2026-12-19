@@ -25,6 +25,8 @@ One clip per moving node; play all with `gltf.animations.forEach(c => mixer.clip
 - `cute_anim_birds` three birds circling with flapping wings (4 s loop)
 - `cute_anim_people` eight walking characters in one file, each a top-level root (school boy and tudung school girl, baju kurung girl, office man and woman, uncle with cane, tudung mum with pram, wheelchair user); 1 s loop walking toward +Z, wheels roll. Clips are per node, so split by root as `src/builder/animatedLife.js` does.
 
+## Skinned people (`anim/skinned/`)
+`cute_anim_people`, `_idle`, `_fidget`, `_umbrella`: same 8 root names (Cute_Kurung_Girl, Cute_Mum_Pram, Cute_Office_Man, Cute_Office_Woman, Cute_School_Boy, Cute_School_Girl, Cute_Uncle_Cane, Cute_Wheelchair) and the same clip names as the originals, but each root is ONE skinned mesh (vertex colours, shared material `Cute_Skinned`, 7-13 joints) = 1 draw call. Roots sit at the origin. Not quantised or meshopt-compressed (skins and KHR_mesh_quantization do not mix); about 1.1 MB each. Load with GLTFLoader and clone with SkeletonUtils.clone (r128: `import { SkeletonUtils }`). Made by `tools/skinpack.mjs`.
 ## Night and interior details (`shop/cute_shop_details.glb`, 1.1 MB, embedded emissive sign textures)
 Top-level roots, all front-facing +Z: `Cute_Sign_Jawi` (Kedai Kopi), `Cute_Sign_Chinese` (茶餐室), `Cute_Sign_Tamil` (உணவகம் Restoran), `Cute_Sign_Mamak`, `Cute_Sign_Sundry` (杂货店) are 0.8 x 2.3 m blade signs with a wall bracket; `Cute_Fascia_NasiLemak`, `_Biriyani`, `_Restoran` are 3 x 0.8 m fascia boards; `Cute_Interior_Kopitiam`, `_Sundry`, `_Tailor` are open-front 3 x 3 x 2.4 m lit interiors; `Cute_Upper_Window_A`, `_B`, `_Dark` are lit and unlit upper-floor windows with shutters. Sign materials carry a base-colour and emissive texture, so keep them out of `cuteKit.js`'s `map = null` strip.
 - `anim/cute_anim_laundry` two bamboo laundry poles (shirts; sarongs and towels) with garments swaying, 4 s loop.
@@ -91,3 +93,12 @@ Generator `cute9.py`. `dawn/` roots are node-animated; `dawn/skinned/` has the o
 
 ## Skinned weekend (`weekend/skinned/`)
 `cute_anim_cyclists_weekend` (Cute_Cyclist_Red/Blue/Kid) and `cute_anim_joggers` (Cute_Jogger_A/B/C): one skinned mesh per root, same root and clip names as the originals (15 clips each). Made with `tools/skinpack.mjs`; not compressed. Dawn fix: tai chi and sweeper previously double-keyed the mesh children (names `Parent__Material`); regenerated and re-skinned.
+
+## Skinned festival, transit and misc (`*/skinned/`)
+
+Single skinned mesh per root (1 draw call each), same root and clip names as the node-animated originals. Plain, uncompressed GLBs: clone with `SkeletonUtils.clone`. Emissive glows (headlights, phone screens, embers) are flattened into vertex colour.
+
+- `festive/skinned/cute_anim_lion_dance.glb`: drummer and two lions (19 clips).
+- `transit/skinned/`: commuter_phone, commuter_walk_phone, delivery_rider, ehail_car, feeder_bus.
+- `weekend/skinned/`: busker, bubbles.
+- `anim/skinned/`: cyclist, moto, satay_seller, cats, walkers.
