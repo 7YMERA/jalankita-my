@@ -18,6 +18,8 @@
 ## 2026-12-19 · Neon fix after meshopt, tour stop at the gantries
 - neon.js bakes from raw vertex arrays, which meshopt quantisation garbles (signs drew as black blobs after the meshopt switch). Took the fix from `claude/city-raya-extras`: the shop details GLB loads from the plain copy (`half/` in lite mode). Checked at night, signs and interiors are back.
 - New tour stop at the station forecourt kerb ([15,3.5,-125] looking at [8.4,1,-118]). The gantries are still hard to spot in my shots from here.
+## 2026-12-19: Raya extras and everyday set on the current city base
+- Branch `claude/city-raya-extras` (off `project-thread-0lkg3d`): `everyday.js` (interchanges, wakaf, skinned stroller and scooter walkers) wired into `main.js`; `festival.js` Raya set gains a kuih stall, lemang stand and gateway arch at the mosque courtyards (`cute/festive/cute_raya_extras.glb`). Not done on this base: half-res shop signs in lite mode (the city thread's `neon.js` differs; `shop/half/` is in the assets).
 
 ## 2026-12-18 · Forecourt fixes, meshopt copies
 - Station forecourts: median palms/trees inside the footprint are skipped (`ENT` in layout.js, `inEnt` in districts.js), full canopy back (emerald roof, cobalt underside and top, no red), escalator dropped (the footbridge stairs are the way up), lift kept, gantries tinted gold and scaled 1.3.
