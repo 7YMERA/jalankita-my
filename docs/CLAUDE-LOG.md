@@ -2,6 +2,9 @@
 
 > Read this first alongside `7YMERA/skills/project-skills/alif-manifesto/SKILL.md`. Update it in the same commit as any change. Keep under ~200 lines.
 
+## 2026-12-19: school and clinic props, half-res sign textures
+- Added `cute/school/` (clinic with ramp, canteen, pharmacy signs, animated crossing guard) and `meshopt_half/` texture variants for shop, station and school. Generator: `blender/scripts/library/school_clinic.py`. Open: not tested on a real phone.
+
 ## 2026-12-18 (night): library meshopt and WebP textures
 Regenerated `library/meshopt/` and re-encoded textures as WebP q92 in the meshopt copies of the shop details, station static and library packs with textures. Details in `docs/COMPRESSION.md`.
 
