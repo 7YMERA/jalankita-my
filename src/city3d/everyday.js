@@ -75,10 +75,11 @@ const BASE = import.meta.env?.BASE_URL ?? './';
 // Everyday set (cute/everyday). Skinned walkers load the plain GLBs: the skin bake needs unquantised vertex data.
 //  two bus interchanges on the cross-street kerbs, a wakaf beside the masjid, and stroller / scooter walkers on the boulevard promenade.
 // Few instances, so plain clones with a mixer each; far ones are hidden and not animated, like animated.js.
-export async function buildEveryday(scene, reduced = false, lite = false) {
+export async function buildEveryday(scene, reduced = false, lite = false, spots = {}) {
   const loader = new GLTFLoader(); loader.setMeshoptDecoder(MeshoptDecoder);
   const load = (n, dir = 'meshopt/') => loader.loadAsync(`${BASE}assets/models/cute/everyday/${dir}cute_${n}.glb`).catch(() => null);
-  const [ic, wk, strollers, scooter] = await Promise.all([load('bus_interchange'), load('wakaf_masjid'), load('anim_stroller_walkers', ''), load('anim_scooter_student', '')]);
+  const loadM = (n, dir = 'meshopt/') => loader.loadAsync(`${BASE}assets/models/cute/morning/${dir}cute_${n}.glb`).catch(() => null);
+  const [ic, wk, strollers, scooter, mStat, roti, poncho, kopi] = await Promise.all([load('bus_interchange'), load('wakaf_masjid'), load('anim_stroller_walkers', ''), load('anim_scooter_student', ''), loadM('morning_static', ''), loadM('anim_roti_man', ''), loadM('anim_poncho_rider', ''), loadM('anim_kopi_shutter')]);
   const group = new THREE.Group(); group.name = 'everyday'; scene.add(group);
   const mixers = [], walkers = [];
   const place = (src, x, z, yaw = 0, s = 1) => {
@@ -103,15 +104,30 @@ export async function buildEveryday(scene, reduced = false, lite = false) {
   };
   for (let k = 0; k < n && mumTpls.length; k++) { const dir = k % 2 ? 1 : -1; add(mumTpls[k % mumTpls.length], dir * 33.6, -220 + k * 130, k % 2 ? 0 : Math.PI, dir, 1.1 + 0.1 * k, 1); }
   if (scooterTpl) for (let k = 0; k < n; k++) { const dir = k % 2 ? -1 : 1; add(scooterTpl, -dir * 34.4, -300 + k * 150, dir > 0 ? 0 : Math.PI, dir, 3.2 + 0.3 * k, 1); }
+  // Time-of-day moments: morning (school bus, roti man, kopi shutter) and rain (poncho riders). Shown by setMoment(mood).
+  const moments = { morning: new THREE.Group(), wet: new THREE.Group() };
+  for (const g of Object.values(moments)) { g.visible = false; group.add(g); }
+  const sc = spots.school;
+  if (mStat && sc) { const o = bakeStatic(mStat.scene); o.position.set(sc.x + 18, 0.2, sc.z + 38); o.rotation.y = Math.PI / 2; moments.morning.add(o); statics.push(o); }
+  if (kopi && sc) { const o = kopi.scene.clone(true); o.position.set(sc.x - 20, 0.2, sc.z + 37); moments.morning.add(o); const mx = new THREE.AnimationMixer(o); mx.timeScale = reduced ? 0 : 1; kopi.animations.forEach((c) => mx.clipAction(c, o).play()); mixers.push(mx); walkers.push({ o, mixer: mx, dir: 0, speed: 0, set: moments.morning }); }
+  const rider = (src, set, x, z, dir, speed) => {
+    if (!src) return; const tpl = makeTemplate(src.scene.children.length === 1 ? src.scene.children[0] : src.scene, src.animations);
+    const { holder, mixer } = spawnSkinned(tpl, reduced, 1); holder.position.set(x, 0.2, z); holder.rotation.y = dir > 0 ? 0 : Math.PI; set.add(holder); walkers.push({ o: holder, mixer, dir, speed, set });
+  };
+  rider(roti, moments.morning, 25.6, -150, 1, 5.5); if (!lite) rider(roti, moments.morning, -25.6, 120, -1, 5);
+  rider(poncho, moments.wet, 26.4, -60, 1, 6); if (!lite) rider(poncho, moments.wet, -26.4, 80, -1, 5.5);
+  let moment = 'day';
   return {
+    setMoment(m) { moment = m; moments.morning.visible = m === 'morning'; moments.wet.visible = m === 'rain' || m === 'storm'; },
     update(dt, cam) {
       if (cam) for (const o of statics) { const far = Math.hypot(o.position.x - cam.x, o.position.z - cam.z) > 160; if (o.visible === far) o.visible = !far; } // static pieces are ~10 draws each: hide when far
       for (const w of walkers) {
+        if (w.set && !w.set.visible) continue;
         const mx = w.mixer, o = w.o; const far = cam && Math.hypot(o.position.x - cam.x, o.position.z - cam.z) > 70;
         if (o.visible === far) o.visible = !far; if (!far && !reduced) mx.update(dt);
       }
       if (reduced) return;
-      for (const w of walkers) { w.o.position.z += dt * w.speed * w.dir; if (w.o.position.z > 340) w.o.position.z = -340; if (w.o.position.z < -340) w.o.position.z = 340; }
+      for (const w of walkers) { if (w.set && !w.set.visible) continue; w.o.position.z += dt * w.speed * w.dir; if (w.o.position.z > 340) w.o.position.z = -340; if (w.o.position.z < -340) w.o.position.z = 340; }
     },
   };
 }
