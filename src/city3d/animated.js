@@ -157,9 +157,9 @@ export async function buildAnimated(scene, reduced, lite = false, spots = {}) {
     }
   }
   // Night market: the aisles fill up after dark (people browsing the stalls)
-  if (idleCast.length) for (const b of (spots.pasar || []).slice(0, lite ? 1 : 3)) for (let k = 0; k < (lite ? 8 : 18); k++) {
+  if (idleCast.length) for (const b of (spots.pasar || []).slice(0, lite ? 1 : 2)) for (let k = 0; k < (lite ? 4 : 8); k++) {
     const x = b.cx - 17 + (k % 9) * 4.2 + (k % 2) * 1.3, z = b.cz - 8 + ((k * 7) % 5) - 1.5, src = idleCast[(k * 5 + 1) % idleCast.length];
-    const o = add(src, x, 0.2, z, k % 2 ? 0 : Math.PI, 1, 1); mixers[mixers.length - 1].setTime(Math.random() * 1.2); o.userData.off = true; nightCrowd.push(o);
+    const o = add(src, x, 0.2, z, k % 2 ? 0 : Math.PI, 1, 1); mixers[mixers.length - 1].setTime(Math.random() * 1.2); o.userData.off = true; o.userData.cull = lite ? 45 : 70; nightCrowd.push(o);
   }
   { // chalk drawings on the carriageway (one merged mesh) and families strolling in groups
     const geos = [], col = new THREE.Color(), push = (g, hex, x, z, ry = 0) => { g.rotateX(-Math.PI / 2); g.rotateY(ry); g.translate(x, 0.29, z); const n = g.attributes.position.count, c = new Float32Array(n * 3); col.setHex(hex); for (let i = 0; i < n; i++) { c[i * 3] = col.r; c[i * 3 + 1] = col.g; c[i * 3 + 2] = col.b; } g.setAttribute('color', new THREE.BufferAttribute(c, 3)); geos.push(g.index ? g.toNonIndexed() : g); };
