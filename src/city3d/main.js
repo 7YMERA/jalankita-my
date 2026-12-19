@@ -32,7 +32,7 @@ const params = new URLSearchParams(location.search);
 const coarse = matchMedia('(pointer:coarse)').matches;
 const lite = coarse || params.has('lite');
 // frame-cost limits: chunks farther than this are not drawn at all (the fog has swallowed them), shadows only near the camera
-const LOD_DIST = lite ? 170 : 400, FAR_CULL = lite ? 520 : 1100, SHADOW_DIST = lite ? 110 : 190;
+const LOD_DIST = lite ? 170 : 400, FAR_CULL = lite ? 520 : 1100, SHADOW_DIST = lite ? 110 : 150, SMALL_DIST = lite ? 200 : 320;
 const canvas = $('c');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: !lite, powerPreference: 'high-performance', preserveDrawingBuffer: params.has('shot') });
 renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, lite ? 1.25 : 1.75));
@@ -324,6 +324,7 @@ function frame(dt) {
     let st = base.userData.st || false; if (!st && d > th + 18) st = true; else if (st && d < th - 18) st = false; base.userData.st = st; const isFar = st;
     let vis = (frustum.intersectsSphere(s) || d < s.radius + 140) && d < s.radius + FAR_CULL;
     if (m.userData.far) vis = vis && isFar; else if (m.userData.farMesh) vis = vis && !isFar; else if (m.userData.hideFar) vis = vis && d < LOD_DIST + 160;
+    if (base.userData.small) vis = vis && d < SMALL_DIST;
     m.visible = vis; m.castShadow = m.userData.casts !== false && d < s.radius + SHADOW_DIST;
   } // shadow map only covers the area around the camera
   { let td = 1e9; for (const tr of traffic.trains) td = Math.min(td, Math.hypot(tr.x - cam.pos.x, tr.s - cam.pos.z, 8.7 - cam.pos.y)); audio.update(dt, { night: env.cur.stars > 0.5 ? env.cur.stars : 0, wet: env.cur.wet, dawn: env.mood === 'dawn' ? 1 : 0 }, cam.pos.y, td); }

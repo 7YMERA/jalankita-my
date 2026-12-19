@@ -170,6 +170,7 @@ export class Stamper {
         far.userData = { sphere: mesh.userData.sphere, casts: false, far: true };
         mesh.userData.farMesh = far; far.userData.pair = mesh; mesh.userData.jit = ((Math.abs(Math.round(mesh.userData.sphere.center.x * 7 + mesh.userData.sphere.center.z * 13)) % 97) / 97) * 120 - 60; this.scene.add(far); this.meshes.push(far);
       } else if (p.glass && triCount(p.geometry) >= 300) mesh.userData.hideFar = true;
+      if (!p.glass && sz.length() < 9) mesh.userData.small = true; // benches, bins, lamps, small plants: dropped far away
     }
   }
   /** per-frame manual frustum cull (r128 InstancedMesh has no bounds of its own) */

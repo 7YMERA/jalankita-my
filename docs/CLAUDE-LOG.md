@@ -12,6 +12,13 @@
 
 
 
+
+## 2026-12-19 · Skinned people, draw-call pass
+- Crowd people (`people`, idle, fidget, umbrella) load from `assets/models/cute/anim/skinned/` (plain GLBs, one draw call each, cloned with SkeletonUtils.clone); falls back to the meshopt files if they fail. Night-market crowd raised to 18 per block in 3 blocks (8 in 2 blocks lite).
+- Cheap wins: animated pieces cull at 110 m (70 lite) instead of 150/90, shadow casters to 150 m, and small static parts (bbox diagonal under 9 m: lamps, benches, bins, small plants) are hidden beyond 320 m (200 lite).
+- Draw calls (full, before to after): boulevard 1098 to 902, station 761 to 686, aerial 1176 to 938, market 925 to 858, heritage 507 to 489. Lite: 810 to 719, 600 to 560, 839 to 691, 752 to 652, 426 to 413.
+- Open: weekend joggers/cyclists, dawn people and the festival/transit pieces still use unskinned files (about 15 draws each); station kit props (kiosk, pillar) are not batched. Real tai chi/sweeper clips are on `claude/skinned-people` (assets/models/cute/dawn/), not yet swapped in.
+
 ## 2026-12-19 · Sunrise inside dawn, dawn life
 - `env.js` `_dawn`: while the mood is dawn the sun climbs 7 to 17 degrees, mist thins by half, lights/emissives (tower windows, neon, lamps) fade to about 0.04 and stars fade, over ~90 s (`env.dawnT`, frozen at 0 with `env.still` for reduced motion; resets when dawn is chosen again).
 - `animated.js`: dawn-only people: six-person tai chi group (idle clip at 0.35x) on the park lawn, 2-4 joggers running along the park path, two street sweepers with brooms on the promenade. `SPOTS.park` from districts.js. Hidden in every other mood, culled beyond 75 m (50 lite).

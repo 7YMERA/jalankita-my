@@ -1,5 +1,6 @@
 import * as THREE from 'three';
-import { loadCute } from './glb.js';
+import { loadCute, loadSkinned } from './glb.js';
+import { SkeletonUtils } from 'three/examples/jsm/utils/SkeletonUtils.js';
 import { BufferGeometryUtils } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { neonMats } from './neon.js';
 import { STATIONS, ISLAND_STOPS, ENT } from './layout.js';
@@ -15,7 +16,7 @@ export async function buildAnimated(scene, reduced, lite = false, spots = {}) {
   const nightCrowd = [];
   const mixers = [], walkers = [];
   const add = (src, x, y, z, yaw = 0, s = 1, speed = 1) => {
-    const o = src.scene.clone(true);
+    const o = src.skinned ? SkeletonUtils.clone(src.scene) : src.scene.clone(true);
     o.position.set(x, y, z); o.rotation.y = yaw; o.scale.setScalar(s);
     o.traverse((m) => { if (m.isMesh) { m.castShadow = false; m.frustumCulled = true; } });
     scene.add(o);
@@ -23,7 +24,7 @@ export async function buildAnimated(scene, reduced, lite = false, spots = {}) {
     src.animations.forEach((c) => mx.clipAction(c, o).play());
     mixers.push(mx); return o;
   };
-  const [wau, flag, doors, walk, cyc, moto, satay, cats, birds, people, pIdle, pFidget, pUmb] = await Promise.all(['wau', 'flag', 'bus_doors', 'walkers', 'cyclist', 'moto', 'satay_seller', 'cats', 'birds', 'people', 'people_idle', 'people_fidget', 'people_umbrella'].map((n) => load(n).catch(() => null)));
+  const [wau, flag, doors, walk, cyc, moto, satay, cats, birds, people, pIdle, pFidget, pUmb] = await Promise.all(['wau', 'flag', 'bus_doors', 'walkers', 'cyclist', 'moto', 'satay_seller', 'cats', 'birds', 'people', 'people_idle', 'people_fidget', 'people_umbrella'].map((n) => (/^people/.test(n) ? loadSkinned(n).then((g) => { g.skinned = true; return g; }).catch(() => load(n)) : load(n)).catch(() => null)));
   if (wau) for (const [x, y, z] of [[65, 40, -20], [-60, 34, 60], [75, 46, -70]]) add(wau, x, y, z, Math.random() * 6, 2.6, 0.9 + Math.random() * 0.3);
   if (flag) for (const z of [-300, -60, 60, 300]) for (const sx of [-1, 1]) add(flag, sx * 36.6, 6.2, z, sx > 0 ? -Math.PI / 2 : Math.PI / 2, 1.4);
   if (doors) for (const z of ISLAND_STOPS.slice(0, 2)) add(doors, 17.3, 0.2, z + 14, Math.PI / 2, 1);
@@ -35,9 +36,9 @@ export async function buildAnimated(scene, reduced, lite = false, spots = {}) {
   const stnLoad = (n) => loadCute(`assets/models/cute/station/cute_anim_${n}.glb`).catch(() => null);
   const stnLift = await stnLoad('lift'); // the stairs from the footbridge stay the way up; no escalator
   const stationKit = await loadCute('assets/models/cute/station/cute_station_static.glb').catch(() => null);
-  const castOf = (g) => (g ? g.scene.children.map((r) => ({ name: r.name, scene: r, animations: g.animations.filter((c) => c.name.startsWith(r.name + '_')) })) : []);
+  const castOf = (g) => (g ? g.scene.children.map((r) => ({ name: r.name, skinned: !!g.skinned, scene: r, animations: g.animations.filter((c) => c.name.startsWith(r.name + '_')) })) : []);
   const idleCast = castOf(pIdle), fidgetCast = castOf(pFidget), umbCast = castOf(pUmb);
-  const cast = people ? people.scene.children.map((r) => ({ scene: r, animations: people.animations.filter((c) => c.name.startsWith(r.name + '_')) })) : [];
+  const cast = people ? people.scene.children.map((r) => ({ name: r.name, skinned: !!people.skinned, scene: r, animations: people.animations.filter((c) => c.name.startsWith(r.name + '_')) })) : [];
   if (cast.length) {
     walkers.length = 0;
     for (const o of walkersObjs) { scene.remove(o); }
@@ -157,9 +158,9 @@ export async function buildAnimated(scene, reduced, lite = false, spots = {}) {
     }
   }
   // Night market: the aisles fill up after dark (people browsing the stalls)
-  if (idleCast.length) for (const b of (spots.pasar || []).slice(0, lite ? 1 : 2)) for (let k = 0; k < (lite ? 4 : 8); k++) {
+  if (idleCast.length) for (const b of (spots.pasar || []).slice(0, lite ? 2 : 3)) for (let k = 0; k < (lite ? 8 : 18); k++) {
     const x = b.cx - 17 + (k % 9) * 4.2 + (k % 2) * 1.3, z = b.cz - 8 + ((k * 7) % 5) - 1.5, src = idleCast[(k * 5 + 1) % idleCast.length];
-    const o = add(src, x, 0.2, z, k % 2 ? 0 : Math.PI, 1, 1); mixers[mixers.length - 1].setTime(Math.random() * 1.2); o.userData.off = true; o.userData.cull = lite ? 45 : 70; nightCrowd.push(o);
+    const o = add(src, x, 0.2, z, k % 2 ? 0 : Math.PI, 1, 1); mixers[mixers.length - 1].setTime(Math.random() * 1.2); o.userData.off = true; o.userData.cull = lite ? 60 : 95; nightCrowd.push(o);
   }
   // Early morning, dawn only: a tai chi group and joggers in the city park, street sweepers on the promenade
   { const park = (spots.park || [])[0], jog = wkJogs.length ? wkJogs : cast;
@@ -206,7 +207,7 @@ export async function buildAnimated(scene, reduced, lite = false, spots = {}) {
     setCyclists(on) { for (const r of riders) if (!r.weekend) r.o.userData.off = !on; },
     update(dt, cam) {
       // distance culling: far pieces are hidden and not animated (keeps draw calls and CPU down)
-      for (let i = 0; i < mixers.length; i++) { const o = mixers[i].getRoot(); if (o === bike) { if (!reduced) mixers[i].update(dt); continue; } const far = cam && Math.hypot(o.position.x - cam.x, o.position.z - cam.z) > (o.userData.cull || (lite ? 90 : 150)); const hide = far || o.userData.off; if (o.visible === hide) o.visible = !hide; if (!far && !reduced) mixers[i].update(dt); }
+      for (let i = 0; i < mixers.length; i++) { const o = mixers[i].getRoot(); if (o === bike) { if (!reduced) mixers[i].update(dt); continue; } const far = cam && Math.hypot(o.position.x - cam.x, o.position.z - cam.z) > (o.userData.cull || (lite ? 70 : 110)); const hide = far || o.userData.off; if (o.visible === hide) o.visible = !hide; if (!far && !reduced) mixers[i].update(dt); }
       if (reduced) return;
       for (const w of riders) { w.o.position.z += dt * w.speed * w.dir; if (w.o.position.z > 340) w.o.position.z = -340; if (w.o.position.z < -340) w.o.position.z = 340; }
       for (const w of dawnRun) { if (w.o.userData.off) continue; w.o.position.x += dt * w.speed * w.dir; if (w.o.position.x > w.max || w.o.position.x < w.min) { w.dir *= -1; w.o.rotation.y += Math.PI; w.o.position.x = Math.min(w.max, Math.max(w.min, w.o.position.x)); } }
