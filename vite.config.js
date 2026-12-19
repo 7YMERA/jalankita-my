@@ -18,8 +18,8 @@ function copyAssetsPlugin() {
             && !/assets[\\/]models[\\/]lite([\\/]|$)/.test(p)
             // city-only packs are read through loadCute (the meshopt/ copy), so the plain twins stay in the repo only
             && !/assets[\\/]models[\\/]cute[\\/](festive|weekend|transit|station|school)[\\/][^\\/]+\.glb$/.test(p)
-            // unused half-resolution copies (only the shop signs' is read, in lite mode)
-            && !/(?<!cute[\\/]shop)[\\/]meshopt_half([\\/]|$)/.test(p)
+            // unused half-resolution copies
+            && !/[\\/]meshopt_half([\\/]|$)/.test(p)
         });
       }
       // Offline fallback for the home-screen app (see sw.js)

@@ -393,6 +393,25 @@ New `src/builder/animatedLife.js` (self-contained) plus 5 lines in `src/play3d.j
 ## 2026-12-19: Raya extras and everyday set on the current city base
 - Branch `claude/city-raya-extras` (off `project-thread-0lkg3d`): `everyday.js` (interchanges, wakaf, skinned stroller and scooter walkers) wired into `main.js`; `festival.js` Raya set gains a kuih stall, lemang stand and gateway arch at the mosque courtyards (`cute/festive/cute_raya_extras.glb`). Not done on this base: half-res shop signs in lite mode (the city thread's `neon.js` differs; `shop/half/` is in the assets).
 
+
+
+## 2026-12-19 · Night-market polish, gantry glow
+- `market.js`: steam and grill smoke rising from the stalls (one Points object, CPU-updated, only within 200 m / 120 m lite) and a flickering warm bulb string along each pasar block's bunting line (additive Points, constant pixel size). Night crowd: 18 idle people per pasar block (3 blocks; 8 in 1 block in lite) appear when the lights come on (`animated.setNight`, driven by `U.emit > 0.5`).
+- Gantries now glow (emissive 0.9, scaled by the night like the neon).
+- Open: standing at the edge of the canopy hall at night, the white bulb strips under the roof blow out the view into haze (pre-existing, `proc.market`, emissive 1.0 boxes at y 4.0); worth dimming them.
+
+## 2026-12-19 · Neon fix after meshopt, tour stop at the gantries
+- neon.js bakes from raw vertex arrays, which meshopt quantisation garbles (signs drew as black blobs after the meshopt switch). Took the fix from `claude/city-raya-extras`: the shop details GLB loads from the plain copy (`half/` in lite mode). Checked at night, signs and interiors are back.
+- New tour stop at the station forecourt kerb ([15,3.5,-125] looking at [8.4,1,-118]). The gantries are still hard to spot in my shots from here.
+## 2026-12-19: weekday morning and rain moments
+- `cute/morning/` (school bus, roti man, poncho rider, kopi shutter; `cute8.py`). `everyday.js` gets `setMoment(mood)`, hooked in `main.js` setMood: morning shows the bus and kopi shutter at the school plus roti riders on the moto lanes; rain/storm shows poncho riders. Bus and riders load plain GLBs (skin/bake). Open: bus parks on the school lawn edge, check the kerb alignment.
+
+## 2026-12-19: CNY and Deepavali extras, neon sign fix on the city base
+- `festival.js`: CNY gets a mandarin stall, angpao tree and red lantern arch; Deepavali a sweets stall, rangoli stand and gold arch (`cute/festive/cute_cny_extras`, `cute_deepavali_extras`). Fixed: `neon.js` loaded the meshopt shop file and drew black blobs (bake() reads raw arrays); it now loads the plain file, or `shop/half/` in lite mode. Pre-existing meshopt copies on this branch were restored to the city thread's versions.
+
+## 2026-12-19: Raya extras and everyday set on the current city base
+- Branch `claude/city-raya-extras` (off `project-thread-0lkg3d`): `everyday.js` (interchanges, wakaf, skinned stroller and scooter walkers) wired into `main.js`; `festival.js` Raya set gains a kuih stall, lemang stand and gateway arch at the mosque courtyards (`cute/festive/cute_raya_extras.glb`). Not done on this base: half-res shop signs in lite mode (the city thread's `neon.js` differs; `shop/half/` is in the assets).
+
 ## 2026-12-18 · Forecourt fixes, meshopt copies
 - Station forecourts: median palms/trees inside the footprint are skipped (`ENT` in layout.js, `inEnt` in districts.js), full canopy back (emerald roof, cobalt underside and top, no red), escalator dropped (the footbridge stairs are the way up), lift kept, gantries tinted gold and scaled 1.3.
 - All runtime GLB loads now go through `glb.js` (`loadCute`, meshopt decoder) and read the `meshopt/` copies (anim, weekend, transit, station, festive, shop). story.js too. Plain copies stay in the repo for reference.

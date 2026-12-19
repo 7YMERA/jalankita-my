@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { loadCute } from './glb.js';
 import { BufferGeometryUtils } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+import { neonMats } from './neon.js';
 import { STATIONS, ISLAND_STOPS, ENT } from './layout.js';
 
 const BASE = import.meta.env?.BASE_URL ?? './';
@@ -11,6 +12,7 @@ const load = (n) => loadCute(`assets/models/cute/anim/cute_anim_${n}.glb`);
 // Hero animated pieces (keyframed node transforms, played with AnimationMixer): spinning wau,
 // rippling flags, a bus with opening doors and a few walkers. Few instances, so no baking.
 export async function buildAnimated(scene, reduced, lite = false, spots = {}) {
+  const nightCrowd = [];
   const mixers = [], walkers = [];
   const add = (src, x, y, z, yaw = 0, s = 1, speed = 1) => {
     const o = src.scene.clone(true);
@@ -146,13 +148,18 @@ export async function buildAnimated(scene, reduced, lite = false, spots = {}) {
       box(emerald, 4.8, 0.28, 10, -1.1, 3.45, 0); box(cobalt, 4.9, 0.14, 10.1, -1.1, 3.2, 0); box(cobalt, 4.9, 0.08, 10.1, -1.1, 3.64, 0);
       g.position.set(sd * ENT.x, 0.23, sz + ENT.z); g.rotation.y = sd > 0 ? 0 : 0; scene.add(g);
       const at = (lx, lz) => [sd * ENT.x + (sd > 0 ? lx : -lx), sz + ENT.z + lz]; // local +x = toward the kerb, stairs side
-      if (tGantry) for (const k of [-1.1, 1.1]) { const [x, z] = at(-1.4, k); const gt = add(tGantry, x, 0.23, z, sd > 0 ? Math.PI / 2 : -Math.PI / 2, 1.3, 1); gt.traverse((m) => { if (m.isMesh) { m.material = m.material.clone(); m.material.color.multiply(new THREE.Color(0xffa83a)); } }); }
+      if (tGantry) for (const k of [-1.1, 1.1]) { const [x, z] = at(-1.4, k); const gt = add(tGantry, x, 0.23, z, sd > 0 ? Math.PI / 2 : -Math.PI / 2, 1.3, 1); gt.traverse((m) => { if (m.isMesh) { m.material = m.material.clone(); m.material.color.multiply(new THREE.Color(0xffa83a)); m.material.emissive = new THREE.Color(0xff9a2e); m.material.userData.base = 0.9; m.material.emissiveIntensity = 0.9; neonMats.push(m.material); } }); }
       const k = part(/Kiosk/), w = part(/Wayfinding/), bn = part(/Bench_Timber/);
       const put = (c, x, z, ry) => { if (!c) return; const o = c.clone(true); o.position.set(x, 0.23, z); o.rotation.y = ry; scene.add(o); };
       let [x, z] = at(-2.2, -3.2); put(k, x, z, sd > 0 ? -Math.PI / 2 : Math.PI / 2);
       [x, z] = at(0.5, 3.9); put(w, x, z, face); [x, z] = at(-2.6, 3.4); put(bn, x, z, sd > 0 ? -Math.PI / 2 : Math.PI / 2);
       if (stnLift) { [x, z] = at(-2.4, 2.4); add(stnLift, x, 0.23, z, sd > 0 ? -Math.PI / 2 : Math.PI / 2, 1, 1); }
     }
+  }
+  // Night market: the aisles fill up after dark (people browsing the stalls)
+  if (idleCast.length) for (const b of (spots.pasar || []).slice(0, lite ? 1 : 3)) for (let k = 0; k < (lite ? 8 : 18); k++) {
+    const x = b.cx - 17 + (k % 9) * 4.2 + (k % 2) * 1.3, z = b.cz - 8 + ((k * 7) % 5) - 1.5, src = idleCast[(k * 5 + 1) % idleCast.length];
+    const o = add(src, x, 0.2, z, k % 2 ? 0 : Math.PI, 1, 1); mixers[mixers.length - 1].setTime(Math.random() * 1.2); o.userData.off = true; nightCrowd.push(o);
   }
   { // chalk drawings on the carriageway (one merged mesh) and families strolling in groups
     const geos = [], col = new THREE.Color(), push = (g, hex, x, z, ry = 0) => { g.rotateX(-Math.PI / 2); g.rotateY(ry); g.translate(x, 0.29, z); const n = g.attributes.position.count, c = new Float32Array(n * 3); col.setHex(hex); for (let i = 0; i < n; i++) { c[i * 3] = col.r; c[i * 3 + 1] = col.g; c[i * 3 + 2] = col.b; } g.setAttribute('color', new THREE.BufferAttribute(c, 3)); geos.push(g.index ? g.toNonIndexed() : g); };
@@ -179,6 +186,7 @@ export async function buildAnimated(scene, reduced, lite = false, spots = {}) {
       for (const k of ['prayer', 'school', 'rain']) for (const o of moments[k]) o.userData.off = !on[k];
     },
     setWeekend(on) { for (const o of weekend.crowd) { o.userData.off = !on; o.userData.cull = lite ? 55 : 85; } for (const im of weekend.stalls) im.visible = on; },
+    setNight(on) { for (const o of nightCrowd) o.userData.off = !on; },
     setCyclists(on) { for (const r of riders) if (!r.weekend) r.o.userData.off = !on; },
     update(dt, cam) {
       // distance culling: far pieces are hidden and not animated (keeps draw calls and CPU down)

@@ -11,7 +11,7 @@ const load = (n) => loadCute(`assets/models/cute/festive/${n}.glb`);
  * The flame materials join `neonMats`, so they bloom with the night.
  */
 export async function buildFestival(scene, rows, masjids, reduced = false, lite = false) {
-  const [flames, stat, lions, extras] = await Promise.all(['cute_anim_flames', 'cute_festive_static', 'cute_anim_lion_dance', 'cute_raya_extras'].map((n) => load(n).catch(() => null)));
+  const [flames, stat, lions, extras, cnyX, depX] = await Promise.all(['cute_anim_flames', 'cute_festive_static', 'cute_anim_lion_dance', 'cute_raya_extras', 'cute_cny_extras', 'cute_deepavali_extras'].map((n) => load(n).catch(() => null)));
   const sets = { raya: new THREE.Group(), cny: new THREE.Group(), deepavali: new THREE.Group() };
   for (const g of Object.values(sets)) { g.visible = false; scene.add(g); }
   const mixers = [];
@@ -26,6 +26,7 @@ export async function buildFestival(scene, rows, masjids, reduced = false, lite 
   };
   // flames glow with the night
   for (const g of [flames]) g?.scene.traverse((m) => { if (m.isMesh && m.material?.emissive && m.material.emissive.getHex() > 0 && !m.material.userData.base) { m.material.userData.base = 1.4; m.material.emissiveIntensity = 1.4; neonMats.push(m.material); } });
+  const CX = cnyX ? roots(cnyX) : [], DX = depX ? roots(depX) : [];
   const X = extras ? roots(extras) : [], kuih = by0(X, /Kuih/), lemang = by0(X, /Lemang/), arch = by0(X, /Arch/);
   const F = flames ? roots(flames) : [], S = stat ? roots(stat) : [], L = lions ? roots(lions) : [];
   const by = (list, re) => list.find((x) => re.test(x.r.name));
@@ -50,6 +51,17 @@ export async function buildFestival(scene, rows, masjids, reduced = false, lite 
   if (kolams.length) pick(heritage, nRows).forEach((r, i) => { const [x, z] = world(r, i % 2 ? 4 : -4, 6.4); put(sets.deepavali, kolams[i % kolams.length], x, 0.26, z, r.yaw, 1); });
   if (diyaRow) pick(heritage.slice(1), nRows).forEach((r) => { const [x, z] = world(r, 0, 4.9); put(sets.deepavali, diyaRow, x, 0.25, z, r.yaw, 1); });
   if (diyaCl) pick(heritage, lite ? 2 : 5).forEach((r) => { const [x, z] = world(r, 9, 5.2); put(sets.deepavali, diyaCl, x, 0.25, z, r.yaw, 1); });
+  // CNY extras beside the lion dances: mandarin orange stall, angpao tree, red lantern arch on the kerb
+  const cnyRows = pick(heritage.slice(2), lite ? 1 : 3);
+  cnyRows.forEach((r, i) => {
+    const o = by0(CX, /Mandarin/), t = by0(CX, /Angpao/), a = by0(CX, /Arch/); const [x, z] = world(r, 8.2, 6.2), [x2, z2] = world(r, -6.8, 5.8), [x3, z3] = world(r, 0, 8.2);
+    if (o) put(sets.cny, o, x, 0.2, z, r.yaw, 0.9); if (t) put(sets.cny, t, x2, 0.2, z2, r.yaw, 1); if (a && i === 0) put(sets.cny, a, x3, 0.2, z3, r.yaw, 1);
+  });
+  // Deepavali extras: sweets stall, rangoli stand and a marigold-gold arch
+  pick(heritage, lite ? 1 : 3).forEach((r, i) => {
+    const o = by0(DX, /Sweets/), t = by0(DX, /Rangoli/), a = by0(DX, /Arch/); const [x, z] = world(r, -8.2, 6.2), [x2, z2] = world(r, 7.4, 5.8), [x3, z3] = world(r, 0, 8.2);
+    if (o) put(sets.deepavali, o, x, 0.2, z, r.yaw, 0.9); if (t) put(sets.deepavali, t, x2, 0.2, z2, r.yaw, 1); if (a && i === 0) put(sets.deepavali, a, x3, 0.2, z3, r.yaw, 1);
+  });
   let cur = 'off';
   return {
     get current() { return cur; },
