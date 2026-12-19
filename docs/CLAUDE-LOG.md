@@ -1,6 +1,12 @@
 # Jalan Kita (jalankita-my, formerly ruangkita-my / alif-manifesto) handoff & agent log
 
 - Audio: city page now uses the landing's unified ambience engine (one Sound panel in the dock, scene-aware via `zoneAt`). Story narration ducking and scene cues go through new `amb.duck` / `amb.cue` in `src/ambience/engine.js`; `cityaudio.js` deleted. Finale ribbons brightened.
+## 2026-12-19 iPad Pro, offline page, share cards, RC merge
+- iPad Pro (1024x1366, 1366x1024): no errors or overflow; music, Sources and KakiLima buttons in the top bar raised to 44 px on touch (`mobile.css` tablet block).
+- `offline.html` fits 390x844 (light and dark), 360x640 and 844x390 with a 48 px button. The share cards (`assets/share/og-*.jpg`, 1200x630) look right. Their URLs still say `jalankita-my.vercel.app`; the repo is now kakilima-my, so the owner should decide whether the domain changes too.
+- Merged `origin/claude/release-candidate` again. The merge dropped my day-summary phone rules from `story.css`; restored and re-checked (summary and closing chapter fit 390x844).
+- Software rendering only.
+
 ## 2026-12-19 Tablet pass (768x1024 and 1024x768)
 - Walked landing (all tabs), builder, city and the story picker at both sizes: no errors, no sideways scroll, layouts already tidy from the earlier tablet work.
 - Only gap was touch size: at 1024 wide (desktop layout) and 768 the main tabs, sub-tabs, district and year pills, mini buttons, Plan pills, builder Undo/Redo/camera chips and the builder brand link were 32 to 38 px. A `pointer: coarse` and `min-width: 641px` block at the end of `mobile.css` makes them 44 px; mouse desktops are untouched.
@@ -28,6 +34,7 @@
 - Finale route ribbons widened 3.2 -> 9. Malay subtitles skipped (English-only rule).
 
 > Read this first alongside `7YMERA/skills/project-skills/alif-manifesto/SKILL.md`. Update it in the same commit as any change. Keep under ~200 lines.
+
 
 ## 2026-12-19 Sound panel as a phone sheet, landscape fixes
 - Did NOT merge story branch `d33f5d4`: it rebuilds the unified Sound on `createAmbience` and conflicts heavily with the RC (which already mounts `mountSoundPanel` with `sharedAmbience` on the city page). Needs a decision on which side wins. Aborted cleanly, nothing half-merged.
