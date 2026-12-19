@@ -326,3 +326,18 @@
   body .v2-music-pill__menu { min-width: 44px; }
   body .brand, body .v2-brand { min-height: 44px; display: inline-flex; align-items: center; }
 }
+
+/* First-visit "Three places to start": a short bottom sheet on phones that leaves the map and the Ambience button visible. */
+@media (max-width: 640px) {
+  body .onb { left: 0; right: 0; bottom: 0; width: 100%; transform: none; border-radius: 22px 22px 0 0; border-bottom: 0; padding: 4px 16px calc(14px + env(safe-area-inset-bottom)); box-shadow: 0 -16px 44px rgba(10, 22, 40, .3); }
+  body .onb .m-grip { margin: 0 0 -4px; }
+  body .onb__head { padding-top: 6px; }
+  body .onb__title { font-size: 1.5rem; margin: 0 0 8px; }
+  body .onb__list { gap: 6px; margin-bottom: 10px; }
+  body .onb__list li { padding: 8px 8px 8px 12px; gap: 10px; }
+  body .onb__list span { font-size: .8rem; line-height: 1.3; }
+  body .onb__go { min-height: 44px; padding: 0 14px; font-size: .82rem; white-space: nowrap; }
+  body .onb__done { min-height: 48px; }
+  body .onb { animation: m-sheet-in .3s cubic-bezier(.2, .8, .2, 1) backwards; }
+}
+@keyframes m-sheet-in-onb { from { transform: translateY(40px); opacity: 0; } to { transform: none; opacity: 1; } }

@@ -1,6 +1,11 @@
 # Jalan Kita (jalankita-my, formerly ruangkita-my / alif-manifesto) handoff & agent log
 
 - Audio: city page now uses the landing's unified ambience engine (one Sound panel in the dock, scene-aware via `zoneAt`). Story narration ducking and scene cues go through new `amb.duck` / `amb.cue` in `src/ambience/engine.js`; `cityaudio.js` deleted. Finale ribbons brightened.
+## 2026-12-19 First-visit onboarding as a phone sheet (stopped early)
+- "Three places to start" is now a compact bottom sheet on phones (was a 400 px floating card over the dock); swipe down or Got it closes it (`.onb` added to `swipe.js`). Rules at the end of `mobile.css`. Checked at 390x844 only.
+- NOT done: the install-to-home-screen hint (nothing exists yet; idea: iOS Share then Add to Home Screen, Android `beforeinstallprompt`, shown once after onboarding) and a first Sound prompt polish.
+- Software rendering only.
+
 ## 2026-12-19 Reduced motion and low battery
 - Emulated `prefers-reduced-motion: reduce` on landing, builder and city at 390 px: no infinite CSS animations running in either mode, no errors. Landing and builder already pause their 3D loops when the tab is hidden; the city's frames stop natively when hidden, and now drop the elapsed time on return (`visibilitychange`), so nothing jumps.
 - Story mode now starts paused under reduced motion (button reads Play; the viewer steps with Next) instead of auto-playing a cinematic.
