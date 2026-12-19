@@ -120,3 +120,17 @@ The same three.js render check (plain against compressed, 0.4 s): worst mean pix
 | `cute/station/cute_station_static.glb` | 4 | 237 | 108 |
 
 Library total: 3542 KB to 1293 KB. The two cute files with textures dropped from 1387 KB to 422 KB (this replaces their rows in the first table).
+
+
+## Round 3: half-resolution sign textures (phones / lite mode)
+
+`meshopt_half/` siblings hold the textured files with textures resized to fit 480x368 (aspect kept), WebP q90, meshopt. Same node names and clips as the full copies, so the city can swap the path in lite mode.
+
+| File | plain | meshopt (full tex) | meshopt_half |
+|---|---|---|---|
+| shop/cute_shop_details | 1150 KB | 315 KB | 261 KB |
+| station/cute_station_static | 237 KB | 108 KB | 97 KB |
+| school/cute_school_clinic | 664 KB | 256 KB | 239 KB |
+| school/cute_anim_crossing_guard | 91 KB | 45 KB | 44 KB |
+
+The saving is modest because most sign textures were already small; the bigger win on phones is GPU memory (about 4x less per halved texture). Not checked on a real phone.
