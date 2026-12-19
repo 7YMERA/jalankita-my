@@ -1,6 +1,11 @@
 # Jalan Kita (jalankita-my, formerly ruangkita-my / alif-manifesto) handoff & agent log
 
 - Audio: city page now uses the landing's unified ambience engine (one Sound panel in the dock, scene-aware via `zoneAt`). Story narration ducking and scene cues go through new `amb.duck` / `amb.cue` in `src/ambience/engine.js`; `cityaudio.js` deleted. Finale ribbons brightened.
+## 2026-12-19 Drive HUD and photo mode on phones
+- Checked the delivery and bus HUD, drive buttons and photo mode at 390x844 and 844x390: no controls under 44 px, no sideways scroll, no errors. There is no leaderboard in the city page, only the bus HUD's "Best RM", which reads fine.
+- Landscape: Tilt and Exit moved to the top-right corner (they sat on the road and hid the vehicle). Photo bar needed nothing.
+- Software rendering only.
+
 ## 2026-12-19 Merged release candidate (its sound wins), finale screens on phones
 - Merged `origin/claude/release-candidate` (10fc4bd lineage) again; on sound conflicts in `main.js` its side won (`initStory({... amb })`). My Sound sheet styling (`src/ambience`) sits on top and still works (open, swipe, outside tap).
 - Day summary: new "All six together" button made five actions, so an odd one spans the row; time and stress boxes sit side by side so the card fits 390x844 with no scroll.
