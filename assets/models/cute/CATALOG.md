@@ -24,3 +24,6 @@ One clip per moving node; play all with `gltf.animations.forEach(c => mixer.clip
 - `cute_anim_cats` ginger and grey cat, breathing, head tilt, tail swish (2 s loop)
 - `cute_anim_birds` three birds circling with flapping wings (4 s loop)
 - `cute_anim_people` eight walking characters in one file, each a top-level root (school boy and tudung school girl, baju kurung girl, office man and woman, uncle with cane, tudung mum with pram, wheelchair user); 1 s loop walking toward +Z, wheels roll. Clips are per node, so split by root as `src/builder/animatedLife.js` does.
+
+## Skinned people (`anim/skinned/`)
+`cute_anim_people`, `_idle`, `_fidget`, `_umbrella`: same 8 root names (Cute_Kurung_Girl, Cute_Mum_Pram, Cute_Office_Man, Cute_Office_Woman, Cute_School_Boy, Cute_School_Girl, Cute_Uncle_Cane, Cute_Wheelchair) and the same clip names as the originals, but each root is ONE skinned mesh (vertex colours, shared material `Cute_Skinned`, 7-13 joints) = 1 draw call. Roots sit at the origin. Not quantised or meshopt-compressed (skins and KHR_mesh_quantization do not mix); about 1.1 MB each. Load with GLTFLoader and clone with SkeletonUtils.clone (r128: `import { SkeletonUtils }`). Made by `tools/skinpack.mjs`.
