@@ -90,3 +90,6 @@ Generator `cute8.py`.
 - `cute_anim_taichi.glb`: three practitioners (Cute_TaiChi_A/B/C), 4 s loop... 96 frames at 24 fps: slow double arm sweeps and weight shifts, phase-shifted so they are not in unison.
 - `cute_anim_sweeper.glb`: `Cute_Sweeper` with a lidi (coconut-rib) broom, 72-frame loop, broom sweeps side to side twice while the torso twists.
 Generator `cute9.py`. `dawn/` roots are node-animated; `dawn/skinned/` has the one-draw-call skinned versions (same root and clip names). Sweeper grip fixed (hands on the handle).
+
+## Skinned weekend (`weekend/skinned/`)
+`cute_anim_cyclists_weekend` (Cute_Cyclist_Red/Blue/Kid) and `cute_anim_joggers` (Cute_Jogger_A/B/C): one skinned mesh per root, same root and clip names as the originals (15 clips each). Made with `tools/skinpack.mjs`; not compressed. Dawn fix: tai chi and sweeper previously double-keyed the mesh children (names `Parent__Material`); regenerated and re-skinned.
