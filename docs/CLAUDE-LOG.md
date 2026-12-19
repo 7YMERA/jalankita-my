@@ -634,6 +634,8 @@ New `src/builder/animatedLife.js` (self-contained) plus 5 lines in `src/play3d.j
 - **Gotchas:** shadow `normalBias` above ~0.5 blacks out the ground at low sun; keep `0.3`. Never mirror instances (negative scale flips culling in r128). `?lite` (also auto on touch) halves traffic and shadow resolution; `?mood=night` starts at night.
 - **Numbers:** ~860 draw calls and 6.8 M triangles for a worst-case aerial frame including the shadow pass (desktop-class GPU target). Not measured on a real phone.
 - **Open:** no mobile GPU test, no audio, no night-time interiors, buses do not dwell at stops, pedestrians do not cross streets, walking collides only with buildings. Not linked from any menu; link it from the landing once the owner picks main or round 4.
+## 2026-12-19: everyday set and lite-mode shop signs
+- Added `cute/everyday/` (bus interchange with ramp, mosque-side wakaf, stroller mums, scooter student), generator `cute5.py`. City lite mode now loads `shop/half/` sign textures (made by `tools/halfglb.py`). Note: gltf-transform rewrites geometry, so neon bake() needs the plain-geometry files. Open: scooter student does not kick; interchange has no bus lane markings.
 
 ## 2026-12-19: school and clinic props, half-res sign textures
 - Added `cute/school/` (clinic with ramp, canteen, pharmacy signs, animated crossing guard) and `meshopt_half/` texture variants for shop, station and school. Generator: `blender/scripts/library/school_clinic.py`. Open: not tested on a real phone.

@@ -134,3 +134,6 @@ Library total: 3542 KB to 1293 KB. The two cute files with textures dropped from
 | school/cute_anim_crossing_guard | 91 KB | 45 KB | 44 KB |
 
 The saving is modest because most sign textures were already small; the bigger win on phones is GPU memory (about 4x less per halved texture). Not checked on a real phone.
+
+### Correction (shop sign file)
+`shop/meshopt_half/` was removed. gltf-transform rewrites geometry (quantised), and the city's `neon.js` bake() reads raw vertex arrays, so signs rendered as black blobs. The city loads `shop/cute_shop_details.glb` (full) or `shop/half/cute_shop_details.glb` (lite mode: same geometry bytes, sign textures halved to 128x368 / 480x128, made by `tools/halfglb.py`). Verified in the city at `?lite=1`: signs still readable. Other `meshopt_half/` copies (station, school) are untouched and only valid for loaders that handle quantised geometry.
