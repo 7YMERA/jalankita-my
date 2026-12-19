@@ -1,6 +1,11 @@
 # Jalan Kita (jalankita-my, formerly ruangkita-my / alif-manifesto) handoff & agent log
 
 - Audio: city page now uses the landing's unified ambience engine (one Sound panel in the dock, scene-aware via `zoneAt`). Story narration ducking and scene cues go through new `amb.duck` / `amb.cue` in `src/ambience/engine.js`; `cityaudio.js` deleted. Finale ribbons brightened.
+## 2026-12-19 Tablet pass (768x1024 and 1024x768)
+- Walked landing (all tabs), builder, city and the story picker at both sizes: no errors, no sideways scroll, layouts already tidy from the earlier tablet work.
+- Only gap was touch size: at 1024 wide (desktop layout) and 768 the main tabs, sub-tabs, district and year pills, mini buttons, Plan pills, builder Undo/Redo/camera chips and the builder brand link were 32 to 38 px. A `pointer: coarse` and `min-width: 641px` block at the end of `mobile.css` makes them 44 px; mouse desktops are untouched.
+- iPad Pro sizes (1024x1366, 1366x1024) were not checked. Software rendering only.
+
 ## 2026-12-19 Builder challenge, postcard, festive picker on phones
 - 390x844: Festive season (four 44 px pills), Challenge HUD and the postcard flow have no controls under 44 px, no sideways scroll, no errors. Postcard already uses Web Share with a download fallback.
 - Toasts ("Reach score 85...", "Postcard saved") used to sit on top of the Festive and Time-of-day buttons just tapped. With a panel open on a portrait phone they now float over the 3D view, one line, between the challenge pill and the camera chips (`mobile.css`, `.studio-toast`, offset is from the shell, so `top: 234px`).

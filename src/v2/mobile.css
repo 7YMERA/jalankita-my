@@ -315,3 +315,13 @@
 @media (max-width: 640px) and (orientation: portrait) {
   .builder-root:not([data-mobile-tab="none"]) .studio-toast { bottom: auto; top: 234px; padding: 8px 16px; font-size: .85rem; white-space: nowrap; max-width: calc(100% - 24px); }
 }
+
+/* Tablets and touch laptops (iPad portrait and landscape): comfortable 44 px targets without changing the desktop layout. */
+@media (pointer: coarse) and (min-width: 641px) {
+  body .v2-tabs .v2-tab, body .v2-dist-pill, body .v2-year-seg__btn, body .v2-subtab, body .v2-mini-btn, body .v2-action-open-studio, body .v2-plan-to-map, body .wn-btn,
+  .builder-root .studio-btn, .builder-root .cam-pill, .builder-root .preset-pill, .builder-root .panel-tab,
+  .builder-root #btn-undo, .builder-root #btn-redo, .builder-root #btn-reset { min-height: 44px; height: auto; }
+  body .v2-plan-pill { min-width: 44px; min-height: 44px; height: 44px; }
+  .v2-plan__pills { scroll-snap-type: x proximity; }
+  body .brand, body .v2-brand { min-height: 44px; display: inline-flex; align-items: center; }
+}
