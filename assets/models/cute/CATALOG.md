@@ -87,4 +87,4 @@ Generator `cute8.py`.
 ## Dawn (`dawn/`)
 - `cute_anim_taichi.glb`: three practitioners (Cute_TaiChi_A/B/C), 4 s loop... 96 frames at 24 fps: slow double arm sweeps and weight shifts, phase-shifted so they are not in unison.
 - `cute_anim_sweeper.glb`: `Cute_Sweeper` with a lidi (coconut-rib) broom, 72-frame loop, broom sweeps side to side twice while the torso twists.
-Generator `cute9.py`. Static roots, node-animated (not skinned); run through `tools/skinpack.mjs` for a one-draw-call version.
+Generator `cute9.py`. `dawn/` roots are node-animated; `dawn/skinned/` has the one-draw-call skinned versions (same root and clip names). Sweeper grip fixed (hands on the handle).
