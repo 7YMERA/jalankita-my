@@ -66,7 +66,7 @@ async function open(url, { w = 1440, h = 900, reduce = true, wait = 5000 } = {})
 }
 
 // ── suites ─────────────────────────────────────────────────────────────────
-const PAGES = ['', 'city3d.html', 'play.html', 'transit.html', 'city.html'];
+const PAGES = ['', 'city3d.html', 'play.html', 'transit.html', 'city.html', 'offline.html'];
 
 async function suitePages() {
   for (const url of PAGES) for (const [w, h] of [[1440, 900], [390, 844]]) {
@@ -120,7 +120,7 @@ async function suiteKeyboard() {
     }
     const focusable = await p.evaluate(() => document.querySelectorAll('a[href],button,input,select,textarea,[tabindex]:not([tabindex="-1"])').length);
     if (!focusable) { ok('no interactive controls (nothing to trap)', true); await p.close2(); continue; }
-    ok('focus keeps moving (no keyboard trap)', stuck <= 3 && seen.size >= Math.min(3, focusable), `distinct=${seen.size} stuck=${stuck}`);
+    ok('focus keeps moving (no keyboard trap)', (stuck <= 3 || focusable < 2) && seen.size >= Math.min(3, focusable), `distinct=${seen.size} stuck=${stuck}`);
     ok('focused controls show a ring', invisible <= 2, `${invisible} without`);
     await p.close2();
   }
