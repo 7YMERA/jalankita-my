@@ -1,12 +1,13 @@
 import * as THREE from 'three';
 import { Mesher } from './mesher.js';
 import { C, COL } from './ground.js';
-import { rng, XS, ZS, BLVD, STATIONS, ISLAND_STOPS, blocks, boulevardIntervals, WORLD } from './layout.js';
+import { rng, XS, ZS, BLVD, ENT, STATIONS, ISLAND_STOPS, blocks, boulevardIntervals, WORLD } from './layout.js';
 
 const SL = 0.2; // slab height
 const TAU = Math.PI * 2;
 
 import { SHOP_ROWS } from './neon.js';
+export const SPOTS = { surau: [], masjid: [], school: null };
 export function populate(lib, proc, S, mats, towers) {
   const solid = new Mesher(), water = new Mesher(), glow = new Mesher();
   const L = lib;
@@ -14,6 +15,7 @@ export function populate(lib, proc, S, mats, towers) {
   const SOLID = /Shophouse_Row|TOD_Block|Flat_Block|Teres_Row|Mosque|Surau|temple|gopuram|kampung|market|Tower|podium/i;
   const put = (a, x, z, yaw = 0, s = 1, y = SL, tint) => {
     if (!a) return; S.add(a, x, y, z, yaw, s, { recentre: true, tint });
+    if (/Surau/.test(a.name)) SPOTS.surau.push({ x, z, yaw });
     if (/Shophouse_Row/.test(a.name)) SHOP_ROWS.push({ x, z, yaw, s: typeof s === 'number' ? s : s[0], cz: a.centre ? a.centre.z : 0 });
     if (SOLID.test(a.name)) { const sx = typeof s === 'number' ? s : s[0]; const rot = Math.abs(Math.sin(yaw)) > 0.7; let hx = a.size.x * sx / 2, hz = a.size.z / 2; if (rot) [hx, hz] = [hz, hx]; if (/market|podium/.test(a.name)) return; colliders.push([x - hx, x + hx, z - hz, z + hz, a.size.y + 1]); }
   };
@@ -98,6 +100,7 @@ export function populate(lib, proc, S, mats, towers) {
       lampsAround(b);
     },
     M(b, r) { // mosque
+      SPOTS.masjid.push({ x: b.cx, z: b.cz });
       if (lib.Cute_Masjid) put(lib.Cute_Masjid, b.cx, b.cz - 4, 0, 2.5); else put(L.Blue_Mosque_Silhouette, b.cx, b.cz - 4, 0, 1.15);
       pond(b.cx - 8, b.cz + 16, b.cx + 8, b.cz + 24);
       for (let x = b.x0 + 8; x < b.x1 - 6; x += 9) { put(coconut, x, b.z1 - 3.5, r() * TAU); put(coconut, x + 4, b.z0 + 3.5, r() * TAU); stats.trees += 2; }
@@ -165,6 +168,7 @@ export function populate(lib, proc, S, mats, towers) {
       const rowsN = Math.floor((b.d - 8) / 24);
       for (let k = 0; k < rowsN; k++) {
         const z = b.z0 + 9 + k * 24 + 4;
+        if (k === rowsN - 1 && !SPOTS.school && rowsN > 1) { SPOTS.school = { x: b.cx, z }; colliders.push([b.cx - 17, b.cx + 17, z - 4.5, z + 4.5, 7]); continue; } // a school takes the last row of the first terrace estate
         for (let cI = 0; cI < (b.w > 62 ? 2 : 1); cI++) {
           const x = b.w > 62 ? b.cx + (cI ? 19 : -19) : b.cx;
           put(L.KL_Rumah_Teres_Row, x, z, 0, 1); stats.houses += 6;
@@ -232,8 +236,9 @@ export function populate(lib, proc, S, mats, towers) {
   }
   // median: rain trees, palms, benches, footpath, hedgerows (full length between cross streets)
   for (const [za, zb] of boulevardIntervals()) {
-    for (let z = za + 8; z < zb - 6; z += 17) { for (const x of [-7, 7]) { put(r.pick([rainTree, coconut, coconut, trav]), x + (r() - 0.5) * 2, z + (r() - 0.5) * 4, r() * TAU, 1, 0.235); stats.trees++; } }
-    for (let z = za + 5; z < zb - 4; z += 9) { put(coconut, -9.3, z, r() * TAU, 0.9, 0.235); put(coconut, 9.3, z + 4, r() * TAU, 0.9, 0.235); }
+    const inEnt = (x, z) => STATIONS.some((sz) => Math.abs(x) > 5.8 && Math.abs(x) < 11.6 && z > sz + ENT.z - 5.6 && z < sz + ENT.z + 5.6); // keep the station forecourts clear
+    for (let z = za + 8; z < zb - 6; z += 17) { for (const x of [-7, 7]) { if (inEnt(x, z)) continue; put(r.pick([rainTree, coconut, coconut, trav]), x + (r() - 0.5) * 2, z + (r() - 0.5) * 4, r() * TAU, 1, 0.235); stats.trees++; } }
+    for (let z = za + 5; z < zb - 4; z += 9) { if (!inEnt(-9.3, z)) put(coconut, -9.3, z, r() * TAU, 0.9, 0.235); if (!inEnt(9.3, z + 4)) put(coconut, 9.3, z + 4, r() * TAU, 0.9, 0.235); }
     for (const s of [-1, 1]) solid.box(s * 3.2 - 0.3, 0.235, za, s * 3.2 + 0.3, 0.26, zb, C('#E6D9BC'), 0, 1 / 5);
     for (let z = za + 14; z < zb - 10; z += 28) for (const s of [-1, 1]) bench(s * 4.6, z, 0);
   }

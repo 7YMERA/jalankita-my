@@ -7,7 +7,9 @@ import { loadLibrary, Stamper, splitAssetX, styleLibrary } from './assets.js';
 import { makeMaterials, U, bakedGlass } from './materials.js';
 import { buildGround, C } from './ground.js';
 import { makeProcAssets } from './proc.js';
-import { populate } from './districts.js';
+import { populate, SPOTS } from './districts.js';
+import { SHOP_ROWS } from './neon.js';
+import { buildFestival } from './festival.js';
 import { Traffic, phaseAt } from './traffic.js';
 import { Environment, MOODS } from './env.js';
 import { Mesher } from './mesher.js';
@@ -82,7 +84,7 @@ const setBar = (p, msg) => { $('bar').style.width = Math.round(p * 100) + '%'; i
 let lib, S, env, traffic, mats, dist, cute = true;
 const emissiveMats = [], glassMats = [];
 const WINDOW = new THREE.Color('#5E8FC4');
-let rain, signals, fireworks, lightning, animated, river, drv, story, neon;
+let festival, weekendOn = false, rain, signals, fireworks, lightning, animated, river, drv, story, neon;
 const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 async function boot() {
@@ -99,7 +101,8 @@ async function boot() {
   S = new Stamper(scene, 200);
   dist = populate(lib, proc, S, mats, tw);
   fireworks = new Fireworks(scene, lite ? 8 : 14); lightning = new Lightning(scene);
-  try { animated = await buildAnimated(scene, REDUCED, lite); } catch (e) { console.warn('animated', e); }
+  try { animated = await buildAnimated(scene, REDUCED, lite, { masjid: SPOTS.masjid, shops: SHOP_ROWS, school: SPOTS.school }); } catch (e) { console.warn('animated', e); }
+  try { festival = await buildFestival(scene, SHOP_ROWS, SPOTS.masjid, REDUCED, lite); } catch (e) { console.warn('festival', e); }
   river = buildRiver(scene, REDUCED);
   if (animated?.bike) drv = new Drive(scene, $('hud'), animated.bike, lib.Bus || raw.Cute_Bus);
   try { buildSignage(scene); } catch (e) { console.warn('signage', e); }
@@ -127,11 +130,12 @@ async function boot() {
   makeComposer(); resize(); addEventListener('resize', resize);
   drawMiniBase();
   setBar(1, 'Ready');
+  animated?.setMoment?.(env.mood);
   const q = params.get('mood'); if (q && MOODS.includes(q)) setMood(q, true);
   $('loading').classList.add('done');
-  // Shop signs and laundry (about 1.3 MB) stream in after the city is already showing, so slow phones reach the street sooner.
+  // Shop signs and laundry stream in after the city is already showing, so slow phones reach the street sooner.
   buildNeon(scene, REDUCED).then((n) => { neon = n; }).catch((e) => console.warn('neon', e));
-  window.CITY = { get drv() { return drv; }, get tl() { return tlapse; }, ready: true, camera, cam, setPose, setMood, frame, stats: dist.stats, S, traffic, env, renderer, scene, paused: false, amb, updateSound, setMode: (m) => setMode(m) };
+  window.CITY = { get drv() { return drv; }, get tl() { return tlapse; }, ready: true, spots: SPOTS, rows: SHOP_ROWS, get festival() { return festival; }, camera, cam, setPose, setMood, frame, stats: dist.stats, S, traffic, env, renderer, scene, paused: false, amb, updateSound, setMode: (m) => setMode(m) };
   story = initStory({ scene, cam, lib, S, mats, setMode, setMood, env, traffic, audio: storyAudio }); window.CITY.story = story; // Story mode: follow a person through the city
   if (params.has('shot')) window.CITY.paused = true;
   if (!motion) setPose([22, 5, 270], [0, 9, 120], 'fly');
@@ -226,7 +230,7 @@ $('dr-tilt').onclick = () => setTilt(!tilt.on);
   again.onclick = () => { if (drv?.kind === 'courier') drv.start('courier'); }; }
 let mood = 'golden';
 function setMood(m, instant) {
-  mood = m; env.set(m, instant);
+  mood = m; env.set(m, instant); animated?.setMoment?.(m);
   for (const k of MOODS) $('m-' + k).classList.toggle('on', k === m);
 }
 // reduced motion: no tour, no auto cycle, no lightning flashes, gentler rain
@@ -258,6 +262,9 @@ $('b-timelapse').onclick = () => { if (!tlapse) return; if (tlapse.running) { tl
 $('tl-year').onclick = () => tlapse?.stop(true);
 addEventListener('keydown', (e) => { if (e.code === 'Escape') tlapse?.stop(true); });
 $('b-stats').onclick = () => { const o = stats.toggle(); $('b-stats').classList.toggle('on', o); };
+const FEST = ['off', 'raya', 'cny', 'deepavali'], FEST_NAME = { off: 'off', raya: 'Hari Raya', cny: 'Chinese New Year', deepavali: 'Deepavali' };
+$('b-fest').onclick = () => { if (!festival) return; const n = FEST[(FEST.indexOf(festival.current) + 1) % FEST.length]; festival.set(n); $('b-fest').classList.toggle('on', n !== 'off'); $('b-fest').textContent = 'Festival: ' + FEST_NAME[n]; };
+$('b-weekend').onclick = () => { const on = !weekendOn; weekendOn = on; traffic.setWeekend(on); animated?.setWeekend?.(on); $('b-weekend').classList.toggle('on', on); $('b-weekend').textContent = 'Weekend: ' + (on ? 'on' : 'off'); };
 $('b-fire').onclick = () => { const on = !fireworks.on; fireworks.set(on); $('b-fire').classList.toggle('on', on); $('b-fire').textContent = 'Fireworks: ' + (on ? 'on' : 'off'); if (on) setMood('night'); };
 $('photo-snap').onclick = () => { shoot = true; };
 $('photo-exit').onclick = () => photo(false);
@@ -381,7 +388,7 @@ function frame(dt) {
   } // shadow map only covers the area around the camera
   bloom.strength = env.cur.bloom; gradePass.uniforms.uExp.value = env.cur.exp + lightning.flash * 2.2;
   if (cycleOn) { cycleT += dt; if (cycleT > 28) { cycleT = 0; cycleI = (cycleI + 1) % CYCLE.length; setMood(CYCLE[cycleI]); } }
-  animated?.update(dt, cam.pos); neon?.update(dt, cam.pos); river?.update(dt, clock.elapsedTime); fireworks.update(dt, cam.pos); lightning.update(dt, env.mood === 'storm' && !REDUCED, cam.pos);
+  animated?.update(dt, cam.pos); neon?.update(dt, cam.pos); festival?.update(dt, cam.pos); river?.update(dt, clock.elapsedTime); fireworks.update(dt, cam.pos); lightning.update(dt, env.mood === 'storm' && !REDUCED, cam.pos);
   composer.render(); if (window.CITY?.paused) drawMini();
   if (shoot) { shoot = false; const a = document.createElement('a'); a.download = 'kota-kita.png'; a.href = renderer.domElement.toDataURL('image/png'); a.click(); }
 }

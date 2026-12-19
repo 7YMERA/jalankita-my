@@ -5,8 +5,7 @@ import * as THREE from 'three';
 import './story.css';
 import { Mesher } from './mesher.js';
 import { C } from './ground.js';
-import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
-import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import { loadCute } from './glb.js';
 import { STORIES } from './stories.js';
 
 const $ = (s, el = document) => el.querySelector(s);
@@ -75,6 +74,7 @@ export function initStory(ctx) {
         car('Cute_Hatch_Red', 24.6, 38, 0), car('Cute_Taxi', 28.4, 56, Math.PI), car('Cute_MPV_Mint', 21.5, 30, 0),
         obj(lib.Cute_Bus, 17.3, 0.26, 49, 0), obj(lib.Cute_Moto_Rider, 30.3, 0.26, 36, 0.1), obj(lib.Cute_Moto_Rider, 30.2, 0.26, 52, 0.1),
       ),
+      after: () => group(obj(lib.Cute_Bus, 17.7, 0.02, 47.5, 0)), // a bus waiting flush with the island platform
     },
     // promenade taken over by parked cars: no safe walk, no bike track
     bike: {
@@ -93,6 +93,13 @@ export function initStory(ctx) {
         [117, 127, 138, 149].map((z, i) => car(['Cute_Taxi', 'Cute_MPV_Mint', 'Cute_Hatch_Red', 'Cute_Sedan_Cobalt'][i], 33.2 + (i % 2) * 0.9, z, Math.PI / 2)),
         obj(lib.KL_Motorbike_Row, 30.6, 0.26, 133, Math.PI / 2),
       ),
+    },
+    // the MRT platform at z 135: before, a long wait and a crowd; after, a train is arriving and the board counts down
+    platform: {
+      hide: {},
+      before: () => group([[0.9, 119], [1.7, 121.5], [1.1, 124], [1.8, 126], [0.7, 128.5], [1.5, 130.5], [1.9, 133], [1.0, 134.5], [1.6, 137], [0.8, 139], [-1.4, 126], [-0.9, 131], [-1.3, 136]]
+        .map(([x, z], k) => obj(lib[['Cute_Boy', 'Cute_Auntie', 'Cute_Worker', 'Cute_Kid', 'Cute_Girl_Hijab'][k % 5]], x, 8.8, z, Math.PI / 2 + (k % 3) * 0.15 - 0.15))),
+      after: () => group([[1.6, 123], [1.5, 131], [1.0, 136]].map(([x, z], k) => obj(lib[['Cute_Auntie', 'Cute_Boy', 'Cute_Worker'][k]], x, 8.8, z, Math.PI / 2))),
     },
     // the amber motorbike lane: before, it is just a squeeze beside the cars
     motolane: {
@@ -128,7 +135,7 @@ export function initStory(ctx) {
   function showScene(name, view) {
     unhideAll();
     for (const [k, sc] of Object.entries(SCENES)) { for (const v of ['before', 'after']) { const g = sc['_' + v]; if (g) g.visible = false; } }
-    root.visible = true; if (!name) return;
+    root.visible = true; traffic.hold = name === 'island' ? { c: 17.3, z: 22 } : null; if (!name) return;
     const sc = SCENES[name];
     for (const v of ['before', 'after']) { if (sc[v] && !sc['_' + v]) sc['_' + v] = sc[v](); if (sc['_' + v]) sc['_' + v].visible = v === view; }
     for (const b of (sc.hide?.[view] ? [sc.hide[view]] : [])) hideBox(b);
@@ -138,8 +145,8 @@ export function initStory(ctx) {
   // ------------------------------------------------------------ people
   // Animated cast (walking cycles) from assets/models/cute/anim; falls back to the static cute people if it fails to load.
   const ANIM_ROOT = { kid: ['people', 'Cute_School_Girl'], mum: ['people', 'Cute_Mum_Pram'], chair: ['people', 'Cute_Wheelchair'], office: ['people', 'Cute_Office_Woman'], rider: ['moto', 'Cute_Moto_Spin'] };
-  const animPacks = {}; const base = import.meta.env?.BASE_URL ?? './';
-  const animReady = Promise.all([['people', 'cute_anim_people'], ['moto', 'cute_anim_moto']].map(([k, f]) => new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync(`${base}assets/models/cute/anim/meshopt/${f}.glb`).then((g) => { animPacks[k] = g; }).catch((e) => console.warn('story: animated cast not loaded', e)))); const mixers = [];
+  const animPacks = {};
+  const animReady = Promise.all([['people', 'anim/cute_anim_people'], ['moto', 'anim/cute_anim_moto'], ['psd', 'station/cute_anim_psd']].map(([k, f]) => loadCute(`assets/models/cute/${f}.glb`).then((g) => { animPacks[k] = g; }).catch((e) => console.warn('story: animated cast not loaded', e)))); const mixers = [];
   function animatedBody(kind) {
     const [pk, rn] = ANIM_ROOT[kind] || []; const pack = animPacks[pk]; const src = pack && pack.scene.getObjectByName(rn); if (!src) return null;
     const root = src.clone(true); root.position.set(0, 0, 0); // the pack lays its eight figures out in a row
@@ -149,6 +156,7 @@ export function initStory(ctx) {
     mixers.length = 0; mixers.push(mixer); return root;
   }
   const pin = new THREE.Mesh(new THREE.ConeGeometry(0.34, 0.8, 6), new THREE.MeshBasicMaterial({ color: 0xE8890C, toneMapped: false })); pin.rotation.x = Math.PI; root.add(pin);
+  const ring = new THREE.Mesh(new THREE.RingGeometry(0.62, 0.78, 40), new THREE.MeshBasicMaterial({ color: 0xFFB259, transparent: true, opacity: 0.7, depthWrite: false, toneMapped: false, side: THREE.DoubleSide })); ring.rotation.x = -Math.PI / 2; ring.renderOrder = 6; root.add(ring);
   const person = new THREE.Group(); root.add(person); let personKind = '';
   function buildPerson(kind) {
     if (personKind === kind) return; personKind = kind; person.clear();
@@ -159,7 +167,42 @@ export function initStory(ctx) {
     if (kind === 'mum' && !animated) person.add(paint((m) => { m.box(-0.38, 0.3, 0.75, 0.38, 0.62, 1.75, C('#0E7C59')); m.box(-0.38, 0.62, 0.75, 0.38, 1.05, 1.15, C('#ffb259')); for (const x of [-0.4, 0.4]) for (const z of [0.85, 1.65]) m.box(x - 0.03, 0.05, z - 0.14, x + 0.03, 0.33, z + 0.14, C('#222')); }));
     if (kind === 'chair' && !animated) { body.scale.set(1, 0.78, 1); body.position.y = 0.36; person.add(paint((m) => { m.box(-0.34, 0.34, -0.3, 0.34, 0.44, 0.38, C('#3a4650')); m.box(-0.34, 0.44, -0.34, 0.34, 1.05, -0.26, C('#3a4650')); for (const x of [-0.5, 0.5]) m.box(x - 0.04, 0.02, -0.34, x + 0.04, 0.72, 0.3, C('#20272e')); })); }
   }
-  const MOVE_YAW = { kid: 0, mum: 0, rider: 0, chair: 0 }; // model faces +z at yaw 0 in this library
+  const MOVE_YAW = { kid: 0, mum: 0, rider: 0, chair: 0, office: 0 }; // model faces +z at yaw 0 in this library
+
+  // ------------------------------------------------------------ platform board and trains
+  const boardCv = document.createElement('canvas'); boardCv.width = 512; boardCv.height = 192; const bg = boardCv.getContext('2d');
+  const boardTex = new THREE.CanvasTexture(boardCv);
+  const board = new THREE.Mesh(new THREE.PlaneGeometry(7.2, 2.7), new THREE.MeshBasicMaterial({ map: boardTex, toneMapped: false }));
+  board.position.set(0.4, 11.2, 138); board.rotation.y = Math.PI; board.visible = false; root.add(board);
+  let boardKey = '';
+  function drawBoard(line1, line2, hot) {
+    const k = line1 + line2 + hot; if (k === boardKey) return; boardKey = k;
+    bg.fillStyle = '#071a33'; bg.fillRect(0, 0, 512, 192); bg.fillStyle = '#0047AB'; bg.fillRect(0, 0, 512, 54);
+    bg.fillStyle = '#fff'; bg.font = '700 34px "Albert Sans",sans-serif'; bg.textBaseline = 'middle'; bg.fillText('MRT · Stesen Tengah  >  Pusat Bandar', 16, 28);
+    bg.fillStyle = hot ? '#3DFF8A' : '#FFB259'; bg.font = '800 70px "Bricolage Grotesque",sans-serif'; bg.fillText(line1, 20, 108);
+    bg.fillStyle = '#c9d6e6'; bg.font = '500 30px "Albert Sans",sans-serif'; bg.fillText(line2, 20, 164); boardTex.needsUpdate = true;
+  }
+  /** called every frame while the platform scene shows: hold the two southbound trains where the story needs them */
+  function platformTick(view, vt) {
+    const [t0, t1] = traffic.trains; if (!t0 || !t1) return;
+    t1.s = -300; t1.dwell = 999; t0.dwell = 999; t0.v = 0; board.visible = true; board.scale.setScalar(innerWidth / innerHeight < 0.8 ? 1.7 : 1);
+    buildPSD(); if (psdGroup) { psdGroup.visible = true; }
+    if (view === 'before') { setDoors(0); t0.s = -240; drawBoard('9 min', 'Next train · platform is full', false); return; }
+    const a = ease(Math.min(1, vt / 5)); t0.s = 135 - 110 * (1 - a);
+    setDoors(a < 0.98 ? 0 : Math.min(1, (vt - 5) / 1.3));
+    if (a < 0.98) drawBoard(vt < 2.5 ? '2 min' : '1 min', 'Train approaching', false); else drawBoard('NOW', 'Doors open · plenty of room', true);
+  }
+  // platform screen doors (station kit): three modules along the southbound platform edge, opened together once the train is in
+  const psds = []; let psdGroup = null;
+  function buildPSD() {
+    if (psdGroup || !animPacks.psd) return; psdGroup = new THREE.Group(); root.add(psdGroup);
+    for (const dz of [-10, 0, 10]) {
+      const m = animPacks.psd.scene.getObjectByName('Cute_PSD').clone(true); m.position.set(2.0, 8.72, 135 + dz); m.rotation.y = -Math.PI / 2; psdGroup.add(m);
+      const mx = new THREE.AnimationMixer(m); const acts = animPacks.psd.animations.map((c) => { const a = mx.clipAction(c); a.play(); a.paused = true; return a; }); psds.push({ mx, acts });
+    }
+  }
+  function setDoors(f) { for (const { mx, acts } of psds) { for (const a of acts) a.time = f <= 0 ? 0 : 1.5 + f * 1.55; mx.update(0); } } // the clip is a 6 s loop: closed to 1.5 s, fully open at about 3 s
+  function releaseTrains() { if (psdGroup) psdGroup.visible = false; board.visible = false; for (const t of traffic.trains) t.dwell = 0; }
 
   // ------------------------------------------------------------ state
   const st = { on: false, story: null, i: 0, t: 0, view: 'before', manual: false, auto: true, flipped: false };
@@ -175,7 +218,14 @@ export function initStory(ctx) {
     <section class="sm-pick" role="dialog" aria-modal="true" aria-label="Choose a story">
       <div class="card"><h2>Follow someone through their day</h2>
         <p class="lead">Pick a person. We follow them through the city, then flip each place between <b>how it is today</b> and <b>how the KakiLima ideas change it</b>: five-foot ways, island bus stops, protected bike lanes and motorbike tunnels.</p>
-        <div class="sm-people"></div><div class="row"><button id="sm-close">Back to the city</button></div></div>
+        <div class="sm-people"></div><div class="row"><button id="sm-make-open">Make your own story</button><button id="sm-close">Back to the city</button></div></div>
+    </section>
+    <section class="sm-pick sm-make" role="dialog" aria-modal="true" aria-label="Make your own story">
+      <div class="card"><h2>Make your own story</h2>
+        <p class="lead">Pick a commuter, then switch on the KakiLima ideas you want. We replay their day: places with an idea switched on get the new design, the rest stay as they are today.</p>
+        <h3>1. Who is commuting?</h3><div class="mk-who"></div>
+        <h3>2. Which ideas are on?</h3><div class="mk-ideas"></div>
+        <div class="row"><button id="mk-all">All on</button><button id="mk-none">All off</button><button id="mk-back">Back</button><button id="mk-go" class="on">Play my story</button></div></div>
     </section>
     <section class="sm-sum" role="dialog" aria-modal="true" aria-label="Day summary"><div class="card">
       <p class="eyebrow" id="sum-eyebrow"></p><h2 id="sum-title"></h2><p class="lead" id="sum-lead"></p>
@@ -183,7 +233,7 @@ export function initStory(ctx) {
         <div class="sum-box"><span>Stress</span><div class="meter"><i id="sum-m-b"></i></div><small id="sum-sb"></small><div class="meter ok"><i id="sum-m-a"></i></div><small id="sum-sa"></small></div></div>
       <ul id="sum-list"></ul>
       <p class="note">Round-number what-if estimates from this model, not measured data.</p>
-      <div class="row"><button id="sum-replay">Replay</button><button id="sum-next">Next story</button><button id="sum-close" class="on">Back to the city</button></div></div></section>
+      <div class="row"><button id="sum-card">Save postcard</button><button id="sum-replay">Replay</button><button id="sum-make">Make your own</button><button id="sum-next">Next story</button><button id="sum-close" class="on">Back to the city</button></div></div></section>
     <div class="sm-hud" role="region" aria-label="Story controls">
       <div class="sm-cap" id="sm-cap" aria-live="polite"><div class="who"><span class="tag" id="sm-tag">Today</span><span id="sm-who"></span><span class="dots" id="sm-dots"></span></div><h3 id="sm-title"></h3><p id="sm-text"></p></div>
       <div class="sm-ctl">
@@ -210,7 +260,7 @@ export function initStory(ctx) {
   // narration: the browser's own speech voice reads the captions, and the ambience ducks while it talks
   let narrate = false; const synth = window.speechSynthesis;
   const say = (text) => { if (!narrate || !synth) return; synth.cancel(); const u = new SpeechSynthesisUtterance(text); u.lang = 'en-GB'; u.rate = 0.98; u.onstart = () => duck(0.35); u.onend = () => duck(0.8); synth.speak(u); };
-  const duck = (g) => { if (audio.ctx && audio.on) audio.master.gain.setTargetAtTime(g, audio.ctx.currentTime, 0.25); };
+  const duck = (g) => { if (audio.on) audio.duck(g / 0.8); };
   $('#sm-say').onclick = () => { narrate = !narrate; $('#sm-say').textContent = 'Narrate: ' + (narrate ? 'on' : 'off'); $('#sm-say').classList.toggle('on', narrate); if (narrate) say(`${beat().title}. ${st.view === 'after' ? beat().after : beat().before}`); else { synth?.cancel(); duck(0.8); } };
   if (!synth) $('#sm-say').hidden = true;
   // short sound cues paired with each scene (procedural, through the ambience engine; silent while Sound is off)
@@ -240,20 +290,38 @@ export function initStory(ctx) {
   }, true);
 
   function setView(v, quiet) {
-    if (st.view === v && !quiet) return; st.view = v;
+    if (st.view === v && !quiet) return; st.view = v; st.viewT = st.t;
     if (!quiet) { flash.classList.add('on'); requestAnimationFrame(() => requestAnimationFrame(() => flash.classList.remove('on'))); cue(v, beat().cue || beat().scene); say(v === 'after' ? beat().after : beat().before); }
     showScene(beat().scene, v); caption();
   }
   function caption() {
-    const b = beat(); $('#sm-cap').classList.toggle('after', st.view === 'after'); document.body.classList.toggle('sm-fixed', !!(b.fixed || b.ride));
+    const b = beat(); $('#sm-cap').classList.toggle('after', st.view === 'after'); document.body.classList.toggle('sm-fixed', !!(b.fixed || b.ride || (st.custom && ideaOf(b))));
     $('#sm-tag').textContent = st.view === 'after' ? 'With KakiLima ideas' : 'Today';
     $('#sm-who').textContent = `${st.story.name} · ${st.i + 1} of ${st.story.beats.length}`;
     $('#sm-title').textContent = b.title; $('#sm-text').textContent = st.view === 'after' ? b.after : b.before;
     $('#sm-dots').innerHTML = st.story.beats.map((_, k) => `<i class="${k < st.i ? 'done' : k === st.i ? 'cur' : ''}"></i>`).join('');
     document.querySelectorAll('.sm-seg button').forEach((x) => x.classList.toggle('on', x.dataset.v === st.view));
   }
+  // ---- make your own: pick a commuter and which ideas are on; places with an idea off stay as they are today
+  const IDEAS = [['fivefoot', 'Clear five-foot ways'], ['island', 'Island bus stops'], ['promenade', 'Shaded promenades and bike tracks'], ['lane', 'Motorbike lane'], ['tunnel', 'Motorbike tunnels'], ['mrt', 'Frequent MRT']];
+  const IDEA_OF = { fivefoot: 'fivefoot', island: 'island', bike: 'promenade', station: 'promenade', motolane: 'lane', tunnel: 'tunnel', platform: 'mrt' };
+  const ideaOf = (b) => (b.ride ? 'mrt' : IDEA_OF[b.scene]);
+  const make = $('.sm-make'); const own = { who: STORIES[0].id, on: new Set(IDEAS.map((x) => x[0])) };
+  const mkWho = $('.mk-who'), mkIdeas = $('.mk-ideas');
+  const mkDraw = () => {
+    mkWho.innerHTML = STORIES.map((x) => `<button class="mk-chip${x.id === own.who ? ' on' : ''}" data-id="${x.id}">${x.name}</button>`).join('');
+    const used = new Set(STORIES.find((x) => x.id === own.who).beats.map(ideaOf));
+    mkIdeas.innerHTML = IDEAS.map(([k, n]) => `<button class="mk-chip mk-idea${own.on.has(k) ? ' on' : ''}${used.has(k) ? '' : ' dim'}" data-k="${k}" aria-pressed="${own.on.has(k)}">${own.on.has(k) ? 'On' : 'Off'} · ${n}${used.has(k) ? '' : ' (not on this commute)'}</button>`).join('');
+    mkWho.querySelectorAll('button').forEach((b) => b.onclick = () => { own.who = b.dataset.id; mkDraw(); });
+    mkIdeas.querySelectorAll('button').forEach((b) => b.onclick = () => { own.on.has(b.dataset.k) ? own.on.delete(b.dataset.k) : own.on.add(b.dataset.k); mkDraw(); });
+  };
+  const openMake = (who) => { if (who) own.who = who; sum.classList.remove('open'); pick.classList.remove('open'); mkDraw(); make.classList.add('open'); };
+  $('#sm-make-open').onclick = () => openMake(); $('#mk-back').onclick = () => { make.classList.remove('open'); pick.classList.add('open'); };
+  $('#mk-all').onclick = () => { IDEAS.forEach(([k]) => own.on.add(k)); mkDraw(); }; $('#mk-none').onclick = () => { own.on.clear(); mkDraw(); };
+  $('#mk-go').onclick = () => { make.classList.remove('open'); start(own.who, new Set(own.on)); };
   let prevMood = null;
-  async function start(id) {
+  async function start(id, custom = null) {
+    st.custom = custom; make.classList.remove('open');
     await Promise.race([animReady, new Promise((r) => setTimeout(r, 2500))]); personKind = '';
     st.story = STORIES.find((s) => s.id === id); if (!st.story) return;
     pick.classList.remove('open'); sum.classList.remove('open'); st.on = true; document.body.classList.add('story');
@@ -263,12 +331,13 @@ export function initStory(ctx) {
   }
   function go(i) {
     if (i < 0) i = 0; if (i >= st.story.beats.length) return finish();
-    st.i = i; st.t = 0; st.manual = false; const b = beat(); st.flipped = !!(b.fixed || b.ride); st.view = st.flipped ? 'after' : 'before';
+    st.i = i; st.t = 0; st.viewT = 0; st.manual = false; const b = beat(); st.flipped = !!(b.fixed || b.ride); st.view = st.flipped ? 'after' : 'before';
+    if (st.custom && ideaOf(b)) { st.flipped = true; st.view = st.custom.has(ideaOf(b)) ? 'after' : 'before'; } // your choices decide what each place looks like
     showScene(b.scene, st.view); caption(); if (b.mood) setMood(b.mood, false);
-    root.visible = true; person.visible = pin.visible = !b.ride; cue(st.view, b.cue || b.scene); say(`${b.title}. ${st.view === 'after' ? b.after : b.before}`);
+    root.visible = true; person.visible = pin.visible = ring.visible = !b.ride; cue(st.view, b.cue || b.scene); say(`${b.title}. ${st.view === 'after' ? b.after : b.before}`);
   }
   function exit() {
-    st.on = false; document.body.classList.remove('story', 'sm-fixed'); showScene(null); root.visible = false; unhideAll(); synth?.cancel(); duck(0.8);
+    st.on = false; releaseTrains(); traffic.hold = null; document.body.classList.remove('story', 'sm-fixed'); showScene(null); root.visible = false; unhideAll(); synth?.cancel(); duck(0.8);
     if (prevMood) { setMood(prevMood, false); prevMood = null; }
     setMode('fly'); if (cam.pos.y < 8) cam.pos.y = 14;
   }
@@ -277,15 +346,44 @@ export function initStory(ctx) {
   const sum = $('.sm-sum');
   function finish() {
     const S0 = st.story, bs = S0.beats; exit();
-    const saved = bs.reduce((a, b) => a + (b.save || 0), 0), sb = bs.reduce((a, b) => a + b.stress[0], 0) / bs.length, sa = bs.reduce((a, b) => a + b.stress[1], 0) / bs.length;
-    $('#sum-eyebrow').textContent = 'Day summary'; $('#sum-title').textContent = `${S0.name}'s day`; $('#sum-lead').textContent = S0.summary;
+    const C0 = st.custom, rel = new Set(bs.map(ideaOf).filter(Boolean)), nOn = C0 ? [...rel].filter((k) => C0.has(k)).length : 0, onB = (b) => !C0 || !ideaOf(b) || C0.has(ideaOf(b)); // in your own story only the ideas that are on count
+    const saved = bs.reduce((a, b) => a + (onB(b) ? b.save || 0 : 0), 0), sb = bs.reduce((a, b) => a + b.stress[0], 0) / bs.length, sa = bs.reduce((a, b) => a + b.stress[onB(b) ? 1 : 0], 0) / bs.length;
+    $('#sum-eyebrow').textContent = 'Day summary'; $('#sum-title').textContent = C0 ? `Your version of ${S0.name}'s day` : `${S0.name}'s day`; $('#sum-lead').textContent = C0 ? `You switched on ${nOn} of the ${rel.size} ideas on this commute. ${nOn === rel.size ? S0.summary : 'Places where an idea is off stay as they are today, so the gains are smaller.'}` : S0.summary;
     $('#sum-time').textContent = `${saved} min`; $('#sum-m-b').style.width = sb * 10 + '%'; $('#sum-m-a').style.width = sa * 10 + '%';
     $('#sum-sb').textContent = `Today: ${sb.toFixed(1)} out of 10`; $('#sum-sa').textContent = `With KakiLima ideas: ${sa.toFixed(1)} out of 10`;
-    $('#sum-list').innerHTML = bs.map((b) => `<li><b>${b.title}</b><span>${b.save ? '−' + b.save + ' min' : 'no change'} · stress ${b.stress[0]} → ${b.stress[1]}</span></li>`).join('');
-    const nx = STORIES[(STORIES.indexOf(S0) + 1) % STORIES.length]; $('#sum-next').textContent = `Next: ${nx.name}`;
-    $('#sum-replay').onclick = () => start(S0.id); $('#sum-next').onclick = () => start(nx.id); $('#sum-close').onclick = () => sum.classList.remove('open');
+    $('#sum-list').innerHTML = bs.map((b) => `<li><b>${b.title}</b><span>${onB(b) && b.save ? '−' + b.save + ' min' : 'no change'} · stress ${b.stress[0]} → ${b.stress[onB(b) ? 1 : 0]}</span></li>`).join('');
+    if (false) 0; const nx = STORIES[(STORIES.indexOf(S0) + 1) % STORIES.length]; $('#sum-next').textContent = `Next: ${nx.name}`;
+    $('#sum-replay').onclick = () => start(S0.id, C0); $('#sum-make').onclick = () => openMake(S0.id); $('#sum-next').onclick = () => start(nx.id); $('#sum-close').onclick = () => sum.classList.remove('open');
+    st.last = { story: S0, title: $('#sum-title').textContent, lead: $('#sum-lead').textContent, saved, sb, sa, rows: bs.map((b) => [b.title, onB(b) && b.save ? '-' + b.save + ' min' : 'no change', b.stress[0], b.stress[onB(b) ? 1 : 0]]) };
     sum.classList.add('open'); say(`${S0.name}'s day. ${S0.summary}`);
   }
+
+  // ------------------------------------------------------------ postcard: the summary card drawn to a 1200 x 800 PNG to save or share
+  function postcard() {
+    const L = st.last; if (!L) return; const W = 1200, H = 800, cv = document.createElement('canvas'); cv.width = W; cv.height = H; const g = cv.getContext('2d');
+    const rr = (x, y, w, h, r, fill) => { g.beginPath(); g.roundRect(x, y, w, h, r); g.fillStyle = fill; g.fill(); };
+    const wrap = (t, x, y, w, lh, font, color) => { g.font = font; g.fillStyle = color; let line = ''; for (const word of t.split(' ')) { const test = line + word + ' '; if (g.measureText(test).width > w && line) { g.fillText(line, x, y); line = word + ' '; y += lh; } else line = test; } g.fillText(line, x, y); return y; };
+    const grd = g.createLinearGradient(0, 0, W, H); grd.addColorStop(0, '#0a2a63'); grd.addColorStop(0.62, '#0047AB'); grd.addColorStop(1, '#FFB259'); g.fillStyle = grd; g.fillRect(0, 0, W, H);
+    rr(40, 40, W - 80, H - 80, 36, '#ffffff'); g.textBaseline = 'alphabetic';
+    g.beginPath(); g.arc(112, 128, 44, 0, 7); g.fillStyle = L.story.color; g.fill(); g.fillStyle = '#fff'; g.font = '800 48px "Bricolage Grotesque",sans-serif'; g.textAlign = 'center'; g.fillText(L.story.name[0], 112, 146); g.textAlign = 'left';
+    g.fillStyle = '#0E7C59'; g.font = '700 22px "Albert Sans",sans-serif'; g.fillText('DAY SUMMARY · KOTA KITA', 180, 100);
+    g.fillStyle = '#0047AB'; g.font = '800 58px "Bricolage Grotesque",sans-serif'; g.fillText(L.title, 180, 152);
+    const ly = wrap(L.lead, 84, 216, W - 168, 32, '500 24px "Albert Sans",sans-serif', '#1f3a46');
+    const by = ly + 36; rr(84, by, 360, 170, 24, '#eef4ff'); g.fillStyle = '#33505e'; g.font = '700 20px "Albert Sans",sans-serif'; g.fillText('TIME SAVED', 108, by + 40);
+    g.fillStyle = '#0E7C59'; g.font = '800 78px "Bricolage Grotesque",sans-serif'; g.fillText(L.saved + ' min', 108, by + 118); g.fillStyle = '#33505e'; g.font = '500 20px "Albert Sans",sans-serif'; g.fillText('per day, illustrative', 108, by + 150);
+    rr(468, by, W - 552, 170, 24, '#eef4ff'); g.fillStyle = '#33505e'; g.font = '700 20px "Albert Sans",sans-serif'; g.fillText('STRESS (0 to 10)', 492, by + 40);
+    const bw = W - 552 - 48; [[L.sb, '#D92332', 'Today'], [L.sa, '#0E7C59', 'With KakiLima ideas']].forEach(([v, c, n], k) => { const y = by + 62 + k * 56; rr(492, y, bw, 16, 8, '#d4deee'); rr(492, y, Math.max(16, bw * v / 10), 16, 8, c); g.fillStyle = '#33505e'; g.font = '500 20px "Albert Sans",sans-serif'; g.fillText(`${n}: ${v.toFixed(1)}`, 492, y + 38); });
+    let y = by + 216; for (const [t, sv, a, b] of L.rows) { rr(84, y - 28, W - 168, 42, 14, '#f4f7fb'); g.fillStyle = '#1f3a46'; g.font = '700 22px "Albert Sans",sans-serif'; g.fillText(t, 104, y); g.textAlign = 'right'; g.fillStyle = '#0E7C59'; g.fillText(`${sv} · stress ${a} → ${b}`, W - 104, y); g.textAlign = 'left'; y += 50; }
+    g.fillStyle = '#5a7380'; g.font = '500 18px "Albert Sans",sans-serif'; g.fillText('Round-number what-if estimates from the KakiLima story model, not measured data.', 84, H - 66);
+    g.fillStyle = '#0047AB'; g.font = '800 22px "Bricolage Grotesque",sans-serif'; g.textAlign = 'right'; g.fillText('Kota Kita · KakiLima', W - 84, H - 66); g.textAlign = 'left';
+    cv.toBlob(async (blob) => {
+      const file = new File([blob], `kota-kita-${L.story.id}-postcard.png`, { type: 'image/png' });
+      if (navigator.canShare && navigator.canShare({ files: [file] })) { try { await navigator.share({ files: [file], title: L.title }); return; } catch (e) { if (e.name === 'AbortError') return; } }
+      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = file.name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+    });
+    return cv;
+  }
+  $('#sum-card').onclick = () => postcard();
 
   // ------------------------------------------------------------ per-frame: runs while cam.mode === 'story'
   const _p = new THREE.Vector3();
@@ -296,6 +394,7 @@ export function initStory(ctx) {
     // auto flip from before to after at the middle of the beat (after the narrator finishes), unless the viewer took over
     if (st.auto && !st.manual && !st.flipped && u >= (b.flip ?? 0.5) && (!talking || u > 0.9)) { st.flipped = true; setView('after'); }
     if (st.auto && st.t > b.dur + HOLD) return go(st.i + 1);
+    if (b.scene === 'platform') platformTick(st.view, st.t - (st.viewT || 0)); else if (board.visible) releaseTrains();
     if (b.ride) { // ride the MRT: the camera sits in the driver's cab for the beat
       const c = traffic.cab(0); const k = 1 - e * 0.0; cam.pos.copy(c.pos); cam.pos.y -= 0.4; _p.copy(c.look).sub(c.pos).normalize();
       cam.yaw = Math.atan2(-_p.x, -_p.z); cam.pitch = -0.05; for (const m of mixers) m.update(0); return;
@@ -305,15 +404,17 @@ export function initStory(ctx) {
     const py = (b.y ?? 0.2); person.position.set(px, py, pz); person.rotation.y = yaw + MOVE_YAW[st.story.kind];
     const moving = pu < 1 && st.auto; for (const m of mixers) m.update(moving ? dt : 0);
     const bob = person.userData.animated ? 0 : st.story.kind === 'rider' ? 0 : Math.abs(Math.sin(st.t * 7)) * 0.04 * (pu < 1 ? 1 : 0); person.position.y += bob;
+    ring.position.set(px, py + 0.04, pz); ring.scale.setScalar(1 + Math.sin(st.t * 3) * 0.06);
     pin.position.set(px, py + person.userData.top + 0.75 + Math.sin(st.t * 3) * 0.08, pz); pin.rotation.y += dt * 2;
     // camera
     const c = b.cam;
-    if (c.off) { const o = L3(c.off[0], c.off[1], e); cam.pos.set(px + o[0], py + o[1] + 0.8, pz + o[2]); const la = c.lookAt && (Array.isArray(c.lookAt[0]) ? L3(c.lookAt[0], c.lookAt[1], e) : c.lookAt); _p.set(px + (la ? la[0] : 0), py + (la ? la[1] : (c.lookY ?? -0.4)), pz + (la ? la[2] : 0)); } // aim a little low so the person sits above the caption card
+    const portrait = innerWidth / innerHeight < 0.8, kd = portrait ? 1.4 : 1; // on a phone: stand further back and aim lower, so the person clears the taller caption card
+    if (c.off) { const o = L3(c.off[0], c.off[1], e); cam.pos.set(px + o[0] * kd, py + o[1] * (portrait ? 1.2 : 1) + 0.8, pz + o[2] * kd); const la = c.lookAt && (Array.isArray(c.lookAt[0]) ? L3(c.lookAt[0], c.lookAt[1], e) : c.lookAt); _p.set(px + (la ? la[0] : 0), py + (la ? la[1] : (c.lookY ?? -0.4)) - (portrait ? 1.1 : 0), pz + (la ? la[2] : 0)); } // aim a little low so the person sits above the caption card
     else { const pp = L3(c.pos[0], c.pos[1], e), ll = L3(c.look[0], c.look[1], e); cam.pos.set(...pp); _p.set(...ll); }
     _p.sub(cam.pos); const l = _p.length() || 1; _p.divideScalar(l);
     cam.yaw = Math.atan2(-_p.x, -_p.z); cam.pitch = Math.asin(THREE.MathUtils.clamp(_p.y, -1, 1));
   }
   /** test hook: jump to beat i at fraction u of its move, in a given view */
   async function seek(id, i, u, view) { if (!st.on || st.story.id !== id) await start(id); st.auto = false; st.i = i; st.manual = true; st.t = u * beat().dur; st.view = view; showScene(beat().scene, view); caption(); update(0); }
-  return { update, start, stop, seek, active: () => st.on, state: st };
+  return { update, start, stop, seek, postcard, active: () => st.on, state: st };
 }

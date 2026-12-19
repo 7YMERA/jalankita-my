@@ -13,8 +13,8 @@
 
 <table align="center">
   <tr>
-    <td align="center"><img src="docs/hero/loop-city.gif" alt="Flying down the Kota Kita boulevard at golden hour" width="360"><br><sub>Kota Kita: one continuous Malaysian city</sub></td>
-    <td align="center"><img src="docs/hero/loop-story.gif" alt="Pak Hassan boards a bus: today, then with the island bus stop" width="360"><br><sub>Story mode: Pak Hassan, today and with the idea in</sub></td>
+    <td align="center"><img src="docs/hero/loop-city.webp" alt="Flying down the Kota Kita boulevard at golden hour" width="360"><br><sub>Kota Kita: one continuous Malaysian city</sub></td>
+    <td align="center"><img src="docs/hero/loop-story.webp" alt="Pak Hassan boards a bus: today, then with the island bus stop" width="360"><br><sub>Story mode: Pak Hassan, today and with the idea in</sub></td>
   </tr>
 </table>
 
@@ -29,6 +29,19 @@
 An interactive, scroll-driven 3D Malaysian civic & political manifesto for **Muhammad Alif Najmi (`7YMERA`)** charting a personal 10-year roadmap (2026–2036) toward Malaysian public office, told as a five-act story with the voter as hero. Three signature goals lead: a shared lane for buses and motorbikes, a city beside every train station, and shared community spaces built on underused car parks. It also covers high-frequency railways, greened & flower-decorated existing highways, continuous shaded sidewalks (*kaki lima*), elderly-first crossings, and vibrant shared community spaces.
 
 ---
+
+## Release candidate notes (`claude/release-candidate`)
+
+Integration branch for the landing, city, builder and story streams. `main` is untouched.
+
+- **Landing (`index.html`)**: tabbed map, Network, Plan, Build and Action in the portfolio-style look, with a hero, directional tab transitions, scroll reveals, and a first-visit hint pointing to Build, the 3D City and Sound. Desktop motion lives in `src/v2/epic.js` and `epic.css`.
+- **Sound**: one shared ambience engine (`src/ambience/engine.js`) across the landing, builder and city. The landing loads it on the first Sound tap (`lazy.js`), and story narration ducks it.
+- **3D city (`city3d.html`)**: continuous Malaysian city with LOD and far-culling, windows and night details, animated props, weekend mode, idle clips, festival decorations and transit life.
+- **Story mode**: follow a person through the city, with "Make your own" and narration.
+- **Builder (`play.html`) and transit kit (`transit.html`)**: street builder with animated life props, postcards and share cards.
+- **Mobile**: phone top bar, Network bottom sheet, touch pass, swipe-to-close, tablet layouts, an offline page and splash screens, with reduced motion respected.
+- **Performance and accessibility**: first load of the landing page is about 1 MB, 3D and audio load on demand, fonts do not block paint, and canvases are labelled.
+- **Story**: six stories now, including the MRT platform.
 
 ## Agent Handoff & Owner Rules (Read First!)
 
