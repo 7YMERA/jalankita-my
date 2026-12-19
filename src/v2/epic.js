@@ -61,8 +61,24 @@ function revealObserver(scroller) {
   return io;
 }
 
+/* Tab direction: panels slide in from the side the tab sits on, and a light runs across the top bar. */
+function initTabDirection() {
+  const order = [...document.querySelectorAll('.v2-tab')].map((t) => t.dataset.mainTab);
+  let prev = document.body.dataset.activeTab;
+  const root = document.documentElement;
+  new MutationObserver(() => {
+    const cur = document.body.dataset.activeTab;
+    const dir = order.indexOf(cur) >= order.indexOf(prev) ? 1 : -1;
+    root.style.setProperty('--epic-dir', String(dir));
+    root.classList.remove('epic-switch');
+    void root.offsetWidth;
+    root.classList.add('epic-switch');
+    prev = cur;
+  }).observe(document.body, { attributes: true, attributeFilter: ['data-active-tab'] });
+}
+
 function initPanels() {
-  const tabPanels = { map: '.v2-subpanel:not([hidden])', plan: '#v2-plan-body', action: '.v2-action__scroll' };
+  const tabPanels = { map: '.v2-subpanel:not([hidden])', plan: '#v2-plan-body', action: '.v2-action__scroll', network: '#v2-network-panel > *' };
   const run = () => {
     const tab = document.body.dataset.activeTab;
     const sel = tab === 'map' ? '.v2-subpanel:not([hidden])' : tabPanels[tab];
@@ -140,11 +156,14 @@ function initHero() {
   document.addEventListener('keydown', onKey);
   $('#epic-enter').addEventListener('click', () => close());
   $('#epic-plan').addEventListener('click', () => close('plan'));
+  // Tapping any main tab (or the brand) also dismisses the welcome, so it never sits over a panel on tablets
+  document.querySelectorAll('.v2-tabs .v2-tab, #v2-brand-home').forEach((b) => b.addEventListener('click', () => close(), { once: true }));
   $('#epic-enter').focus({ preventScroll: true });
 }
 
 function init() {
   initTabPill();
+  initTabDirection();
   initPanels();
   initHero();
 }

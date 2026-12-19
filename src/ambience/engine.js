@@ -39,7 +39,7 @@ export function createAmbience(opts = {}) {
   // calm mode: fewer one-shots, quieter, music starts off
   const calm = reduced;
   const st = {
-    on: false, music: !calm, prayer: false, volume: 0.8,
+    on: false, music: !calm, prayer: false, volume: 0.8, duck: 1,
     scene: { tod: 'noon', rain: 0, zone: 'S', station: false, traffic: null, crowd: null, lrt: false, cabin: false, altitude: 0 },
   };
   const listeners = new Set();
@@ -129,7 +129,7 @@ export function createAmbience(opts = {}) {
   function mix() {
     if (!ctx) return;
     const sc = st.scene, p = profile(), z = p.z, k = calm ? 0.8 : 1;
-    const out = st.on ? 0.9 * st.volume * k : 0;
+    const out = st.on ? 0.9 * st.volume * k * st.duck : 0;
     set(master.gain, out, st.on ? 0.5 : 0.3);
     const alt = clamp(sc.altitude || 0, 0, 1);
     set(tone.frequency, sc.cabin ? 2600 : 16000 - alt * 14000, 0.4);
@@ -414,6 +414,8 @@ const ROOTS = { morning: 146.83, noon: 164.81, golden: 155.56, night: 130.81 };
     setMusic(v) { st.music = !!v; if (!v) mNext = 0; mix(); emit(); },
     setPrayer(v) { st.prayer = !!v; if (v && st.on) prayer(); emit(); },
     setVolume(v) { st.volume = clamp(v, 0, 1); mix(); emit(); },
+    /** Temporarily lower the whole mix (1 = normal), e.g. while narration speaks. */
+    duck(g) { st.duck = clamp(g, 0, 1); mix(); },
     setScene(s) {
       const prev = st.scene; st.scene = Object.assign({}, prev, s);
       if (!st.on) return;

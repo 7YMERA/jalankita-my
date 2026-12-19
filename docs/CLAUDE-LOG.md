@@ -2,12 +2,111 @@
 
 > Read this first alongside `7YMERA/skills/project-skills/alif-manifesto/SKILL.md`. Update it in the same commit as any change. Keep under ~200 lines.
 
+
+## 2026-12-18 · Mobile round 11: landscape iPad splash and full phone walkthrough (on `claude/mobile-builder`, merged with the latest `claude/release-candidate`)
+
+- Landscape splash images for iPad, iPad Air and iPad Pro.
+- Walked the latest RC at 390 px: landing and onboarding, map drawer, Network, all six Plan chapters, Build (preset, coach), Take Action, Ambience, city, story (picker and a run), night mood. No page errors, no failed requests, no sideways scroll on any step.
+- Fixed: the city's **Story mode** chip was scrolled out of sight in the phone dock (the row opens scrolled to the active chip), so it is now its own gold pill under the title on phones. The story picker's fifth card (Nadia) now spans the row.
+- Merge: `story.css` (kept my tablet rules and the RC's phone rules), `play.html` (RC's share image plus my theme-colour pair), log (kept both).
+
+## 2026-12-18 · Mobile round 10: city on tablets, status bar, splash (on `claude/mobile-builder`)
+
+- **City and story mode on iPads (768 and 1024):** centred dock, the hint moves to the top so it no longer sits on the chip rows, bigger minimap hidden during stories, story label kept under the letterbox bars, chooser as a centred card. Driving controls moved for the wider screen.
+- **Status bar:** `theme-color` now has light and dark values (ivory and deep teal for the landing and builder, navy for the city). iOS standalone uses the `default` status bar on the landing and builder (it follows the system light or dark setting and no longer draws white text over the ivory top bar) and `black-translucent` on the city page. Manifest `theme_color` ivory, `background_color` navy.
+- **Splash screens:** 11 portrait `apple-touch-startup-image` files in `assets/pwa/splash/` (iPhone 8 up to 15 Pro Max, iPad, iPad Air and Pro) in the cobalt-to-golden gradient with the app icon; Android builds its own from the manifest. Landscape iPad launches show the portrait image's colour only if iOS falls back, otherwise a white flash.
+- Open: no true dark theme for the site itself; only the system chrome follows dark mode. Splash images not checked on a device.
+
+
+
+## 2026-12-18 · Mobile round 9: Plan pills and tablets (on `claude/mobile-builder`)
+
+- **Plan chapter pills** are 44 px wide in a row that scrolls sideways with snap, and the current chapter scrolls into view (`initPillScroll` in `swipe.js`). Commute Line stops are 44 wide too. The tap-target script now finds nothing under 44 px on any tab at 390.
+- **Tablets (`mobile.css`):** portrait iPad (600 to 780 px) keeps the phone layout but sheets, builder panels and the dock sit centred at 640 px instead of stretching. At 781 to 1200 px (iPad landscape, small laptops) the top bar drops the brand sub-line, text labels and KakiLima so it stays on one line, and the builder panels are centred at 640 px (the builder switches to its phone-style tabs below 1080 px).
+- **Welcome hero (`epic.js`):** tapping any main tab or the brand now dismisses it; before, on iPad landscape it stayed over the tabs.
+- Checked at 768x1024 and 1024x768: landing tabs, Network, builder and city, no sideways scroll.
+
+## 2026-12-18 · Mobile round 8: swipe-to-close, offline page, reduced motion (on `claude/mobile-builder`)
+
+- **Swipe down to close:** every bottom sheet (Plan, Take Action, Network, builder Design and Metrics) has a 30 px grip zone (`.m-grip`, injected by `initSheetDismiss` in `src/v2/swipe.js`). The sheet follows the finger and closes past 90 px (Plan, Action and Network go to Map; builder panels go to 3D Street). Sheet entry animations now use `backwards` fill so the drag transform works.
+- **Offline:** `sw.js` + `offline.html` (copied into `dist` by `vite.config.js`). The worker caches only the offline page and shows it when a page load fails; nothing else is cached, so deploys show up straight away. Registered from `src/v2/app.js` on https and localhost. Tested with the preview build and the browser set offline.
+- **Reduced motion:** a phone-wide rule in `mobile.css`, `city3d.css` and `story.css` collapses animation and transition time when the phone asks for reduced motion (the 3D engines already honoured the setting). No in-app toggle; it follows the system setting only.
+- Open: the Vercel `cleanUrls` redirect on `/offline.html` is handled by re-wrapping the cached copy; not tested on the live host.
+
+
+
+
+## 2026-12-18 · Mobile round 7: touch feel (on `claude/mobile-builder`)
+
+- **Tap targets:** every button, pill, tab and slider on phones is now at least 44 px tall (checked by script on all five tabs at 390 px). Left at 40 px wide: the Plan chapter pills and Commute Line stops (44 tall).
+- **Swipe:** `src/v2/swipe.js`, left or right on the tab strip moves between tabs (phones only, touch only; the strip uses `touch-action: pan-y`).
+- **Pinch:** builder (`play3d.js`): two fingers zoom the orbit camera; city (`city3d/main.js`): two fingers move the camera forward and back in fly and walk. The landing map already had pinch.
+- Open: swipe from the top strip of a sheet was not wired (only the tab strip); pinch tested with synthetic touches only.
+- To pull everything mobile: merge `claude/mobile-builder` (it contains `mobile-rc`, `mobile-story` and `mobile-games`).
+
+## 2026-12-18 · Mobile round 6: 360 px, landscape, story mode (on `claude/mobile-builder`)
+
+- Checked the landing (map, drawer, plan, build) at 360x640 and story mode with the updated animated people at 390, 360 and sideways: no sideways scroll, no errors.
+- Phones held sideways (`max-height: 500px`, landscape): top bar icon-only, legend hidden, builder hero slimmer, story caption becomes a slim bar on the right with the minimap hidden.
+- Open: the full-page `mapMode` page is not in the combined landing; only its Map tab was checked.
+
+## 2026-12-18 · Mobile round 5: builder challenge, postcard, gallery (branch `claude/mobile-builder`)
+
+- Branch = `claude/mobile-games` + `claude/project-thread-2rjp8m` merged (conflict: `cute_anim_people.glb`, took the builder branch's newer file; log kept both).
+- Checked the Challenge timer, Postcard export, Street gallery and Festive/Time-of-day rows on `play.html` at 390 px: all usable, no sideways scroll. Tuned: challenge pill sits below the preset card, toast clears the bottom tab bar.
+- Open: the challenge timer and postcard were run in software rendering only.
+
+## 2026-12-18 · Mobile round 4: driving games and time-lapse on phones (branch `claude/mobile-games`)
+
+- Branch = `claude/mobile-story` + `claude/project-thread-0lkg3d` (motorbike, bus and delivery games, stats, time-lapse). Conflicts in `city3d.html`, `city3d.css` and `main.js` resolved by keeping both; the older `CityAudio` and its Sound button were dropped in favour of the shared ambience engine.
+- Touch controls while driving: the existing stick steers and throttles; added a hold-to-sprint **Boost** button, **Exit game**, and **Play again** after a delivery run (it was a keyboard R only). The dock and map hide while driving, the HUD wraps under the title, and the hint explains the stick.
+- Time-lapse and City stats: panels sit clear of the year and the minimap on phones.
+- Added a hold **Brake / reverse** button (holding it stops, then reverses) and an optional **Tilt: on/off** steer using the phone's motion sensor (asks permission on iPhone; the stick then only handles go and brake). Tilt untested on a real device.
+- Open: playtested only in software rendering.
+
+## 2026-12-18 · Mobile round 3: story mode, popovers (branch `claude/mobile-story`)
+
+- Branch = `claude/mobile-rc` + `claude/project-thread-p6yiad` (story mode) merged; conflicts only in `city3d/main.js` imports/`window.CITY` (kept the RC's fx, animated props and shared ambience, plus `initStory`).
+- Story mode on phones (`src/city3d/story.css`): chooser is a bottom sheet, district label clears the letterbox bars, minimap hidden while a story runs, tighter caption and control rows.
+- The music track picker was unreachable on phones; the chevron is back inside the floating cluster.
+- No bus or delivery game exists on any remote branch, so their touch controls were not checked.
+
+## 2026-12-18 · Mobile pass on the release candidate (branch `claude/mobile-rc`)
+
+- **Top bar at phone width:** five tabs (Map, Lines, Plan, Build, Act) now share one row. The tab-pill element injected by `epic.js` was a 6th grid cell and wrapped the bar; hidden under 900 px. Ambience, music and Sources moved into one small floating cluster under the bar (top left), which also keeps the Ambience drawer on-screen.
+- **Network tab:** now a bottom sheet that scrolls as one page (plan card no longer scrolls inside itself).
+- **city3d:** Photo, Day-night, Storm, Motion and Sound controls fit in three tidy rows; hint and stick moved clear of them.
+- All in `src/v2/mobile.css` and `src/city3d/city3d.css`, phone-only. Checked 390 and 430 px, no sideways scroll.
+
+## 2026-12-18 · Pole fix and smaller loops (branch claude/share-trailer)
+
+- Story trailer re-filmed for the two island-stop clips with a higher, side-on camera (`off: [[9,3.0,-7],[10,2.4,-2]]`, set at runtime in the capture rig on the story branch, not committed there), so no palm trunk crosses the child or the wheelchair user. `story-trailer.mp4` 33 s, 6.4 MB.
+- `docs/hero` loops are now WebP only (1.5 MB city, 0.7 MB story, both under 2 MB, 480 px). GIF versions (2 to 4 MB) were taken out of git; they live in the project files folder `kakilima-trailer/gif/`. README uses the WebP.
+
+## 2026-12-18 · Story trailer, loops and README hero (branch claude/share-trailer)
+
+- `assets/share/story-trailer.mp4`: 33 s, 1280x720, 6.4 MB, with the ambience soundtrack. Aina and Pak Hassan, today then with the idea in (island bus stop, five-foot way), captured frame by frame from the story branch `claude/project-thread-p6yiad` (not merged here; a throwaway worktree ran it) via `CITY.story.seek` and auto mode.
+- `docs/hero/`: `banner.jpg` (1600x640), `loop-city` and `loop-story` as GIF (README) and animated WebP (social, 1.5 to 3.7 MB). README now opens with a hero block; the agent handoff text below it is unchanged.
+- Open: the story cut needs the story branch merged before anyone can re-film it; animated WebP is not decodable by ffmpeg, so keep the source frame scripts if loops need redoing.
+
+## 2026-12-18 · Share cards and trailer (branch claude/share-trailer)
+
+- New 1200x630 OG cards in `assets/share/`: `og-card.jpg` (home), `og-play.jpg` (play.html), `og-city.jpg` (city3d.html), `og-street-studio.jpg` (ready for the Street Studio page, not wired: that page lives on `claude/project-thread-2rjp8m`). All use clean stills from the 3D city, same layout as the old card. OG/Twitter tags updated in `index.html`, `play.html`, `city3d.html` (the last had none).
+- `assets/share/trailer.mp4`: 40 s, 1280x720, 24 fps, 7.4 MB, silent. Captured frame by frame from `city3d.html?shot=1` (paused loop, `CITY.frame(1/24)`), morning, golden hour, night, with brand titles. `og:video` added on the home page.
+- Round 2 (same branch, merged with `claude/release-candidate`): soundtrack recorded from the shared ambience engine (`src/ambience/engine.js` on `claude/project-thread-kl8t6a`) in headless Chromium by capturing its output node in real time, with morning, golden and night scenes; muxed into `trailer.mp4` (now 8.0 MB). `trailer-vertical.mp4` is a 15 s 1080x1920 cut (4.0 MB). On release-candidate `play.html` is Street Studio, so it now uses `og-street-studio.jpg`; `og-play.jpg` (congestion game) is unused there.
+- The "40 -> 22 min" claim: HANDOFF and OWNER-STORIES say 40 min is measured, 22 min is a projection. The home card now says so, and the play card no longer names route 750 (site rule).
+- Open: `city.html` and `transit.html` (dev kit pages) have no OG tags; the ambience engine is not wired into the trailer pipeline as a script (one-off rig).
+
 ## 2026-12-18 · Release candidate (`claude/release-candidate`)
 
 - Merged into `claude/landing-epic`: `transit-network`, `mobile-clean`, `project-thread-kl8t6a` (ambience), `-wkdxs8` (map), `-2rjp8m` (builder), `-0lkg3d` (city), `audit-fixes`. Re-merge periodically.
 - Conflicts: CLAUDE-LOG (kept both), `city3d.html`, `city3d.css`, `city3d/main.js` (kept the shared ambience engine and its Sound panel; dropped the city branch's older `CityAudio` and its Sound button; kept photo mode, fireworks, storm, signage, animated props), `transit/palette.js` (kept the version with `teal` for BRT).
 - Fixed in the merge: epic tab pill followed stale widths once the Network tab and Ambience button appeared (now a ResizeObserver); an empty selector on the Build tab.
 - Open: at 390 px the top bar wraps the tab row onto a second line now that there are five tabs plus the Ambience button.
+- Re-merge 2 (also `mobile-rc`, `mobile-games` incl. story mode, `city-night-details`, `share-trailer`, latest builder/city/audit-fixes): kept the shared ambience engine over the city's older `CityAudio`; builder and city both shipped `cute_anim_*.glb` with different contents, so the builder's copies are now `life_anim_*.glb` (loader in `src/builder/animatedLife.js` updated). Tab switches now slide panels in from the tab's side, settle the map and run a route light across the top bar (`epic.js`, `epic.css`).
+- First-visit hint `src/v2/onboard.js` (+ `.onb` rules at the end of `epic.css`): a card "Three places to start" with Open Build, Open 3D City and a Sound pointer (ring around the Ambience button). Shows once (`localStorage` key `jk-onboard-v1`), after the desktop hero closes or ~2.5 s after load on phones; skipped for deep links; Esc or Got it closes it. Re-merged city (LOD pass), mobile-games and builder; kept the city's `lite` limit for widths up to 820 px plus its far-cull constants.
+- Performance and accessibility pass (headless Chromium, `vite preview`): first load of `/` is ~1.0 MB over 19 requests on both desktop and phone (three 0.5 MB, app 0.13 MB, fonts 0.18 MB); the builder (`mount-*`) and city bundles load only when opened. The Google Fonts stylesheet no longer blocks first paint (preload plus `onload`, with a `noscript` fallback). Accessibility scan of `/`, `city3d`, `play`, `transit` at 1440 and 390: lang, one h1, no missing alt, no unnamed buttons or inputs, no duplicate ids, targets at least 32 px; the only gap was the 13 unlabeled transit preview canvases, now `role="img"` with the caption as label. Share images are JPEG (`assets/share/*.jpg`); `og-card.png` (358 KB) is no longer referenced by the pages. Not done: the ambience engine (46 KB) is still imported eagerly by `app.js`; making it a dynamic import changes startup order and was left alone.
+- Story mode used the old `CityAudio` (`audio.on/ctx/master/tone`); `city3d/main.js` now passes a small adapter (`storyAudio`) over the shared ambience engine, and `story.js` calls `audio.toggle()` instead of clicking the removed Sound button. Narration ducking is a no-op for now.
 
 ## 2026-12-18 · Epic landing pass (desktop only, branch `claude/landing-epic` off `claude/landing-combined`)
 
@@ -57,6 +156,19 @@
 ## 2026-12-18 · Combined landing: round-4 tabs + Street Studio mounted + 3D City link
 
 - Branch `claude/landing-combined` = round-4 base + builder branch + `city3d.html` branch. The Build Street tab now calls `mountBuilder` (`src/builder/mount.js`) instead of an iframe; "3D City" link in the tab bar. The scroll story (Commute Line rail, `src/journey.*`) lives on `claude/project-thread-e1cps5` (main base) and is not in this tabbed page. The Plan tab now has a Commute Line (chapters as stations, "Build" as terminus, now/next stop; `buildCommuteLine` in `src/v2/app.js`, styles at the end of `src/v2/v2.css`). The full scroll story is still only on `claude/project-thread-e1cps5`.
+
+
+## 2026-12-18 (late): animated life in Street Studio
+New `src/builder/animatedLife.js` (self-contained) plus 5 lines in `src/play3d.js` (import, `life` instance, `life.populate` after the mamak block, `life.update(dt)` in `frame`, load alongside `loadKit`). Walkers on the kaki lima, cyclists on the track, satay seller or cat at each stall, birds overhead; node animation via AnimationMixer, ~14 actors, `assets/models/cute/anim/*.glb`. Verified in the real builder with Playwright (no console errors). Drop the play3d.js hunk to disable.
+
+## 2026-12-18 · Street Studio: timed challenge
+
+- **Challenge button** (`src/play-challenge.js`): loads the 2026 Federal Highway, starts a 90 s clock, red timer pill shows time and live score; reach score 85 to win. Best time is kept in localStorage `jk-street-challenge-best`. Also re-merged `claude/animated-life-builder` (batched actors, ~171 draw calls).
+- Open: before/after slider; challenge has a single fixed target and start street.
+
+## 2026-12-18 · Street Studio: animated life merged
+
+- Merged `claude/animated-life-builder` (fast-forward): `src/builder/animatedLife.js` + `assets/models/cute/anim/*` plus the small hook in `play3d.js` (walkers, cyclists, satay sellers, cats, birds). Draw calls rise from ~152 to ~247 at 1440 px, so check fps with CPU throttling x4 on phones before shipping.
 
 ## 2026-12-18 · Street Studio: street gallery, lighter stamp, share sheet
 
@@ -157,6 +269,69 @@
 - **Live 3D 36.0 m right-of-way engine (`src/play3d.js`):** Self-contained Three.js 0.128 corridor designer with per-material merged static geometry and instanced vehicles/pedestrians (`14–33` draw calls, `3.3k–8.8k` tris across all presets & Hujan rain), dynamic car/bus/moto/bike/noise-wall/kaki-lima widths, 1-draw 4:30 p.m. Hujan rain + wet sheen/puddles, 3 camera presets (*Elevated 3/4*, *Eye-Level*, *Top-Down*) + damped drag orbit/zoom, and `prefers-reduced-motion` parity.
 - **Civic dashboard & blueprint export (`play.html`, `src/play.js`, `src/play.css`):** Exact 36.0 m budget bar with smart car-lane auto-trade, 3 Malaysian presets (*2026 Federal Highway*, *Add One More Car Lane* induced demand trap, *2036 Jalan Kita Charter*), live sourced metrics + collapsible *Formula & sources* (Duranton & Turner 2011, NACTO/ITDP, PDRM/MIROS, WHO, 6-step noise hierarchy), `?cars=...` URL sync, `1200×630` Blueprint export (`123 KB`), and 390px thumb-first 3-tab bottom sheet with zero overlap.
 
+
+## 2026-12-18 · Weekend mode and idle clips
+- Mood bar button "Weekend: on/off": no cars or motorbikes on the boulevard (buses keep running), 12 extra cyclists, 18 joggers (walk clip at 1.7x) and 38 pop-up stalls (two instanced meshes). `traffic.setWeekend`, `animated.setWeekend`.
+- People moments use the real clips from `claude/city-night-details`: idle for prayer crowd and parents, fidget for school kids, umbrella for rain huddles (the pram mum keeps idle, no umbrella).
+- Weekend now uses the artist's `assets/models/cute/weekend/` set (weekend cyclists, joggers, busker, bubble seller, pop-up stalls + bunting); the box stalls and sped-up walkers remain only as fallbacks if those files fail to load. Weekend does not change the sky or sound.
+
+## 2026-12-18 · City life moments
+- `animated.js` `setMoment(mood)`: golden hour shows a Friday-prayer crowd outside the surraus and a school-out crowd (kids at 0.62 scale, parents) at a school gate on the mosque plaza; rain and storm show people huddled in the five-foot way of every third shophouse row. Hidden otherwise. Poses are frozen-ish walk frames (no idle clip yet).
+- Revised: the prayer crowd now stands in the mosque courtyard facing the masjid (the surau is only a small dome pavilion). The school is its own building (two floors, sign board, flagpole, gate, railings) in the last terrace row of the first terrace estate (`SPOTS.school`), always visible; its school-out crowd shows at golden hour. Playtest is `tools/city-playtest.cjs`.
+- Open: still frozen walk poses until idle clips land.
+
+## 2026-12-18 Softer LOD switch and windows on far boxes
+- LOD switch distance is spread +-60 m per chunk (no visible ring) with 18 m hysteresis. A true cross-fade was not done: the baked material is shared and three r128 does not re-upload per-object uniforms between draws of one material.
+- Far building boxes (shophouse, terrace, flats, tower, temple, masjid, etc.) get a procedural window grid in the baked material shader (attribute `win`): dark glass by day, warm lit windows at night. `defaultAttributeValues = { win: [0] }` keeps normal meshes unaffected.
+
+## 2026-12-18 Impostor LOD for heavy far parts
+- `Stamper.build` adds a box stand-in (12 tris, averaged colour/emission/material) for every non-glass part with 400+ triangles and a bounding diagonal under 70 m. It shares the instance buffers; `main.js` swaps it in beyond `LOD_DIST` (400 m full, 170 m lite) and hides far shophouse glass. Towers and landmarks keep full detail so the skyline stays.
+- Triangles (all passes, headless): aerial 5.66 M -> 3.29 M full, 1.88 M lite (at 260 m the full-quality aerial dropped to 2.53 M but looked too boxy, so full uses 400 m). Draw calls unchanged (~1050 full).
+- Knob: `LOD_DIST` in main.js. Heaviest parts were shophouse rows (3042 tris), bamboo clumps (4480), motorbike rows (2640), coconut palms, frangipani.
+
+
+## 2026-12-18 Sky check and frame-cost pass
+- Morning, rain and storm skies sampled: no pink (R never above G and B at the sky). Screens `q-sky-*.png`.
+- Chunks beyond FAR_CULL (1100 m full, 520 m lite) are not drawn, shadow-casting chunks only within 190 m (110 m lite), animated pieces frozen and hidden beyond 90 m in lite, laundry poles hidden beyond 110 m (they were ~400 draw calls).
+- Draw calls, all passes, headless: aerial 1436 -> 1072 (full), 696 (lite); boulevard 1299 -> 1005 / 785. Triangles still 4-6 M per frame in all passes; no phone has been tested, only counts.
+
+## 2026-12-18 Neon merge, lit interiors, sky grade
+- Merged `claude/city-night-details` (neon blade signs, fascias, swaying laundry poles).
+- Lit shop interiors (Kopitiam, Sundry, Tailor) instanced into the arcade bays in front of the dark shutters (the shophouse model has solid shutters, so they do not show through glass). Neon and interior emission follows the time of day. Shopfront-style glass gets clearer at night (opacity 0.86 -> 0.52), which also affects tower glass.
+- Sky shader: three-stop gradient with a cyan-leaning middle so the golden-hour sky no longer averages into lilac (no pink/purple rule). Night lifted slightly (hemi 0.8, exposure 1.35).
+
+## 2026-12-18 Time-lapse, island-stop paint, story merge
+- `timelapse.js`: "Time-lapse 2026 -> 2036" button. 18 s camera glide with a year counter while lanes repaint (fade), the bike track fades in, canopies, car-park decks and the pasar street grow, MRT frequency doubles; the City stats panel updates live. Esc or tap the year to skip. Reduced motion jumps straight to the plan.
+- Island-stop modules now get the plain-road overlay too when lanes are off.
+- Merged `claude/project-thread-p6yiad` (Story mode) into this branch; conflicts were imports and `window.CITY` only.
+
+## 2026-12-18 Plan ideas that change the scene (aligned with docs/HANDOFF.md)
+- `ideas.js` + `traffic.setIdea`: six switches in the City stats panel, default ON (the 2036 plan); untick to see today. Goal 1 lanes (reserved lanes vs grey road, buses and cars share lane and slow when off), bike track, Goal 2 shaded five-foot ways and MRT every 3 min (2 vs 4 trains), Goal 3 car parks become green decks with trees, car-free pasar street (paving, stalls, no cars).
+- Stats are now measured against "today" (all off). Island-stop modules keep their baked paint when lanes are switched off. Draw calls aerial about 1020.
+
+
+
+## 2026-12-18 Diverse cast, perf pass, city stats
+- `cute_anim_people` (8 characters) now walks the promenades and loops around both stations; animated pieces are hidden and frozen beyond 150 m and do not cast shadows.
+- Perf: instanced chunks only cast shadows within ~190 m of the camera. Draw calls (all passes, headless count): aerial 1607 -> 1053, boulevard 1359 -> 972, station 697 -> 636. Triangles down about 40% in the aerial view.
+- City stats overlay (`stats.js`): modal share, average commute and CO2 per commuter reacting to five switchable ideas. Illustrative what-if model with round assumptions, not data. The bike-track idea also shows or hides the animated cyclists.
+
+## 2026-12-18 Playtest, leaderboard, crowd, LRT halts
+- `tools/city-playtest.cjs`: scripted end-to-end check (bus boards and alights, throttle moves, courier drop, time-up saves score, R restarts, bus best saved on exit, no page errors). All 9 checks passed headless.
+- Leaderboard: localStorage `kk-city-scores` (top 5 courier by RM, best bus fare), shown in the HUD.
+- Ambient crowd at the stations and island stops; cute LRT platform halts scaled to fit between the tracks at z +-225.
+
+## 2026-12-18 Bus driving, delivery game, bridges and promenade
+- `drive.js`: three drive modes. Motorbike (free), bus (stop at island stops: alight, fare, board up to 20, waiting passengers regrow), delivery game (60 s, gold beam drops, +14 s per drop, R restarts). HUD is `#hud`.
+- River: boulevard bridge (76 m) with approach road, two narrow bridges at x +-190, riverside promenade with lamps and trees.
+- Open: cute LRT island platform not placed. Not play-tested by hand, only started and driven a few frames.
+
+## 2026-12-18 River, driving, more animated pieces
+- `river.js`: river along the north edge (z -410) with five cruising boats; plantation belt skips it.
+- Drive mode ("Drive a motorbike"): chase camera on the animated moto, W/S/A/D, Shift boost, uses the walk colliders. Stick works on touch.
+- Animated cyclists (bike lane), satay sellers (market), cats, circling birds.
+- Open: cute LRT island platform not placed; no boats-under-bridge, no bus driving.
+
 ## 2026-12-18 Animated hero pieces
 - `src/city3d/animated.js`: plays the `cute/anim` GLBs with AnimationMixer (spinning wau, rippling flags, bus with opening doors, walkers that stroll the promenade). Few instances, not baked. Frozen under reduced motion.
 - Not placed: `cute_lrt_platform`, still open with river/boats and drivable vehicles.
@@ -168,6 +343,27 @@
 
 ## 2026-12-18 City round 4 pieces
 - Placed cute masjid (M block), kampung houses (mixed into K blocks), clock towers (park, heritage courtyards), food trucks (night market, heritage courtyards), Saga sedan, compact hatch and green feeder bus (traffic and parked cars). Models pulled from `claude/lowpoly-lite`.
+
+## 2026-12-18 · Share cards and trailer (branch claude/share-trailer)
+
+- New 1200x630 OG cards in `assets/share/`: `og-card.jpg` (home), `og-play.jpg` (play.html), `og-city.jpg` (city3d.html), `og-street-studio.jpg` (ready for the Street Studio page, not wired: that page lives on `claude/project-thread-2rjp8m`). All use clean stills from the 3D city, same layout as the old card. OG/Twitter tags updated in `index.html`, `play.html`, `city3d.html` (the last had none).
+- `assets/share/trailer.mp4`: 40 s, 1280x720, 24 fps, 7.4 MB, silent. Captured frame by frame from `city3d.html?shot=1` (paused loop, `CITY.frame(1/24)`), morning, golden hour, night, with brand titles. `og:video` added on the home page.
+- Open: add a music bed; wire the Studio card when that branch merges; the home card still quotes "40 -> 22 min*" from the old card.
+
+
+
+
+## 2026-12-18 City Story mode (branch `claude/project-thread-p6yiad`, off `claude/project-thread-0lkg3d`)
+- New: `src/city3d/story.js` (engine, HUD, Before/After scenes), `stories.js` (cast and captions), `story.css`. Gold **Story mode** button in the dock opens a chooser: Aina (schoolkid), Puan Siti (mum + pram), Faiz (delivery rider), Pak Hassan (wheelchair). Each has 3 scenes with a cinematic camera that follows them, a caption, and a big Before / After toggle (auto flips mid-scene; B key, arrows, Esc work).
+- Before/After: the city is the "after". "Before" scales to zero the instances inside a box (`hideBox`) and adds old-style props (parked motorbikes, pole and puddle bus stop, cars on the promenade, mixed junction); the tunnel scene adds portals as an "after" prop. All restored on exit.
+- `main.js` only gained the import, one `initStory(...)` call, a `story` mode branch in `updateCamera`. Test hook: `CITY.story.seek(id, beat, u, 'before'|'after')`.
+- Round 2: Faiz rides the animated moto (`cute_anim_moto.glb`); fifth story **Nadia** (office worker: promenade, station, MRT cab view, `ride` and `fixed` beats have no toggle); **day summary** card after each story (sums per-beat `save` minutes and `stress` 0 to 10, labelled illustrative); **Sound** and **Narrate** buttons in the HUD (browser speech voice reads captions and ducks the ambience; short procedural cues per scene through `audio.tone`).
+- Round 3: merged the latest city branch (new people model). Nadia is now fivefoot, `station` (Before/After: parked cars vs promenade; camera sits road-side and pans from her to the station, clear of the promenade trees), MRT ride (still fixed, no visual change to toggle). Copied the phone story CSS from `claude/mobile-story` (did not merge that branch: it carries the whole release candidate).
+- Round 4: **Make your own story** (chooser or summary card): pick a commuter and which of six ideas are on (`IDEA_OF` maps scenes to ideas); places with an idea off stay in the "before" view with no toggle, and the summary only counts ideas that are on. `start(id, customSet)`.
+- Round 5: **Frequent MRT** now has a visual: Nadia's `platform` beat (scene `platform`): before = crowded platform and a board reading 9 min with the trains held away (`platformTick` pins `traffic.trains[0..1]`), after = a train glides in over 5 s and the board counts down to NOW. The cab ride stays as a fixed beat. **Save postcard** on the summary card draws a 1200 x 800 PNG with Canvas 2D (`postcard()`), shared with the Web Share API where files are supported, otherwise downloaded. Open: platform framing is cramped (crowd close to the camera, board small).
+- Open: tunnel is portals only (ground is opaque, no real dig); Aina, Siti (with pram) and Hassan use the walking cast `assets/models/cute/anim/cute_anim_people.glb` (copied from `claude/lowpoly-lite`, node animations, one mixer); Faiz is still the static delivery rider; falls back to static people if the GLB fails to load.
+
+
 
 ## 2026-12-18 City round 3 (festive pieces, signage, day-night, photo mode)
 - Placed the 14 new cute pieces: Chinese temple and gopuram (scaled up), PPR flats and terrace houses, cendol and satay carts, trishaws, lantern strings (market, temple court, heritage street), Jalur Gemilang flag poles on the promenade, wau kites over the park, petrol stations in some terrace blocks.
@@ -572,3 +768,5 @@ Nothing in progress. Both `7YMERA/alif-manifesto` (`main` at `ebe6b4a`, plus thi
 - **2026-11-27** · `099efd8` / `389ae4d` / `c0fca66` / `03f46d2` (Claude) — Fixed doubled render loop after off-screen RAF gate + scroll-reveal merge.
 - **2026-11-27** · `5f7fc09` / `24176d3` (Claude) — Real KL towers from portfolio, 1,100 OSM KL buildings (`kl_city.json`), checked road graph, smooth camera rig + oracle (`tools/check-city.mjs`), desktop HDR bloom/ACES post (`src/post.js`), flyovers that dim/empty the street beneath.
 - **2026-11-27** · `7ca7a29` / `93d1f89` / `a6b2ff5` (Claude) — Moved Induced Demand Test from 2D canvas into the live 3D city with spaghetti flyovers; fixed simulator crash, reduced-motion, 44 px tap targets, and contrast.
+
+- 2026-12-18: Landing ambience engine now loads on the first Sound tap (`src/ambience/lazy.js`); the engine gained `duck(g)` and story narration ducks through the `storyAudio` adapter.

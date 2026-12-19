@@ -4,10 +4,11 @@ import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
 import { ShaderPass } from 'three/examples/jsm/postprocessing/ShaderPass.js';
 import { loadLibrary, Stamper, splitAssetX, styleLibrary } from './assets.js';
-import { makeMaterials, U } from './materials.js';
+import { makeMaterials, U, bakedGlass } from './materials.js';
 import { buildGround, C } from './ground.js';
 import { makeProcAssets } from './proc.js';
-import { populate } from './districts.js';
+import { populate, SPOTS } from './districts.js';
+import { SHOP_ROWS } from './neon.js';
 import { Traffic, phaseAt } from './traffic.js';
 import { Environment, MOODS } from './env.js';
 import { Mesher } from './mesher.js';
@@ -17,11 +18,32 @@ import { mountSoundPanel } from '../ambience/panel.js';
 import { buildSignage } from './signage.js';
 import { Fireworks, Lightning } from './fx.js';
 import { buildAnimated } from './animated.js';
+import { initStory } from './story.js';
+import { buildNeon, neonMats } from './neon.js';
+import { buildRiver } from './river.js';
+import { Drive } from './drive.js';
+import { buildStats } from './stats.js';
+import { buildIdeas } from './ideas.js';
+import { createTimelapse } from './timelapse.js';
+
+// Story mode talks to a small audio interface (on, toggle, tone, duck); this maps it onto the shared ambience engine.
+const storyAudio = (() => {
+  const a = sharedAmbience();
+  return {
+    get on() { return a.on; },
+    get ctx() { return null; },          // no raw context: ducking and raw tones are not available, cues use the engine's own sounds
+    master: { gain: { setTargetAtTime() {} } },
+    toggle() { a.toggle(); },
+    tone(f0) { a.cue(f0 > 1500 ? 'tick' : 'tap'); },
+  };
+})();
 
 const $ = (id) => document.getElementById(id);
 const params = new URLSearchParams(location.search);
 const coarse = matchMedia('(pointer:coarse)').matches;
 const lite = coarse || innerWidth <= 820 || params.has('lite');
+// frame-cost limits: chunks farther than this are not drawn at all (the fog has swallowed them), shadows only near the camera
+const LOD_DIST = lite ? 170 : 400, FAR_CULL = lite ? 520 : 1100, SHADOW_DIST = lite ? 110 : 190;
 const canvas = $('c');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: !lite, powerPreference: 'high-performance', preserveDrawingBuffer: params.has('shot') });
 let dprMax = Math.min(window.devicePixelRatio || 1, lite ? 1.25 : 1.75), dpr = dprMax;
@@ -61,7 +83,7 @@ const setBar = (p, msg) => { $('bar').style.width = Math.round(p * 100) + '%'; i
 let lib, S, env, traffic, mats, dist, cute = true;
 const emissiveMats = [], glassMats = [];
 const WINDOW = new THREE.Color('#5E8FC4');
-let rain, signals, fireworks, lightning, animated;
+let weekendOn = false, rain, signals, fireworks, lightning, animated, river, drv, story, neon;
 const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 async function boot() {
@@ -78,7 +100,10 @@ async function boot() {
   S = new Stamper(scene, 200);
   dist = populate(lib, proc, S, mats, tw);
   fireworks = new Fireworks(scene, lite ? 8 : 14); lightning = new Lightning(scene);
-  try { animated = await buildAnimated(scene, REDUCED); } catch (e) { console.warn('animated', e); }
+  try { animated = await buildAnimated(scene, REDUCED, lite, { masjid: SPOTS.masjid, shops: SHOP_ROWS, school: SPOTS.school }); } catch (e) { console.warn('animated', e); }
+  try { neon = await buildNeon(scene, REDUCED); } catch (e) { console.warn('neon', e); }
+  river = buildRiver(scene, REDUCED);
+  if (animated?.bike) drv = new Drive(scene, $('hud'), animated.bike, lib.Bus || raw.Cute_Bus);
   try { buildSignage(scene); } catch (e) { console.warn('signage', e); }
   const solidMesh = new THREE.Mesh(dist.solid.toGeometry(), mats.solid); solidMesh.castShadow = true; solidMesh.receiveShadow = true; scene.add(solidMesh);
   const waterMat = new THREE.MeshPhongMaterial({ vertexColors: true, specular: 0xffffff, shininess: 120, transparent: true, opacity: 0.92 });
@@ -93,6 +118,8 @@ async function boot() {
   buildDistantHills();
   signals = buildSignals();
   traffic = new Traffic(scene, lib, lite ? 0.55 : 1);
+  ideas = buildIdeas(scene, dist, traffic, animated);
+  tlapse = createTimelapse({ ideas, cam, stats, setMode, el: $('tl-year'), onEnd: () => $('b-timelapse').classList.remove('on') });
   env = new Environment(scene, renderer);
   env.sun.shadow.mapSize.set(lite ? 1024 : 2048, lite ? 1024 : 2048);
   for (const a of Object.values(lib)) for (const p of a.parts) for (const m of Array.isArray(p.material) ? p.material : [p.material]) if (m.userData.emissive && !emissiveMats.includes(m)) emissiveMats.push(m);
@@ -102,9 +129,11 @@ async function boot() {
   makeComposer(); resize(); addEventListener('resize', resize);
   drawMiniBase();
   setBar(1, 'Ready');
+  animated?.setMoment?.(env.mood);
   const q = params.get('mood'); if (q && MOODS.includes(q)) setMood(q, true);
   $('loading').classList.add('done');
-  window.CITY = { ready: true, camera, cam, setPose, setMood, frame, stats: dist.stats, S, traffic, env, renderer, scene, paused: false, amb, updateSound, setMode: (m) => setMode(m) };
+  window.CITY = { get drv() { return drv; }, get tl() { return tlapse; }, ready: true, spots: SPOTS, rows: SHOP_ROWS, camera, cam, setPose, setMood, frame, stats: dist.stats, S, traffic, env, renderer, scene, paused: false, amb, updateSound, setMode: (m) => setMode(m) };
+  story = initStory({ scene, cam, lib, S, mats, setMode, setMood, env, traffic, audio: storyAudio }); window.CITY.story = story; // Story mode: follow a person through the city
   if (params.has('shot')) window.CITY.paused = true;
   if (!motion) setPose([22, 5, 270], [0, 9, 120], 'fly');
   requestAnimationFrame(loop);
@@ -167,15 +196,38 @@ function setPose(pos, look, mode) {
 const JUMPS = { blvd: [[22, 5, 270], [0, 9, 120], 'fly'], heritage: [[-47, 2.4, 1.6], [-190, 6, 1.6], 'walk'], market: [[66, 2.4, 104], [66, 4, 30], 'walk'], towers: [[-65, 14, -100], [-65, 70, -300], 'fly'], kampung: [[-210, 2.4, 262], [-210, 4, 330], 'walk'], lake: [[-65, 12, 250], [-65, 0, 330], 'fly'] };
 const colliders = () => dist.colliders;
 function setMode(m) {
-  cam.mode = m;
+  cam.mode = m; if (m !== 'drive' && drv?.active) drv.stop();
   for (const [id, mm] of [['b-tour', 'tour'], ['b-walk', 'walk'], ['b-fly', 'fly'], ['b-mrt', 'mrt']]) $(id).classList.toggle('on', mm === m);
   if (m === 'walk') cam.pos.y = Math.min(cam.pos.y, 40);
   $('hint').classList.toggle('hide', m === 'tour' || m === 'mrt');
-  $('stick').classList.toggle('active', m === 'walk' || m === 'fly');
+  if (m === 'drive' && !coarse) { $('hint').textContent = 'W throttle · S brake · A D steer · Shift boost'; $('hint').classList.remove('hide'); }
+  $('stick').classList.toggle('active', m === 'walk' || m === 'fly' || m === 'drive');
+  document.body.classList.toggle('driving', m === 'drive'); touchBoost = false; touchBrake = false; if (m !== 'drive' && tilt.on) setTilt(false);
+  if (m === 'drive' && coarse) { $('hint').textContent = 'Stick: push up to go, down to brake, sideways to steer · hold Brake to stop, then reverse · hold Boost to sprint'; $('hint').classList.remove('hide'); setTimeout(() => $('hint').classList.add('hide'), 7000); }
 }
+// Touch controls for the driving games: boost (hold), exit, and play again after a delivery run
+let touchBoost = false, touchBrake = false;
+// Tilt to steer: phone tilt (left/right) steers while the stick only needs to go up or down. Needs a tap to grant motion access on iPhone.
+const tilt = { on: false, v: 0 };
+function onTilt(e) { const ang = (screen.orientation?.angle ?? 0); const g = ang === 90 ? -e.beta : ang === 270 || ang === -90 ? e.beta : e.gamma; tilt.v = Math.max(-1, Math.min(1, (g || 0) / 28)); if (Math.abs(tilt.v) < 0.08) tilt.v = 0; }
+async function setTilt(on) {
+  const btn = $('dr-tilt');
+  if (on) {
+    if (typeof DeviceOrientationEvent !== 'undefined' && DeviceOrientationEvent.requestPermission) { try { if ((await DeviceOrientationEvent.requestPermission()) !== 'granted') { btn.textContent = 'Tilt: not allowed'; return; } } catch { btn.textContent = 'Tilt: not allowed'; return; } }
+    addEventListener('deviceorientation', onTilt); tilt.on = true; btn.textContent = 'Tilt: on'; btn.classList.add('on');
+  } else { removeEventListener('deviceorientation', onTilt); tilt.on = false; tilt.v = 0; btn.textContent = 'Tilt: off'; btn.classList.remove('on'); }
+}
+$('dr-tilt').onclick = () => setTilt(!tilt.on);
+{ const brake = $('dr-brake'); const on = (e) => { touchBrake = true; brake.classList.add('held'); e.preventDefault(); }, off = () => { touchBrake = false; brake.classList.remove('held'); };
+  brake.addEventListener('pointerdown', on); brake.addEventListener('pointerup', off); brake.addEventListener('pointercancel', off); brake.addEventListener('pointerleave', off); }
+{ const boost = $('dr-boost'), exit = $('dr-exit'), again = $('dr-again');
+  const on = (e) => { touchBoost = true; boost.classList.add('held'); e.preventDefault(); }, off = () => { touchBoost = false; boost.classList.remove('held'); };
+  boost.addEventListener('pointerdown', on); boost.addEventListener('pointerup', off); boost.addEventListener('pointercancel', off); boost.addEventListener('pointerleave', off);
+  exit.onclick = () => setMode('fly');
+  again.onclick = () => { if (drv?.kind === 'courier') drv.start('courier'); }; }
 let mood = 'golden';
 function setMood(m, instant) {
-  mood = m; env.set(m, instant);
+  mood = m; env.set(m, instant); animated?.setMoment?.(m);
   for (const k of MOODS) $('m-' + k).classList.toggle('on', k === m);
 }
 // reduced motion: no tour, no auto cycle, no lightning flashes, gentler rain
@@ -189,6 +241,10 @@ syncMotion();
 $('b-walk').onclick = () => { setMode('walk'); };
 $('b-fly').onclick = () => { setMode('fly'); if (cam.pos.y < 12) cam.pos.y = 24; };
 $('b-mrt').onclick = () => setMode('mrt');
+// take the wheel: W/S throttle and brake, A/D steer, camera chases the motorbike
+for (const [id, kind] of [['b-drive', 'moto'], ['b-bus', 'bus'], ['b-courier', 'courier']]) $(id).onclick = () => { if (!drv) return; drv.start(kind); setMode('drive'); };
+addEventListener('keydown', (e) => { if (e.code === 'KeyR' && cam.mode === 'drive' && drv?.kind === 'courier') drv.start('courier'); });
+
 // day-night cycle: morning, golden hour, night, back to morning, easing through the environment
 const CYCLE = ['morning', 'golden', 'night']; let cycleOn = false, cycleT = 0, cycleI = 1;
 $('b-cycle').onclick = () => { cycleOn = !cycleOn; cycleT = 0; $('b-cycle').textContent = 'Day-night: ' + (cycleOn ? 'on' : 'off'); $('b-cycle').classList.toggle('on', cycleOn); cycleI = Math.max(0, CYCLE.indexOf(env.mood)); };
@@ -196,6 +252,14 @@ $('b-cycle').onclick = () => { cycleOn = !cycleOn; cycleT = 0; $('b-cycle').text
 let shoot = false;
 function photo(on) { document.body.classList.toggle('photo', on); }
 $('b-photo').onclick = () => photo(true);
+let ideas = null;
+let tlapse = null;
+const stats = buildStats((on) => { if (ideas && !tlapse?.running) for (const k in on) ideas.set(k, on[k]); });
+$('b-timelapse').onclick = () => { if (!tlapse) return; if (tlapse.running) { tlapse.stop(true); return; } $('b-timelapse').classList.add('on'); tlapse.start(REDUCED); if (REDUCED) $('b-timelapse').classList.remove('on'); };
+$('tl-year').onclick = () => tlapse?.stop(true);
+addEventListener('keydown', (e) => { if (e.code === 'Escape') tlapse?.stop(true); });
+$('b-stats').onclick = () => { const o = stats.toggle(); $('b-stats').classList.toggle('on', o); };
+$('b-weekend').onclick = () => { const on = !weekendOn; weekendOn = on; traffic.setWeekend(on); animated?.setWeekend?.(on); $('b-weekend').classList.toggle('on', on); $('b-weekend').textContent = 'Weekend: ' + (on ? 'on' : 'off'); };
 $('b-fire').onclick = () => { const on = !fireworks.on; fireworks.set(on); $('b-fire').classList.toggle('on', on); $('b-fire').textContent = 'Fireworks: ' + (on ? 'on' : 'off'); if (on) setMood('night'); };
 $('photo-snap').onclick = () => { shoot = true; };
 $('photo-exit').onclick = () => photo(false);
@@ -207,29 +271,40 @@ document.querySelectorAll('[data-go]').forEach((b) => b.onclick = () => { const 
 
 addEventListener('keydown', (e) => { if (e.metaKey || e.ctrlKey) return; KEYS.add(e.code); if (['KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'KeyQ', 'KeyE', 'Space'].includes(e.code)) { if (cam.mode === 'tour' || cam.mode === 'mrt') setMode('fly'); e.preventDefault(); } });
 addEventListener('keyup', (e) => KEYS.delete(e.code));
+// Pinch with two fingers to move forward and back (fly and walk)
+const fingers = new Map(); let pinchPrev = 0;
+const pinchNow = () => { const [a, b] = [...fingers.values()]; return Math.hypot(a.x - b.x, a.y - b.y); };
 canvas.addEventListener('pointerdown', (e) => {
+  if (e.pointerType === 'touch') { fingers.set(e.pointerId, { x: e.clientX, y: e.clientY }); if (fingers.size === 2) { pinchPrev = pinchNow(); if (drag && !drag.stick) drag = null; if (cam.mode === 'tour') setMode('fly'); return; } }
   canvas.setPointerCapture(e.pointerId);
-  const inStick = e.pointerType === 'touch' && e.clientX < innerWidth * 0.42 && e.clientY > innerHeight * 0.5 && (cam.mode === 'walk' || cam.mode === 'fly');
+  const inStick = e.pointerType === 'touch' && e.clientX < innerWidth * 0.42 && e.clientY > innerHeight * 0.5 && (cam.mode === 'walk' || cam.mode === 'fly' || cam.mode === 'drive');
   drag = { id: e.pointerId, x: e.clientX, y: e.clientY, stick: inStick, sx: e.clientX, sy: e.clientY };
   if (cam.mode === 'tour' && !inStick) { /* first drag takes the wheel */ setMode('fly'); if (cam.pos.y < 6) cam.pos.y = 6; }
 });
 canvas.addEventListener('pointermove', (e) => {
+  if (fingers.has(e.pointerId)) { fingers.set(e.pointerId, { x: e.clientX, y: e.clientY }); if (fingers.size === 2 && (!drag || !drag.stick) && (cam.mode === 'fly' || cam.mode === 'walk')) { const d = pinchNow(); forward(cam.yaw, cam.mode === 'walk' ? 0 : cam.pitch, _f); cam.pos.addScaledVector(_f, (d - pinchPrev) * 0.35 * speedMul); pinchPrev = d; return; } }
   if (!drag || drag.id !== e.pointerId) return;
   if (drag.stick) { const dx = e.clientX - drag.sx, dy = e.clientY - drag.sy, m = Math.min(1, Math.hypot(dx, dy) / 55); const a = Math.atan2(dy, dx); stick.x = Math.cos(a) * m; stick.y = Math.sin(a) * m; $('stick').firstElementChild.style.transform = `translate(${stick.x * 34}px,${stick.y * 34}px)`; return; }
   cam.yaw -= (e.clientX - drag.x) * 0.0042; cam.pitch = THREE.MathUtils.clamp(cam.pitch - (e.clientY - drag.y) * 0.0042, -1.45, 1.45); drag.x = e.clientX; drag.y = e.clientY;
 });
-const endDrag = (e) => { if (drag && drag.id === e.pointerId) { if (drag.stick) { stick = { x: 0, y: 0 }; $('stick').firstElementChild.style.transform = ''; } drag = null; } };
+const endDrag = (e) => { fingers.delete(e.pointerId); if (drag && drag.id === e.pointerId) { if (drag.stick) { stick = { x: 0, y: 0 }; $('stick').firstElementChild.style.transform = ''; } drag = null; } };
 canvas.addEventListener('pointerup', endDrag); canvas.addEventListener('pointercancel', endDrag);
 canvas.addEventListener('wheel', (e) => { speedMul = THREE.MathUtils.clamp(speedMul * (e.deltaY < 0 ? 1.15 : 0.87), 0.3, 6); e.preventDefault(); }, { passive: false });
 
-const _f = new THREE.Vector3(), _r = new THREE.Vector3(), _mv = new THREE.Vector3(), _look = new THREE.Vector3();
+const _tmp = new THREE.Vector3(), _f = new THREE.Vector3(), _r = new THREE.Vector3(), _mv = new THREE.Vector3(), _look = new THREE.Vector3();
 function blocked(x, z, y) { for (const [x0, x1, z0, z1, h] of colliders()) if (x > x0 - 0.7 && x < x1 + 0.7 && z > z0 - 0.7 && z < z1 + 0.7 && y < h) return true; return false; }
 function updateCamera(dt) {
-  if (cam.mode === 'tour') {
+  if (cam.mode === 'story') story.update(dt);
+  else if (cam.mode === 'tour') {
     cam.tourT += dt / (TOUR_SEC * TOUR.length); const u = cam.tourT % 1;
     tourPos.getPoint(u, cam.pos); tourLook.getPoint(u, _look);
     _f.copy(_look).sub(cam.pos).normalize(); const ty = Math.atan2(-_f.x, -_f.z), tp = Math.asin(_f.y);
     let dy = ty - cam.yaw; dy = Math.atan2(Math.sin(dy), Math.cos(dy)); cam.yaw += dy * Math.min(1, dt * 3); cam.pitch += (tp - cam.pitch) * Math.min(1, dt * 3);
+  } else if (cam.mode === 'drive' && drv) {
+    const o = drv.vehicle();
+    const r = drv.update(dt, { up: KEYS.has('KeyW') || KEYS.has('ArrowUp') || stick.y < -0.3, down: KEYS.has('KeyS') || KEYS.has('ArrowDown') || stick.y > 0.3 || touchBrake, steer: (KEYS.has('KeyA') || KEYS.has('ArrowLeft') ? 1 : 0) - (KEYS.has('KeyD') || KEYS.has('ArrowRight') ? 1 : 0) - (tilt.on ? -tilt.v : stick.x), boost: KEYS.has('ShiftLeft') || touchBoost }, blocked);
+    cam.pos.lerp(_tmp.set(o.position.x - r.fx * r.back, r.height, o.position.z - r.fz * r.back), Math.min(1, dt * 6));
+    _f.set(o.position.x + r.fx * 6 - cam.pos.x, 1.6 - cam.pos.y, o.position.z + r.fz * 6 - cam.pos.z).normalize(); cam.yaw = Math.atan2(-_f.x, -_f.z); cam.pitch = Math.asin(_f.y);
   } else if (cam.mode === 'mrt') {
     const c = traffic.cab(0); cam.pos.lerp(c.pos, Math.min(1, dt * 12)); _f.copy(c.look).sub(c.pos).normalize(); const ty = Math.atan2(-_f.x, -_f.z);
     let dy = ty - cam.yaw; dy = Math.atan2(Math.sin(dy), Math.cos(dy)); cam.yaw += dy * Math.min(1, dt * 4); cam.pitch += (-0.04 - cam.pitch) * Math.min(1, dt * 4);
@@ -282,6 +357,7 @@ function updateSound() {
 // ---------------------------------------------------------------- loop
 const clock = new THREE.Clock(); let acc = 0, lastDistrict = '', frustum = new THREE.Frustum(), pv = new THREE.Matrix4(), t0 = 0, fcount = 0;
 function frame(dt) {
+  tlapse?.update(dt);
   updateCamera(dt);
   camera.updateMatrixWorld(); pv.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse); frustum.setFromProjectionMatrix(pv);
   const phase = phaseAt(traffic.t);
@@ -290,16 +366,24 @@ function frame(dt) {
   signals.zR.visible = phase !== 'z'; signals.zG.visible = phase === 'z'; signals.xR.visible = phase !== 'x'; signals.xG.visible = phase === 'x';
   env.update(sdt, simTime, camera.position);
   for (const m of emissiveMats) m.emissiveIntensity = m.userData.base * (0.35 + U.emit.value * 2.0);
+  for (const m of neonMats) m.emissiveIntensity = m.userData.base * (0.15 + U.emit.value * 1.7);
+  bakedGlass.opacity = 0.86 - 0.34 * Math.min(1, env.cur.emit); // shopfront glass turns clearer at night so the lit interiors show
   for (const m of glassMats) { m.emissive.copy(WINDOW).multiplyScalar(U.emit.value * 0.55); }
   mats.lampGlow.opacity = 0.05 + env.cur.lamp * 0.85;
   mats.asphalt.roughness = 0.92 - U.wet.value * 0.5; mats.paving.roughness = 0.85 - U.wet.value * 0.4;
   rain.visible = env.cur.wet > 0.02; rain.material.uniforms.uWet.value = env.cur.wet; rain.material.uniforms.uTime.value = simTime; rain.material.uniforms.uCam.value.copy(cam.pos);
   // manual culling for instanced chunks (distance keeps shadow casters behind the camera)
   const cp = camera.position;
-  for (const m of S.meshes) { const s = m.userData.sphere; m.visible = frustum.intersectsSphere(s) || s.center.distanceTo(cp) < s.radius + 140; }
+  for (const m of S.meshes) {
+    const s = m.userData.sphere, d = s.center.distanceTo(cp), base = m.userData.far ? m.userData.pair : m, th = LOD_DIST + (base.userData.jit || 0); // heavy parts swap to box stand-ins beyond LOD_DIST, spread +-60 m per chunk so there is no visible ring
+    let st = base.userData.st || false; if (!st && d > th + 18) st = true; else if (st && d < th - 18) st = false; base.userData.st = st; const isFar = st;
+    let vis = (frustum.intersectsSphere(s) || d < s.radius + 140) && d < s.radius + FAR_CULL;
+    if (m.userData.far) vis = vis && isFar; else if (m.userData.farMesh) vis = vis && !isFar; else if (m.userData.hideFar) vis = vis && d < LOD_DIST + 160;
+    m.visible = vis; m.castShadow = m.userData.casts !== false && d < s.radius + SHADOW_DIST;
+  } // shadow map only covers the area around the camera
   bloom.strength = env.cur.bloom; gradePass.uniforms.uExp.value = env.cur.exp + lightning.flash * 2.2;
   if (cycleOn) { cycleT += dt; if (cycleT > 28) { cycleT = 0; cycleI = (cycleI + 1) % CYCLE.length; setMood(CYCLE[cycleI]); } }
-  animated?.update(dt); fireworks.update(dt, cam.pos); lightning.update(dt, env.mood === 'storm' && !REDUCED, cam.pos);
+  animated?.update(dt, cam.pos); neon?.update(dt, cam.pos); river?.update(dt, clock.elapsedTime); fireworks.update(dt, cam.pos); lightning.update(dt, env.mood === 'storm' && !REDUCED, cam.pos);
   composer.render(); if (window.CITY?.paused) drawMini();
   if (shoot) { shoot = false; const a = document.createElement('a'); a.download = 'kota-kita.png'; a.href = renderer.domElement.toDataURL('image/png'); a.click(); }
 }
@@ -316,7 +400,7 @@ function adaptDpr(dt) {
 }
 function loop() {
   if (!window.CITY.paused) { const dt = Math.min(clock.getDelta(), 0.1); frame(dt); fcount++; adaptDpr(dt);
-    t0 += dt; if (t0 > 0.3) { t0 = 0; drawMini(); const d = districtAt(cam.pos.x, cam.pos.z); if (d !== lastDistrict) { lastDistrict = d; $('district').textContent = d; } updateSound(); } }
+    t0 += dt; if (t0 > 0.3) { t0 = 0; drawMini(); $('dr-again').hidden = !(drv?.active && drv.kind === 'courier' && drv.over); const d = districtAt(cam.pos.x, cam.pos.z); if (d !== lastDistrict) { lastDistrict = d; $('district').textContent = d; } updateSound(); } }
   requestAnimationFrame(loop);
 }
 if (coarse) $('hint').textContent = 'Drag to look · use the stick to move';

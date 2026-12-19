@@ -47,7 +47,7 @@ export class Traffic {
     this.lanes = [];
     const dens = quality;
     const addLane = (axis, c, dir, min, max, zones, mix, speed, spacing) => {
-      const lane = { axis, c, dir, min: min - 90, max: max + 90, vis: [min, max], zones, mix, speed, vehicles: [] };
+      const lane = { axis, c, dir, min: min - 90, max: max + 90, vis: [min, max], zones, mix, speed, vehicles: [], k: 1 };
       const len = lane.max - lane.min; const n = Math.floor(len / spacing * dens);
       for (let k = 0; k < n; k++) {
         const kind = r.pick(mix); const asset = kind === 'car' ? r.pick(cars) : kind === 'moto' ? r.pick(motos) : this.bus;
@@ -60,12 +60,14 @@ export class Traffic {
     const zones = (axis) => { const out = []; if (axis === 'z') for (let k = 1; k < ZS.length - 1; k++) out.push([ZS[k] - ZHW[k], ZS[k] + ZHW[k]]); else for (let i = 1; i < XS.length - 1; i++) out.push([XS[i] - XHW[i], XS[i] + XHW[i]]); return out; };
     const Z0 = WORLD.minZ, Z1 = WORLD.maxZ, X0 = WORLD.minX, X1 = WORLD.maxX;
     for (const [s, dir] of [[1, 1], [-1, -1]]) {
-      addLane('z', s * 13.25, dir, Z0, Z1, zones('z'), ['car', 'car', 'car', 'moto'], 12.5, 42);
-      addLane('z', s * 17.3, dir, Z0, Z1, zones('z'), ['bus'], 9.5, 150).stops = ISLAND_STOPS;
-      addLane('z', s * 25.6, dir, Z0, Z1, zones('z'), ['moto'], 8.5, 17);
+      addLane('z', s * 13.25, dir, Z0, Z1, zones('z'), ['car', 'car', 'car', 'moto'], 12.5, 42).carLane = true;
+      const bl = addLane('z', s * 17.3, dir, Z0, Z1, zones('z'), ['bus'], 9.5, 150); bl.stops = ISLAND_STOPS; bl.busLane = true;
+      // cars that spill into the bus lane when it is not reserved (only active while the lane is not reserved)
+      { const len = bl.max - bl.min, n = Math.floor(len / 34 * dens); bl.pool = [...bl.vehicles]; for (let k = 0; k < n; k++) { const a = r.pick(cars); bl.pool.push({ asset: a, s: bl.min + (k + r()) * (len / n), v: 6, v0: 6, length: a.size.z, kind: 'car', gate: 'off' }); } }
+      addLane('z', s * 25.6, dir, Z0, Z1, zones('z'), ['moto'], 8.5, 17).motoLane = true;
     }
     // ordinary streets
-    for (let i = 1; i < XS.length - 1; i++) { if (i === 4) continue; for (const d of [1, -1]) addLane('z', XS[i] + d * 2.3, d, Z0, Z1, zones('z'), ['car', 'car', 'moto', 'car'], 9.5, 60); }
+    for (let i = 1; i < XS.length - 1; i++) { if (i === 4) continue; for (const d of [1, -1]) { const ln = addLane('z', XS[i] + d * 2.3, d, Z0, Z1, zones('z'), ['car', 'car', 'moto', 'car'], 9.5, 60); if (i === 5) ln.pasar = true; } }
     for (let k = 1; k < ZS.length - 1; k++) for (const d of [1, -1]) addLane('x', ZS[k] - d * (ZHW[k] > 8 ? 2.7 : 2.3), d, X0, X1, zones('x'), ['car', 'moto', 'car', 'bus'].slice(0, k % 3 === 0 ? 4 : 3), 9.5, 55);
     // station-time cyclists and pedestrians
     const walkers = [L.Ped_Child, L.Ped_Grandmother, L.Ped_Parent_Stroller, L.Ped_Student, L.Ped_Wheelchair, L.Ped_Worker];
@@ -93,7 +95,7 @@ export class Traffic {
     this.trains = [];
     const mk = (asset, x, dir, off) => this.trains.push({ asset, x, dir, s: off, v: 0, dwell: 0, next: 0 });
     this.mrt = L.KL_MRT_Train; this.lrt = L.KL_LRT_Kelana; group(this.mrt, 4); group(this.lrt, 4);
-    mk(this.mrt, 3, 1, Z0 - 40); mk(this.lrt, 3, 1, 90); mk(this.mrt, -3, -1, Z1 + 40); mk(this.lrt, -3, -1, -80);
+    mk(this.mrt, 3, 1, Z0 - 40); mk(this.lrt, 3, 1, 90); mk(this.mrt, -3, -1, Z1 + 40); mk(this.lrt, -3, -1, -80); this.trains[1].extra = true; this.trains[3].extra = true; this.fastRail = true;
     this.signalCache = '-';
     this.cabCam = null;
   }
@@ -109,6 +111,17 @@ export class Traffic {
     return d;
   }
 
+  /** switch the plan ideas: bus and motorbike lanes, MRT frequency, car-free pasar street */
+  setIdea(id, on) {
+    if (id === 'lane') for (const l of this.lanes) {
+      if (l.busLane) { l.vehicles = on ? l.pool.filter((v) => v.gate !== 'off') : l.pool; l.k = on ? 1 : 0.5; }
+      if (l.carLane) l.k = on ? 1 : 0.55; if (l.motoLane) l.k = on ? 1 : 0.5;
+    }
+    if (id === 'mrt') this.fastRail = on;
+    if (id === 'pasar') for (const l of this.lanes) if (l.pasar) l.carfree = on ? [7, 83] : null;
+  }
+  /** weekend: no cars or motorbikes on the boulevard (buses keep running) */
+  setWeekend(on) { for (const l of this.lanes) if (l.axis === 'z' && (l.carLane || l.motoLane)) l.carfree = on ? [-1e5, 1e5] : (l.pasar ? l.carfree : null); }
   update(dt, phase, camPos) {
     dt = Math.min(dt, 0.05); this.t += dt;
     for (const g of this.groups.values()) g.reset();
@@ -127,7 +140,7 @@ export class Traffic {
         }
         if (dStop < gap) { gap = dStop; dl = 0; }
         const sStar = 2.2 + v.v * 0.9 + v.v * (v.v - dl) / (2 * Math.sqrt(2.6 * 4));
-        const acc = 2.6 * (1 - Math.pow(v.v / v.v0, 4) - Math.pow(sStar / Math.max(gap, 0.1), 2));
+        const acc = 2.6 * (1 - Math.pow(v.v / (v.v0 * lane.k), 4) - Math.pow(sStar / Math.max(gap, 0.1), 2));
         v.v = Math.max(0, v.v + Math.max(-9, acc) * dt);
         v.s += lane.dir * v.v * dt;
         if (lane.dir > 0 ? v.s > lane.max : v.s < lane.min) v.s = lane.dir > 0 ? lane.min : lane.max; v.served = null;
@@ -135,6 +148,7 @@ export class Traffic {
       for (const v of veh) {
         if (v.s < lane.vis[0] || v.s > lane.vis[1]) continue;
         const x = lane.axis === 'z' ? lane.c : v.s, z = lane.axis === 'z' ? v.s : lane.c;
+        if (lane.carfree && lane.axis === 'z' && v.s > lane.carfree[0] && v.s < lane.carfree[1]) continue;
         if ((x - camPos.x) ** 2 + (z - camPos.z) ** 2 > R2) continue;
         const yaw = lane.axis === 'z' ? (lane.dir > 0 ? 0 : Math.PI) : (lane.dir > 0 ? Math.PI / 2 : -Math.PI / 2);
         this.groups.get(v.asset).push(place(x, 0.02, z, yaw));
@@ -167,6 +181,7 @@ export class Traffic {
     // trains
     const stops = STATIONS;
     for (const tr of this.trains) {
+      if (tr.extra && !this.fastRail) continue;
       const half = tr.asset.size.z / 2;
       if (tr.dwell > 0) { tr.dwell -= dt; tr.v = 0; }
       else {

@@ -126,7 +126,7 @@
   .builder-root .panel-tab:active, .builder-root .cam-pill:active, .builder-root .studio-btn:active { transform: scale(.96); }
 
   /* sheets rise into place when a tab opens */
-  .v2-plan:not([hidden]), .v2-action:not([hidden]) { animation: m-sheet-in .32s cubic-bezier(.2, .8, .2, 1) both; }
+  .v2-plan:not([hidden]), .v2-action:not([hidden]) { animation: m-sheet-in .32s cubic-bezier(.2, .8, .2, 1) backwards; }
   .v2-studio:not([hidden]) { animation: m-fade-in .22s ease both; }
   .builder-root .studio-controls, .builder-root .studio-metrics { transition: transform .3s cubic-bezier(.2, .8, .2, 1), opacity .2s ease; }
 }
@@ -135,4 +135,155 @@
 @media (prefers-reduced-motion: reduce) {
   .v2-plan, .v2-action, .v2-studio { animation: none !important; }
   .v2-tab:active, .v2-dock-btn:active, .v2-btn:active, .builder-root .preset-pill:active { transform: none; }
+}
+
+/* ── Five tabs fill the top bar alone; sound, music and sources float as one small cluster ── */
+@media (max-width: 780px) {
+  .v2-topbar__inner { gap: 6px; }
+  .v2-tab { font-size: .76rem; }
+  .v2-top-right {
+    position: fixed; z-index: 39;
+    top: calc(var(--v2-topbar-h) + 6px); left: max(8px, env(safe-area-inset-left, 0px));
+    display: flex; align-items: center; gap: 4px; padding: 4px;
+    background: var(--v2-ivory, #fcf9f3); border: 1px solid var(--v2-border, rgba(17,27,43,.13));
+    border-radius: 16px; box-shadow: 0 6px 18px rgba(16, 25, 38, .14);
+  }
+  .v2-top-right .v2-music-pill { border: 0; background: transparent; }
+  .v2-top-right .v2-music-pill__play, .v2-top-right .v2-top-btn, .v2-top-right .amb--down .amb-main {
+    min-width: 40px; min-height: 40px; border-radius: 12px; padding: 0 8px; box-shadow: none;
+  }
+  .v2-top-right .amb--down .amb-drawer { left: 0; right: auto; width: min(300px, calc(100vw - 24px)); }
+  .v2-studio__title { display: none; }
+  .v2-studio__bar { min-height: 56px; justify-content: flex-end; }
+}
+@media (max-width: 400px) { .v2-tab { font-size: .72rem; letter-spacing: -.01em; } }
+@media (max-width: 900px) { .v2-tabs .epic-tab-pill { display: none; } }
+
+/* ── Network tab: a bottom sheet under the floating cluster, scrolling as one page ── */
+@media (max-width: 780px) {
+  body.v2-body .tkn {
+    inset: auto 0 0 0; top: calc(var(--v2-topbar-h) + 64px);
+    border-radius: var(--m-radius) var(--m-radius) 0 0; border-width: 1px 0 0;
+    overflow-y: auto; overscroll-behavior: contain; padding-bottom: env(safe-area-inset-bottom, 0px);
+    animation: m-sheet-in .32s cubic-bezier(.2, .8, .2, 1) backwards;
+  }
+  body.v2-body .tkn[hidden] { display: none; }
+  .tkn-head { padding: 14px 16px 8px; gap: 8px 16px; }
+  .tkn-head h2 { font-size: 1.3rem; }
+  .tkn-stats { gap: 12px; font-size: .78rem; flex-wrap: wrap; }
+  body.v2-body .tkn-main { flex: 0 0 auto; height: auto; min-height: 0; }
+  body.v2-body .tkn-plan { margin: 0 12px 6px; max-height: none; overflow: visible; }
+  .tkn-plan label { flex: 1 1 130px; }
+  .tkn-plan select { width: 100%; min-width: 0; }
+  .tkn-stage { flex: 0 0 auto; height: 340px; }
+  .tkn-hint { padding: 6px 16px 14px; }
+}
+
+/* The track picker stays reachable on phones: the music pill keeps its small chevron inside the cluster */
+@media (max-width: 780px) {
+  .v2-top-right .v2-music-pill { display: inline-flex; gap: 2px; }
+  .v2-top-right .v2-music-pill__menu { display: inline-flex; min-width: 32px; min-height: 40px; border-radius: 12px; align-items: center; justify-content: center; }
+  .v2-top-right .v2-music-pill__play { min-width: 44px; }
+  .v2-music-pop { top: calc(var(--v2-topbar-h) + 68px); }
+  .amb-row small { display: block; }
+}
+
+/* Builder challenge, toast and postcard feedback on phones */
+@media (max-width: 780px) {
+  .builder-root .challenge-hud { top: 196px; max-width: calc(100% - 24px); padding: 7px 14px; font-size: 12px; white-space: nowrap; }
+  .builder-root .studio-toast { bottom: calc(76px + env(safe-area-inset-bottom, 0px)); max-width: calc(100% - 32px); text-align: center; z-index: 60; }
+  .builder-root .gallery-row, .builder-root .tod-row { gap: 6px; }
+  .builder-root #btn-postcard, .builder-root #btn-challenge { flex: 0 0 auto; }
+}
+
+/* ── Phones held sideways (short and wide): keep the top bar to one tidy line and give the 3D room ── */
+@media (max-height: 500px) and (orientation: landscape) {
+  :root { --v2-topbar-h: 48px; }
+  .v2-top-right .amb-lbl, .v2-music-pill__label, .v2-top-btn__label { display: none; }
+  .v2-top-btn--kakilima { display: none; }
+  .v2-top-right .amb--down .amb-main, .v2-top-btn, .v2-music-pill__play, .v2-music-pill__menu { min-width: 40px; min-height: 40px; padding: 0 10px; }
+  .v2-legend { display: none !important; }
+  .v2-dock { bottom: 8px; }
+  .v2-drawer { max-height: calc(100svh - var(--v2-topbar-h) - 70px); }
+  .v2-studio__bar { min-height: 40px; padding: 2px 10px; }
+  .builder-root .studio-hero { padding: 6px 8px; gap: 4px; }
+  .builder-root .score-pill { display: none; }
+  .builder-root .studio-controls, .builder-root .studio-metrics { max-height: 62%; }
+  .builder-root .coach__card { max-width: 520px; }
+  .builder-root .coach { place-items: center; padding: 8px; }
+  .v2-plan, .v2-action { max-height: 78svh; }
+}
+
+/* ── Touch targets: everything tappable is at least 44 px on phones ── */
+@media (max-width: 780px) {
+  .v2-top-right .v2-music-pill__play, .v2-top-right .v2-top-btn, .v2-top-right .amb--down .amb-main,
+  .v2-top-right .v2-music-pill__menu { min-height: 44px; min-width: 44px; }
+  .v2-top-right .v2-music-pill__menu { min-width: 36px; }
+  .v2-year-seg__btn, .v2-legend__head { min-height: 44px; }
+  .v2-subtab, .v2-dist-pill, .v2-dist-reset, .v2-plan-pill, .v2-plan-to-map, .v2-mini-btn, .v2-pass-prio,
+  .builder-root .panel-tab, .builder-root #btn-undo, .builder-root #btn-redo, .builder-root #btn-reset, .builder-root .cam-pill { min-height: 44px; }
+  .v2-plan-pill { min-width: 40px; }
+  input[type="range"] { min-height: 44px; touch-action: pan-y; }
+  .builder-root input[type="range"] { touch-action: pan-y; }
+  .v2-subtabs, .v2-dist-pills { gap: 6px; }
+}
+/* horizontal swipes on the tab strip belong to the tab swiper, not the browser */
+@media (max-width: 780px) { body.v2-body .v2-tabs, body.v2-body .v2-tabs .v2-tab { touch-action: pan-y; } }
+@media (max-width: 780px) {
+  body.v2-body .v2-top-right .v2-music-pill__play, body.v2-body .v2-top-right .v2-top-btn, body.v2-body .v2-top-right .amb--down .amb-main,
+  body.v2-body .v2-top-right .v2-music-pill__menu { min-width: 44px; min-height: 44px; }
+  body.v2-body .v2-studio__bar .v2-mini-btn { min-height: 44px; }
+}
+
+/* Drag handle zone on every bottom sheet (swipe down to close). Hidden on desktop widths. */
+.m-grip { display: none; }
+@media (max-width: 780px), (max-width: 1080px) and (pointer: coarse) {
+  .m-grip { display: block; position: sticky; top: 0; z-index: 5; flex: 0 0 30px; height: 30px; min-height: 30px; margin: -14px 0 -16px; width: 100%; touch-action: none; cursor: grab; }
+  .builder-root .studio-controls > .m-grip, .builder-root .studio-metrics > .m-grip { position: absolute; top: 0; left: 0; right: 0; margin: 0; flex: none; }
+}
+
+/* ── Reduced motion: follow the phone's setting everywhere on the phone layouts ── */
+@media (prefers-reduced-motion: reduce) {
+  body.v2-body *, body.v2-body *::before, body.v2-body *::after,
+  .builder-root *, .builder-root *::before, .builder-root *::after {
+    animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important;
+  }
+  .v2-viz i { animation: none !important; }
+}
+
+/* Plan chapter pills: 44 px wide, one row that scrolls sideways and snaps; Explore Map stays put */
+@media (max-width: 780px) {
+  .v2-plan__head { gap: 10px; padding-left: 12px; padding-right: 12px; }
+  .v2-plan__pills { flex: 1 1 auto; min-width: 0; overflow-x: auto; scroll-snap-type: x proximity; scrollbar-width: none; gap: 6px; padding: 2px; margin: -2px; overscroll-behavior-x: contain; touch-action: pan-x; }
+  .v2-plan__pills::-webkit-scrollbar { display: none; }
+  .v2-plan-pill { flex: 0 0 auto; min-width: 44px; min-height: 44px; scroll-snap-align: center; }
+  .v2-plan-to-map, #v2-plan-to-map { flex: 0 0 auto; }
+  .v2-cline__stop { min-width: 44px; }
+}
+
+/* ── Tablets ───────────────────────────────────────────────────────────── */
+/* Portrait iPads (up to 780 px use the phone layout): centre the bottom sheets at a readable width instead of stretching them edge to edge. */
+@media (min-width: 600px) and (max-width: 780px) {
+  .v2-plan, .v2-action, body.v2-body .tkn, .v2-drawer {
+    left: 0; right: 0; margin-left: auto; margin-right: auto; width: min(640px, 100%); max-width: 640px;
+  }
+  .v2-plan, .v2-action { border-width: 1px; max-height: 70svh; }
+  .v2-dock { left: 50%; right: auto; transform: translateX(-50%); width: max-content; max-width: calc(100% - 20px); }
+  .builder-root .studio-controls, .builder-root .studio-metrics { left: 50%; right: auto; width: min(640px, 100%); margin-left: calc(min(640px, 100%) / -2); border-left-width: 1px; border-right-width: 1px; }
+  .builder-root .studio-mobile-tabs { padding-left: calc(50% - 320px); padding-right: calc(50% - 320px); }
+  .builder-root .coach__card { max-width: 480px; }
+}
+/* iPad landscape and small laptops: keep the top bar on one line. */
+@media (min-width: 781px) and (max-width: 1200px) {
+  .v2-brand__sub, .v2-top-btn__label, .v2-music-pill__label, .v2-top-right .amb-lbl { display: none; }
+  .v2-top-btn--kakilima { display: none; }
+  .v2-top-right .amb--down .amb-main { min-width: 44px; padding: 0 10px; }
+  .v2-top-right .v2-music-pill__play, .v2-top-right .v2-top-btn, .v2-top-right .v2-music-pill__menu { min-width: 44px; min-height: 44px; }
+  .v2-tab { min-height: 44px; }
+  .v2-drawer__handle, .v2-subtab, .v2-dist-pill, .v2-plan-pill, .v2-dock-btn, .v2-year-seg__btn { min-height: 44px; }
+}
+@media (min-width: 781px) and (max-width: 1080px) {
+  .builder-root .studio-controls, .builder-root .studio-metrics { left: 50%; right: auto; width: min(640px, 100%); margin-left: calc(min(640px, 100%) / -2); border-left-width: 1px; border-right-width: 1px; }
+  .builder-root .studio-mobile-tabs { padding-left: calc(50% - 320px); padding-right: calc(50% - 320px); }
+  .builder-root .coach__card { max-width: 480px; }
 }

@@ -1,4 +1,6 @@
 import { mountBuilder } from './builder/mount.js';
+import { initSheetDismiss } from './v2/swipe.js';
+initSheetDismiss();
 import { initHaptics } from './v2/haptics.js';
 initHaptics();
 

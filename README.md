@@ -1,3 +1,27 @@
+<p align="center">
+  <img src="docs/hero/banner.jpg" alt="Jalan Kita: Selamat, bukan nasib. Alif Najmi's plan for 2026 to 2036, shown as a 3D Malaysian boulevard with bus, motorbike and bike lanes." width="100%">
+</p>
+
+<p align="center">
+  <b>Own lanes for buses and motorbikes · A city around every station · Car parks turned into places for people</b><br>
+  <a href="https://jalankita-my.vercel.app/">Open the site</a> ·
+  <a href="https://jalankita-my.vercel.app/city3d.html">Walk Kota Kita in 3D</a> ·
+  <a href="assets/share/trailer.mp4">Trailer (40 s)</a> ·
+  <a href="assets/share/story-trailer.mp4">Story trailer: Aina and Pak Hassan (33 s)</a> ·
+  <a href="assets/share/trailer-vertical.mp4">Phone cut (15 s)</a>
+</p>
+
+<table align="center">
+  <tr>
+    <td align="center"><img src="docs/hero/loop-city.webp" alt="Flying down the Kota Kita boulevard at golden hour" width="360"><br><sub>Kota Kita: one continuous Malaysian city</sub></td>
+    <td align="center"><img src="docs/hero/loop-story.webp" alt="Pak Hassan boards a bus: today, then with the island bus stop" width="360"><br><sub>Story mode: Pak Hassan, today and with the idea in</sub></td>
+  </tr>
+</table>
+
+<p align="center"><sub>My RapidKL bus takes 40 minutes for 18 km today (measured). With its own lane the owner projects about 22 minutes, which is a projection, not a measurement.</sub></p>
+
+---
+
 # Jalan Kita · Alif Najmi’s plan for 2026–2036
 
 > **Jalan Kita** ("Our Street") · slogan **"Selamat, bukan nasib"** (safe, not lucky). Repo `7YMERA/jalankita-my` (renamed from `alif-manifesto`, then `ruangkita-my`, on 2026-12-01), live at `jalankita-my.vercel.app`.
@@ -5,6 +29,19 @@
 An interactive, scroll-driven 3D Malaysian civic & political manifesto for **Muhammad Alif Najmi (`7YMERA`)** charting a personal 10-year roadmap (2026–2036) toward Malaysian public office, told as a five-act story with the voter as hero. Three signature goals lead: a shared lane for buses and motorbikes, a city beside every train station, and shared community spaces built on underused car parks. It also covers high-frequency railways, greened & flower-decorated existing highways, continuous shaded sidewalks (*kaki lima*), elderly-first crossings, and vibrant shared community spaces.
 
 ---
+
+## Release candidate notes (`claude/release-candidate`)
+
+Integration branch for the landing, city, builder and story streams. `main` is untouched.
+
+- **Landing (`index.html`)**: tabbed map, Network, Plan, Build and Action in the portfolio-style look, with a hero, directional tab transitions, scroll reveals, and a first-visit hint pointing to Build, the 3D City and Sound. Desktop motion lives in `src/v2/epic.js` and `epic.css`.
+- **Sound**: one shared ambience engine (`src/ambience/engine.js`) across the landing, builder and city. The landing loads it on the first Sound tap (`lazy.js`), and story narration ducks it.
+- **3D city (`city3d.html`)**: continuous Malaysian city with LOD and far-culling, windows and night details, animated props, weekend mode and idle clips.
+- **Story mode**: follow a person through the city, with "Make your own" and narration.
+- **Builder (`play.html`) and transit kit (`transit.html`)**: street builder with animated life props, postcards and share cards.
+- **Mobile**: phone top bar, Network bottom sheet, touch pass, swipe-to-close, tablet layouts, an offline page and splash screens, with reduced motion respected.
+- **Performance and accessibility**: first load of the landing page is about 1 MB, 3D and audio load on demand, fonts do not block paint, and canvases are labelled.
+- **Not yet in the RC**: the story branch's MRT platform and postcard are not on the pushed story branch yet, so they are not merged.
 
 ## Agent Handoff & Owner Rules (Read First!)
 

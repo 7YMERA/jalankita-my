@@ -83,10 +83,14 @@
   @keyframes epic-rise { from { opacity: 0; transform: translateY(22px); } to { opacity: 1; transform: none; } }
   .epic-wait { opacity: 0; transform: translateY(26px); }
   .epic-wait.epic-in { opacity: 1; transform: none; transition: opacity 0.7s var(--epic-ease), transform 0.7s var(--epic-ease); }
-  .v2-plan, .v2-action, .v2-drawer { animation: epic-panel 0.6s var(--epic-ease) both; }
-  @keyframes epic-panel { from { opacity: 0; transform: translateX(-18px) scale(0.985); } to { opacity: 1; transform: none; } }
-  .v2-action { animation-name: epic-panel-r; }
-  @keyframes epic-panel-r { from { opacity: 0; transform: translateX(18px) scale(0.985); } to { opacity: 1; transform: none; } }
+  /* Every tab panel enters from the side the tab is on (--epic-dir is +1 moving right, -1 moving left). */
+  .v2-plan, .v2-action, .v2-drawer, .v2-studio, #v2-network-panel { animation: epic-panel 0.65s var(--epic-ease) both; }
+  @keyframes epic-panel { from { opacity: 0; transform: translateX(calc(var(--epic-dir, 1) * 28px)) scale(0.985); } to { opacity: 1; transform: none; } }
+  /* The map itself breathes on every switch: a quick settle so the scene feels part of the same move. */
+  .epic-switch .v2-canvas { animation: epic-settle 0.9s var(--epic-ease); }
+  @keyframes epic-settle { from { opacity: 0.55; } to { opacity: 1; } }
+  .epic-switch .v2-topbar::before { animation-duration: 1.1s; animation-iteration-count: 1; animation-timing-function: var(--epic-ease); animation-name: epic-route-once; }
+  @keyframes epic-route-once { from { transform: translateX(-30vw); } to { transform: translateX(110vw); } }
 }
 
 /* ---- Hero ----------------------------------------------------------------- */
@@ -144,4 +148,33 @@
   .epic-hero__hint { animation-delay: 1.5s; }
   .epic-hero__title em { background: linear-gradient(100deg, var(--v2-cobalt) 30%, #4f8be0 50%, var(--v2-cobalt) 70%) 0 0 / 250% 100%; -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; animation: epic-shine 5s linear infinite; }
   @keyframes epic-shine { from { background-position: 150% 0; } to { background-position: -50% 0; } }
+}
+
+/* ---- First-visit hint (all sizes) ------------------------------------------ */
+.onb {
+  position: fixed; z-index: 90; left: 50%; bottom: max(90px, calc(env(safe-area-inset-bottom) + 90px));
+  transform: translateX(-50%); width: min(460px, calc(100vw - 24px)); padding: 16px 18px 18px;
+  background: #fffdf8; border: 1px solid rgba(10, 31, 77, 0.2); border-radius: 22px;
+  box-shadow: 0 24px 60px rgba(10, 22, 40, 0.28); color: #0a1f4d;
+}
+.onb__head { display: flex; align-items: center; justify-content: space-between; }
+.onb__eyebrow { font-family: var(--v2-f-mono, monospace); font-size: 0.68rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--v2-cobalt, #0047ab); }
+.onb__x { width: 44px; height: 44px; margin: -10px -10px -10px 0; border: 0; background: none; font-size: 1.6rem; cursor: pointer; color: inherit; }
+.onb__title { margin: 4px 0 10px; font-family: var(--v2-f-serif, Georgia, serif); font-size: 1.9rem; line-height: 1; }
+.onb__title em { color: var(--v2-cobalt, #0047ab); }
+.onb__list { list-style: none; margin: 0 0 12px; padding: 0; display: grid; gap: 8px; }
+.onb__list li { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 12px; border: 1px solid rgba(10, 31, 77, 0.14); border-radius: 14px; background: #fff; }
+.onb__list b { display: block; font-size: 0.98rem; }
+.onb__list span { display: block; font-size: 0.82rem; color: #536378; line-height: 1.35; }
+.onb__go { flex: none; min-height: 44px; padding: 0 16px; border-radius: 999px; border: 0; background: #0a1628; color: #fff; font: 700 0.84rem inherit; font-family: inherit; text-decoration: none; display: inline-flex; align-items: center; cursor: pointer; }
+.onb__go:hover { background: var(--v2-cobalt, #0047ab); }
+.onb__done { width: 100%; min-height: 46px; border-radius: 999px; border: 1.5px solid rgba(10, 31, 77, 0.25); background: #fff; font: 700 0.9rem inherit; font-family: inherit; cursor: pointer; color: inherit; }
+.onb-ring { position: fixed; z-index: 89; border-radius: 14px; border: 2.5px solid #ffb259; box-shadow: 0 0 0 4px rgba(255, 178, 89, 0.3); pointer-events: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .onb { animation: onb-in 0.6s var(--epic-ease, ease) both; }
+  .onb.is-leaving { animation: onb-out 0.35s ease both; }
+  @keyframes onb-in { from { opacity: 0; transform: translate(-50%, 24px); } to { opacity: 1; transform: translate(-50%, 0); } }
+  @keyframes onb-out { to { opacity: 0; transform: translate(-50%, 16px); } }
+  .onb-ring { animation: onb-pulse 1.2s ease-in-out infinite; }
+  @keyframes onb-pulse { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.06); opacity: 0.6; } }
 }
