@@ -50,6 +50,13 @@ export function blocks() {
   return out;
 }
 
+/** Sound zone at a point: a block letter (C T S W M P H R E K L), or 'blvd' on the boulevard; station is true near a viaduct station. */
+export function zoneAt(x, z) {
+  const station = Math.abs(x) < 45 && STATIONS.some((s) => Math.abs(z - s) < 45);
+  for (const b of blocks()) if (x >= b.x0 - 8 && x <= b.x1 + 8 && z >= b.z0 - 8 && z <= b.z1 + 8) return { zone: b.type, station };
+  return { zone: Math.abs(x) < BLVD.hw + 2 ? 'blvd' : 'S', station };
+}
+
 export function districtAt(x, z) {
   for (const b of blocks()) if (x >= b.x0 - 8 && x <= b.x1 + 8 && z >= b.z0 - 8 && z <= b.z1 + 8) return DISTRICT[b.type];
   if (Math.abs(x) < BLVD.hw + 2) return 'Jalan Kita Boulevard · the viaduct on the median';

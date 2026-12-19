@@ -1,0 +1,14 @@
+/* Sound control: a big pill plus a drawer. Cobalt when on. No animation beyond opacity. */
+.amb { position: relative; display: inline-block; font-family: "Albert Sans", system-ui, sans-serif; }
+.amb-main { display: inline-flex; align-items: center; gap: 8px; min-height: 48px; padding: 0 18px; border: 0; border-radius: 999px; background: rgba(255,255,255,.9); color: #0047AB; font: 700 1rem "Albert Sans", system-ui, sans-serif; cursor: pointer; box-shadow: 0 6px 18px rgba(0,0,0,.18); }
+.amb-main:focus-visible, .amb-off:focus-visible, .amb input:focus-visible { outline: 3px solid #FFB259; outline-offset: 2px; }
+.amb.is-on .amb-main { background: #0047AB; color: #fff; }
+.amb-ico { width: 18px; height: 18px; background: currentColor; -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3 9v6h4l5 4V5L7 9H3zm13.5 3a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4z'/%3E%3C/svg%3E") center/contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3 9v6h4l5 4V5L7 9H3zm13.5 3a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4z'/%3E%3C/svg%3E") center/contain no-repeat; }
+.amb-drawer { position: absolute; bottom: calc(100% + 10px); right: 0; width: min(300px, 86vw); padding: 14px; border-radius: 18px; background: rgba(255,255,255,.96); color: #0f1e24; box-shadow: 0 12px 32px rgba(0,0,0,.28); display: grid; gap: 10px; z-index: 30; text-align: left; }
+.amb-drawer[hidden] { display: none !important; }
+.amb-row { display: flex; align-items: center; gap: 10px; font-weight: 600; font-size: .95rem; min-height: 36px; }
+.amb-row input[type=checkbox] { width: 22px; height: 22px; accent-color: #0047AB; flex: none; }
+.amb-row small { font-weight: 500; opacity: .65; }
+.amb-vol { justify-content: space-between; } .amb-vol input { flex: 1; accent-color: #0047AB; }
+.amb-off { min-height: 44px; border: 2px solid #D92332; border-radius: 999px; background: #fff; color: #D92332; font: 700 .95rem "Albert Sans", system-ui, sans-serif; cursor: pointer; }
+.amb-note { margin: 0; font-size: .78rem; opacity: .6; }

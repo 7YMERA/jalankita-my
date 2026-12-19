@@ -376,7 +376,7 @@ export function initStory(ctx) {
       const mesh = new Mesher();
       for (const b of S0.beats) {
         if (b.ride || !b.walk || b.walk.length < 2) continue; const y = (b.y ?? 0.2) + 0.7;
-        for (let q = 1; q < b.walk.length; q++) { const [ax, az] = b.walk[q - 1], [bx, bz] = b.walk[q]; mesh.strip(ax, az, bx, bz, 3.2, y, C('#ffffff')); }
+        for (let q = 1; q < b.walk.length; q++) { const [ax, az] = b.walk[q - 1], [bx, bz] = b.walk[q]; mesh.strip(ax, az, bx, bz, 9, y, C('#ffffff')); }
         const [ex, ez] = b.walk[b.walk.length - 1], [sx, sz] = b.walk[0]; // a tall beam at each end so the route reads from far away
         for (const [x, z] of [[sx, sz], [ex, ez]]) mesh.cyl(x, y, z, 1.3, 1.3, 70, C('#ffffff'), 10);
       }

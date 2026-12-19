@@ -66,6 +66,10 @@ function createAudioEngine() {
   let stageKey = null;
   let stageFactor = null;
   let rainIntensity = 0;
+  let timeOfDayHour = null;
+  let splitWipeRatio = null;
+  let timelapseYear = null;
+  let lastTimelapseInt = null;
 
   // Web Audio nodes (lazy-initialized on first explicit start)
   let ctx = null;
@@ -94,16 +98,23 @@ function createAudioEngine() {
   let transitDelay = null;
   let transitDelayFb = null;
 
-  // Rain layer (exposed downpour hiss vs warm sheltered canopy patter)
+  // Rain layer (exposed downpour hiss vs warm sheltered zinc/canopy patter)
   let rainExposedGain = null;
   let rainCanopyGain = null;
+  let rainZincGain = null;
+
+  // Evening 2036 pasar malam / mamak warm murmur (procedural, zero external assets)
+  let eveningMurmurGain = null;
 
   let hornTimer = null;
   let birdTimer = null;
+  let railClackTimer = null;
   let suspendTimer = null;
   let visibilityBound = false;
 
   function effectiveCalm() {
+    if (splitWipeRatio !== null) return clamp(1 - splitWipeRatio, 0, 1);
+    if (timelapseYear !== null) return clamp((timelapseYear - 2026) / 10, 0, 1);
     if (compare2026) return 0;
     if (stageKey === 'widen') return 0;
     if (stageFactor !== null) return clamp(stageFactor, 0, 1);
@@ -115,6 +126,49 @@ function createAudioEngine() {
     const is2026 = calm < 0.45;
     const mode = is2026 ? '2026' : '2036';
     const rainActive = rainIntensity > 0.25;
+    const isEvening = timeOfDayHour !== null && timeOfDayHour >= 19;
+
+    if (splitWipeRatio !== null) {
+      const db = Math.round(lerp(84, 61, calm));
+      return {
+        db,
+        label: 'Split 2026 | 2036',
+        caption: `Live acoustic blend · ${Math.round(splitWipeRatio * 100)}% 2026 roar / ${Math.round(calm * 100)}% 2036 calm`,
+        mode: splitWipeRatio > 0.55 ? '2026' : '2036',
+        illustrative: true,
+        rain: rainActive,
+        stage: stageKey,
+      };
+    }
+
+    if (timelapseYear !== null) {
+      const yr = Math.round(timelapseYear);
+      let label = `Build ${yr} · Mature canopies`;
+      let caption = 'Cranes gone · full rain-tree shade, electric buses & evening life';
+      let db = 60;
+      if (timelapseYear < 2028) {
+        label = `Build ${yr} · Paint & enforcement`;
+        caption = 'Shoulder cones & cobalt lane paint · zero full highway shutdowns';
+        db = 79;
+      } else if (timelapseYear < 2030) {
+        label = `Build ${yr} · Shelters & noise walls`;
+        caption = '1.2 m green barriers, island stops & footbridge lifts rising';
+        db = 72;
+      } else if (timelapseYear < 2033) {
+        label = `Build ${yr} · Station cities & cranes`;
+        caption = 'Tower cranes over old car parks · saplings & river banks taking root';
+        db = 67;
+      }
+      return {
+        db,
+        label,
+        caption,
+        mode: timelapseYear < 2029 ? '2026' : '2036',
+        illustrative: true,
+        rain: rainActive,
+        stage: stageKey,
+      };
+    }
 
     let db2026 = 84;
     let db2036 = 61;
@@ -127,9 +181,14 @@ function createAudioEngine() {
       db2026 = stageKey === 'stops' || stageKey === 'crossing' ? 74 : 81;
       db2036 = 56;
       label2026 = 'Rain on exposed kerb · 2026';
-      label2036 = 'Under rain canopy · 2036';
-      caption2026 = '4:30 p.m. downpour on exposed kerb & passing spray';
-      caption2036 = 'Dry covered walkway · rain muffled on shelter canopy';
+      label2036 = 'Rain on zinc canopy · 2036';
+      caption2026 = '4:30 p.m. downpour on exposed kerb & harsh road spray';
+      caption2036 = 'Dry covered walkway · warm tropical rain on zinc canopy roof';
+    } else if (isEvening && !is2026) {
+      db2026 = 80;
+      db2036 = 59;
+      label2036 = 'Evening pasar malam · 2036';
+      caption2036 = 'Warm lanterns, gentle mamak & kaki lima murmur, calm electric buses';
     } else if (stageKey === 'widen') {
       db2026 = 86;
       db2036 = 86;
@@ -204,6 +263,15 @@ function createAudioEngine() {
       },
       setRain(intensity) {
         rainIntensity = clamp(Number(intensity) || 0, 0, 1);
+      },
+      setTimeOfDay(hour) {
+        timeOfDayHour = typeof hour === 'number' && !Number.isNaN(hour) ? clamp(hour, 0, 24) : null;
+      },
+      setSplitWipeAudio(ratio) {
+        splitWipeRatio = typeof ratio === 'number' && !Number.isNaN(ratio) ? clamp(ratio, 0, 1) : null;
+      },
+      setTimelapsePhase(year) {
+        timelapseYear = typeof year === 'number' && !Number.isNaN(year) ? clamp(year, 2026, 2036) : null;
       },
       getAcousticState: computeAcousticState,
       isEnabled: () => false,
@@ -435,11 +503,72 @@ function createAudioEngine() {
     }
   }
 
+  function playRailJointClack(intensity) {
+    if (!ctx || !masterGain) return;
+    const now = ctx.currentTime;
+    const vol = 0.022 * clamp(intensity, 0, 1);
+    // Rhythmic double-tap "ka-clack" as bogies cross rail expansion joint
+    [0, 0.165].forEach((offset, idx) => {
+      const t0 = now + offset;
+      const dur = 0.048;
+      const osc = ctx.createOscillator();
+      const filt = ctx.createBiquadFilter();
+      const g = ctx.createGain();
+
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(idx === 0 ? 195 : 230, t0);
+      osc.frequency.exponentialRampToValueAtTime(84, t0 + dur);
+
+      filt.type = 'bandpass';
+      filt.frequency.value = idx === 0 ? 520 : 680;
+      filt.Q.value = 1.9;
+
+      g.gain.setValueAtTime(0.0001, t0);
+      g.gain.linearRampToValueAtTime(vol * (idx === 0 ? 0.85 : 1), t0 + 0.004);
+      g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+
+      osc.connect(filt);
+      filt.connect(g);
+      g.connect(masterGain);
+      osc.start(t0);
+      osc.stop(t0 + dur + 0.01);
+      osc.onended = () => {
+        osc.disconnect();
+        filt.disconnect();
+        g.disconnect();
+      };
+    });
+  }
+
+  function playConstructionTick() {
+    if (!ctx || !masterGain) return;
+    const now = ctx.currentTime;
+    const dur = 0.028;
+    const osc = ctx.createOscillator();
+    const g = ctx.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(410, now);
+    osc.frequency.exponentialRampToValueAtTime(260, now + dur);
+    g.gain.setValueAtTime(0.0001, now);
+    g.gain.linearRampToValueAtTime(0.018, now + 0.003);
+    g.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+    osc.connect(g);
+    g.connect(masterGain);
+    osc.start(now);
+    osc.stop(now + dur + 0.01);
+    osc.onended = () => {
+      osc.disconnect();
+      g.disconnect();
+    };
+  }
+
   function clearAmbientTimers() {
     clearTimeout(hornTimer);
     clearTimeout(birdTimer);
+    clearTimeout(railClackTimer);
     hornTimer = null;
     birdTimer = null;
+    railClackTimer = null;
   }
 
   function scheduleHorn() {
@@ -479,10 +608,28 @@ function createAudioEngine() {
     }, delay);
   }
 
+  function scheduleRailClack() {
+    clearTimeout(railClackTimer);
+    railClackTimer = null;
+    if (!enabled || document.hidden) return;
+    const delay = 1850 + Math.random() * 850;
+    railClackTimer = setTimeout(() => {
+      railClackTimer = null;
+      if (!enabled || document.hidden) return;
+      const calm = effectiveCalm();
+      const onTransit = stageKey === 'transit' || stageKey === 'dream-transit';
+      if (ctx && ctx.state === 'running' && onTransit && calm > 0.45) {
+        playRailJointClack((calm - 0.45) / 0.55);
+      }
+      scheduleRailClack();
+    }, delay);
+  }
+
   function syncTimers() {
     if (enabled && started && !document.hidden) {
       if (!hornTimer) scheduleHorn();
       if (!birdTimer) scheduleBird();
+      if (!railClackTimer) scheduleRailClack();
     } else {
       clearAmbientTimers();
     }
@@ -718,7 +865,54 @@ function createAudioEngine() {
     rainSrc.connect(rainCanopyFilter);
     rainCanopyFilter.connect(rainCanopyGain);
     rainCanopyGain.connect(masterGain);
+
+    // Warm Malaysian zinc-roof acoustic body under 2036 covered walkways/stops
+    const rainZincFilter = ctx.createBiquadFilter();
+    rainZincFilter.type = 'bandpass';
+    rainZincFilter.frequency.value = 460;
+    rainZincFilter.Q.value = 1.9;
+
+    rainZincGain = ctx.createGain();
+    rainZincGain.gain.value = 0.0;
+
+    rainSrc.connect(rainZincFilter);
+    rainZincFilter.connect(rainZincGain);
+    rainZincGain.connect(masterGain);
     rainSrc.start();
+
+    // 9. Evening 2036 pasar malam / mamak warm ambient murmur (strictly procedural, zero azan)
+    const murmurSrc = ctx.createBufferSource();
+    murmurSrc.buffer = pinkBuf;
+    murmurSrc.loop = true;
+
+    const murmurF1 = ctx.createBiquadFilter();
+    murmurF1.type = 'bandpass';
+    murmurF1.frequency.value = 390;
+    murmurF1.Q.value = 2.4;
+
+    const murmurF2 = ctx.createBiquadFilter();
+    murmurF2.type = 'bandpass';
+    murmurF2.frequency.value = 760;
+    murmurF2.Q.value = 2.8;
+
+    const murmurLfo = ctx.createOscillator();
+    const murmurLfoG = ctx.createGain();
+    murmurLfo.type = 'sine';
+    murmurLfo.frequency.value = 0.22;
+    murmurLfoG.gain.value = 85;
+    murmurLfo.connect(murmurLfoG);
+    murmurLfoG.connect(murmurF2.frequency);
+    murmurLfo.start();
+
+    eveningMurmurGain = ctx.createGain();
+    eveningMurmurGain.gain.value = 0.0;
+
+    murmurSrc.connect(murmurF1);
+    murmurSrc.connect(murmurF2);
+    murmurF1.connect(eveningMurmurGain);
+    murmurF2.connect(eveningMurmurGain);
+    eveningMurmurGain.connect(masterGain);
+    murmurSrc.start();
 
     if (!visibilityBound) {
       visibilityBound = true;
@@ -775,10 +969,22 @@ function createAudioEngine() {
     // Stage-reactive: subterranean transit resonance
     setSmoothParam(transitResGain.gain, isTransit ? 0.55 * calm : 0.0, now, tau);
 
-    // Rain patter: sharp exposed hiss in 2026 vs warm sheltered canopy patter in 2036
+    // Rain patter: sharp exposed hiss in 2026 vs warm sheltered zinc/canopy patter in 2036
     const r = clamp(rainIntensity, 0, 1);
-    setSmoothParam(rainExposedGain.gain, r * (0.13 * jam + 0.022 * calm), now, tau);
-    setSmoothParam(rainCanopyGain.gain, r * (0.04 * jam + 0.11 * calm), now, tau);
+    setSmoothParam(rainExposedGain.gain, r * (0.14 * jam + 0.02 * calm), now, tau);
+    setSmoothParam(rainCanopyGain.gain, r * (0.035 * jam + 0.105 * calm), now, tau);
+    if (rainZincGain) {
+      setSmoothParam(rainZincGain.gain, r * (0.015 * jam + 0.085 * calm), now, tau);
+    }
+
+    // Evening 2036 pasar malam / mamak warm murmur (hour >= 19)
+    if (eveningMurmurGain) {
+      const eveningWeight = timeOfDayHour !== null && timeOfDayHour >= 18.75
+        ? clamp((timeOfDayHour - 18.75) / 1.25, 0, 1)
+        : 0;
+      const murmurVol = 0.052 * eveningWeight * calm * (1 - r * 0.45);
+      setSmoothParam(eveningMurmurGain.gain, murmurVol, now, tau);
+    }
   }
 
   function scheduleSuspendIfMuted() {
@@ -857,6 +1063,38 @@ function createAudioEngine() {
       rainIntensity = clamp(Number(intensity) || 0, 0, 1);
       if (ctx && started && enabled) {
         applyMix(0.14);
+      }
+    },
+    setTimeOfDay(hour) {
+      timeOfDayHour = typeof hour === 'number' && !Number.isNaN(hour)
+        ? clamp(hour, 0, 24)
+        : null;
+      if (ctx && started && enabled) {
+        applyMix(0.18);
+      }
+    },
+    setSplitWipeAudio(ratio) {
+      splitWipeRatio = typeof ratio === 'number' && !Number.isNaN(ratio)
+        ? clamp(ratio, 0, 1)
+        : null;
+      if (ctx && started && enabled) {
+        applyMix(0.06);
+      }
+    },
+    setTimelapsePhase(year) {
+      if (year === null || year === undefined || Number.isNaN(Number(year))) {
+        timelapseYear = null;
+        lastTimelapseInt = null;
+      } else {
+        timelapseYear = clamp(Number(year), 2026, 2036);
+        const yrInt = Math.floor(timelapseYear);
+        if (lastTimelapseInt !== null && yrInt !== lastTimelapseInt && yrInt <= 2033 && canPlaySfx()) {
+          playConstructionTick();
+        }
+        lastTimelapseInt = yrInt;
+      }
+      if (ctx && started && enabled) {
+        applyMix(0.12);
       }
     },
     getAcousticState() {

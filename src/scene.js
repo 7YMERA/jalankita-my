@@ -34,6 +34,8 @@ import { createMalaysianSigns } from './city/malaysianSigns.js';
 import { createHeatmaps } from './city/heatmaps.js';
 import { createMapEngine } from './city/mapEngine.js';
 import { createStreetLife } from './city/streetLife.js';
+import { createTimelapse } from './city/timelapse.js';
+import { createCommuteRace } from './city/commuteRace.js';
 
 export function createManifestoScene({ mode = 'story' } = {}) {
   const playMode = mode === 'play';
@@ -306,6 +308,8 @@ export function createManifestoScene({ mode = 'story' } = {}) {
   const streetLife = createStreetLife();
   world.add(streetLife.group);
   const mapEngine = createMapEngine(world);
+  const timelapse = createTimelapse(world);
+  const commuteRace = createCommuteRace(world);
   let phoneLightMode = isPhone;
   if (phoneLightMode) streetLife.setPhoneLight(true);
   surfaces.use('asphalt', farAsphaltMat, 3.2, (m) => { m.color.setHex(0xb4bac4); });   // the texture carries the dark; the tint keeps it blue-grey
@@ -1450,13 +1454,18 @@ export function createManifestoScene({ mode = 'story' } = {}) {
     });
   }
 
-  // Round 2 Malaysian cultural & foliage handles (populated lazily in Tier 2 when bespoke GLBs arrive)
+  // Round 2 & Round 3 Malaysian cultural & foliage handles (populated lazily in Tier 2 when bespoke GLBs arrive)
   const r2RainTrees = [];
   const r2Mamak = [];
   const r2Pasar = [];
   const r2Wakaf = [];
   const r2Banana = [];
   let r2Lizard = null;
+  const r3Delivery = [];
+  const r3Pergolas = [];
+  let r3SchoolGate = null;
+  let r3TempleArch = null;
+  let r3Kingfisher = null;
 
   // Tier-1 essential opening GLBs (<1.3 MB total) load first so the 2026 jam & hero bus render under <5 MB total initial weight.
   // Everything for 2036 stages, fleet, districts, and Round 2 Malaysian street-life streams lazily after the first frame.
@@ -1952,14 +1961,15 @@ export function createManifestoScene({ mode = 'story' } = {}) {
       instSets.push(new InstancedSet({ template: prepGLB(treeScene, 0, 0), proxies: extraTrees, parent: world, chunkSize: 0, extent: 7, cull: 8, lod: { dist: 14, cell: 1.25 } }));
     }
 
-    // Tier 2c: Round 2 bespoke Malaysian cultural & flora GLBs (load multi-object packs raw so every named object survives, then bake per extracted asset)
+    // Tier 2c: Round 2 & Round 3 bespoke Malaysian cultural & flora GLBs (load multi-object packs raw so every named object survives, then bake per extracted asset)
     const loadRawGLB = (url) => new Promise((resolve) => {
       gltfLoader.load(url, (gltf) => resolve(gltf.scene), undefined, () => resolve(null));
     });
-    const [myShopScene, myLifeScene, myTreeScene] = await Promise.all([
+    const [myShopScene, myLifeScene, myTreeScene, myLivingScene] = await Promise.all([
       loadGLB('./assets/models/malaysian_shophouse_row.glb', null, true),
       loadRawGLB('./assets/models/malaysian_street_life.glb'),
-      loadRawGLB('./assets/models/malaysian_rain_tree.glb')
+      loadRawGLB('./assets/models/malaysian_rain_tree.glb'),
+      loadRawGLB('./assets/models/malaysian_living_details.glb')
     ]);
 
     if (myShopScene) {
@@ -2093,6 +2103,81 @@ export function createManifestoScene({ mode = 'story' } = {}) {
         lizTpl.position.set(-83.5, -2.28, -68);
         world.add(lizTpl);
         r2Lizard = lizTpl;
+      }
+    }
+
+    if (myLivingScene) {
+      // 1. Yellow Malaysian construction crane for Decade Time-Lapse (2029-2033)
+      const craneTpl = extractAndBake(myLivingScene, 'Construction_Crane', 0, 0);
+      if (craneTpl) timelapse.setCraneTemplate(craneTpl);
+
+      // 2. Delivery rider motorbikes (gliding in the 3.3 m motorbike lane + parked beside mamak corners)
+      const delivTpl = extractAndBake(myLivingScene, 'Delivery_Rider_Moto', 2.1, 0);
+      if (delivTpl) {
+        [
+          { dir: -1, z0: 32, off: MOTO_OFF[0], moving: true },
+          { dir: -1, z0: -48, off: MOTO_OFF[1], moving: true },
+          { dir: -1, z0: -138, off: MOTO_OFF[0], moving: true },
+          { dir: 1, z0: -18, off: MOTO_OFF[0], moving: true },
+          { dir: 1, z0: -102, off: MOTO_OFF[1], moving: true },
+          { dir: 1, z0: -184, off: MOTO_OFF[0], moving: true },
+          { dir: 0, x: X.walkOut + 1.8, z0: 36.2, ry: -0.7, moving: false },
+          { dir: 0, x: X.walkOut + 1.8, z0: -33.5, ry: -0.9, moving: false },
+        ].forEach((d) => {
+          const p = makeProxy(d.moving ? (d.dir < 0 ? Math.PI : 0) : d.ry);
+          const x = d.moving ? d.dir * (motoCentre(d.z0) + d.off) : d.x;
+          const y = d.moving ? (motoY(d.z0) + 0.14) : 0.22;
+          p.position.set(x, y, d.z0);
+          p.scale.setScalar(0.001);
+          p.visible = false;
+          p.userData = { ...d };
+          world.add(p);
+          r3Delivery.push(p);
+        });
+        instSets.push(new InstancedSet({ template: delivTpl, proxies: r3Delivery, parent: world, chunkSize: 0, cull: 3.0 }));
+      }
+
+      // 3. School Padang Gate beside #goal-3 safe 30 km/h residential crossing
+      const schoolTpl = extractAndBake(myLivingScene, 'School_Padang_Gate', 8.2, -Math.PI / 2);
+      if (schoolTpl) {
+        schoolTpl.position.set(RES.x + 11.8, 0.14, RES_CROSS.z - 6.5);
+        world.add(schoolTpl);
+        r3SchoolGate = schoolTpl;
+      }
+
+      // 4. Dignified Malaysian Chinese Temple Lantern Arch beside west shophouse terrace
+      const templeTpl = extractAndBake(myLivingScene, 'Temple_Lantern_Arch', 7.6, Math.PI / 2);
+      if (templeTpl) {
+        templeTpl.position.set(-(X.walkOut + 6.4), 0.14, -8);
+        world.add(templeTpl);
+        r3TempleArch = templeTpl;
+      }
+
+      // 5. Shaded Bougainvillea Pergolas along the 2036 promenade (warm scarlet-red & golden-amber, zero pink)
+      const pergTpl = extractAndBake(myLivingScene, 'Bougainvillea_Pergola', 6.2, 0);
+      if (pergTpl) {
+        [
+          [X.walkOut - 0.8, 22, 0],
+          [-(X.walkOut - 0.8), 22, Math.PI],
+          [X.walkOut - 0.8, -48, 0],
+          [-(X.walkOut - 0.8), -48, Math.PI],
+        ].forEach(([x, z, ry]) => {
+          const p = makeProxy(ry);
+          p.position.set(x, 0.22, z);
+          p.scale.setScalar(0.001);
+          p.visible = false;
+          world.add(p);
+          r3Pergolas.push(p);
+        });
+        instSets.push(new InstancedSet({ template: pergTpl, proxies: r3Pergolas, parent: world, chunkSize: 0, cull: 7.5 }));
+      }
+
+      // 6. Klang River Kingfisher Easter egg (Discovery #2 perched on riverbank post)
+      const kfTpl = extractAndBake(myLivingScene, 'River_Kingfisher', 0.95, 0.7);
+      if (kfTpl) {
+        kfTpl.position.set(-76.5, -1.75, -112);
+        world.add(kfTpl);
+        r3Kingfisher = kfTpl;
       }
     }
     });
@@ -2860,8 +2945,30 @@ export function createManifestoScene({ mode = 'story' } = {}) {
       mapEngine.exit();
       rideAlongMode = null;
       splitWipeRatio = null;
+      timelapse.setYear(null);
+      commuteRace.stop();
       heatmaps.setMode('none');
       mapEngine.setPersonaRoute(null);
+    },
+    // ── Round 3 Decade Construction Time-Lapse, Live 3D Commute Race & Discovery Coordinates ──
+    setTimelapseYear(year) {
+      if (year !== null && year !== undefined) startTier2();
+      timelapse.setYear(year);
+    },
+    startCommuteRace(opts = {}) {
+      startTier2();
+      commuteRace.start(opts);
+    },
+    stopCommuteRace() {
+      commuteRace.stop();
+    },
+    getDiscoveryPoints() {
+      return [
+        { id: 'biawak', x: -83.5, y: -2.28, z: -68, label: 'Klang River Biawak (Monitor Lizard)' },
+        { id: 'kingfisher', x: -76.5, y: -1.75, z: -112, label: 'Klang River Kingfisher' },
+        { id: 'flyover-riders', x: 13.6, y: 0.9, z: 22, needsRain: true, label: 'Flyover Riders in 4:30 p.m. Hujan' },
+        { id: 'blue-mosque', x: -48, y: 18, z: 410, label: 'Shah Alam Blue Mosque South Horizon' },
+      ];
     },
     setMapCamera(opts, immediate) {
       mapEngine.setCamera(immediate !== undefined ? { ...(opts || {}), instant: Boolean(immediate) } : opts);
@@ -2989,15 +3096,19 @@ export function createManifestoScene({ mode = 'story' } = {}) {
 
     // Pacing against the page: the jam and the stuck bus run to ~30%; the street then transforms;
     // holding "See 2026" on any stage now drops targetMorph cleanly to 0 so 2026 Hold views show a packed 2026 street.
-    const targetGreen = mapOn ? (mapLy.greenHighway ? mapYr : 0)
-      : (lockedIntro || goalHold[5] ? 0 : (ratio !== null ? ratio : smoothstep(0.12, 0.60, goalT[5])));
-    const targetMorph = mapOn ? mapYr
-      : ((lockedIntro || activeStageHeld) ? 0 : (ratio !== null ? ratio : smoothstep(0.30, 0.80, s)));
+    const tlOn = timelapse.state.active && !lockedIntro;
+    const tlF = timelapse.state.factors;
+    const targetGreen = tlOn ? ((mapOn && !mapLy.greenHighway) ? 0 : tlF.green)
+      : (mapOn ? (mapLy.greenHighway ? mapYr : 0)
+        : (lockedIntro || goalHold[5] ? 0 : (ratio !== null ? ratio : smoothstep(0.12, 0.60, goalT[5]))));
+    const targetMorph = tlOn ? tlF.morph
+      : (mapOn ? mapYr
+        : ((lockedIntro || activeStageHeld) ? 0 : (ratio !== null ? ratio : smoothstep(0.30, 0.80, s))));
     const basePretty = Math.max(smoothstep(0.30, 0.82, s), skyPretty, railTease ? 0.45 : 0);
     const stagePretty = activeStageWeight > 0.05 && activeStageKey !== 'widen' && activeStageKey !== 'skyline'
       ? lerp(basePretty, activeStageHeld ? 0 : Math.max(0.25, activeStage2036), activeStageWeight)
       : (activeStageHeld ? 0 : basePretty);
-    const targetPretty = mapOn ? mapYr : (lockedIntro ? 0 : (ratio !== null ? ratio : stagePretty));
+    const targetPretty = tlOn ? tlF.pretty : (mapOn ? mapYr : (lockedIntro ? 0 : (ratio !== null ? ratio : stagePretty)));
 
     // Induced-demand stack: each bypass rises, opens, then floods with traffic.
     const jamMode = simOn && !simRail;
@@ -3074,9 +3185,11 @@ export function createManifestoScene({ mode = 'story' } = {}) {
     greenFactor = lerp(greenFactor, targetGreen, damp);
     morphFactor = lerp(morphFactor, targetMorph, damp);
     prettyFactor = lerp(prettyFactor, targetPretty, damp);
-    // Goal stages (src/app.js) OR independent Map Mode layer toggles:
-    const targetLane = mapOn ? ((mapLy.busLane || mapLy.motoLane) ? mapYr : 0)
-      : (lockedIntro || goalHold[0] ? 0 : (ratio !== null ? ratio : smoothstep(0.12, 0.55, goalT[0])));
+    // Goal stages (src/app.js) OR independent Map Mode layer toggles OR Decade Time-Lapse (2026 -> 2036):
+    const tlLayer = (layerOn, tlVal) => (mapOn && !layerOn) ? 0 : tlVal;
+    const targetLane = tlOn ? tlLayer(mapLy.busLane || mapLy.motoLane, tlF.lane)
+      : (mapOn ? ((mapLy.busLane || mapLy.motoLane) ? mapYr : 0)
+        : (lockedIntro || goalHold[0] ? 0 : (ratio !== null ? ratio : smoothstep(0.12, 0.55, goalT[0]))));
     laneFactor = lerp(laneFactor, targetLane, damp);
     busMotoLane.setFactor(laneFactor);
     const is36 = crossFadeY(street.g26, street.g36, laneFactor, { mid: 0.44, overlap: 0.14, dip: 0.35, instant: reducedMotion });
@@ -3084,42 +3197,52 @@ export function createManifestoScene({ mode = 'story' } = {}) {
     homes.setStreet(is36);   // the residential street (road, lanes, paint, doors) is part of g36; its homes are the last instances of the homes set
     motoLaneMat.opacity = Math.min(1, laneFactor * 1.1);
     hubFactor = smoothstep(0.30, 0.75, laneFactor);   // Bike & Ride follows the lane
-    const connectLive = !lockedIntro && !mapOn && ratio === null && goalT[12] > 0.005 && goalT[12] < 0.995;
+    const connectLive = !lockedIntro && !mapOn && !tlOn && ratio === null && goalT[12] > 0.005 && goalT[12] < 0.995;
     const connectWant = connectLive && !goalHold[12] ? smoothstep(0.0, 0.1, goalT[12]) : 0;
-    const targetStation = mapOn ? (mapLy.stationCity ? mapYr : 0)
-      : (lockedIntro || goalHold[1] ? 0 : (ratio !== null ? ratio : smoothstep(0.12, 0.60, goalT[1])));
+    const targetStation = tlOn ? tlLayer(mapLy.stationCity, tlF.station)
+      : (mapOn ? (mapLy.stationCity ? mapYr : 0)
+        : (lockedIntro || goalHold[1] ? 0 : (ratio !== null ? ratio : smoothstep(0.12, 0.60, goalT[1]))));
     stationFactor = lerp(stationFactor, targetStation, damp);
-    const targetCross = mapOn ? (mapLy.safeCrossing ? mapYr : 0)
-      : (lockedIntro || goalHold[2] ? 0 : (ratio !== null ? ratio : smoothstep(0.12, 0.55, goalT[2])));
+    const targetCross = tlOn ? tlLayer(mapLy.safeCrossing, tlF.cross)
+      : (mapOn ? (mapLy.safeCrossing ? mapYr : 0)
+        : (lockedIntro || goalHold[2] ? 0 : (ratio !== null ? ratio : smoothstep(0.12, 0.55, goalT[2]))));
     crossFactor = lerp(crossFactor, targetCross, damp);
-    const targetShared = mapOn ? (mapLy.sharedParks ? mapYr : 0)
-      : (lockedIntro || goalHold[3] ? 0 : (ratio !== null ? ratio : Math.max(connectWant, smoothstep(0.12, 0.60, goalT[3]))));
+    const targetShared = tlOn ? tlLayer(mapLy.sharedParks, tlF.shared)
+      : (mapOn ? (mapLy.sharedParks ? mapYr : 0)
+        : (lockedIntro || goalHold[3] ? 0 : (ratio !== null ? ratio : Math.max(connectWant, smoothstep(0.12, 0.60, goalT[3])))));
     sharedFactor = lerp(sharedFactor, targetShared, damp);
-    const targetStops = mapOn ? (mapLy.stops ? mapYr : 0)
-      : (lockedIntro || goalHold[6] ? 0 : (ratio !== null ? ratio : smoothstep(0.12, 0.55, goalT[6])));
+    const targetStops = tlOn ? tlLayer(mapLy.stops, tlF.stops)
+      : (mapOn ? (mapLy.stops ? mapYr : 0)
+        : (lockedIntro || goalHold[6] ? 0 : (ratio !== null ? ratio : smoothstep(0.12, 0.55, goalT[6]))));
     stopsFactor = lerp(stopsFactor, targetStops, damp);
-    const targetBridge = mapOn ? (mapLy.bridges ? mapYr : 0)
-      : (lockedIntro || goalHold[7] ? 0 : (ratio !== null ? ratio : smoothstep(0.12, 0.55, goalT[7])));
+    const targetBridge = tlOn ? tlLayer(mapLy.bridges, tlF.bridge)
+      : (mapOn ? (mapLy.bridges ? mapYr : 0)
+        : (lockedIntro || goalHold[7] ? 0 : (ratio !== null ? ratio : smoothstep(0.12, 0.55, goalT[7]))));
     bridgeFactor = lerp(bridgeFactor, targetBridge, damp);
-    const targetJalan = mapOn ? ((mapLy.stops || mapLy.busLane) ? mapYr : 0)
-      : (lockedIntro || goalHold[8] ? 0 : (ratio !== null ? ratio : smoothstep(0.12, 0.55, goalT[8])));
+    const targetJalan = tlOn ? tlLayer(mapLy.stops || mapLy.busLane, tlF.jalan)
+      : (mapOn ? ((mapLy.stops || mapLy.busLane) ? mapYr : 0)
+        : (lockedIntro || goalHold[8] ? 0 : (ratio !== null ? ratio : smoothstep(0.12, 0.55, goalT[8]))));
     jalanFactor = lerp(jalanFactor, targetJalan, damp);
-    const targetUnder = mapOn ? ((mapLy.stationCity || mapLy.stops) ? mapYr : 0)
-      : (lockedIntro || goalHold[10] ? 0 : (ratio !== null ? ratio : smoothstep(0.12, 0.6, goalT[10])));
+    const targetUnder = tlOn ? tlLayer(mapLy.stationCity || mapLy.stops, tlF.under)
+      : (mapOn ? ((mapLy.stationCity || mapLy.stops) ? mapYr : 0)
+        : (lockedIntro || goalHold[10] ? 0 : (ratio !== null ? ratio : smoothstep(0.12, 0.6, goalT[10]))));
     underFactor = lerp(underFactor, targetUnder, damp);
     updateUnderLine(dt, speedMult);
-    const targetDeck = mapOn ? (mapLy.greenHighway ? mapYr : 0)
-      : (lockedIntro || goalHold[11] ? 0 : (ratio !== null ? ratio : smoothstep(0.12, 0.6, goalT[11])));
+    const targetDeck = tlOn ? tlLayer(mapLy.greenHighway, tlF.deck)
+      : (mapOn ? (mapLy.greenHighway ? mapYr : 0)
+        : (lockedIntro || goalHold[11] ? 0 : (ratio !== null ? ratio : smoothstep(0.12, 0.6, goalT[11]))));
     deckFactor = lerp(deckFactor, targetDeck, damp);
     updateUnderDeck(dt, speedMult);
-    const targetConnect = mapOn ? ((mapLy.busLane || mapLy.stationCity) ? mapYr : 0)
-      : (lockedIntro || goalHold[12] ? 0 : (ratio !== null ? ratio : smoothstep(0.0, 0.1, goalT[12])));
+    const targetConnect = tlOn ? tlLayer(mapLy.busLane || mapLy.stationCity, tlF.connect)
+      : (mapOn ? ((mapLy.busLane || mapLy.stationCity) ? mapYr : 0)
+        : (lockedIntro || goalHold[12] ? 0 : (ratio !== null ? ratio : smoothstep(0.0, 0.1, goalT[12]))));
     connectFactor = lerp(connectFactor, targetConnect, damp);
-    const targetTransit = mapOn ? (mapLy.dreamTransit ? mapYr : 0)
-      : (lockedIntro || goalHold[13] ? 0 : (ratio !== null ? ratio : smoothstep(0.0, 0.1, goalT[13])));
+    const targetTransit = tlOn ? tlLayer(mapLy.dreamTransit, tlF.transit)
+      : (mapOn ? (mapLy.dreamTransit ? mapYr : 0)
+        : (lockedIntro || goalHold[13] ? 0 : (ratio !== null ? ratio : smoothstep(0.0, 0.1, goalT[13]))));
     transitFactor = lerp(transitFactor, targetTransit, damp);
-    {   // the diorama (or, in the 2026 hold, the plot as it is today) shows while the stage/tour plays OR when Dream Transit layer is on in Map Mode
-      const tOn = !lockedIntro && ((goalT[13] > 0.005 && goalT[13] < 0.995) || goalHold[13] || (mapOn && mapLy.dreamTransit && transitFactor > 0.05));
+    {   // the diorama (or, in the 2026 hold, the plot as it is today) shows while the stage/tour plays OR when Dream Transit layer is on in Map Mode / Timelapse
+      const tOn = !lockedIntro && ((goalT[13] > 0.005 && goalT[13] < 0.995) || goalHold[13] || ((mapOn || tlOn) && (!mapOn || mapLy.dreamTransit) && transitFactor > 0.05));
       if (tOn) {
         crossFadeY(transitToday.group, transit.group, transitFactor, { mid: 0.48, overlap: 0.14, dip: 1.6, instant: reducedMotion, baseY26: 0, baseY36: DT.lift });
       } else {
@@ -3128,6 +3251,8 @@ export function createManifestoScene({ mode = 'story' } = {}) {
       }
       if (transit.group.visible) transit.update(dt * speedMult, reducedMotion);
     }
+    timelapse.update(dt, reducedMotion);
+    commuteRace.update(dt, reducedMotion);
     updateConnect(dt, speedMult, lockedIntro, damp);
     const targetNever = (lockedIntro || mapOn || ratio !== null || goalHold[9] || !(goalT[9] > 0.003 && goalT[9] < 0.997)) ? 0
       : smoothstep(0.14, 0.48, goalT[9]) * (1 - smoothstep(0.96, 1.0, goalT[9]));
@@ -3185,11 +3310,12 @@ export function createManifestoScene({ mode = 'story' } = {}) {
       safeCrossing: crossFactor > 0.4
     }, reducedMotion);
     streetLife.update(dt, { yearT: mapOn ? mapYr : signFactor, rainFactor, nightK: nightGlowK, reducedMotion });
+    const canopyMul = tlOn ? tlF.canopyScale : 1;
     if (r2RainTrees.length) {
       const rtK = Math.max(morphFactor, laneFactor, deckFactor);
       for (let i = 0; i < r2RainTrees.length; i++) {
         const p = r2RainTrees[i];
-        const gr = reducedMotion ? (rtK > 0.35 ? 1 : 0) : smoothstep(0.18, 0.72, rtK);
+        const gr = (reducedMotion ? (rtK > 0.35 ? 1 : 0) : smoothstep(0.18, 0.72, rtK)) * canopyMul;
         p.visible = gr > 0.02;
         if (p.visible) p.scale.setScalar(Math.max(0.001, gr));
       }
@@ -3218,8 +3344,38 @@ export function createManifestoScene({ mode = 'story' } = {}) {
         if (vis) r2Wakaf[i].scale.setScalar(smoothstep(0.15, 0.65, wk));
       }
     }
+    if (r3Pergolas.length) {
+      const pgk = Math.max(morphFactor, laneFactor, jalanFactor);
+      const vis = pgk > 0.2;
+      for (let i = 0; i < r3Pergolas.length; i++) {
+        r3Pergolas[i].visible = vis;
+        if (vis) r3Pergolas[i].scale.setScalar(smoothstep(0.2, 0.7, pgk));
+      }
+    }
+    if (r3Delivery.length) {
+      const dk = smoothstep(0.18, 0.72, laneFactor);
+      const vis = dk > 0.04;
+      for (let i = 0; i < r3Delivery.length; i++) {
+        const p = r3Delivery[i];
+        p.visible = vis;
+        if (!vis) continue;
+        p.scale.setScalar(dk);
+        if (p.userData.moving) {
+          const d = p.userData.dir;
+          const step = 11.5 * dt * speedMult;
+          p.position.z += d * step;
+          if (p.position.z > 64) p.position.z -= LANE_PERIOD;
+          if (p.position.z < -245) p.position.z += LANE_PERIOD;
+          p.position.x = d * (motoCentre(p.position.z) + p.userData.off);
+          p.position.y = motoY(p.position.z) + 0.14;
+        }
+      }
+    }
     if (r2Lizard && !reducedMotion) {
       r2Lizard.rotation.y = -0.6 + Math.sin(elapsed * 0.7) * 0.06;
+    }
+    if (r3Kingfisher && !reducedMotion) {
+      r3Kingfisher.rotation.y = 0.7 + Math.sin(elapsed * 1.1) * 0.18;
     }
     if (sharedSpaces) sharedSpaces.update(sharedFactor, dt, speedMult, elapsed, Math.hypot(camera.position.x - SHARED_SITE.x, camera.position.z - SHARED_SITE.z) > 160);
     // the raised zebra: traffic stops for people (crossFactor), with a respace once so the queue never overlaps
@@ -3347,7 +3503,7 @@ export function createManifestoScene({ mode = 'story' } = {}) {
     const bridgeStage = goalT[7] > 0.04 && goalT[7] < 0.96;
     treeClusters.forEach((tr) => {
       const zNorm = clamp((40 - tr.position.z) / 260, 0, 1);
-      const gr = reducedMotion ? (morphFactor > 0.35 ? 1 : 0) : wave(morphFactor, zNorm, 0.14, 0.62, 0.16);
+      const gr = (reducedMotion ? (morphFactor > 0.35 ? 1 : 0) : wave(morphFactor, zNorm, 0.14, 0.62, 0.16)) * canopyMul;
       tr.visible = gr > 0.02 && !(bridgeStage && tr.position.z < -16 && tr.position.z > -64);
       if (tr.visible) tr.scale.setScalar(Math.max(0.001, gr));
     });
@@ -3681,7 +3837,7 @@ export function createManifestoScene({ mode = 'story' } = {}) {
     for (let ti = 0; ti < laneTrees.length; ti++) {
       const tr = laneTrees[ti];
       const zNorm = clamp((105 - tr.position.z) / 340, 0, 1);
-      const gr = reducedMotion ? (laneFactor > 0.5 ? 1 : 0) : wave(laneFactor, zNorm, 0.36, 0.80, 0.16);
+      const gr = (reducedMotion ? (laneFactor > 0.5 ? 1 : 0) : wave(laneFactor, zNorm, 0.36, 0.80, 0.16)) * canopyMul;
       tr.visible = gr > 0.02;
       if (tr.visible) tr.scale.setScalar(Math.max(0.001, gr));
     }
@@ -3937,24 +4093,39 @@ export function createManifestoScene({ mode = 'story' } = {}) {
 
     // Distance culling for Showcase tour AND Map Mode street/mid views: hides sub-districts far from the look focus and restores them when panning closer
     const mapOverviewCull = mapOn && mapEngine.state.cur.dist > 130;
+    const mapStreetCull = mapOn && !mapOverviewCull;
     {
       const tourCull = tour.on && TOUR_SITES[tour.i].r < 130;
-      const mapStreetCull = mapOn && !mapOverviewCull;
       const cull = tourCull || mapStreetCull;
       const cx = tourCull ? tour.cx : mapEngine.state.cur.x;
       const cz = tourCull ? tour.cz : mapEngine.state.cur.z;
-      const reach = tourCull ? (tour.r + 60) : Math.max(38, mapEngine.state.cur.dist * 0.9);
+      const tightStreet = mapStreetCull && mapEngine.state.cur.dist <= 75;
+      // Tighter reach at Map Street (dist <= 75) culls far unseen sub-districts so even the densest diagonal street angle stays <= 265 draw calls
+      const reach = tourCull
+        ? (tour.r + 60)
+        : (tightStreet ? Math.max(24, mapEngine.state.cur.dist * 0.60) : Math.max(36, mapEngine.state.cur.dist * 0.80));
+      const radScale = tightStreet ? 0.72 : 1.0;
       for (let ti = 0; ti < tourFar.length; ti++) {
         const f = tourFar[ti];
-        const far = cull && Math.hypot(cx - f.x, cz - f.z) - f.r > reach;
+        const far = cull && Math.hypot(cx - f.x, cz - f.z) - f.r * radScale > reach;
         if (far && f.o.visible) { f.o.visible = false; f.hid = true; }
         else if (!far && f.hid) { if (!f.m) f.o.visible = true; f.hid = false; }
       }
+      if (tightStreet) {
+        for (let bi = 0; bi < jejantasBridges.length; bi++) {
+          const jb = jejantasBridges[bi];
+          if (Math.hypot(jb.position.x - cx, jb.position.z - cz) > 74) jb.visible = false;
+        }
+      }
     }
-    // Door to door, Finale, Phase-4, Bridges, Skyline, Map Overview & Ride-Along: hide off-axis / sub-pixel micro-details to keep EVERY view < 280 draw calls
+    // Door to door, Finale, Phase-4, Bridges, Skyline, Map Overview & Ride-Along: hide off-axis / sub-pixel micro-details to keep 100% of views < 280 draw calls
     const phase4Cull = !tour.on && !mapOn && !activeStageKey && s > 0.70;
     const skipHiddenDetails = !tour.on && (finaleNow || phase4Cull || bridgeStage || spagStage || mapOverviewCull);
     streetLife.group.visible = !mapOverviewCull;
+    if (r3SchoolGate) r3SchoolGate.visible = !mapOverviewCull;
+    if (r3TempleArch) r3TempleArch.visible = !mapOverviewCull;
+    if (r3Kingfisher) r3Kingfisher.visible = !mapOverviewCull;
+    if (r2Lizard) r2Lizard.visible = !mapOverviewCull;
     if (skipHiddenDetails) {
       underLine.g36.visible = false; underLine.g26.visible = false;
       underDeck.g36.visible = false; underDeck.g26.visible = false;
@@ -3967,12 +4138,22 @@ export function createManifestoScene({ mode = 'story' } = {}) {
         if (sharedSpaces) sharedSpaces.world.visible = false;
         for (let i = 0; i < arrivalBoards.length; i++) arrivalBoards[i].visible = false;
         for (let i = 0; i < stopPoles.length; i++) stopPoles[i].visible = false;
-        if (mapEngine.state.cur.dist > 165) {
-          for (let i = 0; i < jejantasBridges.length; i++) jejantasBridges[i].visible = false;
+        for (let i = 0; i < jejantasBridges.length; i++) jejantasBridges[i].visible = false;
+        for (let i = 0; i < r3Delivery.length; i++) r3Delivery[i].visible = false;
+        for (let i = 0; i < r3Pergolas.length; i++) r3Pergolas[i].visible = false;
+        for (let i = 0; i < r2Mamak.length; i++) r2Mamak[i].visible = false;
+        for (let i = 0; i < r2Pasar.length; i++) r2Pasar[i].visible = false;
+        for (let i = 0; i < r2Wakaf.length; i++) r2Wakaf[i].visible = false;
+        for (let i = 0; i < r2Banana.length; i++) r2Banana[i].visible = false;
+        if (mapEngine.state.cur.dist > 160) {
+          for (let i = 0; i < bikeHubs.length; i++) bikeHubs[i].visible = false;
+          for (let i = 0; i < flowerPlanters.length; i++) flowerPlanters[i].visible = false;
+          for (let i = 0; i < coveredWalkways.length; i++) coveredWalkways[i].visible = false;
         }
       }
     } else if (!tour.on) {
       malaysianSigns.gShop.visible = true;
+      for (let i = 0; i < r2Banana.length; i++) r2Banana[i].visible = true;
       if (!mapOn && sharedSpaces) sharedSpaces.group.visible = true;
     }
     if (rideAlongMode) {
@@ -3997,13 +4178,22 @@ export function createManifestoScene({ mode = 'story' } = {}) {
     camProj.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse);
     camFrustum.setFromProjectionMatrix(camProj);
 
-    // Live 3D Split-Screen Wipe (dual-pass scissor render from identical camera: 2026 left | 2036 right)
+    // Live 3D Split-Screen Wipe (dual-pass scissor render from identical camera: 2026 left | 2036 right, strictly <295 combined calls & <480k tris)
     if (splitWipeRatio !== null) {
       const w = window.innerWidth, h = window.innerHeight;
       const splitPx = Math.max(1, Math.min(w - 1, Math.round(w * splitWipeRatio)));
       const prevSunInt = sunLight.intensity;
       const prevHemiInt = hemiLight.intensity;
       const prevShadowAuto = renderer.shadowMap.autoUpdate;
+      const prevStationVis = stationDistrict ? stationDistrict.group.visible : false;
+      const prevSharedVis = sharedSpaces ? sharedSpaces.group.visible : false;
+      const prevSharedWorldVis = sharedSpaces ? sharedSpaces.world.visible : false;
+      const prevResVis = resCrossing.group.visible;
+      const prevTransitVis = transit.group.visible;
+      const prevTransitTodayVis = transitToday.group.visible;
+      const nearStation = Math.hypot(camera.position.x - 66, camera.position.z + 118) < 125;
+      const nearShared = Math.hypot(camera.position.x - SHARED_SITE.x, camera.position.z - SHARED_SITE.z) < 115;
+
       const applySplitYear = (yv) => {
         const on36 = yv > 0.5;
         street.g26.visible = !on36; street.g26.scale.y = 1;
@@ -4011,7 +4201,11 @@ export function createManifestoScene({ mode = 'story' } = {}) {
         street.stopRails0.visible = on36;
         busMotoLane.setFactor(yv);
         malaysianSigns.setFactor(yv);
+        malaysianSigns.g36.visible = on36 && !mapOverviewCull;
+        malaysianSigns.gShop.visible = on36 && !mapOverviewCull;
+        streetLife.group.visible = !mapOverviewCull;
         streetLife.update(0, { yearT: yv, rainFactor, nightK: nightGlowK, reducedMotion: true });
+        if (!on36) { streetLife.g36.visible = false; } else { streetLife.g26.visible = false; streetLife.gShelter.visible = false; }
         busLaneMat.opacity = on36 ? 0.97 : 0;
         busLaneMat.visible = on36;
         for (let bi = 0; bi < busLaneMeshes.length; bi++) busLaneMeshes[bi].visible = on36;
@@ -4023,15 +4217,20 @@ export function createManifestoScene({ mode = 'story' } = {}) {
         motoLaneMat.opacity = on36 ? 1 : 0;
         motoLaneMat.visible = on36;
         tunnel.visible = on36;
-        conn.links.visible = on36;
+        conn.links.visible = on36 && !mapOverviewCull;
         railGroup.visible = on36;
         if (on36) railGroup.position.y = 0;
         promenade.visible = false;
+        resCrossing.group.visible = false;
+        transit.group.visible = false;
+        transitToday.group.visible = false;
+        underLine.g26.visible = false; underLine.g36.visible = false;
+        underDeck.g26.visible = false; underDeck.g36.visible = false;
         homes.setStreet(on36);
-        underLine.g26.visible = !on36 && !mapOverviewCull;
-        underLine.g36.visible = on36 && !mapOverviewCull;
-        underDeck.g26.visible = !on36 && !mapOverviewCull;
-        underDeck.g36.visible = on36 && !mapOverviewCull;
+        for (let bi = 0; bi < jejantasBridges.length; bi++) {
+          const jb = jejantasBridges[bi];
+          jb.visible = Math.hypot(jb.position.x - camera.position.x, jb.position.z - camera.position.z) < 92;
+        }
         for (let ci = 0; ci < jamCars.length; ci++) {
           const car = jamCars[ci];
           const show = on36 ? (car.userData.keepIn2036 && !car.userData.inLane) : true;
@@ -4042,8 +4241,8 @@ export function createManifestoScene({ mode = 'story' } = {}) {
         for (let i = 0; i < laneBikes.length; i++) { laneBikes[i].visible = on36; if (on36) laneBikes[i].scale.setScalar(1); }
         for (let i = 0; i < cyclists.length; i++) { cyclists[i].visible = on36; if (on36) cyclists[i].scale.setScalar(1); }
         for (let i = 0; i < busShelters.length; i++) { busShelters[i].visible = on36; if (on36) busShelters[i].scale.setScalar(1); }
-        for (let i = 0; i < arrivalBoards.length; i++) { arrivalBoards[i].visible = on36; if (on36) arrivalBoards[i].scale.y = 1; }
-        for (let i = 0; i < stopPoles.length; i++) { stopPoles[i].visible = !on36; if (!on36) stopPoles[i].scale.y = 1; }
+        for (let i = 0; i < arrivalBoards.length; i++) { arrivalBoards[i].visible = on36 && !mapOverviewCull; if (arrivalBoards[i].visible) arrivalBoards[i].scale.y = 1; }
+        for (let i = 0; i < stopPoles.length; i++) { stopPoles[i].visible = !on36 && !mapOverviewCull; if (stopPoles[i].visible) stopPoles[i].scale.y = 1; }
         for (let i = 0; i < bikeHubs.length; i++) { bikeHubs[i].visible = on36; if (on36) bikeHubs[i].scale.set(1, 1, 1); }
         for (let i = 0; i < treeClusters.length; i++) { treeClusters[i].visible = on36; if (on36) treeClusters[i].scale.setScalar(1); }
         for (let i = 0; i < laneTrees.length; i++) { laneTrees[i].visible = on36; if (on36) laneTrees[i].scale.setScalar(1); }
@@ -4054,8 +4253,17 @@ export function createManifestoScene({ mode = 'story' } = {}) {
         for (let i = 0; i < r2Mamak.length; i++) { r2Mamak[i].visible = on36; if (on36) r2Mamak[i].scale.setScalar(1); }
         for (let i = 0; i < r2Pasar.length; i++) { r2Pasar[i].visible = on36; if (on36) r2Pasar[i].scale.setScalar(1); }
         for (let i = 0; i < r2Wakaf.length; i++) { r2Wakaf[i].visible = on36; if (on36) r2Wakaf[i].scale.setScalar(1); }
-        if (stationDistrict) stationDistrict.update(yv);
-        if (sharedSpaces) sharedSpaces.update(yv, 0, 0, elapsed, false);
+        for (let i = 0; i < r3Pergolas.length; i++) { r3Pergolas[i].visible = on36; if (on36) r3Pergolas[i].scale.setScalar(1); }
+        for (let i = 0; i < r3Delivery.length; i++) { r3Delivery[i].visible = on36; if (on36) r3Delivery[i].scale.setScalar(1); }
+        if (stationDistrict) {
+          stationDistrict.group.visible = nearStation;
+          if (nearStation) stationDistrict.update(yv);
+        }
+        if (sharedSpaces) {
+          sharedSpaces.group.visible = nearShared;
+          sharedSpaces.world.visible = false;
+          if (nearShared) sharedSpaces.update(yv, 0, 0, elapsed, true);
+        }
         skyUniforms.uTop.value.copy(on36 ? GOLDEN_PALETTE.skyTop : uglySkyTop);
         skyUniforms.uMid.value.copy(on36 ? GOLDEN_PALETTE.skyMid : uglySkyMid);
         skyUniforms.uHorizon.value.copy(on36 ? GOLDEN_PALETTE.fog : uglyFogCol);
@@ -4070,6 +4278,8 @@ export function createManifestoScene({ mode = 'story' } = {}) {
         for (let si = 0; si < instSets.length; si++) instSets[si].sync(camFrustum, camera.position);
       };
 
+      // Reuse cached shadow map on BOTH scissor passes to keep combined 2-pass Split-Wipe strictly <295 draw calls
+      renderer.shadowMap.autoUpdate = false;
       renderer.setScissorTest(true);
       if (perfBox) { renderer.info.reset(); perfFrame(); }
       // Left pass: 2026 Today
@@ -4077,12 +4287,16 @@ export function createManifestoScene({ mode = 'story' } = {}) {
       renderer.setViewport(0, 0, w, h);
       renderer.setScissor(0, 0, splitPx, h);
       renderer.render(scene, camera);
-      // Right pass: 2036 Jalan Kita (reuse shadow map to avoid doubling shadow pass cost)
-      renderer.shadowMap.autoUpdate = false;
+      // Right pass: 2036 Jalan Kita
       applySplitYear(1);
       renderer.setScissor(splitPx, 0, w - splitPx, h);
       renderer.render(scene, camera);
 
+      if (stationDistrict) stationDistrict.group.visible = prevStationVis;
+      if (sharedSpaces) { sharedSpaces.group.visible = prevSharedVis; sharedSpaces.world.visible = prevSharedWorldVis; }
+      resCrossing.group.visible = prevResVis;
+      transit.group.visible = prevTransitVis;
+      transitToday.group.visible = prevTransitTodayVis;
       sunLight.intensity = prevSunInt;
       hemiLight.intensity = prevHemiInt;
       renderer.shadowMap.autoUpdate = prevShadowAuto;
