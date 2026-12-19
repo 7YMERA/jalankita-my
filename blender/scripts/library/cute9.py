@@ -9,7 +9,7 @@ from anim2 import keys
 from school_clinic import export, fresh
 import characters as ch
 
-def find(prefix): return [o for o in bpy.data.objects if o.name.startswith(prefix)]
+def find(name): return [o for o in bpy.data.objects if o.name == name]  # exact: mesh children are named Parent__Material and must not be re-keyed
 
 def taichi(name, o, phase=0.0):
     ch.MODE = "idle"; ch.N = 96; ch.STEP = 12
@@ -18,7 +18,7 @@ def taichi(name, o, phase=0.0):
         a = 2 * math.pi * f / 96 + phase; s = math.sin(a); c = math.cos(a)
         lift = max(0.0, s)                                                          # arms rise then sink, once per loop
         for sx in (-1, 1):
-            for arm in find(f"{name}_Arm{sx}"): key(arm, f + 1, rot=(math.radians(-10 - 75 * lift), 0, math.radians(sx * (8 + 22 * lift))))
+            for arm in find(f"{name}_Arm{sx}"): key(arm, f + 1, rot=(math.radians(-15 - 45 * lift), 0, math.radians(sx * (8 + 50 * lift))))
             for leg in find(f"{name}_Leg{sx}"): key(leg, f + 1, rot=(math.radians(-6 - 10 * (1 if (c * sx) > 0 else 0.3)), 0, math.radians(sx * 5 + 4 * c)))
         for tr in find(f"{name}_Torso"): key(tr, f + 1, loc=blender_loc(0.09 * c, 0.7 - 0.05 * abs(c), 0), rot=(math.radians(2 * lift), 0, math.radians(-8 * c)))
     return g
