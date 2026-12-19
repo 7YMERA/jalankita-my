@@ -8,6 +8,11 @@
 
 
 
+
+## 2026-12-19 · Neon fix after meshopt, tour stop at the gantries
+- neon.js bakes from raw vertex arrays, which meshopt quantisation garbles (signs drew as black blobs after the meshopt switch). Took the fix from `claude/city-raya-extras`: the shop details GLB loads from the plain copy (`half/` in lite mode). Checked at night, signs and interiors are back.
+- New tour stop at the station forecourt kerb ([15,3.5,-125] looking at [8.4,1,-118]). The gantries are still hard to spot in my shots from here.
+
 ## 2026-12-18 · Forecourt fixes, meshopt copies
 - Station forecourts: median palms/trees inside the footprint are skipped (`ENT` in layout.js, `inEnt` in districts.js), full canopy back (emerald roof, cobalt underside and top, no red), escalator dropped (the footbridge stairs are the way up), lift kept, gantries tinted gold and scaled 1.3.
 - All runtime GLB loads now go through `glb.js` (`loadCute`, meshopt decoder) and read the `meshopt/` copies (anim, weekend, transit, station, festive, shop). story.js too. Plain copies stay in the repo for reference.

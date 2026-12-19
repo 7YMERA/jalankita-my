@@ -88,7 +88,7 @@ async function boot() {
   dist = populate(lib, proc, S, mats, tw);
   fireworks = new Fireworks(scene, lite ? 8 : 14); lightning = new Lightning(scene);
   try { animated = await buildAnimated(scene, REDUCED, lite, { masjid: SPOTS.masjid, shops: SHOP_ROWS, school: SPOTS.school }); } catch (e) { console.warn('animated', e); }
-  try { neon = await buildNeon(scene, REDUCED); } catch (e) { console.warn('neon', e); }
+  try { neon = await buildNeon(scene, REDUCED, lite); } catch (e) { console.warn('neon', e); }
   try { festival = await buildFestival(scene, SHOP_ROWS, SPOTS.masjid, REDUCED, lite); } catch (e) { console.warn('festival', e); }
   river = buildRiver(scene, REDUCED);
   if (animated?.bike) drv = new Drive(scene, $('hud'), animated.bike, lib.Bus || raw.Cute_Bus);
@@ -167,7 +167,7 @@ const KEYS = new Set(); let drag = null, stick = { x: 0, y: 0 }, speedMul = 1;
 const TOUR = [
   [[140, 100, 470], [0, 12, 260]], [[40, 26, 340], [0, 9, 190]], [[6, 12.5, 230], [0, 9, 80]], [[34, 8, 150], [0, 9, 40]],
   [[-30, 3.2, 3], [-190, 7, 1]], [[-120, 3.4, 1.5], [-240, 6, 0]], [[-175, 26, -60], [-140, 6, -140]], [[-120, 34, -170], [-30, 40, -250]],
-  [[-60, 30, -300], [0, 60, -240]], [[10, 12, -220], [0, 8, -80]], [[70, 40, -120], [60, 4, 40]], [[88, 11, 104], [66, 5, 30]],
+  [[-60, 30, -300], [0, 60, -240]], [[10, 12, -220], [0, 8, -80]], [[15, 3.5, -125], [8.4, 1, -118]], [[70, 40, -120], [60, 4, 40]], [[88, 11, 104], [66, 5, 30]],
   [[130, 7, 240], [200, 5, 320]], [[-30, 18, 280], [-65, 2, 330]],
 ];
 const tourPos = new THREE.CatmullRomCurve3(TOUR.map((k) => new THREE.Vector3(...k[0])), true, 'centripetal');
