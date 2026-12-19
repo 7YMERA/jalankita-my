@@ -93,3 +93,12 @@ Generator `cute9.py`. `dawn/` roots are node-animated; `dawn/skinned/` has the o
 
 ## Skinned weekend (`weekend/skinned/`)
 `cute_anim_cyclists_weekend` (Cute_Cyclist_Red/Blue/Kid) and `cute_anim_joggers` (Cute_Jogger_A/B/C): one skinned mesh per root, same root and clip names as the originals (15 clips each). Made with `tools/skinpack.mjs`; not compressed. Dawn fix: tai chi and sweeper previously double-keyed the mesh children (names `Parent__Material`); regenerated and re-skinned.
+
+## Skinned festival, transit and misc (`*/skinned/`)
+
+Single skinned mesh per root (1 draw call each), same root and clip names as the node-animated originals. Plain, uncompressed GLBs: clone with `SkeletonUtils.clone`. Emissive glows (headlights, phone screens, embers) are flattened into vertex colour.
+
+- `festive/skinned/cute_anim_lion_dance.glb`: drummer and two lions (19 clips).
+- `transit/skinned/`: commuter_phone, commuter_walk_phone, delivery_rider, ehail_car, feeder_bus.
+- `weekend/skinned/`: busker, bubbles.
+- `anim/skinned/`: cyclist, moto, satay_seller, cats, walkers.
