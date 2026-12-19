@@ -68,3 +68,6 @@ The busker's guitar in `weekend/cute_anim_busker` was rebuilt (body, hole, neck,
 - `cute_wakaf_masjid.glb`: root `Cute_Wakaf_Masjid`, raised wakaf with green roof, prayer mat, shoe rack and water urn.
 - `cute_anim_stroller_walkers.glb`: two tudung mums with single and double strollers, 24-frame walk loop toward +Z, wheels spin.
 - `cute_anim_scooter_student.glb`: school boy on a kick scooter (deck and wheels spin, body idles), 48-frame loop.
+
+## Raya extras (`festive/cute_raya_extras.glb`)
+Roots `Cute_Kuih_Raya_Stall` (green canopy, six kuih trays, hanging ketupat, sign), `Cute_Lemang_Stand` (bamboo logs on an ember bed), `Cute_Raya_Arch` (7 m gateway with lights, ketupat and SELAMAT HARI RAYA board). Generator `cute6.py`.
