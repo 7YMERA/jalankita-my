@@ -102,7 +102,6 @@ async function boot() {
   dist = populate(lib, proc, S, mats, tw);
   fireworks = new Fireworks(scene, lite ? 8 : 14); lightning = new Lightning(scene);
   try { animated = await buildAnimated(scene, REDUCED, lite, { masjid: SPOTS.masjid, shops: SHOP_ROWS, school: SPOTS.school }); } catch (e) { console.warn('animated', e); }
-  try { neon = await buildNeon(scene, REDUCED); } catch (e) { console.warn('neon', e); }
   try { festival = await buildFestival(scene, SHOP_ROWS, SPOTS.masjid, REDUCED, lite); } catch (e) { console.warn('festival', e); }
   river = buildRiver(scene, REDUCED);
   if (animated?.bike) drv = new Drive(scene, $('hud'), animated.bike, lib.Bus || raw.Cute_Bus);
@@ -134,6 +133,8 @@ async function boot() {
   animated?.setMoment?.(env.mood);
   const q = params.get('mood'); if (q && MOODS.includes(q)) setMood(q, true);
   $('loading').classList.add('done');
+  // Shop signs and laundry (about 1.3 MB) stream in after the city is already showing, so slow phones reach the street sooner.
+  buildNeon(scene, REDUCED).then((n) => { neon = n; }).catch((e) => console.warn('neon', e));
   window.CITY = { get drv() { return drv; }, get tl() { return tlapse; }, ready: true, spots: SPOTS, rows: SHOP_ROWS, get festival() { return festival; }, camera, cam, setPose, setMood, frame, stats: dist.stats, S, traffic, env, renderer, scene, paused: false, amb, updateSound, setMode: (m) => setMode(m) };
   story = initStory({ scene, cam, lib, S, mats, setMode, setMood, env, traffic, audio: storyAudio }); window.CITY.story = story; // Story mode: follow a person through the city
   if (params.has('shot')) window.CITY.paused = true;
@@ -410,3 +411,8 @@ function loop() {
 if (coarse) $('hint').textContent = 'Drag to look · use the stick to move';
 setTimeout(() => $('hint').classList.add('hide'), 12000);
 boot().catch((e) => { console.error(e); $('loadmsg').textContent = 'Could not start 3D: ' + e.message; });
+
+// Keep the city's models after the first visit (see sw.js) so a return trip skips the multi-MB download.
+if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
+  addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}), { once: true });
+}

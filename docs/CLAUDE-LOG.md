@@ -3,6 +3,19 @@
 > Read this first alongside `7YMERA/skills/project-skills/alif-manifesto/SKILL.md`. Update it in the same commit as any change. Keep under ~200 lines.
 
 
+## 2026-12-19 City load: meshopt animated models and model cache
+- City loads the meshopt copies of the animated packs and shop signs (`cute/anim/meshopt`, `cute/shop/meshopt`, from `claude/city-night-details`, see `docs/COMPRESSION.md`) in `animated.js`, `neon.js` and `story.js`. Builder (`src/builder`) still uses the plain files.
+- 4x CPU, slow 4G: ready 30.1 s to 25.8 s, 5.8 MB to 4.9 MB (from 36.7 s and 7.9 MB at the start).
+- `sw.js` now keeps `.glb` models (stale-while-revalidate, cache `jalankita-models-v1`). `city3d` registers it too. 77 models cached after one visit.
+- Not done: streaming districts nearest-first. It needs `populate()` split by district, which I did not attempt blind. No models dropped.
+
+## 2026-12-18 Low-end phone pass (4x CPU, slow 4G)
+- Measured at 390 px, CPU x4, 1.6 Mbps, 150 ms latency. Landing: FCP 640 ms, interactive in 2.2 s, 164 KB, no 3D, so nothing to trim. Builder: first paint about 1 s.
+- City was the stall: ready in 36.7 s, 7.9 MB. Shop signs and laundry (about 1.3 MB) now load after the loading screen closes (`neon` in `src/city3d/main.js`). Now 30.1 s, 5.8 MB. The rest is the 5 MB model library, which the street needs; pruning it is the next step.
+- Builder shows a shimmer skeleton (`data-loading` on the canvas host, styles in `mobile.css`) while its kit streams in. The city already had a loading card.
+- `terrain_color.jpg` and the 1024 logo are not loaded by any page, so I left them alone.
+- Not tested on a real phone.
+
 ## 2026-12-18 · Mobile round 11: landscape iPad splash and full phone walkthrough (on `claude/mobile-builder`, merged with the latest `claude/release-candidate`)
 
 - Landscape splash images for iPad, iPad Air and iPad Pro.
