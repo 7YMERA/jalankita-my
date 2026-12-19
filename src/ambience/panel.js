@@ -5,7 +5,7 @@ export function mountSoundPanel(host, amb, { label = 'Sound', pillClass = '', mu
   const wrap = document.createElement('div'); wrap.className = 'amb' + (down ? ' amb--down' : '');
   if (!amb.supported) { wrap.hidden = true; host.appendChild(wrap); return wrap; }
   wrap.innerHTML = `
-    <button type="button" class="amb-main ${pillClass}" aria-pressed="false" aria-expanded="false" aria-controls="amb-drawer"><span class="amb-ico" aria-hidden="true"></span><span class="amb-lbl">${label}: off</span></button>
+    <button type="button" class="amb-main ${pillClass}" aria-label="${label}" aria-pressed="false" aria-expanded="false" aria-controls="amb-drawer"><span class="amb-ico" aria-hidden="true"></span><span class="amb-lbl">${label}: off</span></button>
     <div class="amb-drawer" id="amb-drawer" role="group" aria-label="Sound settings" hidden>
       ${musicRow ? '<label class="amb-row"><input type="checkbox" data-k="music"> Music</label>' : ''}
       <label class="amb-row"><input type="checkbox" data-k="prayer"> Distant call to prayer <small>(dawn and dusk, near mosques)</small></label>

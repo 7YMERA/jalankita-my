@@ -155,8 +155,11 @@ export function createPolish({ baseline, getState, applyState, showToast }) {
   }
   function openCoach() { step = 0; renderCoach(); ui.coach.hidden = false; ui.coachNext.focus({ preventScroll: true }); }
   function closeCoach() {
+    const hadFocus = ui.coach.contains(document.activeElement);
     ui.coach.hidden = true;
     try { localStorage.setItem(COACH_KEY, '1'); } catch (_) {}
+    // keep keyboard users in place: hand focus back to the Help button
+    if (hadFocus && ui.help) ui.help.focus({ preventScroll: true });
   }
   ui.coachNext?.addEventListener('click', () => { if (step < COACH.length - 1) { step++; renderCoach(); } else closeCoach(); });
   ui.coachSkip?.addEventListener('click', closeCoach);
