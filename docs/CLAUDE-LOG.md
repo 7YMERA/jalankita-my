@@ -18,6 +18,9 @@
 ## 2026-12-19 · Neon fix after meshopt, tour stop at the gantries
 - neon.js bakes from raw vertex arrays, which meshopt quantisation garbles (signs drew as black blobs after the meshopt switch). Took the fix from `claude/city-raya-extras`: the shop details GLB loads from the plain copy (`half/` in lite mode). Checked at night, signs and interiors are back.
 - New tour stop at the station forecourt kerb ([15,3.5,-125] looking at [8.4,1,-118]). The gantries are still hard to spot in my shots from here.
+## 2026-12-19: CNY and Deepavali extras, neon sign fix on the city base
+- `festival.js`: CNY gets a mandarin stall, angpao tree and red lantern arch; Deepavali a sweets stall, rangoli stand and gold arch (`cute/festive/cute_cny_extras`, `cute_deepavali_extras`). Fixed: `neon.js` loaded the meshopt shop file and drew black blobs (bake() reads raw arrays); it now loads the plain file, or `shop/half/` in lite mode. Pre-existing meshopt copies on this branch were restored to the city thread's versions.
+
 ## 2026-12-19: Raya extras and everyday set on the current city base
 - Branch `claude/city-raya-extras` (off `project-thread-0lkg3d`): `everyday.js` (interchanges, wakaf, skinned stroller and scooter walkers) wired into `main.js`; `festival.js` Raya set gains a kuih stall, lemang stand and gateway arch at the mosque courtyards (`cute/festive/cute_raya_extras.glb`). Not done on this base: half-res shop signs in lite mode (the city thread's `neon.js` differs; `shop/half/` is in the assets).
 
