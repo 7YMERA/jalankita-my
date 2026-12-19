@@ -2,6 +2,9 @@
 
 > Read this first alongside `7YMERA/skills/project-skills/alif-manifesto/SKILL.md`. Update it in the same commit as any change. Keep under ~200 lines.
 
+## 2026-12-19: everyday set placed in the city
+- New `src/city3d/everyday.js` (hooks in `main.js`): bus interchanges at (70,-103) and (-70,103) (lite: first only), wakaf beside the masjid plaza at (-72,-10), stroller mums and kick-scooter students walking the promenade (2/4 by lite). Scooter student now has a kick cycle; interchange has red bus lane and BAS markings. Open: Three warns 'Texture marked for update but image is undefined' once per WebP texture (renders fine).
+
 ## 2026-12-18 Plan ideas that change the scene (aligned with docs/HANDOFF.md)
 - `ideas.js` + `traffic.setIdea`: six switches in the City stats panel, default ON (the 2036 plan); untick to see today. Goal 1 lanes (reserved lanes vs grey road, buses and cars share lane and slow when off), bike track, Goal 2 shaded five-foot ways and MRT every 3 min (2 vs 4 trains), Goal 3 car parks become green decks with trees, car-free pasar street (paving, stalls, no cars).
 - Stats are now measured against "today" (all off). Island-stop modules keep their baked paint when lanes are switched off. Draw calls aerial about 1020.
