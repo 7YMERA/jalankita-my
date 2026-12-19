@@ -71,3 +71,8 @@ The busker's guitar in `weekend/cute_anim_busker` was rebuilt (body, hole, neck,
 
 ## Raya extras (`festive/cute_raya_extras.glb`)
 Roots `Cute_Kuih_Raya_Stall` (green canopy, six kuih trays, hanging ketupat, sign), `Cute_Lemang_Stand` (bamboo logs on an ember bed), `Cute_Raya_Arch` (7 m gateway with lights, ketupat and SELAMAT HARI RAYA board). Generator `cute6.py`.
+
+## CNY and Deepavali extras (`festive/`)
+- `cute_cny_extras.glb`: `Cute_Mandarin_Stall`, `Cute_CNY_Arch` (red/gold, lanterns, GONG XI FA CAI), `Cute_Angpao_Tree`.
+- `cute_deepavali_extras.glb`: `Cute_Sweets_Stall` (murukku and ladoo), `Cute_Deepavali_Arch` (gold, HAPPY DEEPAVALI), `Cute_Rangoli_Stand`.
+Generator `cute7.py`.
