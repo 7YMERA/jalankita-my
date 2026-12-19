@@ -2,6 +2,13 @@
 
 > Read this first alongside `7YMERA/skills/project-skills/alif-manifesto/SKILL.md`. Update it in the same commit as any change. Keep under ~200 lines.
 
+## 2026-12-19 · Reel and demo fixes, 30 s vertical trailer (branch claude/share-trailer)
+
+- `weekend-reel.mp4`: prayer shot reframed so it ends outside the masjid canopy.
+- `make-your-own-story-demo.mp4`: first scene now starts on "Today" and flips to the idea (the capture rig re-seeks the first beat in the before view).
+- `trailer-vertical-30s.mp4` (30 s, 1080x1920, sound): the main trailer path at 9:16. Filmed from `claude/project-thread-0lkg3d` (bac984f), not `claude/release-candidate`: on release-candidate the motorbikes and props along the five-foot ways render as black blobs under swiftshader (golden hour, shophouse streets). Worth a look in a real browser before release.
+- All media is in the project files folder `kakilima-trailer/`, not in git. The swarm was ended by the owner after this.
+
 ## 2026-12-19 · Weekend reel and Make-your-own-story demo (branch claude/share-trailer)
 
 - `weekend-reel.mp4` (28 s, 5.1 MB, sound): car-free Sunday (weekend mode on), Friday prayer at the masjid and school-out (golden hour), rain umbrellas in the five-foot way. Filmed from `claude/project-thread-0lkg3d` tip bac984f.
