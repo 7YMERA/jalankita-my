@@ -13,6 +13,13 @@
 
 
 
+
+## 2026-12-19 · Batched static props, skinned weekend and dawn packs
+- `batch.js` (`batchStatic`, `placement`): static GLB roots drawn as one InstancedMesh per mesh. Used for the weekend stalls (now removing the root offset), the station kit (kiosks, pillars, benches), and the festival static pieces (ketupat, kolam). Forecourt floor/canopy boxes merged per material. Batched station meshes are shown only within 220 m (150 lite) of a station, they are not frustum-culled.
+- Skinned packs swapped in: weekend cyclists and joggers (`weekend/skinned/`), dawn tai chi and sweeper (`dawn/skinned/`); the sweeper no longer needs the box broom, which remains only as a fallback.
+- Draw calls (full): boulevard 870, station 682, aerial 850, market 826 (lite 687 / 556 / 579 / 620). Since the start of the pass: 1098 / 761 / 1176 / 925.
+- Open: the tai chi group looks much like the idle one in a still frame; judge the clip in a browser.
+
 ## 2026-12-19 · Skinned people, draw-call pass
 - Crowd people (`people`, idle, fidget, umbrella) load from `assets/models/cute/anim/skinned/` (plain GLBs, one draw call each, cloned with SkeletonUtils.clone); falls back to the meshopt files if they fail. Night-market crowd raised to 18 per block in 3 blocks (8 in 2 blocks lite).
 - Cheap wins: animated pieces cull at 110 m (70 lite) instead of 150/90, shadow casters to 150 m, and small static parts (bbox diagonal under 9 m: lamps, benches, bins, small plants) are hidden beyond 320 m (200 lite).

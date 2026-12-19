@@ -1,19 +1,21 @@
 import * as THREE from 'three';
-import { loadCute, loadSkinned } from './glb.js';
+import { loadCute, loadSkinned, loadPlain } from './glb.js';
 import { SkeletonUtils } from 'three/examples/jsm/utils/SkeletonUtils.js';
 import { BufferGeometryUtils } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { neonMats } from './neon.js';
+import { batchStatic, placement } from './batch.js';
 import { STATIONS, ISLAND_STOPS, ENT } from './layout.js';
 
 const BASE = import.meta.env?.BASE_URL ?? './';
-const loadWk = (n) => loadCute(`assets/models/cute/weekend/${n}.glb`);
+const loadWk = (n) => (/cyclists|joggers/.test(n) ? loadPlain(`assets/models/cute/weekend/skinned/${n}.glb`).then((g) => { g.skinned = true; return g; }).catch(() => loadCute(`assets/models/cute/weekend/${n}.glb`)) : loadCute(`assets/models/cute/weekend/${n}.glb`));
+const loadDawn = (n) => loadPlain(`assets/models/cute/dawn/skinned/${n}.glb`).then((g) => { g.skinned = true; return g; }).catch(() => null);
 const loadT = (n) => loadCute(`assets/models/cute/transit/cute_anim_${n}.glb`);
 const load = (n) => loadCute(`assets/models/cute/anim/cute_anim_${n}.glb`);
 
 // Hero animated pieces (keyframed node transforms, played with AnimationMixer): spinning wau,
 // rippling flags, a bus with opening doors and a few walkers. Few instances, so no baking.
 export async function buildAnimated(scene, reduced, lite = false, spots = {}) {
-  const nightCrowd = [];
+  const nightCrowd = [], stationMeshes = []; // stationMeshes: batched entrance props, shown only near a station (they are not frustum-culled)
   const mixers = [], walkers = [];
   const add = (src, x, y, z, yaw = 0, s = 1, speed = 1) => {
     const o = src.skinned ? SkeletonUtils.clone(src.scene) : src.scene.clone(true);
@@ -36,6 +38,7 @@ export async function buildAnimated(scene, reduced, lite = false, spots = {}) {
   const stnLoad = (n) => loadCute(`assets/models/cute/station/cute_anim_${n}.glb`).catch(() => null);
   const stnLift = await stnLoad('lift'); // the stairs from the footbridge stay the way up; no escalator
   const stationKit = await loadCute('assets/models/cute/station/cute_station_static.glb').catch(() => null);
+  const [dawnTaichi, dawnSweeper] = await Promise.all([loadDawn('cute_anim_taichi'), loadDawn('cute_anim_sweeper')]);
   const castOf = (g) => (g ? g.scene.children.map((r) => ({ name: r.name, skinned: !!g.skinned, scene: r, animations: g.animations.filter((c) => c.name.startsWith(r.name + '_')) })) : []);
   const idleCast = castOf(pIdle), fidgetCast = castOf(pFidget), umbCast = castOf(pUmb);
   const cast = people ? people.scene.children.map((r) => ({ name: r.name, skinned: !!people.skinned, scene: r, animations: people.animations.filter((c) => c.name.startsWith(r.name + '_')) })) : [];
@@ -92,7 +95,7 @@ export async function buildAnimated(scene, reduced, lite = false, spots = {}) {
   // Weekend: car-free boulevard with extra cyclists, joggers and pop-up stalls (toggled by the mood bar)
   const weekend = { crowd: [], stalls: [] };
   // each root of a multi-root file gets only the clips whose nodes live under it
-  const rootsOf = (g) => (g ? g.scene.children.map((r) => ({ name: r.name, scene: r, animations: g.animations.filter((c) => c.tracks.some((t) => r.getObjectByName(THREE.PropertyBinding.parseTrackName(t.name).nodeName))) })) : []);
+  const rootsOf = (g) => (g ? g.scene.children.map((r) => ({ name: r.name, skinned: !!g.skinned, scene: r, animations: g.animations.filter((c) => c.tracks.some((t) => r.getObjectByName(THREE.PropertyBinding.parseTrackName(t.name).nodeName))) })) : []);
   const wkCycs = rootsOf(wkCyc), wkJogs = rootsOf(wkJog);
   const wkRiders = wkCycs.length ? wkCycs : (cyc ? [cyc] : []);
   for (let k = 0; wkRiders.length && k < (lite ? 6 : 12); k++) {
@@ -116,7 +119,7 @@ export async function buildAnimated(scene, reduced, lite = false, spots = {}) {
       const m = new THREE.Matrix4().compose(new THREE.Vector3(sd * 14.7, 0.2, z + (sd > 0 ? 14 : 0)), q.setFromAxisAngle(up, sd > 0 ? -Math.PI / 2 : Math.PI / 2).clone(), new THREE.Vector3(1, 1, 1));
       slots[i++ % kinds.length].push(m); if (!lite && i % 3 === 0) buntSlots.push(m);
     }
-    const batch = (root, list) => { if (!list.length) return; root.traverse((o) => { if (!o.isMesh) return; const im = new THREE.InstancedMesh(o.geometry, o.material, list.length); list.forEach((m, j) => im.setMatrixAt(j, pm.multiplyMatrices(m, o.matrixWorld))); im.instanceMatrix.needsUpdate = true; im.frustumCulled = false; im.visible = false; scene.add(im); weekend.stalls.push(im); }); };
+    const batch = (root, list) => { for (const im of batchStatic(scene, root, list, { visible: false })) weekend.stalls.push(im); };
     kinds.forEach((k, j) => batch(k, slots[j])); if (bunting) batch(bunting, buntSlots);
   } else { // fallback: striped canopies on tables, two instanced meshes
     const zs = []; for (let z = -270; z <= 270; z += 30) zs.push(z);
@@ -139,7 +142,8 @@ export async function buildAnimated(scene, reduced, lite = false, spots = {}) {
   if (tRider) for (let k = 0; k < (lite ? 2 : 5); k++) { const sd = k % 2 ? 1 : -1, o = add(tRider, sd * 25.6, 0.2, -280 + k * 110, sd > 0 ? 0 : Math.PI, 1, 1); riders.push({ o, dir: sd, speed: 7.5 + (k % 3) }); }
   // Station entrance pavilions: at the foot of each footbridge stair, on the median kerb side, a small ground-level
   // concourse with a canopy, ticket gantries, a kiosk, a wayfinding pillar and a lift; the footbridge stairs are the way up
-  { const cobalt = new THREE.MeshLambertMaterial({ color: 0x0047ab }), red = new THREE.MeshLambertMaterial({ color: 0xd92332 }), emerald = new THREE.MeshLambertMaterial({ color: 0x0e7c59 }), sand = new THREE.MeshLambertMaterial({ color: 0xd6cbb8 }), steel = new THREE.MeshLambertMaterial({ color: 0xb5bcc4 });
+  { const stnBatch = new Map(), fcGeos = new Map();
+    const cobalt = new THREE.MeshLambertMaterial({ color: 0x0047ab }), red = new THREE.MeshLambertMaterial({ color: 0xd92332 }), emerald = new THREE.MeshLambertMaterial({ color: 0x0e7c59 }), sand = new THREE.MeshLambertMaterial({ color: 0xd6cbb8 }), steel = new THREE.MeshLambertMaterial({ color: 0xb5bcc4 });
     const part = (re) => stationKit?.scene.children.find((c) => re.test(c.name));
     for (const sz of STATIONS) for (const sd of [-1, 1]) {
       const g = new THREE.Group(), face = sd > 0 ? Math.PI / 2 : -Math.PI / 2; // local +x points at the stairs side (the kerb)
@@ -147,15 +151,18 @@ export async function buildAnimated(scene, reduced, lite = false, spots = {}) {
       box(sand, 4.4, 0.08, 9, -1.1, 0.04, 0); // paved forecourt, ends at the kerb
       for (const [x, z] of [[-3.3, -4.6], [-3.3, 4.6], [1.1, -4.6], [1.1, 4.6]]) box(steel, 0.2, 3.3, 0.2, x, 1.65, z); // full canopy over the forecourt
       box(emerald, 4.8, 0.28, 10, -1.1, 3.45, 0); box(cobalt, 4.9, 0.14, 10.1, -1.1, 3.2, 0); box(cobalt, 4.9, 0.08, 10.1, -1.1, 3.64, 0);
-      g.position.set(sd * ENT.x, 0.23, sz + ENT.z); g.rotation.y = sd > 0 ? 0 : 0; scene.add(g);
+      g.position.set(sd * ENT.x, 0.23, sz + ENT.z); g.updateMatrixWorld(true); // static boxes: merged per material across all forecourts below
+      g.children.forEach((c) => { const geo = c.geometry.clone().applyMatrix4(c.matrixWorld); if (!fcGeos.has(c.material)) fcGeos.set(c.material, []); fcGeos.get(c.material).push(geo); });
       const at = (lx, lz) => [sd * ENT.x + (sd > 0 ? lx : -lx), sz + ENT.z + lz]; // local +x = toward the kerb, stairs side
       if (tGantry) for (const k of [-1.1, 1.1]) { const [x, z] = at(-1.4, k); const gt = add(tGantry, x, 0.23, z, sd > 0 ? Math.PI / 2 : -Math.PI / 2, 1.3, 1); gt.traverse((m) => { if (m.isMesh) { m.material = m.material.clone(); m.material.color.multiply(new THREE.Color(0xffa83a)); m.material.emissive = new THREE.Color(0xff9a2e); m.material.userData.base = 0.9; m.material.emissiveIntensity = 0.9; neonMats.push(m.material); } }); }
       const k = part(/Kiosk/), w = part(/Wayfinding/), bn = part(/Bench_Timber/);
-      const put = (c, x, z, ry) => { if (!c) return; const o = c.clone(true); o.position.set(x, 0.23, z); o.rotation.y = ry; scene.add(o); };
+      const put = (c, x, z, ry) => { if (!c) return; if (!stnBatch.has(c)) stnBatch.set(c, []); stnBatch.get(c).push(placement(x, 0.23, z, ry)); };
       let [x, z] = at(-2.2, -3.2); put(k, x, z, sd > 0 ? -Math.PI / 2 : Math.PI / 2);
       [x, z] = at(0.5, 3.9); put(w, x, z, face); [x, z] = at(-2.6, 3.4); put(bn, x, z, sd > 0 ? -Math.PI / 2 : Math.PI / 2);
       if (stnLift) { [x, z] = at(-2.4, 2.4); add(stnLift, x, 0.23, z, sd > 0 ? -Math.PI / 2 : Math.PI / 2, 1, 1); }
     }
+    for (const [c, list] of stnBatch) stationMeshes.push(...batchStatic(scene, c, list));
+    for (const [mat, geos] of fcGeos) { const m = new THREE.Mesh(BufferGeometryUtils.mergeBufferGeometries(geos.map((g) => (g.index ? g.toNonIndexed() : g))), mat); m.frustumCulled = false; scene.add(m); stationMeshes.push(m); }
   }
   // Night market: the aisles fill up after dark (people browsing the stalls)
   if (idleCast.length) for (const b of (spots.pasar || []).slice(0, lite ? 2 : 3)) for (let k = 0; k < (lite ? 8 : 18); k++) {
@@ -165,16 +172,17 @@ export async function buildAnimated(scene, reduced, lite = false, spots = {}) {
   // Early morning, dawn only: a tai chi group and joggers in the city park, street sweepers on the promenade
   { const park = (spots.park || [])[0], jog = wkJogs.length ? wkJogs : cast;
     const dp = (src, x, z, yaw, sp, sc = 1) => { const o = add(src, x, 0.2, z, yaw, sc, sp); mixers[mixers.length - 1].setTime(Math.random() * 1.2); o.userData.off = true; o.userData.cull = lite ? 50 : 75; moments.dawn.push(o); return o; };
-    if (park && idleCast.length) {
-      for (let r = 0; r < 2; r++) for (let c = 0; c < 3; c++) dp(idleCast[(r * 3 + c) % idleCast.length], park.cx + 14 + c * 1.7, park.cz - 8 - r * 1.7, Math.PI, 0.35); // slow, in unison
+    if (park && (idleCast.length || dawnTaichi)) {
+      const tc = rootsOf(dawnTaichi); // real tai chi clips when the pack loads, else the idle clip slowed down
+      for (let r = 0; r < 2; r++) for (let c = 0; c < 3; c++) { const i = r * 3 + c; dp(tc.length ? tc[i % tc.length] : idleCast[i % idleCast.length], park.cx + 14 + c * 1.7, park.cz - 8 - r * 1.7, Math.PI, tc.length ? 1 : 0.35); }
       if (jog.length) for (let k = 0; k < (lite ? 2 : 4); k++) { const o = dp(jog[k % jog.length], park.x0 + 6 + k * 9, park.cz + (k % 2 ? 1.0 : -1.0), k % 2 ? Math.PI / 2 : -Math.PI / 2, wkJogs.length ? 1 : 1.7); dawnRun.push({ o, dir: k % 2 ? 1 : -1, speed: 2.7 + (k % 2) * 0.4, min: park.x0 + 4, max: park.x1 - 4 }); }
     }
     if (cast.length) for (let k = 0; k < (lite ? 1 : 2); k++) {
-      const sd = k ? 1 : -1, o = dp(cast[(k + 2) % cast.length], sd * 34.4, -120 + k * 200, sd > 0 ? 0 : Math.PI, 0.7);
-      const broom = new THREE.Group(), wood = new THREE.MeshLambertMaterial({ color: 0x8a5a33 }), bristle = new THREE.MeshLambertMaterial({ color: 0xd6cbb8 });
+      const sw = rootsOf(dawnSweeper)[0], sd = k ? 1 : -1, o = dp(sw || cast[(k + 2) % cast.length], sd * 34.4, -120 + k * 200, sd > 0 ? 0 : Math.PI, sw ? 1 : 0.7);
+      if (!sw) { const broom = new THREE.Group(), wood = new THREE.MeshLambertMaterial({ color: 0x8a5a33 }), bristle = new THREE.MeshLambertMaterial({ color: 0xd6cbb8 });
       const pole = new THREE.Mesh(new THREE.BoxGeometry(0.06, 1.5, 0.06), wood); pole.position.set(0, 0.8, 0); pole.rotation.x = 0.5; broom.add(pole);
       const head = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.12, 0.14), bristle); head.position.set(0, 0.08, 0.5); broom.add(head);
-      broom.position.set(0.35, 0.15, 0.35); o.add(broom);
+      broom.position.set(0.35, 0.15, 0.35); o.add(broom); }
       walkers.push({ o, dir: sd, speed: 0.55 });
     }
   }
@@ -206,6 +214,7 @@ export async function buildAnimated(scene, reduced, lite = false, spots = {}) {
     setNight(on) { for (const o of nightCrowd) o.userData.off = !on; },
     setCyclists(on) { for (const r of riders) if (!r.weekend) r.o.userData.off = !on; },
     update(dt, cam) {
+      if (cam && stationMeshes.length) { let dn = 1e9; for (const z of STATIONS) dn = Math.min(dn, Math.hypot(cam.x, cam.z - z)); const sv = dn < (lite ? 150 : 220); if (stationMeshes[0].visible !== sv) for (const m of stationMeshes) m.visible = sv; }
       // distance culling: far pieces are hidden and not animated (keeps draw calls and CPU down)
       for (let i = 0; i < mixers.length; i++) { const o = mixers[i].getRoot(); if (o === bike) { if (!reduced) mixers[i].update(dt); continue; } const far = cam && Math.hypot(o.position.x - cam.x, o.position.z - cam.z) > (o.userData.cull || (lite ? 70 : 110)); const hide = far || o.userData.off; if (o.visible === hide) o.visible = !hide; if (!far && !reduced) mixers[i].update(dt); }
       if (reduced) return;

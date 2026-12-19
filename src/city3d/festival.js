@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { loadCute } from './glb.js';
 import { neonMats } from './neon.js';
+import { batchStatic, placement } from './batch.js';
 
 const BASE = import.meta.env?.BASE_URL ?? './';
 const load = (n) => loadCute(`assets/models/cute/festive/${n}.glb`);
@@ -16,7 +17,9 @@ export async function buildFestival(scene, rows, masjids, reduced = false, lite 
   for (const g of Object.values(sets)) { g.visible = false; scene.add(g); }
   const mixers = [];
   const roots = (g) => g.scene.children.map((r) => ({ r, clips: g.animations.filter((c) => c.tracks.some((t) => r.getObjectByName(THREE.PropertyBinding.parseTrackName(t.name).nodeName))) }));
+  const statics = new Map(); // set -> Map(src -> placements): static pieces are instanced instead of cloned
   const put = (set, src, x, y, z, yaw, sc = 1) => {
+    if (!src.clips.length) { if (!statics.has(set)) statics.set(set, new Map()); const m = statics.get(set); if (!m.has(src)) m.set(src, []); m.get(src).push(placement(x, y, z, yaw, sc)); return null; }
     const o = src.r.clone(true); o.position.set(x, y, z); o.rotation.y = yaw; o.scale.setScalar(sc);
     o.traverse((m) => { if (m.isMesh) m.castShadow = false; });
     set.add(o);
@@ -46,6 +49,7 @@ export async function buildFestival(scene, rows, masjids, reduced = false, lite 
   if (kolams.length) pick(heritage, nRows).forEach((r, i) => { const [x, z] = world(r, i % 2 ? 4 : -4, 6.4); put(sets.deepavali, kolams[i % kolams.length], x, 0.26, z, r.yaw, 1); });
   if (diyaRow) pick(heritage.slice(1), nRows).forEach((r) => { const [x, z] = world(r, 0, 4.9); put(sets.deepavali, diyaRow, x, 0.25, z, r.yaw, 1); });
   if (diyaCl) pick(heritage, lite ? 2 : 5).forEach((r) => { const [x, z] = world(r, 9, 5.2); put(sets.deepavali, diyaCl, x, 0.25, z, r.yaw, 1); });
+  for (const [set, m] of statics) for (const [src, list] of m) for (const im of batchStatic(scene, src.r, list)) { scene.remove(im); set.add(im); }
   let cur = 'off';
   return {
     get current() { return cur; },
