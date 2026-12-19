@@ -57,3 +57,14 @@ The busker's guitar in `weekend/cute_anim_busker` was rebuilt (body, hole, neck,
 - `cute_anim_lift` glass lift with sliding doors and a status lamp (4 s loop)
 - `cute_station_static` `Cute_Bench_Timber`, `Cute_Bench_Steel`, `Cute_Wayfinding_Pillar` (textured two-sided panels), `Cute_Kiosk` (lit hatch, awning, sign)
 `transit/cute_anim_ehail_car` now has four separate wheels that roll while it drives in.
+
+## School and clinic (`school/`)
+- `cute_school_clinic.glb`: roots `Cute_Clinic_Front` (ramp with rails, KLINIK board, green-cross sign), `Cute_School_Canteen` (stalls, tables, menu board), `Cute_Pharmacy_Fascia`, `Cute_Pharmacy_Blade`.
+- `cute_anim_crossing_guard.glb`: hi-vis guard raising and lowering a BERHENTI/STOP sign, 4 s loop, 5 clips.
+- `meshopt/` full-texture copies; `meshopt_half/` half-resolution textures for phones.
+
+## Everyday (`everyday/`)
+- `cute_bus_interchange.glb`: root `Cute_Bus_Interchange`, 20 m island platform with canopy, benches, tactile strip, back glass, route board and a 1:12 ramp with rails at the +X end.
+- `cute_wakaf_masjid.glb`: root `Cute_Wakaf_Masjid`, raised wakaf with green roof, prayer mat, shoe rack and water urn.
+- `cute_anim_stroller_walkers.glb`: two tudung mums with single and double strollers, 24-frame walk loop toward +Z, wheels spin.
+- `cute_anim_scooter_student.glb`: school boy on a kick scooter (deck and wheels spin, body idles), 48-frame loop.
