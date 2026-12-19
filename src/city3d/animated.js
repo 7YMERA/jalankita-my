@@ -7,10 +7,11 @@ import { batchStatic, placement } from './batch.js';
 import { STATIONS, ISLAND_STOPS, ENT } from './layout.js';
 
 const BASE = import.meta.env?.BASE_URL ?? './';
-const loadWk = (n) => (/cyclists|joggers/.test(n) ? loadPlain(`assets/models/cute/weekend/skinned/${n}.glb`).then((g) => { g.skinned = true; return g; }).catch(() => loadCute(`assets/models/cute/weekend/${n}.glb`)) : loadCute(`assets/models/cute/weekend/${n}.glb`));
+const loadWk = (n) => (/cyclists|joggers|busker|bubbles/.test(n) ? loadPlain(`assets/models/cute/weekend/skinned/${n}.glb`).then((g) => { g.skinned = true; return g; }).catch(() => loadCute(`assets/models/cute/weekend/${n}.glb`)) : loadCute(`assets/models/cute/weekend/${n}.glb`));
 const loadDawn = (n) => loadPlain(`assets/models/cute/dawn/skinned/${n}.glb`).then((g) => { g.skinned = true; return g; }).catch(() => null);
-const loadT = (n) => loadCute(`assets/models/cute/transit/cute_anim_${n}.glb`);
-const load = (n) => loadCute(`assets/models/cute/anim/cute_anim_${n}.glb`);
+const loadT = (n) => (/^commuter/.test(n) ? loadPlain(`assets/models/cute/transit/skinned/cute_anim_${n}.glb`).then((g) => { g.skinned = true; return g; }).catch(() => loadCute(`assets/models/cute/transit/cute_anim_${n}.glb`)) : loadCute(`assets/models/cute/transit/cute_anim_${n}.glb`)); // the e-hail car, feeder bus and delivery rider keep their glowing lamps
+const SK_ANIM = /^(cyclist|satay_seller|cats|walkers)$/; // skinned packs (one draw each); emissive glows are baked there, none of these glow
+const load = (n) => (SK_ANIM.test(n) ? loadPlain(`assets/models/cute/anim/skinned/cute_anim_${n}.glb`).then((g) => { g.skinned = true; return g; }).catch(() => loadCute(`assets/models/cute/anim/cute_anim_${n}.glb`)) : loadCute(`assets/models/cute/anim/cute_anim_${n}.glb`));
 
 // Hero animated pieces (keyframed node transforms, played with AnimationMixer): spinning wau,
 // rippling flags, a bus with opening doors and a few walkers. Few instances, so no baking.
@@ -109,7 +110,7 @@ export async function buildAnimated(scene, reduced, lite = false, spots = {}) {
   }
   for (const [g, pts] of [[wkBusk, [[-14.2, -96], [14.2, 118], [-14.2, 205]]], [wkBub, [[14.2, -150], [-14.2, 36], [14.2, 262]]]]) {
     if (!g) continue; const src = { scene: g.scene.children.length > 1 ? g.scene : g.scene.children[0], animations: g.animations };
-    for (const [x, z] of pts.slice(0, lite ? 1 : 3)) { const o = add({ scene: g.scene.children[0], animations: g.animations }, x, 0.2, z, x > 0 ? -Math.PI / 2 : Math.PI / 2, 1, 1); o.userData.off = true; weekend.crowd.push(o); }
+    for (const [x, z] of pts.slice(0, lite ? 1 : 3)) { const o = add({ scene: g.scene.children[0], skinned: !!g.skinned, animations: g.animations }, x, 0.2, z, x > 0 ? -Math.PI / 2 : Math.PI / 2, 1, 1); o.userData.off = true; weekend.crowd.push(o); }
   }
   if (wkStalls) { // the artist's pop-up stalls, batched: one InstancedMesh per mesh of each stall kind
     const kinds = wkStalls.scene.children.filter((c) => !/Bunting/.test(c.name)), bunting = wkStalls.scene.children.find((c) => /Bunting/.test(c.name));

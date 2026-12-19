@@ -1,10 +1,11 @@
 import * as THREE from 'three';
-import { loadCute } from './glb.js';
+import { loadCute, loadPlain } from './glb.js';
+import { SkeletonUtils } from 'three/examples/jsm/utils/SkeletonUtils.js';
 import { neonMats } from './neon.js';
 import { batchStatic, placement } from './batch.js';
 
 const BASE = import.meta.env?.BASE_URL ?? './';
-const load = (n) => loadCute(`assets/models/cute/festive/${n}.glb`);
+const load = (n) => (n === 'cute_anim_lion_dance' ? loadPlain('assets/models/cute/festive/skinned/cute_anim_lion_dance.glb').then((g) => { g.skinned = true; return g; }).catch(() => loadCute(`assets/models/cute/festive/${n}.glb`)) : loadCute(`assets/models/cute/festive/${n}.glb`));
 
 /**
  * Festival dressing, one at a time: 'raya' (pelita rows, ketupat strings), 'cny' (lion dance with a drummer),
@@ -16,11 +17,11 @@ export async function buildFestival(scene, rows, masjids, reduced = false, lite 
   const sets = { raya: new THREE.Group(), cny: new THREE.Group(), deepavali: new THREE.Group() };
   for (const g of Object.values(sets)) { g.visible = false; scene.add(g); }
   const mixers = [];
-  const roots = (g) => g.scene.children.map((r) => ({ r, clips: g.animations.filter((c) => c.tracks.some((t) => r.getObjectByName(THREE.PropertyBinding.parseTrackName(t.name).nodeName))) }));
+  const roots = (g) => g.scene.children.map((r) => ({ skinned: !!g.skinned, r, clips: g.animations.filter((c) => c.tracks.some((t) => r.getObjectByName(THREE.PropertyBinding.parseTrackName(t.name).nodeName))) }));
   const statics = new Map(); // set -> Map(src -> placements): static pieces are instanced instead of cloned
   const put = (set, src, x, y, z, yaw, sc = 1) => {
     if (!src.clips.length) { if (!statics.has(set)) statics.set(set, new Map()); const m = statics.get(set); if (!m.has(src)) m.set(src, []); m.get(src).push(placement(x, y, z, yaw, sc)); return null; }
-    const o = src.r.clone(true); o.position.set(x, y, z); o.rotation.y = yaw; o.scale.setScalar(sc);
+    const o = src.skinned ? SkeletonUtils.clone(src.r) : src.r.clone(true); o.position.set(x, y, z); o.rotation.y = yaw; o.scale.setScalar(sc);
     o.traverse((m) => { if (m.isMesh) m.castShadow = false; });
     set.add(o);
     if (src.clips.length && !reduced) { const mx = new THREE.AnimationMixer(o); src.clips.forEach((c) => mx.clipAction(c, o).play()); mixers.push({ mx, o, set }); }

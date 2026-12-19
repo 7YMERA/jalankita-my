@@ -14,6 +14,11 @@
 
 
 
+
+## 2026-12-19 · Final push: more skinned packs
+- Skinned versions now used for the cyclist, satay seller, cats, walker files, phone commuters, weekend busker and bubble seller, and the lion dance (festival.js clones them with SkeletonUtils). E-hail car, feeder bus and delivery rider stay on the unskinned files. Draw calls full: boulevard 810, station 682, aerial 826, market 811, heritage 489 (lite 642 / 556 / 579 / 620 / 413).
+- Not checked: the lions, busker and commuters in a close-up still after this swap (screenshot reads were interrupted), and the glow strength of the updated packs at night. Play-test 9 of 9.
+
 ## 2026-12-19 · Batched static props, skinned weekend and dawn packs
 - `batch.js` (`batchStatic`, `placement`): static GLB roots drawn as one InstancedMesh per mesh. Used for the weekend stalls (now removing the root offset), the station kit (kiosks, pillars, benches), and the festival static pieces (ketupat, kolam). Forecourt floor/canopy boxes merged per material. Batched station meshes are shown only within 220 m (150 lite) of a station, they are not frustum-culled.
 - Skinned packs swapped in: weekend cyclists and joggers (`weekend/skinned/`), dawn tai chi and sweeper (`dawn/skinned/`); the sweeper no longer needs the box broom, which remains only as a fallback.
