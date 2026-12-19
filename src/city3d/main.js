@@ -38,6 +38,11 @@ const LOD_DIST = lite ? 170 : 400, FAR_CULL = lite ? 520 : 1100, SHADOW_DIST = l
 const canvas = $('c');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: !lite, powerPreference: 'high-performance', preserveDrawingBuffer: params.has('shot') });
 let dprMax = Math.min(window.devicePixelRatio || 1, lite ? 1.25 : 1.75), dpr = dprMax;
+// Low battery (under 20% and not charging): render at a lower resolution to save power. Browsers without the Battery API skip this.
+if (navigator.getBattery) navigator.getBattery().then((bt) => {
+  const save = () => { const low = !bt.charging && bt.level < 0.2; const cap = low ? Math.min(1, dprMax) : Math.min(window.devicePixelRatio || 1, lite ? 1.25 : 1.75); if (Math.abs(cap - dprMax) < 0.01) return; dprMax = cap; dpr = Math.min(dpr, dprMax); renderer.setPixelRatio(dpr); if (typeof composer !== 'undefined' && composer) composer.setPixelRatio(dpr); resize(); };
+  bt.addEventListener('levelchange', save); bt.addEventListener('chargingchange', save); save();
+}).catch(() => {});
 renderer.setPixelRatio(dpr);
 renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.outputEncoding = THREE.sRGBEncoding;
@@ -393,6 +398,8 @@ function adaptDpr(dt) {
   if (Math.abs(next - dpr) < 0.01) return;
   dpr = next; renderer.setPixelRatio(dpr); if (composer) composer.setPixelRatio(dpr); resize();
 }
+// Browsers stop animation frames while the tab is hidden; on return, drop the time that passed so traffic and the camera do not jump.
+document.addEventListener('visibilitychange', () => { if (!document.hidden) clock.getDelta(); });
 function loop() {
   if (!window.CITY.paused) { const dt = Math.min(clock.getDelta(), 0.1); frame(dt); fcount++; adaptDpr(dt);
     t0 += dt; if (t0 > 0.3) { t0 = 0; drawMini(); $('dr-again').hidden = !(drv?.active && drv.kind === 'courier' && drv.over); const d = districtAt(cam.pos.x, cam.pos.z); if (d !== lastDistrict) { lastDistrict = d; $('district').textContent = d; } updateSound(); } }

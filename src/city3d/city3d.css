@@ -142,3 +142,10 @@ body.driving .dock,body.driving .jump{display:none!important}
   .hint{bottom:auto;top:max(12px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);font-size:.78rem;padding:5px 12px}
   .dock .group #story-open{top:calc(max(10px,env(safe-area-inset-top)) + 58px)}
 }
+
+/* Phones held sideways: Tilt and Exit move to the top corner so they stay off the road and the vehicle. */
+@media (max-height:500px) and (orientation:landscape){
+  #dr-exit,#dr-tilt{left:auto;right:max(14px,env(safe-area-inset-right));transform:none;width:112px;top:calc(max(10px,env(safe-area-inset-top)) + 106px);bottom:auto}
+  #dr-tilt{right:calc(max(14px,env(safe-area-inset-right)) + 120px)}
+  #dr-again{bottom:calc(max(14px,env(safe-area-inset-bottom)) + 8px)}
+}

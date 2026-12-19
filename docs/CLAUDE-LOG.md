@@ -1,6 +1,39 @@
 # Jalan Kita (jalankita-my, formerly ruangkita-my / alif-manifesto) handoff & agent log
 
 - Audio: city page now uses the landing's unified ambience engine (one Sound panel in the dock, scene-aware via `zoneAt`). Story narration ducking and scene cues go through new `amb.duck` / `amb.cue` in `src/ambience/engine.js`; `cityaudio.js` deleted. Finale ribbons brightened.
+## 2026-12-19 First-visit onboarding as a phone sheet (stopped early)
+- "Three places to start" is now a compact bottom sheet on phones (was a 400 px floating card over the dock); swipe down or Got it closes it (`.onb` added to `swipe.js`). Rules at the end of `mobile.css`. Checked at 390x844 only.
+- NOT done: the install-to-home-screen hint (nothing exists yet; idea: iOS Share then Add to Home Screen, Android `beforeinstallprompt`, shown once after onboarding) and a first Sound prompt polish.
+- Software rendering only.
+
+## 2026-12-19 Reduced motion and low battery
+- Emulated `prefers-reduced-motion: reduce` on landing, builder and city at 390 px: no infinite CSS animations running in either mode, no errors. Landing and builder already pause their 3D loops when the tab is hidden; the city's frames stop natively when hidden, and now drop the elapsed time on return (`visibilitychange`), so nothing jumps.
+- Story mode now starts paused under reduced motion (button reads Play; the viewer steps with Next) instead of auto-playing a cinematic.
+- City: under 20% battery and not charging, the render resolution cap drops to 1 (Battery API only, so Chrome and Android; Safari ignores it). Checked with a faked battery: pixel ratio 3 to 1.
+- Software rendering only.
+
+## 2026-12-19 iPad Pro, offline page, share cards, RC merge
+- iPad Pro (1024x1366, 1366x1024): no errors or overflow; music, Sources and KakiLima buttons in the top bar raised to 44 px on touch (`mobile.css` tablet block).
+- `offline.html` fits 390x844 (light and dark), 360x640 and 844x390 with a 48 px button. The share cards (`assets/share/og-*.jpg`, 1200x630) look right. Their URLs still say `jalankita-my.vercel.app`; the repo is now kakilima-my, so the owner should decide whether the domain changes too.
+- Merged `origin/claude/release-candidate` again. The merge dropped my day-summary phone rules from `story.css`; restored and re-checked (summary and closing chapter fit 390x844).
+- Software rendering only.
+
+## 2026-12-19 Tablet pass (768x1024 and 1024x768)
+- Walked landing (all tabs), builder, city and the story picker at both sizes: no errors, no sideways scroll, layouts already tidy from the earlier tablet work.
+- Only gap was touch size: at 1024 wide (desktop layout) and 768 the main tabs, sub-tabs, district and year pills, mini buttons, Plan pills, builder Undo/Redo/camera chips and the builder brand link were 32 to 38 px. A `pointer: coarse` and `min-width: 641px` block at the end of `mobile.css` makes them 44 px; mouse desktops are untouched.
+- iPad Pro sizes (1024x1366, 1366x1024) were not checked. Software rendering only.
+
+## 2026-12-19 Builder challenge, postcard, festive picker on phones
+- 390x844: Festive season (four 44 px pills), Challenge HUD and the postcard flow have no controls under 44 px, no sideways scroll, no errors. Postcard already uses Web Share with a download fallback.
+- Toasts ("Reach score 85...", "Postcard saved") used to sit on top of the Festive and Time-of-day buttons just tapped. With a panel open on a portrait phone they now float over the 3D view, one line, between the challenge pill and the camera chips (`mobile.css`, `.studio-toast`, offset is from the shell, so `top: 234px`).
+- No leaderboard exists on any branch I can see; skipped.
+- Software rendering only.
+
+## 2026-12-19 Drive HUD and photo mode on phones
+- Checked the delivery and bus HUD, drive buttons and photo mode at 390x844 and 844x390: no controls under 44 px, no sideways scroll, no errors. There is no leaderboard in the city page, only the bus HUD's "Best RM", which reads fine.
+- Landscape: Tilt and Exit moved to the top-right corner (they sat on the road and hid the vehicle). Photo bar needed nothing.
+- Software rendering only.
+
 ## 2026-12-19 Merged release candidate (its sound wins), finale screens on phones
 - Merged `origin/claude/release-candidate` (10fc4bd lineage) again; on sound conflicts in `main.js` its side won (`initStory({... amb })`). My Sound sheet styling (`src/ambience`) sits on top and still works (open, swipe, outside tap).
 - Day summary: new "All six together" button made five actions, so an odd one spans the row; time and stress boxes sit side by side so the card fits 390x844 with no scroll.
