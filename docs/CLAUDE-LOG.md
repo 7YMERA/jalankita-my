@@ -2,6 +2,9 @@
 
 > Read this first alongside `7YMERA/skills/project-skills/alif-manifesto/SKILL.md`. Update it in the same commit as any change. Keep under ~200 lines.
 
+## 2026-12-19: everyday set and lite-mode shop signs
+- Added `cute/everyday/` (bus interchange with ramp, mosque-side wakaf, stroller mums, scooter student), generator `cute5.py`. City lite mode now loads `shop/half/` sign textures (made by `tools/halfglb.py`). Note: gltf-transform rewrites geometry, so neon bake() needs the plain-geometry files. Open: scooter student does not kick; interchange has no bus lane markings.
+
 ## 2026-12-19: school and clinic props, half-res sign textures
 - Added `cute/school/` (clinic with ramp, canteen, pharmacy signs, animated crossing guard) and `meshopt_half/` texture variants for shop, station and school. Generator: `blender/scripts/library/school_clinic.py`. Open: not tested on a real phone.
 
