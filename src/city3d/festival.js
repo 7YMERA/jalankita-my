@@ -11,10 +11,11 @@ const load = (n) => loadCute(`assets/models/cute/festive/${n}.glb`);
  * The flame materials join `neonMats`, so they bloom with the night.
  */
 export async function buildFestival(scene, rows, masjids, reduced = false, lite = false) {
-  const [flames, stat, lions] = await Promise.all(['cute_anim_flames', 'cute_festive_static', 'cute_anim_lion_dance'].map((n) => load(n).catch(() => null)));
+  const [flames, stat, lions, extras] = await Promise.all(['cute_anim_flames', 'cute_festive_static', 'cute_anim_lion_dance', 'cute_raya_extras'].map((n) => load(n).catch(() => null)));
   const sets = { raya: new THREE.Group(), cny: new THREE.Group(), deepavali: new THREE.Group() };
   for (const g of Object.values(sets)) { g.visible = false; scene.add(g); }
   const mixers = [];
+  const by0 = (list, re) => list.find((x) => re.test(x.r.name));
   const roots = (g) => g.scene.children.map((r) => ({ r, clips: g.animations.filter((c) => c.tracks.some((t) => r.getObjectByName(THREE.PropertyBinding.parseTrackName(t.name).nodeName))) }));
   const put = (set, src, x, y, z, yaw, sc = 1) => {
     const o = src.r.clone(true); o.position.set(x, y, z); o.rotation.y = yaw; o.scale.setScalar(sc);
@@ -25,6 +26,7 @@ export async function buildFestival(scene, rows, masjids, reduced = false, lite 
   };
   // flames glow with the night
   for (const g of [flames]) g?.scene.traverse((m) => { if (m.isMesh && m.material?.emissive && m.material.emissive.getHex() > 0 && !m.material.userData.base) { m.material.userData.base = 1.4; m.material.emissiveIntensity = 1.4; neonMats.push(m.material); } });
+  const X = extras ? roots(extras) : [], kuih = by0(X, /Kuih/), lemang = by0(X, /Lemang/), arch = by0(X, /Arch/);
   const F = flames ? roots(flames) : [], S = stat ? roots(stat) : [], L = lions ? roots(lions) : [];
   const by = (list, re) => list.find((x) => re.test(x.r.name));
   const pelita = by(F, /Pelita/), diyaRow = by(F, /Diya_Row/), diyaCl = by(F, /Diya_Cl/), ketupat = by(S, /Ketupat/), kolams = S.filter((x) => /Kolam/.test(x.r.name)), lionRoots = L;
@@ -37,6 +39,8 @@ export async function buildFestival(scene, rows, masjids, reduced = false, lite 
   if (pelita) pick(heritage, nRows).forEach((r) => { const [x, z] = world(r, 0, 5.6); put(sets.raya, pelita, x, 0.25, z, r.yaw, 1); });
   if (ketupat) pick(heritage.slice(1), nRows).forEach((r) => { const [x, z] = world(r, 0, 4.5); put(sets.raya, ketupat, x, 3.7, z, r.yaw, 1); });
   if (pelita) masjids.slice(0, lite ? 2 : 4).forEach((m) => { for (const dx of [-12, 12]) put(sets.raya, pelita, m.x + dx, 0.25, m.z + 8.2, 0, 1.3); });
+  // Raya extras at the mosque courtyards: kuih stall, lemang stand, and a gateway arch on the approach
+  masjids.slice(0, lite ? 1 : 3).forEach((m) => { if (kuih) put(sets.raya, kuih, m.x + 16, 0.2, m.z + 12, 0, 1); if (lemang && !lite) put(sets.raya, lemang, m.x - 16, 0.2, m.z + 12, 0, 1); if (arch) put(sets.raya, arch, m.x, 0.2, m.z + 18, 0, 1); });
   // Chinese New Year: lion dances on the pavement in the five-foot way, so no traffic passes through them
   if (lionRoots.length) pick(heritage.slice(2), lite ? 1 : 3).forEach((r) => {
     const [x, z] = world(r, -2.2, 5.5), [x2, z2] = world(r, 0.6, 5.5), [x3, z3] = world(r, 4.6, 5.5);
