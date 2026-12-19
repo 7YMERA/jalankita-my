@@ -21,18 +21,23 @@ function inv(m) {
 
 const io = new NodeIO(); const doc = await io.read(inp); const root0 = doc.getRoot(); const scene = root0.listScenes()[0];
 const mat = doc.createMaterial('Cute_Skinned').setBaseColorFactor([1, 1, 1, 1]).setRoughnessFactor(0.8).setMetallicFactor(0);
+// Emissive parts (headlights, phone screens, embers) keep their glow: faces are bucketed by emissive colour and each bucket becomes an extra
+// primitive on the same skinned mesh with a shared material that has emissiveFactor set (base colour still comes from COLOR_0).
+const glowMats = new Map();
+const glowMat = (em) => { const k = em.map((x) => x.toFixed(2)).join(','); if (!glowMats.has(k)) glowMats.set(k, doc.createMaterial('Cute_Skinned_Glow_' + glowMats.size).setBaseColorFactor([1, 1, 1, 1]).setRoughnessFactor(0.8).setMetallicFactor(0).setEmissiveFactor(em)); return glowMats.get(k); };
 let report = [];
 for (const root of scene.listChildren()) {
   const rootW = root.getWorldMatrix(), rootInv = inv(rootW);
   const all = []; root.traverse((n) => all.push(n));
   const joints = all.filter((n) => !n.getMesh()), meshNodes = all.filter((n) => n.getMesh());
   const rel = (n) => mul(rootInv, n.getWorldMatrix());
-  const P = [], N = [], C = [], J = [], idx = [];
+  const P = [], N = [], C = [], J = [], buckets = new Map();
   for (const mn of meshNodes) {
     const M = rel(mn), parent = joints.indexOf(mn.getParentNode()) >= 0 ? joints.indexOf(mn.getParentNode()) : 0;
     for (const prim of mn.getMesh().listPrimitives()) {
       const pos = prim.getAttribute('POSITION'), nor = prim.getAttribute('NORMAL'), ind = prim.getIndices(); const mt = prim.getMaterial();
-      const bc = mt ? mt.getBaseColorFactor() : [1, 1, 1, 1], em = mt ? mt.getEmissiveFactor() : [0, 0, 0], col = [0, 1, 2].map((i) => Math.min(1, bc[i] + (em[0] + em[1] + em[2] > 0.01 ? em[i] * 0.6 : 0)));
+      const bc = mt ? mt.getBaseColorFactor() : [1, 1, 1, 1], em = mt ? mt.getEmissiveFactor() : [0, 0, 0], glow = em[0] + em[1] + em[2] > 0.01, col = [0, 1, 2].map((i) => bc[i]), bk = glow ? em.map((x) => +x.toFixed(2)).join(',') : '';
+      if (!buckets.has(bk)) buckets.set(bk, { em: glow ? em : null, idx: [] }); const idx = buckets.get(bk).idx;
       const base = P.length / 3, n = pos.getCount(), v = [0, 0, 0];
       for (let i = 0; i < n; i++) {
         pos.getElement(i, v); P.push(M[0] * v[0] + M[4] * v[1] + M[8] * v[2] + M[12], M[1] * v[0] + M[5] * v[1] + M[9] * v[2] + M[13], M[2] * v[0] + M[6] * v[1] + M[10] * v[2] + M[14]);
@@ -43,15 +48,19 @@ for (const root of scene.listChildren()) {
     }
   }
   const buf = root0.listBuffers()[0], mk = (type, arr, A) => doc.createAccessor().setType(type).setArray(A.from(arr)).setBuffer(buf);
-  const prim = doc.createPrimitive().setAttribute('POSITION', mk('VEC3', P, Float32Array)).setAttribute('NORMAL', mk('VEC3', N, Float32Array)).setAttribute('COLOR_0', mk('VEC3', C, Float32Array))
-    .setAttribute('JOINTS_0', mk('VEC4', J, Uint16Array)).setAttribute('WEIGHTS_0', mk('VEC4', J.map((_, i) => (i % 4 === 0 ? 1 : 0)), Float32Array)).setIndices(mk('SCALAR', idx, idx.length > 65535 ? Uint32Array : Uint16Array)).setMaterial(mat);
-  const mesh = doc.createMesh(root.getName() + '_Mesh').addPrimitive(prim);
+  const aP = mk('VEC3', P, Float32Array), aN = mk('VEC3', N, Float32Array), aC = mk('VEC3', C, Float32Array), aJ = mk('VEC4', J, Uint16Array), aW = mk('VEC4', J.map((_, i) => (i % 4 === 0 ? 1 : 0)), Float32Array);
+  const mesh = doc.createMesh(root.getName() + '_Mesh'); let idxN = 0;
+  for (const b of buckets.values()) {
+    if (!b.idx.length) continue; idxN += b.idx.length;
+    mesh.addPrimitive(doc.createPrimitive().setAttribute('POSITION', aP).setAttribute('NORMAL', aN).setAttribute('COLOR_0', aC).setAttribute('JOINTS_0', aJ).setAttribute('WEIGHTS_0', aW)
+      .setIndices(mk('SCALAR', b.idx, P.length / 3 > 65535 ? Uint32Array : Uint16Array)).setMaterial(b.em ? glowMat(b.em) : mat));
+  }
   const ibm = mk('MAT4', joints.flatMap((j) => inv(rel(j))), Float32Array);
   const skin = doc.createSkin(root.getName() + '_Skin').setInverseBindMatrices(ibm).setSkeleton(root); joints.forEach((j) => skin.addJoint(j));
   const mnode = doc.createNode(root.getName() + '_Skinned').setMesh(mesh).setSkin(skin); root.addChild(mnode);
   for (const mn of meshNodes) { mn.getParentNode()?.removeChild(mn); mn.dispose(); }
   root.setTranslation([0, 0, 0]); root.setRotation([0, 0, 0, 1]);
-  report.push(`${root.getName()}: ${meshNodes.length} meshes -> 1, ${joints.length} joints, ${idx.length / 3} tris`);
+  report.push(`${root.getName()}: ${meshNodes.length} meshes -> 1, ${joints.length} joints, ${idxN / 3} tris, ${buckets.size} draw(s)`);
 }
 for (const mesh of root0.listMeshes()) if (mesh.listParents().filter((p) => p.propertyType === 'Node').length === 0) mesh.dispose();
 for (const mm of root0.listMaterials()) if (mm !== mat && mm.listParents().filter((p) => p.propertyType === 'Primitive').length === 0) mm.dispose();
