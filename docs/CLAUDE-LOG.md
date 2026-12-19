@@ -383,6 +383,9 @@ New `src/builder/animatedLife.js` (self-contained) plus 5 lines in `src/play3d.j
 
 
 
+## 2026-12-19: Raya extras and everyday set on the current city base
+- Branch `claude/city-raya-extras` (off `project-thread-0lkg3d`): `everyday.js` (interchanges, wakaf, skinned stroller and scooter walkers) wired into `main.js`; `festival.js` Raya set gains a kuih stall, lemang stand and gateway arch at the mosque courtyards (`cute/festive/cute_raya_extras.glb`). Not done on this base: half-res shop signs in lite mode (the city thread's `neon.js` differs; `shop/half/` is in the assets).
+
 ## 2026-12-18 · Forecourt fixes, meshopt copies
 - Station forecourts: median palms/trees inside the footprint are skipped (`ENT` in layout.js, `inEnt` in districts.js), full canopy back (emerald roof, cobalt underside and top, no red), escalator dropped (the footbridge stairs are the way up), lift kept, gantries tinted gold and scaled 1.3.
 - All runtime GLB loads now go through `glb.js` (`loadCute`, meshopt decoder) and read the `meshopt/` copies (anim, weekend, transit, station, festive, shop). story.js too. Plain copies stay in the repo for reference.

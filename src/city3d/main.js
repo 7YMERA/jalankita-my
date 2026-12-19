@@ -21,6 +21,7 @@ import { Fireworks, Lightning } from './fx.js';
 import { buildAnimated } from './animated.js';
 import { initStory } from './story.js';
 import { buildNeon, neonMats } from './neon.js';
+import { buildEveryday } from './everyday.js';
 import { buildRiver } from './river.js';
 import { Drive } from './drive.js';
 import { buildStats } from './stats.js';
@@ -72,7 +73,7 @@ const setBar = (p, msg) => { $('bar').style.width = Math.round(p * 100) + '%'; i
 let lib, S, env, traffic, mats, dist, cute = true;
 const emissiveMats = [], glassMats = [];
 const WINDOW = new THREE.Color('#5E8FC4');
-let festival, weekendOn = false, rain, signals, fireworks, lightning, animated, river, drv, story, neon;
+let festival, weekendOn = false, rain, signals, fireworks, lightning, animated, river, drv, story, neon, everyday;
 const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 async function boot() {
@@ -90,6 +91,7 @@ async function boot() {
   dist = populate(lib, proc, S, mats, tw);
   fireworks = new Fireworks(scene, lite ? 8 : 14); lightning = new Lightning(scene);
   try { animated = await buildAnimated(scene, REDUCED, lite, { masjid: SPOTS.masjid, shops: SHOP_ROWS, school: SPOTS.school }); } catch (e) { console.warn('animated', e); }
+  try { everyday = await buildEveryday(scene, REDUCED, lite); } catch (e) { console.warn('everyday', e); }
   try { festival = await buildFestival(scene, SHOP_ROWS, SPOTS.masjid, REDUCED, lite); } catch (e) { console.warn('festival', e); }
   river = buildRiver(scene, REDUCED);
   if (animated?.bike) drv = new Drive(scene, $('hud'), animated.bike, lib.Bus || raw.Cute_Bus);
@@ -122,7 +124,7 @@ async function boot() {
   const q = params.get('mood'); if (q && MOODS.includes(q)) setMood(q, true);
   $('loading').classList.add('done');
   // Shop signs and laundry (about 1.3 MB) stream in after the city is already showing, so slow phones reach the street sooner.
-  buildNeon(scene, REDUCED).then((n) => { neon = n; }).catch((e) => console.warn('neon', e));
+  buildNeon(scene, REDUCED, lite).then((n) => { neon = n; }).catch((e) => console.warn('neon', e));
   window.CITY = { get drv() { return drv; }, get tl() { return tlapse; }, ready: true, spots: SPOTS, rows: SHOP_ROWS, get festival() { return festival; }, camera, cam, setPose, setMood, frame, stats: dist.stats, S, traffic, env, renderer, scene, paused: false, amb, updateSound, setMode: (m) => setMode(m) };
   story = initStory({ scene, cam, lib, S, mats, setMode, setMood, env, traffic, amb }); window.CITY.story = story; // Story mode: follow a person through the city
   if (params.has('shot')) window.CITY.paused = true;
@@ -374,7 +376,7 @@ function frame(dt) {
   } // shadow map only covers the area around the camera
   bloom.strength = env.cur.bloom; gradePass.uniforms.uExp.value = env.cur.exp + lightning.flash * 2.2;
   if (cycleOn) { cycleT += dt; if (cycleT > 28) { cycleT = 0; cycleI = (cycleI + 1) % CYCLE.length; setMood(CYCLE[cycleI]); } }
-  animated?.update(dt, cam.pos); neon?.update(dt, cam.pos); festival?.update(dt, cam.pos); river?.update(dt, clock.elapsedTime); fireworks.update(dt, cam.pos); lightning.update(dt, env.mood === 'storm' && !REDUCED, cam.pos);
+  animated?.update(dt, cam.pos); neon?.update(dt, cam.pos); everyday?.update(dt, cam.pos); festival?.update(dt, cam.pos); river?.update(dt, clock.elapsedTime); fireworks.update(dt, cam.pos); lightning.update(dt, env.mood === 'storm' && !REDUCED, cam.pos);
   composer.render(); if (window.CITY?.paused) drawMini();
   if (shoot) { shoot = false; const a = document.createElement('a'); a.download = 'kota-kita.png'; a.href = renderer.domElement.toDataURL('image/png'); a.click(); }
 }
