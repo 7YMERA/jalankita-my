@@ -205,7 +205,7 @@ for (const [id, kind] of [['b-drive', 'moto'], ['b-bus', 'bus'], ['b-courier', '
 addEventListener('keydown', (e) => { if (e.code === 'KeyR' && cam.mode === 'drive' && drv?.kind === 'courier') drv.start('courier'); });
 
 // day-night cycle: morning, golden hour, night, back to morning, easing through the environment
-const CYCLE = ['morning', 'golden', 'night']; let cycleOn = false, cycleT = 0, cycleI = 1;
+const CYCLE = ['dawn', 'morning', 'golden', 'night']; let cycleOn = false, cycleT = 0, cycleI = 2;
 $('b-cycle').onclick = () => { cycleOn = !cycleOn; cycleT = 0; $('b-cycle').textContent = 'Day-night: ' + (cycleOn ? 'on' : 'off'); $('b-cycle').classList.toggle('on', cycleOn); cycleI = Math.max(0, CYCLE.indexOf(env.mood)); };
 // photo mode: hides the interface; Space or the button saves a PNG, Esc or P leaves
 let shoot = false;
@@ -326,10 +326,10 @@ function frame(dt) {
     if (m.userData.far) vis = vis && isFar; else if (m.userData.farMesh) vis = vis && !isFar; else if (m.userData.hideFar) vis = vis && d < LOD_DIST + 160;
     m.visible = vis; m.castShadow = m.userData.casts !== false && d < s.radius + SHADOW_DIST;
   } // shadow map only covers the area around the camera
-  { let td = 1e9; for (const tr of traffic.trains) td = Math.min(td, Math.hypot(tr.x - cam.pos.x, tr.s - cam.pos.z, 8.7 - cam.pos.y)); audio.update(dt, { night: env.cur.stars, wet: env.cur.wet }, cam.pos.y, td); }
+  { let td = 1e9; for (const tr of traffic.trains) td = Math.min(td, Math.hypot(tr.x - cam.pos.x, tr.s - cam.pos.z, 8.7 - cam.pos.y)); audio.update(dt, { night: env.cur.stars > 0.5 ? env.cur.stars : 0, wet: env.cur.wet, dawn: env.mood === 'dawn' ? 1 : 0 }, cam.pos.y, td); }
   bloom.strength = env.cur.bloom; gradePass.uniforms.uExp.value = env.cur.exp + lightning.flash * 2.2;
   if (cycleOn) { cycleT += dt; if (cycleT > 28) { cycleT = 0; cycleI = (cycleI + 1) % CYCLE.length; setMood(CYCLE[cycleI]); } }
-  animated?.update(dt, cam.pos); neon?.update(dt, cam.pos); festival?.update(dt, cam.pos); market?.update(dt, cam.pos, U.emit.value); { const nt = U.emit.value > 0.5; if (nt !== nightOn) { nightOn = nt; animated?.setNight?.(nt); } } river?.update(dt, clock.elapsedTime); fireworks.update(dt, cam.pos); lightning.update(dt, env.mood === 'storm' && !REDUCED, cam.pos);
+  animated?.update(dt, cam.pos); neon?.update(dt, cam.pos); festival?.update(dt, cam.pos); market?.update(dt, cam.pos, U.emit.value); { const nt = U.emit.value > 0.6; if (nt !== nightOn) { nightOn = nt; animated?.setNight?.(nt); } } river?.update(dt, clock.elapsedTime); fireworks.update(dt, cam.pos); lightning.update(dt, env.mood === 'storm' && !REDUCED, cam.pos);
   composer.render(); if (window.CITY?.paused) drawMini();
   if (shoot) { shoot = false; const a = document.createElement('a'); a.download = 'kota-kita.png'; a.href = renderer.domElement.toDataURL('image/png'); a.click(); }
 }

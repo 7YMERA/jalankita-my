@@ -10,6 +10,12 @@
 
 
 
+
+## 2026-12-19 · Dawn mood
+- New `dawn` mood (button first in the mood bar, first in the day-night cycle): low gold-blue sun, heavy mist (fogD 0.0034), lights still on (emit 0.55), faint stars, denser bird chorus in the audio. No pink. The night-market crowd waits for emit > 0.6 so it stays off at dawn.
+- No call to prayer: I did not synthesise one. It needs a real, respectful recording and the owner's say; the audio engine has no sample playback yet.
+- Checked: tour stepped through eight 12 s jumps and the story opened and advanced, no page errors.
+
 ## 2026-12-19 · Night-market polish, gantry glow
 - `market.js`: steam and grill smoke rising from the stalls (one Points object, CPU-updated, only within 200 m / 120 m lite) and a flickering warm bulb string along each pasar block's bunting line (additive Points, constant pixel size). Night crowd: 18 idle people per pasar block (3 blocks; 8 in 1 block in lite) appear when the lights come on (`animated.setNight`, driven by `U.emit > 0.5`).
 - Gantries now glow (emissive 0.9, scaled by the night like the neon).

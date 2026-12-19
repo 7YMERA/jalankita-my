@@ -22,9 +22,9 @@ export class CityAudio {
     set(this.rumble, trainDist < 90 ? 0.28 * (1 - trainDist / 90) : 0);
     this.chirpT -= dt;
     if (this.chirpT < 0) {
-      this.chirpT = 0.25 + Math.random() * 1.4;
+      this.chirpT = env.dawn ? 0.1 + Math.random() * 0.45 : 0.25 + Math.random() * 1.4; // dawn chorus: birds more often
       if (env.night > 0.5) { for (let k = 0; k < 3; k++) setTimeout(() => this.ctx && this.on && this.tone(4300, 4500, 0.05, 0.015), k * 70); } // crickets
-      else if (env.wet < 0.4 && Math.random() < near + 0.15) { const f = 2400 + Math.random() * 1600; this.tone(f, f * 1.3, 0.12, 0.03); setTimeout(() => this.ctx && this.on && this.tone(f * 1.2, f * 0.9, 0.1, 0.025), 140); }
+      else if (env.wet < 0.4 && Math.random() < near + 0.15 + env.dawn) { const f = 2400 + Math.random() * 1600; this.tone(f, f * 1.3, 0.12, env.dawn ? 0.04 : 0.03); setTimeout(() => this.ctx && this.on && this.tone(f * 1.2, f * 0.9, 0.1, 0.025), 140); }
     }
     this.hornT -= dt; if (this.hornT < 0) { this.hornT = 14 + Math.random() * 30; if (near > 0.3) this.tone(410, 400, 0.35, 0.05, 'square'); }
   }

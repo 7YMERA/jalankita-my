@@ -4,6 +4,7 @@ import { C } from './ground.js';
 
 // Time-of-day presets. Colours stay in the owner's blue/gold family: no pink or magenta sky.
 const P = {
+  dawn: { az: 85, el: 7, sun: '#FFC27A', sunI: 1.5, sky: '#2F5FA3', hor: '#F6D49C', glow: '#FFB45E', hemiS: '#86AEDC', hemiG: '#8E9A78', hemiI: 0.9, fog: '#C4D6E4', fogD: 0.0034, exp: 1.12, emit: 0.55, lamp: 0.55, stars: 0.18, bloom: 0.45, wet: 0 }, // mist and first light, still blue and gold
   morning: { az: 55, el: 30, sun: '#FFF1D6', sunI: 2.4, sky: '#7FB6E8', hor: '#E8F2F4', glow: '#FFE7B8', hemiS: '#BFE0FF', hemiG: '#9FB38A', hemiI: 1.05, fog: '#CFE4F0', fogD: 0.0008, exp: 1.0, emit: 0.0, lamp: 0, stars: 0, bloom: 0.18, wet: 0 },
   golden: { az: 75, el: 16, sun: '#FFB45A', sunI: 3.4, sky: '#2A74D4', hor: '#FFD39A', glow: '#FFA23A', hemiS: '#A9CCF4', hemiG: '#C09A66', hemiI: 1.25, fog: '#F6D9A8', fogD: 0.00085, exp: 1.05, emit: 0.35, lamp: 0.25, stars: 0, bloom: 0.38, wet: 0 },
   night: { az: 240, el: 38, sun: '#9DB9FF', sunI: 0.55, sky: '#05122E', hor: '#12305E', glow: '#2A5AA8', hemiS: '#2A4C8A', hemiG: '#1A2B4A', hemiI: 0.8, fog: '#0B1D3D', fogD: 0.001, exp: 1.35, emit: 1.0, lamp: 1, stars: 1, bloom: 0.9, wet: 0 },
