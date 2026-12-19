@@ -2,6 +2,9 @@
 
 > Read this first alongside `7YMERA/skills/project-skills/alif-manifesto/SKILL.md`. Update it in the same commit as any change. Keep under ~200 lines.
 
+## 2026-12-19: everyday draw-call pass
+- Measured the city scene (render calls with/without the `everyday` group): interchange view +57 before, +35 after baking static pieces per material, 70 m walker cull and 3 (lite 2) walkers per kind; walkers cost about 22 draws each (separate rigid parts, not skinned). Open: skin-bake the walkers like the builder thread did. The WebP 'image undefined' warning is three r128 rendering a material before its async WebP decode finishes; harmless, no loader fix.
+
 ## 2026-12-19: everyday set placed in the city
 - New `src/city3d/everyday.js` (hooks in `main.js`): bus interchanges at (70,-103) and (-70,103) (lite: first only), wakaf beside the masjid plaza at (-72,-10), stroller mums and kick-scooter students walking the promenade (2/4 by lite). Scooter student now has a kick cycle; interchange has red bus lane and BAS markings. Open: Three warns 'Texture marked for update but image is undefined' once per WebP texture (renders fine).
 
