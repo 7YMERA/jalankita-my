@@ -28,14 +28,14 @@ def sweeper():
     g = ch.figure("Cute_Sweeper", dict(tag="Swp", top="#E8741F", bottom="#2B3037", head="grey", lean=14, amp=0.4, skin="skin2", scarf="#F7F4EE"))
     p = P(); n = 72
     br = Asset("Lidi_Broom"); wood = p["bark"]; lidi = mat("Cute_Lidi", "#C8A24A", 0.9)
-    br.link(wood, (0, 0.3, -0.12), (0, -0.95, 0.62), 0.03, 5)                             # long bamboo handle from the hands to the ground
-    br.rbox(lidi, 0, -1.0, 0.7, 0.5, 0.12, 0.22, 0.04, rx=-25)                            # lidi (coconut rib) bundle on the ground
-    for k in range(9): br.link(lidi, (-0.24 + k * 0.06, -0.98, 0.72), (-0.34 + k * 0.085, -1.06, 0.95), 0.012, 3)
+    br.link(wood, (0, 0.05, -0.18), (0, -1.0, 0.87), 0.03, 5)                             # long bamboo handle from the hands to the ground
+    br.rbox(lidi, 0, -1.02, 0.9, 0.5, 0.12, 0.22, 0.04, rx=-25)                            # lidi (coconut rib) bundle on the ground
+    for k in range(9): br.link(lidi, (-0.24 + k * 0.06, -1.0, 0.92), (-0.34 + k * 0.085, -1.06, 1.15), 0.012, 3)
     bp = part(br, g, (0.0, 1.05, 0.38))
     keys(bp, n, 9, lambda t: (0, 0, math.radians(32) * math.sin(2 * math.pi * t * 2)))   # sweep side to side twice per loop
     for sx in (-1, 1):
         for arm in find(f"Cute_Sweeper_Arm{sx}"):
-            for f in range(0, n + 1, 9): key(arm, f + 1, rot=(math.radians(-48), 0, math.radians(-sx * 6 + 14 * math.sin(2 * math.pi * f / n * 2))))
+            for f in range(0, n + 1, 9): key(arm, f + 1, rot=(math.radians(-44), 0, math.radians(-sx * 17 + 5 * math.sin(2 * math.pi * f / n * 2))))
     for tr in find("Cute_Sweeper_Torso"):
         for f in range(0, n + 1, 9): key(tr, f + 1, rot=(math.radians(14), 0, math.radians(-10 * math.sin(2 * math.pi * f / n * 2))))
     return g
