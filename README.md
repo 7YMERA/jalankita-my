@@ -8,7 +8,8 @@
   <a href="https://jalankita-my.vercel.app/city3d.html">Walk Kota Kita in 3D</a> ·
   <a href="assets/share/trailer.mp4">Trailer (40 s)</a> ·
   <a href="assets/share/story-trailer.mp4">Story trailer: Aina and Pak Hassan (33 s)</a> ·
-  <a href="assets/share/trailer-vertical.mp4">Phone cut (15 s)</a>
+  <a href="assets/share/trailer-vertical.mp4">Phone cut (15 s)</a> ·
+  <a href="assets/share/story-vertical.mp4">Phone story cut (15 s)</a>
 </p>
 
 <table align="center">

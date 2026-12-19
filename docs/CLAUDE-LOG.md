@@ -154,10 +154,24 @@
 - **Network tab:** now a bottom sheet that scrolls as one page (plan card no longer scrolls inside itself).
 - **city3d:** Photo, Day-night, Storm, Motion and Sound controls fit in three tidy rows; hint and stick moved clear of them.
 - All in `src/v2/mobile.css` and `src/city3d/city3d.css`, phone-only. Checked 390 and 430 px, no sideways scroll.
+## 2026-12-19 · Reel and demo fixes, 30 s vertical trailer (branch claude/share-trailer)
+
+- `weekend-reel.mp4`: prayer shot reframed so it ends outside the masjid canopy.
+- `make-your-own-story-demo.mp4`: first scene now starts on "Today" and flips to the idea (the capture rig re-seeks the first beat in the before view).
+- `trailer-vertical-30s.mp4` (30 s, 1080x1920, sound): the main trailer path at 9:16. Filmed from `claude/project-thread-0lkg3d` (bac984f), not `claude/release-candidate`: on release-candidate the motorbikes and props along the five-foot ways render as black blobs under swiftshader (golden hour, shophouse streets). Worth a look in a real browser before release.
+- All media is in the project files folder `kakilima-trailer/`, not in git. The swarm was ended by the owner after this.
+
+## 2026-12-19 · Weekend reel and Make-your-own-story demo (branch claude/share-trailer)
+
+- `weekend-reel.mp4` (28 s, 5.1 MB, sound): car-free Sunday (weekend mode on), Friday prayer at the masjid and school-out (golden hour), rain umbrellas in the five-foot way. Filmed from `claude/project-thread-0lkg3d` tip bac984f.
+- `make-your-own-story-demo.mp4` (26 s, sound): a scripted cursor opens Story mode, Make your own story, picks Faiz, turns ideas on and off, plays it (tunnel off stays "Today", lane and island flip to the idea). Filmed from `claude/project-thread-p6yiad` tip 10df53a.
+- Both are in the project files folder `kakilima-trailer/`, not in git (size). Capture scripts are in `tools/share-capture/`.
+- Open: the prayer shot ends under the masjid canopy; custom stories start in the "after" view, so the demo shows no flip on the first beat.
 
 ## 2026-12-18 · Pole fix and smaller loops (branch claude/share-trailer)
 
 - Story trailer re-filmed for the two island-stop clips with a higher, side-on camera (`off: [[9,3.0,-7],[10,2.4,-2]]`, set at runtime in the capture rig on the story branch, not committed there), so no palm trunk crosses the child or the wheelchair user. `story-trailer.mp4` 33 s, 6.4 MB.
+- `assets/share/story-vertical.mp4`: 9:16, 1080x1920, 15 s, 4.3 MB, with sound. Aina at the island stop, then Pak Hassan under the arcade, intro and end card. Filmed at a 720x1280 viewport (the story caption card is the phone layout).
 - `docs/hero` loops are now WebP only (1.5 MB city, 0.7 MB story, both under 2 MB, 480 px). GIF versions (2 to 4 MB) were taken out of git; they live in the project files folder `kakilima-trailer/gif/`. README uses the WebP.
 
 ## 2026-12-18 · Story trailer, loops and README hero (branch claude/share-trailer)
