@@ -8,6 +8,9 @@
 
 
 
+## 2026-12-19: weekday morning and rain moments
+- `cute/morning/` (school bus, roti man, poncho rider, kopi shutter; `cute8.py`). `everyday.js` gets `setMoment(mood)`, hooked in `main.js` setMood: morning shows the bus and kopi shutter at the school plus roti riders on the moto lanes; rain/storm shows poncho riders. Bus and riders load plain GLBs (skin/bake). Open: bus parks on the school lawn edge, check the kerb alignment.
+
 ## 2026-12-19: CNY and Deepavali extras, neon sign fix on the city base
 - `festival.js`: CNY gets a mandarin stall, angpao tree and red lantern arch; Deepavali a sweets stall, rangoli stand and gold arch (`cute/festive/cute_cny_extras`, `cute_deepavali_extras`). Fixed: `neon.js` loaded the meshopt shop file and drew black blobs (bake() reads raw arrays); it now loads the plain file, or `shop/half/` in lite mode. Pre-existing meshopt copies on this branch were restored to the city thread's versions.
 

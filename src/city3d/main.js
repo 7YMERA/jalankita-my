@@ -90,7 +90,7 @@ async function boot() {
   fireworks = new Fireworks(scene, lite ? 8 : 14); lightning = new Lightning(scene);
   try { animated = await buildAnimated(scene, REDUCED, lite, { masjid: SPOTS.masjid, shops: SHOP_ROWS, school: SPOTS.school }); } catch (e) { console.warn('animated', e); }
   try { neon = await buildNeon(scene, REDUCED, lite); } catch (e) { console.warn('neon', e); }
-  try { everyday = await buildEveryday(scene, REDUCED, lite); } catch (e) { console.warn('everyday', e); }
+  try { everyday = await buildEveryday(scene, REDUCED, lite, SPOTS); } catch (e) { console.warn('everyday', e); }
   try { festival = await buildFestival(scene, SHOP_ROWS, SPOTS.masjid, REDUCED, lite); } catch (e) { console.warn('festival', e); }
   river = buildRiver(scene, REDUCED);
   if (animated?.bike) drv = new Drive(scene, $('hud'), animated.bike, lib.Bus || raw.Cute_Bus);
@@ -190,7 +190,7 @@ function setMode(m) {
   $('stick').classList.toggle('active', m === 'walk' || m === 'fly' || m === 'drive');
 }
 function setMood(m, instant) {
-  env.set(m, instant); animated?.setMoment?.(m);
+  env.set(m, instant); animated?.setMoment?.(m); everyday?.setMoment?.(m);
   for (const k of MOODS) $('m-' + k).classList.toggle('on', k === m);
 }
 // reduced motion: no tour, no auto cycle, no lightning flashes, gentler rain
