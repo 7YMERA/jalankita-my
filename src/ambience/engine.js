@@ -421,6 +421,9 @@ const ROOTS = { morning: 146.83, noon: 164.81, golden: 155.56, night: 130.81 };
       if (!st.on) return;
       if (st.scene.zone !== prev.zone || st.scene.tod !== prev.tod || st.scene.rain !== prev.rain || st.scene.cabin !== prev.cabin || st.scene.lrt !== prev.lrt || st.scene.station !== prev.station) { mix(); if (st.scene.station && !prev.station) setTimeout(() => st.on && chime(0.7), 600); }
     },
+    // short one-shot tone through the master bus (used by Story mode cues)
+    cue(f0, f1, dur, vol, type = 'sine') { if (!ctx || !st.on) return; const t = T(), o = ctx.createOscillator(), g = ctx.createGain(); o.type = type; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + dur); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + dur * 0.2); g.gain.exponentialRampToValueAtTime(0.0001, t + dur); o.connect(g); g.connect(master); o.start(t); o.stop(t + dur + 0.05); },
+    // lower the whole mix while narration speaks (1 = normal)
     onChange(f) { listeners.add(f); return () => listeners.delete(f); },
     // for tests: fire a voice now
     _debug: { fire(n) { ({ thunder, busStop, horn, iceCream, gecko, koel, cue: () => api.cue('tap'), motorbike, chime, lrtPass, clatter, hawker, templeBell, bird, frog, zincTick, prayer })[n](); }, get ctx() { return ctx; },

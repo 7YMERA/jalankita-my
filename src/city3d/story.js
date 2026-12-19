@@ -13,7 +13,8 @@ const ease = (t) => t * t * (3 - 2 * t);
 const HOLD = 4.5; // seconds a beat rests after the camera arrives
 
 export function initStory(ctx) {
-  const { scene, cam, lib, S, mats, setMode, setMood, env, traffic, audio } = ctx;
+  const { scene, cam, lib, S, mats, setMode, setMood, env, traffic, amb } = ctx;
+  const audio = { get on() { return amb.on; } };
   const root = new THREE.Group(); root.visible = false; scene.add(root);
 
   // ------------------------------------------------------------ props
@@ -262,16 +263,17 @@ export function initStory(ctx) {
   const open = document.createElement('button'); open.id = 'story-open'; open.textContent = 'Story mode';
   $('.dock .group').prepend(open); open.onclick = () => pick.classList.add('open');
   $('#sm-exit').onclick = () => stop();
-  $('#sm-sound').onclick = () => { audio.toggle(); setTimeout(syncSound, 60); };
+  $('#sm-sound').onclick = () => { amb.toggle(); syncSound(); };
+  amb.onChange(() => syncSound());
   const syncSound = () => { $('#sm-sound').textContent = audio.on ? 'Sound: on' : 'Sound: off'; $('#sm-sound').classList.toggle('on', audio.on); };
   // narration: the browser's own speech voice reads the captions, and the ambience ducks while it talks
   let narrate = false; const synth = window.speechSynthesis;
   const say = (text) => { if (!narrate || !synth) return; synth.cancel(); const u = new SpeechSynthesisUtterance(text); u.lang = 'en-GB'; u.rate = 0.98; u.onstart = () => duck(0.35); u.onend = () => duck(0.8); synth.speak(u); };
-  const duck = (g) => { if (audio.on) audio.duck(g / 0.8); };
+  const duck = (g) => amb.duck(g / 0.8);
   $('#sm-say').onclick = () => { narrate = !narrate; $('#sm-say').textContent = 'Narrate: ' + (narrate ? 'on' : 'off'); $('#sm-say').classList.toggle('on', narrate); if (narrate) say(`${beat().title}. ${st.view === 'after' ? beat().after : beat().before}`); else { synth?.cancel(); duck(0.8); } };
   if (!synth) $('#sm-say').hidden = true;
   // short sound cues paired with each scene (procedural, through the ambience engine; silent while Sound is off)
-  const tone = (...a) => { if (audio.on) audio.tone(...a); };
+  const tone = (...a) => amb.cue(...a);
   const later = (ms, fn) => setTimeout(() => audio.on && fn(), ms);
   const CUES = {
     before: () => { tone(310, 270, 0.32, 0.05, 'square'); later(380, () => tone(300, 260, 0.25, 0.04, 'square')); },
@@ -372,11 +374,11 @@ export function initStory(ctx) {
   function buildFinale() {
     if (finItems.length) return;
     STORIES.forEach((S0, k) => {
-      const col = new THREE.Color(GLOW[k % GLOW.length]); const m = new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: 0, depthWrite: false, toneMapped: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide });
+      const col = new THREE.Color(GLOW[k % GLOW.length]); const m = new THREE.MeshBasicMaterial({ color: col.clone().multiplyScalar(1.6), transparent: true, opacity: 0, depthWrite: false, toneMapped: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide });
       const mesh = new Mesher();
       for (const b of S0.beats) {
         if (b.ride || !b.walk || b.walk.length < 2) continue; const y = (b.y ?? 0.2) + 0.7;
-        for (let q = 1; q < b.walk.length; q++) { const [ax, az] = b.walk[q - 1], [bx, bz] = b.walk[q]; mesh.strip(ax, az, bx, bz, 3.2, y, C('#ffffff')); }
+        for (let q = 1; q < b.walk.length; q++) { const [ax, az] = b.walk[q - 1], [bx, bz] = b.walk[q]; mesh.strip(ax, az, bx, bz, 9, y, C('#ffffff')); }
         const [ex, ez] = b.walk[b.walk.length - 1], [sx, sz] = b.walk[0]; // a tall beam at each end so the route reads from far away
         for (const [x, z] of [[sx, sz], [ex, ez]]) mesh.cyl(x, y, z, 1.3, 1.3, 70, C('#ffffff'), 10);
       }
@@ -396,7 +398,7 @@ export function initStory(ctx) {
   }
   function finaleTick(dt) {
     st.ft += dt; const t = st.ft;
-    for (const it of finItems) it.m.opacity = THREE.MathUtils.clamp((t - 1 - it.k * FIN_REVEAL) / 1.2, 0, 1) * (0.62 + 0.18 * Math.sin(t * 2.4 + it.k));
+    for (const it of finItems) it.m.opacity = THREE.MathUtils.clamp((t - 1 - it.k * FIN_REVEAL) / 1.2, 0, 1) * (0.95 + 0.05 * Math.sin(t * 2.4 + it.k));
     const e = ease(Math.min(1, t / FIN_CAM)), A = [[60, 30, 125], [30, 3, 92]], B = [[-70, 330, 310], [-70, 0, 5]];
     const p = L3(A[0], B[0], e), l = L3(A[1], B[1], e); cam.pos.set(...p); _p.set(...l).sub(cam.pos).normalize(); cam.yaw = Math.atan2(-_p.x, -_p.z); cam.pitch = Math.asin(THREE.MathUtils.clamp(_p.y, -1, 1));
     const n = Math.round(finTotal() * ease(THREE.MathUtils.clamp((t - 1) / (FIN_REVEAL * STORIES.length), 0, 1))); $('#fin-n').textContent = n;
