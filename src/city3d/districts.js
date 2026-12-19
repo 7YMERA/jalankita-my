@@ -7,7 +7,7 @@ const SL = 0.2; // slab height
 const TAU = Math.PI * 2;
 
 import { SHOP_ROWS } from './neon.js';
-export const SPOTS = { surau: [], masjid: [], school: null };
+export const SPOTS = { surau: [], masjid: [], school: null, pasar: [] };
 export function populate(lib, proc, S, mats, towers) {
   const solid = new Mesher(), water = new Mesher(), glow = new Mesher();
   const L = lib;
@@ -123,6 +123,7 @@ export function populate(lib, proc, S, mats, towers) {
       lampsAround(b, 24);
     },
     H(b, r) { // pasar malam
+      SPOTS.pasar.push({ cx: b.cx, cz: b.cz, x0: b.x0, x1: b.x1, z0: b.z0, z1: b.z1 });
       put(proc.market, b.cx, b.cz - 6, 0);
       for (let x = b.cx - 17; x <= b.cx + 17; x += 6.8) for (const z of [b.cz - 14, b.cz + 2]) put(L.Pasar_Malam_Stall, x, z, z < b.cz - 6 ? Math.PI : 0);
       put(L.Mamak_Corner, b.x0 + 12, b.z1 - 9, 0); put(L.Mamak_Corner, b.x1 - 12, b.z1 - 9, 0);

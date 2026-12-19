@@ -10,6 +10,7 @@ import { makeProcAssets } from './proc.js';
 import { populate, SPOTS } from './districts.js';
 import { SHOP_ROWS } from './neon.js';
 import { buildFestival } from './festival.js';
+import { buildMarket } from './market.js';
 import { Traffic, phaseAt } from './traffic.js';
 import { Environment, MOODS } from './env.js';
 import { Mesher } from './mesher.js';
@@ -70,7 +71,7 @@ const setBar = (p, msg) => { $('bar').style.width = Math.round(p * 100) + '%'; i
 let lib, S, env, traffic, mats, dist, cute = true;
 const emissiveMats = [], glassMats = [];
 const WINDOW = new THREE.Color('#5E8FC4');
-let festival, weekendOn = false, rain, signals, fireworks, lightning, animated, river, drv, story, neon;
+let market, nightOn = false, festival, weekendOn = false, rain, signals, fireworks, lightning, animated, river, drv, story, neon;
 const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 async function boot() {
@@ -87,9 +88,10 @@ async function boot() {
   S = new Stamper(scene, 200);
   dist = populate(lib, proc, S, mats, tw);
   fireworks = new Fireworks(scene, lite ? 8 : 14); lightning = new Lightning(scene);
-  try { animated = await buildAnimated(scene, REDUCED, lite, { masjid: SPOTS.masjid, shops: SHOP_ROWS, school: SPOTS.school }); } catch (e) { console.warn('animated', e); }
+  try { animated = await buildAnimated(scene, REDUCED, lite, { masjid: SPOTS.masjid, pasar: SPOTS.pasar, shops: SHOP_ROWS, school: SPOTS.school }); } catch (e) { console.warn('animated', e); }
   try { neon = await buildNeon(scene, REDUCED, lite); } catch (e) { console.warn('neon', e); }
   try { festival = await buildFestival(scene, SHOP_ROWS, SPOTS.masjid, REDUCED, lite); } catch (e) { console.warn('festival', e); }
+  try { market = buildMarket(scene, SPOTS.pasar, REDUCED, lite); } catch (e) { console.warn('market', e); }
   river = buildRiver(scene, REDUCED);
   if (animated?.bike) drv = new Drive(scene, $('hud'), animated.bike, lib.Bus || raw.Cute_Bus);
   try { buildSignage(scene); } catch (e) { console.warn('signage', e); }
@@ -327,7 +329,7 @@ function frame(dt) {
   { let td = 1e9; for (const tr of traffic.trains) td = Math.min(td, Math.hypot(tr.x - cam.pos.x, tr.s - cam.pos.z, 8.7 - cam.pos.y)); audio.update(dt, { night: env.cur.stars, wet: env.cur.wet }, cam.pos.y, td); }
   bloom.strength = env.cur.bloom; gradePass.uniforms.uExp.value = env.cur.exp + lightning.flash * 2.2;
   if (cycleOn) { cycleT += dt; if (cycleT > 28) { cycleT = 0; cycleI = (cycleI + 1) % CYCLE.length; setMood(CYCLE[cycleI]); } }
-  animated?.update(dt, cam.pos); neon?.update(dt, cam.pos); festival?.update(dt, cam.pos); river?.update(dt, clock.elapsedTime); fireworks.update(dt, cam.pos); lightning.update(dt, env.mood === 'storm' && !REDUCED, cam.pos);
+  animated?.update(dt, cam.pos); neon?.update(dt, cam.pos); festival?.update(dt, cam.pos); market?.update(dt, cam.pos, U.emit.value); { const nt = U.emit.value > 0.5; if (nt !== nightOn) { nightOn = nt; animated?.setNight?.(nt); } } river?.update(dt, clock.elapsedTime); fireworks.update(dt, cam.pos); lightning.update(dt, env.mood === 'storm' && !REDUCED, cam.pos);
   composer.render(); if (window.CITY?.paused) drawMini();
   if (shoot) { shoot = false; const a = document.createElement('a'); a.download = 'kota-kita.png'; a.href = renderer.domElement.toDataURL('image/png'); a.click(); }
 }
