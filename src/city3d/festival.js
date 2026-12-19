@@ -1,9 +1,9 @@
 import * as THREE from 'three';
-import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import { loadCute } from './glb.js';
 import { neonMats } from './neon.js';
 
 const BASE = import.meta.env?.BASE_URL ?? './';
-const load = (n) => new GLTFLoader().loadAsync(`${BASE}assets/models/cute/festive/${n}.glb`);
+const load = (n) => loadCute(`assets/models/cute/festive/${n}.glb`);
 
 /**
  * Festival dressing, one at a time: 'raya' (pelita rows, ketupat strings), 'cny' (lion dance with a drummer),

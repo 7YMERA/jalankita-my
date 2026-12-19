@@ -5,7 +5,7 @@ import * as THREE from 'three';
 import './story.css';
 import { Mesher } from './mesher.js';
 import { C } from './ground.js';
-import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import { loadCute } from './glb.js';
 import { STORIES } from './stories.js';
 
 const $ = (s, el = document) => el.querySelector(s);
@@ -145,8 +145,8 @@ export function initStory(ctx) {
   // ------------------------------------------------------------ people
   // Animated cast (walking cycles) from assets/models/cute/anim; falls back to the static cute people if it fails to load.
   const ANIM_ROOT = { kid: ['people', 'Cute_School_Girl'], mum: ['people', 'Cute_Mum_Pram'], chair: ['people', 'Cute_Wheelchair'], office: ['people', 'Cute_Office_Woman'], rider: ['moto', 'Cute_Moto_Spin'] };
-  const animPacks = {}; const base = import.meta.env?.BASE_URL ?? './';
-  const animReady = Promise.all([['people', 'anim/cute_anim_people'], ['moto', 'anim/cute_anim_moto'], ['psd', 'station/cute_anim_psd']].map(([k, f]) => new GLTFLoader().loadAsync(`${base}assets/models/cute/${f}.glb`).then((g) => { animPacks[k] = g; }).catch((e) => console.warn('story: animated cast not loaded', e)))); const mixers = [];
+  const animPacks = {};
+  const animReady = Promise.all([['people', 'anim/cute_anim_people'], ['moto', 'anim/cute_anim_moto'], ['psd', 'station/cute_anim_psd']].map(([k, f]) => loadCute(`assets/models/cute/${f}.glb`).then((g) => { animPacks[k] = g; }).catch((e) => console.warn('story: animated cast not loaded', e)))); const mixers = [];
   function animatedBody(kind) {
     const [pk, rn] = ANIM_ROOT[kind] || []; const pack = animPacks[pk]; const src = pack && pack.scene.getObjectByName(rn); if (!src) return null;
     const root = src.clone(true); root.position.set(0, 0, 0); // the pack lays its eight figures out in a row

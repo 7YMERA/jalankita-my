@@ -16,6 +16,7 @@ export const ZS = [-360, -270, -180, -90, 0, 90, 180, 270, 360];
 export const XHW = [4, 7, 7, 7, 37, 7, 7, 7, 4];
 export const ZHW = [4, 7, 7, 10, 7, 7, 7, 7, 4];
 export const BOULEVARD_X = 0;
+export const ENT = { x: 9.8, z: 17 }; // station entrance forecourt on the median kerb, offset from the station centre (z) and the axis (x)
 export const BLVD = { median: 11, car: [11, 15.5], bus: [15.5, 19.1], sep: [19.1, 23], moto: [23, 28.2], bike: [28.7, 31.7], prom: [31.7, 36.1], hw: 37 };
 export const STATIONS = [-135, 135]; // z of the two viaduct stations
 export const ISLAND_STOPS = [-45, 45, -225, 225, -315, 315]; // z centres of 42 m island-stop modules (both carriageways)
