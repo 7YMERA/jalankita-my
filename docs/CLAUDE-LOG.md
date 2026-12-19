@@ -1,6 +1,12 @@
 # Jalan Kita (jalankita-my, formerly ruangkita-my / alif-manifesto) handoff & agent log
 
 - Audio: city page now uses the landing's unified ambience engine (one Sound panel in the dock, scene-aware via `zoneAt`). Story narration ducking and scene cues go through new `amb.duck` / `amb.cue` in `src/ambience/engine.js`; `cityaudio.js` deleted. Finale ribbons brightened.
+## 2026-12-19 Builder challenge, postcard, festive picker on phones
+- 390x844: Festive season (four 44 px pills), Challenge HUD and the postcard flow have no controls under 44 px, no sideways scroll, no errors. Postcard already uses Web Share with a download fallback.
+- Toasts ("Reach score 85...", "Postcard saved") used to sit on top of the Festive and Time-of-day buttons just tapped. With a panel open on a portrait phone they now float over the 3D view, one line, between the challenge pill and the camera chips (`mobile.css`, `.studio-toast`, offset is from the shell, so `top: 234px`).
+- No leaderboard exists on any branch I can see; skipped.
+- Software rendering only.
+
 ## 2026-12-19 Drive HUD and photo mode on phones
 - Checked the delivery and bus HUD, drive buttons and photo mode at 390x844 and 844x390: no controls under 44 px, no sideways scroll, no errors. There is no leaderboard in the city page, only the bus HUD's "Best RM", which reads fine.
 - Landscape: Tilt and Exit moved to the top-right corner (they sat on the road and hid the vehicle). Photo bar needed nothing.

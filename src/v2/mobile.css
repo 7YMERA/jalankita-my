@@ -310,3 +310,8 @@
 
 /* Map legend chip sits under the floating top-left cluster instead of behind it. */
 @media (max-width: 900px) { body .v2-legend { top: calc(var(--v2-topbar-h, 56px) + 66px); right: 8px; } }
+
+/* Builder toasts: with a panel open they would cover the buttons just tapped, so they float over the 3D view instead. */
+@media (max-width: 640px) and (orientation: portrait) {
+  .builder-root:not([data-mobile-tab="none"]) .studio-toast { bottom: auto; top: 234px; padding: 8px 16px; font-size: .85rem; white-space: nowrap; max-width: calc(100% - 24px); }
+}
