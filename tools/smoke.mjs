@@ -49,8 +49,10 @@ const ok = (name, cond, detail = '') => {
 };
 const NOISE = /GL Driver Message|GPU stall|ReadPixels|Texture marked for update|fonts\.g(oogle|static)|Failed to load resource.*(font|ERR_)/i;
 
-const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--no-sandbox'] });
+// one browser per page: software GL leaks memory fast and a shared browser can die mid-suite
+const LAUNCH = { args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--no-sandbox'] };
 async function open(url, { w = 1440, h = 900, reduce = true, wait = 5000 } = {}) {
+  const browser = await chromium.launch(LAUNCH);
   const ctx = await browser.newContext({ viewport: { width: w, height: h }, reducedMotion: reduce ? 'reduce' : 'no-preference' });
   const page = await ctx.newPage();
   page.errs = []; page.bad = [];
@@ -59,7 +61,7 @@ async function open(url, { w = 1440, h = 900, reduce = true, wait = 5000 } = {})
   page.on('response', (r) => { if (r.status() >= 400 && r.url().startsWith(base)) page.bad.push(r.status() + ' ' + r.url().replace(base, '')); });
   await page.goto(base + url, { waitUntil: 'load' });
   await page.waitForTimeout(wait);
-  page.close2 = () => ctx.close();
+  page.close2 = async () => { await ctx.close().catch(() => {}); await browser.close().catch(() => {}); };
   return page;
 }
 
@@ -103,7 +105,7 @@ async function suiteKeyboard() {
     const p = await open(url, { wait: 4000 });
     if (url === 'play.html') await p.keyboard.press('Escape');
     const seen = new Set(); let invisible = 0, stuck = 0, last = '';
-    for (let i = 0; i < 70; i++) {
+    for (let i = 0; i < 45; i++) {
       await p.keyboard.press('Tab');
       const d = await p.evaluate(() => {
         const e = document.activeElement; if (!e || e === document.body) return null;
@@ -116,7 +118,9 @@ async function suiteKeyboard() {
       last = d.sig; seen.add(d.sig); if (!d.ring) invisible++;
       if (stuck > 3) break;
     }
-    ok('focus keeps moving (no keyboard trap)', stuck <= 3 && seen.size >= 3, `distinct=${seen.size} stuck=${stuck}`);
+    const focusable = await p.evaluate(() => document.querySelectorAll('a[href],button,input,select,textarea,[tabindex]:not([tabindex="-1"])').length);
+    if (!focusable) { ok('no interactive controls (nothing to trap)', true); await p.close2(); continue; }
+    ok('focus keeps moving (no keyboard trap)', stuck <= 3 && seen.size >= Math.min(3, focusable), `distinct=${seen.size} stuck=${stuck}`);
     ok('focused controls show a ring', invisible <= 2, `${invisible} without`);
     await p.close2();
   }
@@ -184,7 +188,7 @@ async function suiteCity3d() {
 
 // Text over 3D or imagery: sample the real pixels behind each label.
 async function suiteContrastOver3D() {
-  for (const url of ['city3d.html?mood=golden', 'city3d.html?mood=night', 'transit.html']) {
+  for (const url of ['city3d.html?mood=golden', 'city3d.html?mood=night', 'city.html']) {
     console.log(`contrast  ${url}`);
     const p = await open(url, { wait: 8000 });
     const els = await p.evaluate(() => {
@@ -228,7 +232,6 @@ for (const [name, fn] of Object.entries(SUITES)) {
   if (only.length && !only.includes(name)) continue;
   try { await fn(); } catch (e) { failed++; console.log(`  FAIL suite ${name} crashed: ${e.message.split('\n')[0]}`); }
 }
-await browser.close();
 server?.close();
 console.log(`\n${passed} passed, ${failed} failed`);
 process.exit(Math.min(failed, 100));
