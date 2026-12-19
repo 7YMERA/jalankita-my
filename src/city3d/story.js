@@ -5,7 +5,7 @@ import * as THREE from 'three';
 import './story.css';
 import { Mesher } from './mesher.js';
 import { C } from './ground.js';
-import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import { loadCute } from './glb.js';
 import { STORIES } from './stories.js';
 
 const $ = (s, el = document) => el.querySelector(s);
@@ -13,7 +13,8 @@ const ease = (t) => t * t * (3 - 2 * t);
 const HOLD = 4.5; // seconds a beat rests after the camera arrives
 
 export function initStory(ctx) {
-  const { scene, cam, lib, S, mats, setMode, setMood, env, traffic, audio } = ctx;
+  const { scene, cam, lib, S, mats, setMode, setMood, env, traffic, amb } = ctx;
+  const audio = { get on() { return amb.on; } };
   const root = new THREE.Group(); root.visible = false; scene.add(root);
 
   // ------------------------------------------------------------ props
@@ -74,6 +75,7 @@ export function initStory(ctx) {
         car('Cute_Hatch_Red', 24.6, 38, 0), car('Cute_Taxi', 28.4, 56, Math.PI), car('Cute_MPV_Mint', 21.5, 30, 0),
         obj(lib.Cute_Bus, 17.3, 0.26, 49, 0), obj(lib.Cute_Moto_Rider, 30.3, 0.26, 36, 0.1), obj(lib.Cute_Moto_Rider, 30.2, 0.26, 52, 0.1),
       ),
+      after: () => group(obj(lib.Cute_Bus, 17.7, 0.02, 47.5, 0)), // a bus waiting flush with the island platform
     },
     // promenade taken over by parked cars: no safe walk, no bike track
     bike: {
@@ -134,7 +136,7 @@ export function initStory(ctx) {
   function showScene(name, view) {
     unhideAll();
     for (const [k, sc] of Object.entries(SCENES)) { for (const v of ['before', 'after']) { const g = sc['_' + v]; if (g) g.visible = false; } }
-    root.visible = true; if (!name) return;
+    root.visible = true; traffic.hold = name === 'island' ? { c: 17.3, z: 22 } : null; if (!name) return;
     const sc = SCENES[name];
     for (const v of ['before', 'after']) { if (sc[v] && !sc['_' + v]) sc['_' + v] = sc[v](); if (sc['_' + v]) sc['_' + v].visible = v === view; }
     for (const b of (sc.hide?.[view] ? [sc.hide[view]] : [])) hideBox(b);
@@ -144,8 +146,8 @@ export function initStory(ctx) {
   // ------------------------------------------------------------ people
   // Animated cast (walking cycles) from assets/models/cute/anim; falls back to the static cute people if it fails to load.
   const ANIM_ROOT = { kid: ['people', 'Cute_School_Girl'], mum: ['people', 'Cute_Mum_Pram'], chair: ['people', 'Cute_Wheelchair'], office: ['people', 'Cute_Office_Woman'], rider: ['moto', 'Cute_Moto_Spin'] };
-  const animPacks = {}; const base = import.meta.env?.BASE_URL ?? './';
-  const animReady = Promise.all([['people', 'cute_anim_people'], ['moto', 'cute_anim_moto']].map(([k, f]) => new GLTFLoader().loadAsync(`${base}assets/models/cute/anim/${f}.glb`).then((g) => { animPacks[k] = g; }).catch((e) => console.warn('story: animated cast not loaded', e)))); const mixers = [];
+  const animPacks = {};
+  const animReady = Promise.all([['people', 'anim/cute_anim_people'], ['moto', 'anim/cute_anim_moto'], ['psd', 'station/cute_anim_psd']].map(([k, f]) => loadCute(`assets/models/cute/${f}.glb`).then((g) => { animPacks[k] = g; }).catch((e) => console.warn('story: animated cast not loaded', e)))); const mixers = [];
   function animatedBody(kind) {
     const [pk, rn] = ANIM_ROOT[kind] || []; const pack = animPacks[pk]; const src = pack && pack.scene.getObjectByName(rn); if (!src) return null;
     const root = src.clone(true); root.position.set(0, 0, 0); // the pack lays its eight figures out in a row
@@ -155,6 +157,7 @@ export function initStory(ctx) {
     mixers.length = 0; mixers.push(mixer); return root;
   }
   const pin = new THREE.Mesh(new THREE.ConeGeometry(0.34, 0.8, 6), new THREE.MeshBasicMaterial({ color: 0xE8890C, toneMapped: false })); pin.rotation.x = Math.PI; root.add(pin);
+  const ring = new THREE.Mesh(new THREE.RingGeometry(0.62, 0.78, 40), new THREE.MeshBasicMaterial({ color: 0xFFB259, transparent: true, opacity: 0.7, depthWrite: false, toneMapped: false, side: THREE.DoubleSide })); ring.rotation.x = -Math.PI / 2; ring.renderOrder = 6; root.add(ring);
   const person = new THREE.Group(); root.add(person); let personKind = '';
   function buildPerson(kind) {
     if (personKind === kind) return; personKind = kind; person.clear();
@@ -165,13 +168,13 @@ export function initStory(ctx) {
     if (kind === 'mum' && !animated) person.add(paint((m) => { m.box(-0.38, 0.3, 0.75, 0.38, 0.62, 1.75, C('#0E7C59')); m.box(-0.38, 0.62, 0.75, 0.38, 1.05, 1.15, C('#ffb259')); for (const x of [-0.4, 0.4]) for (const z of [0.85, 1.65]) m.box(x - 0.03, 0.05, z - 0.14, x + 0.03, 0.33, z + 0.14, C('#222')); }));
     if (kind === 'chair' && !animated) { body.scale.set(1, 0.78, 1); body.position.y = 0.36; person.add(paint((m) => { m.box(-0.34, 0.34, -0.3, 0.34, 0.44, 0.38, C('#3a4650')); m.box(-0.34, 0.44, -0.34, 0.34, 1.05, -0.26, C('#3a4650')); for (const x of [-0.5, 0.5]) m.box(x - 0.04, 0.02, -0.34, x + 0.04, 0.72, 0.3, C('#20272e')); })); }
   }
-  const MOVE_YAW = { kid: 0, mum: 0, rider: 0, chair: 0 }; // model faces +z at yaw 0 in this library
+  const MOVE_YAW = { kid: 0, mum: 0, rider: 0, chair: 0, office: 0 }; // model faces +z at yaw 0 in this library
 
   // ------------------------------------------------------------ platform board and trains
   const boardCv = document.createElement('canvas'); boardCv.width = 512; boardCv.height = 192; const bg = boardCv.getContext('2d');
   const boardTex = new THREE.CanvasTexture(boardCv);
-  const board = new THREE.Mesh(new THREE.PlaneGeometry(5, 1.88), new THREE.MeshBasicMaterial({ map: boardTex, toneMapped: false }));
-  board.position.set(0.6, 11.3, 139); board.rotation.y = Math.PI; board.visible = false; root.add(board);
+  const board = new THREE.Mesh(new THREE.PlaneGeometry(7.2, 2.7), new THREE.MeshBasicMaterial({ map: boardTex, toneMapped: false }));
+  board.position.set(0.4, 11.2, 138); board.rotation.y = Math.PI; board.visible = false; root.add(board);
   let boardKey = '';
   function drawBoard(line1, line2, hot) {
     const k = line1 + line2 + hot; if (k === boardKey) return; boardKey = k;
@@ -183,12 +186,24 @@ export function initStory(ctx) {
   /** called every frame while the platform scene shows: hold the two southbound trains where the story needs them */
   function platformTick(view, vt) {
     const [t0, t1] = traffic.trains; if (!t0 || !t1) return;
-    t1.s = -300; t1.dwell = 999; t0.dwell = 999; t0.v = 0; board.visible = true;
-    if (view === 'before') { t0.s = -240; drawBoard('9 min', 'Next train · platform is full', false); return; }
+    t1.s = -300; t1.dwell = 999; t0.dwell = 999; t0.v = 0; board.visible = true; board.scale.setScalar(innerWidth / innerHeight < 0.8 ? 1.7 : 1);
+    buildPSD(); if (psdGroup) { psdGroup.visible = true; }
+    if (view === 'before') { setDoors(0); t0.s = -240; drawBoard('9 min', 'Next train · platform is full', false); return; }
     const a = ease(Math.min(1, vt / 5)); t0.s = 135 - 110 * (1 - a);
+    setDoors(a < 0.98 ? 0 : Math.min(1, (vt - 5) / 1.3));
     if (a < 0.98) drawBoard(vt < 2.5 ? '2 min' : '1 min', 'Train approaching', false); else drawBoard('NOW', 'Doors open · plenty of room', true);
   }
-  function releaseTrains() { board.visible = false; for (const t of traffic.trains) t.dwell = 0; }
+  // platform screen doors (station kit): three modules along the southbound platform edge, opened together once the train is in
+  const psds = []; let psdGroup = null;
+  function buildPSD() {
+    if (psdGroup || !animPacks.psd) return; psdGroup = new THREE.Group(); root.add(psdGroup);
+    for (const dz of [-10, 0, 10]) {
+      const m = animPacks.psd.scene.getObjectByName('Cute_PSD').clone(true); m.position.set(2.0, 8.72, 135 + dz); m.rotation.y = -Math.PI / 2; psdGroup.add(m);
+      const mx = new THREE.AnimationMixer(m); const acts = animPacks.psd.animations.map((c) => { const a = mx.clipAction(c); a.play(); a.paused = true; return a; }); psds.push({ mx, acts });
+    }
+  }
+  function setDoors(f) { for (const { mx, acts } of psds) { for (const a of acts) a.time = f <= 0 ? 0 : 1.5 + f * 1.55; mx.update(0); } } // the clip is a 6 s loop: closed to 1.5 s, fully open at about 3 s
+  function releaseTrains() { if (psdGroup) psdGroup.visible = false; board.visible = false; for (const t of traffic.trains) t.dwell = 0; }
 
   // ------------------------------------------------------------ state
   const st = { on: false, story: null, i: 0, t: 0, view: 'before', manual: false, auto: true, flipped: false };
@@ -204,7 +219,7 @@ export function initStory(ctx) {
     <section class="sm-pick" role="dialog" aria-modal="true" aria-label="Choose a story">
       <div class="card"><h2>Follow someone through their day</h2>
         <p class="lead">Pick a person. We follow them through the city, then flip each place between <b>how it is today</b> and <b>how the KakiLima ideas change it</b>: five-foot ways, island bus stops, protected bike lanes and motorbike tunnels.</p>
-        <div class="sm-people"></div><div class="row"><button id="sm-make-open">Make your own story</button><button id="sm-close">Back to the city</button></div></div>
+        <div class="sm-people"></div><div class="row"><button id="sm-fin-open">Closing chapter: all six together</button><button id="sm-make-open">Make your own story</button><button id="sm-close">Back to the city</button></div></div>
     </section>
     <section class="sm-pick sm-make" role="dialog" aria-modal="true" aria-label="Make your own story">
       <div class="card"><h2>Make your own story</h2>
@@ -219,7 +234,14 @@ export function initStory(ctx) {
         <div class="sum-box"><span>Stress</span><div class="meter"><i id="sum-m-b"></i></div><small id="sum-sb"></small><div class="meter ok"><i id="sum-m-a"></i></div><small id="sum-sa"></small></div></div>
       <ul id="sum-list"></ul>
       <p class="note">Round-number what-if estimates from this model, not measured data.</p>
-      <div class="row"><button id="sum-card">Save postcard</button><button id="sum-replay">Replay</button><button id="sum-make">Make your own</button><button id="sum-next">Next story</button><button id="sum-close" class="on">Back to the city</button></div></div></section>
+      <div class="row"><button id="sum-card">Save postcard</button><button id="sum-replay">Replay</button><button id="sum-make">Make your own</button><button id="sum-fin">All six together</button><button id="sum-next">Next story</button><button id="sum-close" class="on">Back to the city</button></div></div></section>
+    <section class="sm-fin" role="region" aria-label="All six stories together">
+      <p class="eyebrow">Six commuters, one city</p><h2>Time saved together</h2>
+      <div class="fin-num"><b id="fin-n">0</b><span>minutes a day</span></div>
+      <ul class="fin-legend" id="fin-legend"></ul>
+      <p class="note">Illustrative what-if estimates from the story model, six imagined commuters, not measured data.</p>
+      <div class="row"><a class="fin-act" id="fin-act" href="./index.html?tab=action">Take Action for 2036</a><button id="fin-replay">Replay</button><button id="fin-exit">Back to the city</button></div>
+    </section>
     <div class="sm-hud" role="region" aria-label="Story controls">
       <div class="sm-cap" id="sm-cap" aria-live="polite"><div class="who"><span class="tag" id="sm-tag">Today</span><span id="sm-who"></span><span class="dots" id="sm-dots"></span></div><h3 id="sm-title"></h3><p id="sm-text"></p></div>
       <div class="sm-ctl">
@@ -241,16 +263,17 @@ export function initStory(ctx) {
   const open = document.createElement('button'); open.id = 'story-open'; open.textContent = 'Story mode';
   $('.dock .group').prepend(open); open.onclick = () => pick.classList.add('open');
   $('#sm-exit').onclick = () => stop();
-  $('#sm-sound').onclick = () => { audio.toggle(); setTimeout(syncSound, 60); };
+  $('#sm-sound').onclick = () => { amb.toggle(); syncSound(); };
+  amb.onChange(() => syncSound());
   const syncSound = () => { $('#sm-sound').textContent = audio.on ? 'Sound: on' : 'Sound: off'; $('#sm-sound').classList.toggle('on', audio.on); };
   // narration: the browser's own speech voice reads the captions, and the ambience ducks while it talks
   let narrate = false; const synth = window.speechSynthesis;
   const say = (text) => { if (!narrate || !synth) return; synth.cancel(); const u = new SpeechSynthesisUtterance(text); u.lang = 'en-GB'; u.rate = 0.98; u.onstart = () => duck(0.35); u.onend = () => duck(0.8); synth.speak(u); };
-  const duck = (g) => { if (audio.on) audio.duck(g / 0.8); };
+  const duck = (g) => amb.duck(g / 0.8);
   $('#sm-say').onclick = () => { narrate = !narrate; $('#sm-say').textContent = 'Narrate: ' + (narrate ? 'on' : 'off'); $('#sm-say').classList.toggle('on', narrate); if (narrate) say(`${beat().title}. ${st.view === 'after' ? beat().after : beat().before}`); else { synth?.cancel(); duck(0.8); } };
   if (!synth) $('#sm-say').hidden = true;
   // short sound cues paired with each scene (procedural, through the ambience engine; silent while Sound is off)
-  const tone = (...a) => { if (audio.on) audio.tone(...a); };
+  const tone = (...a) => amb.cue(...a);
   const later = (ms, fn) => setTimeout(() => audio.on && fn(), ms);
   const CUES = {
     before: () => { tone(310, 270, 0.32, 0.05, 'square'); later(380, () => tone(300, 260, 0.25, 0.04, 'square')); },
@@ -270,7 +293,7 @@ export function initStory(ctx) {
   document.querySelectorAll('.sm-seg button').forEach((b) => b.onclick = () => { st.manual = true; setView(b.dataset.v); });
   addEventListener('keydown', (e) => {
     if (!st.on) return;
-    if (e.code === 'Escape') stop(); if (e.code === 'ArrowRight') go(st.i + 1); if (e.code === 'ArrowLeft') go(st.i - 1);
+    if (e.code === 'Escape') stop(); if (st.finale) { e.stopImmediatePropagation(); return; } if (e.code === 'ArrowRight') go(st.i + 1); if (e.code === 'ArrowLeft') go(st.i - 1);
     if (e.code === 'KeyB') { st.manual = true; setView(st.view === 'before' ? 'after' : 'before'); }
     e.stopImmediatePropagation();
   }, true);
@@ -307,7 +330,7 @@ export function initStory(ctx) {
   $('#mk-go').onclick = () => { make.classList.remove('open'); start(own.who, new Set(own.on)); };
   let prevMood = null;
   async function start(id, custom = null) {
-    st.custom = custom; make.classList.remove('open');
+    st.custom = custom; st.finale = false; finRoot.visible = false; document.body.classList.remove('sm-finale'); make.classList.remove('open');
     await Promise.race([animReady, new Promise((r) => setTimeout(r, 2500))]); personKind = '';
     st.story = STORIES.find((s) => s.id === id); if (!st.story) return;
     pick.classList.remove('open'); sum.classList.remove('open'); st.on = true; document.body.classList.add('story');
@@ -320,10 +343,11 @@ export function initStory(ctx) {
     st.i = i; st.t = 0; st.viewT = 0; st.manual = false; const b = beat(); st.flipped = !!(b.fixed || b.ride); st.view = st.flipped ? 'after' : 'before';
     if (st.custom && ideaOf(b)) { st.flipped = true; st.view = st.custom.has(ideaOf(b)) ? 'after' : 'before'; } // your choices decide what each place looks like
     showScene(b.scene, st.view); caption(); if (b.mood) setMood(b.mood, false);
-    root.visible = true; person.visible = pin.visible = !b.ride; cue(st.view, b.cue || b.scene); say(`${b.title}. ${st.view === 'after' ? b.after : b.before}`);
+    root.visible = true; person.visible = pin.visible = ring.visible = !b.ride; cue(st.view, b.cue || b.scene); say(`${b.title}. ${st.view === 'after' ? b.after : b.before}`);
   }
   function exit() {
-    st.on = false; releaseTrains(); document.body.classList.remove('story', 'sm-fixed'); showScene(null); root.visible = false; unhideAll(); synth?.cancel(); duck(0.8);
+    st.finale = false; finRoot.visible = false; document.body.classList.remove('sm-finale'); document.querySelector('.sm-fin').classList.remove('show');
+    st.on = false; releaseTrains(); traffic.hold = null; document.body.classList.remove('story', 'sm-fixed'); showScene(null); root.visible = false; unhideAll(); synth?.cancel(); duck(0.8);
     if (prevMood) { setMood(prevMood, false); prevMood = null; }
     setMode('fly'); if (cam.pos.y < 8) cam.pos.y = 14;
   }
@@ -343,6 +367,46 @@ export function initStory(ctx) {
     st.last = { story: S0, title: $('#sum-title').textContent, lead: $('#sum-lead').textContent, saved, sb, sa, rows: bs.map((b) => [b.title, onB(b) && b.save ? '-' + b.save + ' min' : 'no change', b.stress[0], b.stress[onB(b) ? 1 : 0]]) };
     sum.classList.add('open'); say(`${S0.name}'s day. ${S0.summary}`);
   }
+
+  // ------------------------------------------------------------ closing chapter: all six routes as glowing lines, seen from above
+  const GLOW = ['#3D8BFF', '#2ED39A', '#FF5A5F', '#FFC24D', '#9FD4FF', '#38D6E0'];
+  const finRoot = new THREE.Group(); finRoot.visible = false; root.add(finRoot); const finItems = []; // { mats:[...], k }
+  function buildFinale() {
+    if (finItems.length) return;
+    STORIES.forEach((S0, k) => {
+      const col = new THREE.Color(GLOW[k % GLOW.length]); const m = new THREE.MeshBasicMaterial({ color: col.clone().multiplyScalar(1.6), transparent: true, opacity: 0, depthWrite: false, toneMapped: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide });
+      const mesh = new Mesher();
+      for (const b of S0.beats) {
+        if (b.ride || !b.walk || b.walk.length < 2) continue; const y = (b.y ?? 0.2) + 0.7;
+        for (let q = 1; q < b.walk.length; q++) { const [ax, az] = b.walk[q - 1], [bx, bz] = b.walk[q]; mesh.strip(ax, az, bx, bz, 9, y, C('#ffffff')); }
+        const [ex, ez] = b.walk[b.walk.length - 1], [sx, sz] = b.walk[0]; // a tall beam at each end so the route reads from far away
+        for (const [x, z] of [[sx, sz], [ex, ez]]) mesh.cyl(x, y, z, 1.3, 1.3, 70, C('#ffffff'), 10);
+      }
+      const o = new THREE.Mesh(mesh.toGeometry(), m); o.renderOrder = 7; o.frustumCulled = false; finRoot.add(o); finItems.push({ m, k, S0 });
+    });
+  }
+  const FIN_REVEAL = 1.6, FIN_CAM = 13;
+  const finTotal = () => STORIES.reduce((a, S0) => a + S0.beats.reduce((x, b) => x + (b.save || 0), 0), 0);
+  function finale() {
+    pick.classList.remove('open'); sum.classList.remove('open'); make.classList.remove('open');
+    buildFinale(); st.finale = true; st.on = true; st.ft = 0; st.story = st.story || STORIES[0];
+    document.body.classList.add('story', 'sm-finale'); prevMood = prevMood || env.mood; setMood('golden', false); setMode('story');
+    unhideAll(); for (const sc of Object.values(SCENES)) for (const v of ['_before', '_after']) if (sc[v]) sc[v].visible = false;
+    root.visible = true; person.visible = pin.visible = ring.visible = false; board.visible = false; finRoot.visible = true; traffic.hold = null;
+    $('#fin-legend').innerHTML = STORIES.map((S0, k) => `<li style="--c:${GLOW[k % GLOW.length]}"><i></i><b>${S0.name}</b><span>${S0.beats.reduce((a, b) => a + (b.save || 0), 0)} min</span></li>`).join('');
+    cue('after', 'station'); say(`Six commuters, one city. Together they save about ${finTotal()} minutes a day.`);
+  }
+  function finaleTick(dt) {
+    st.ft += dt; const t = st.ft;
+    for (const it of finItems) it.m.opacity = THREE.MathUtils.clamp((t - 1 - it.k * FIN_REVEAL) / 1.2, 0, 1) * (0.95 + 0.05 * Math.sin(t * 2.4 + it.k));
+    const e = ease(Math.min(1, t / FIN_CAM)), A = [[60, 30, 125], [30, 3, 92]], B = [[-70, 330, 310], [-70, 0, 5]];
+    const p = L3(A[0], B[0], e), l = L3(A[1], B[1], e); cam.pos.set(...p); _p.set(...l).sub(cam.pos).normalize(); cam.yaw = Math.atan2(-_p.x, -_p.z); cam.pitch = Math.asin(THREE.MathUtils.clamp(_p.y, -1, 1));
+    const n = Math.round(finTotal() * ease(THREE.MathUtils.clamp((t - 1) / (FIN_REVEAL * STORIES.length), 0, 1))); $('#fin-n').textContent = n;
+    document.querySelectorAll('#fin-legend li').forEach((li, k) => li.classList.toggle('on', t > 1 + k * FIN_REVEAL));
+    document.querySelector('.sm-fin').classList.toggle('show', t > 2.5);
+  }
+  $('#sm-fin-open').onclick = () => finale(); $('#sum-fin').onclick = () => finale(); $('#fin-replay').onclick = () => { st.ft = 0; };
+  $('#fin-exit').onclick = () => stop();
 
   // ------------------------------------------------------------ postcard: the summary card drawn to a 1200 x 800 PNG to save or share
   function postcard() {
@@ -375,6 +439,7 @@ export function initStory(ctx) {
   const _p = new THREE.Vector3();
   function update(dt) {
     if (!st.on) return;
+    if (st.finale) return finaleTick(dt);
     const b = beat(); const talking = narrate && synth && synth.speaking; if (st.auto && !(talking && st.t > b.dur + HOLD - 0.1 && st.t < b.dur + HOLD + 12)) st.t += dt;
     const u = Math.min(1, st.t / b.dur), e = ease(u);
     // auto flip from before to after at the middle of the beat (after the narrator finishes), unless the viewer took over
@@ -390,15 +455,17 @@ export function initStory(ctx) {
     const py = (b.y ?? 0.2); person.position.set(px, py, pz); person.rotation.y = yaw + MOVE_YAW[st.story.kind];
     const moving = pu < 1 && st.auto; for (const m of mixers) m.update(moving ? dt : 0);
     const bob = person.userData.animated ? 0 : st.story.kind === 'rider' ? 0 : Math.abs(Math.sin(st.t * 7)) * 0.04 * (pu < 1 ? 1 : 0); person.position.y += bob;
+    ring.position.set(px, py + 0.04, pz); ring.scale.setScalar(1 + Math.sin(st.t * 3) * 0.06);
     pin.position.set(px, py + person.userData.top + 0.75 + Math.sin(st.t * 3) * 0.08, pz); pin.rotation.y += dt * 2;
     // camera
     const c = b.cam;
-    if (c.off) { const o = L3(c.off[0], c.off[1], e); cam.pos.set(px + o[0], py + o[1] + 0.8, pz + o[2]); const la = c.lookAt && (Array.isArray(c.lookAt[0]) ? L3(c.lookAt[0], c.lookAt[1], e) : c.lookAt); _p.set(px + (la ? la[0] : 0), py + (la ? la[1] : (c.lookY ?? -0.4)), pz + (la ? la[2] : 0)); } // aim a little low so the person sits above the caption card
+    const portrait = innerWidth / innerHeight < 0.8, kd = portrait ? 1.4 : 1; // on a phone: stand further back and aim lower, so the person clears the taller caption card
+    if (c.off) { const o = L3(c.off[0], c.off[1], e); cam.pos.set(px + o[0] * kd, py + o[1] * (portrait ? 1.2 : 1) + 0.8, pz + o[2] * kd); const la = c.lookAt && (Array.isArray(c.lookAt[0]) ? L3(c.lookAt[0], c.lookAt[1], e) : c.lookAt); _p.set(px + (la ? la[0] : 0), py + (la ? la[1] : (c.lookY ?? -0.4)) - (portrait ? 1.1 : 0), pz + (la ? la[2] : 0)); } // aim a little low so the person sits above the caption card
     else { const pp = L3(c.pos[0], c.pos[1], e), ll = L3(c.look[0], c.look[1], e); cam.pos.set(...pp); _p.set(...ll); }
     _p.sub(cam.pos); const l = _p.length() || 1; _p.divideScalar(l);
     cam.yaw = Math.atan2(-_p.x, -_p.z); cam.pitch = Math.asin(THREE.MathUtils.clamp(_p.y, -1, 1));
   }
   /** test hook: jump to beat i at fraction u of its move, in a given view */
   async function seek(id, i, u, view) { if (!st.on || st.story.id !== id) await start(id); st.auto = false; st.i = i; st.manual = true; st.t = u * beat().dur; st.view = view; showScene(beat().scene, view); caption(); update(0); }
-  return { update, start, stop, seek, postcard, active: () => st.on, state: st };
+  return { update, start, stop, seek, postcard, finale, active: () => st.on, state: st };
 }

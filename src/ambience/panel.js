@@ -26,6 +26,17 @@ export function mountSoundPanel(host, amb, { label = 'Sound', pillClass = '', mu
   });
   const off = document.createElement('button'); off.type = 'button'; off.className = 'amb-off'; off.textContent = 'Turn sound off'; drawer.insertBefore(off, drawer.firstChild);
   off.addEventListener('click', () => { amb.setEnabled(false); drawer.hidden = true; main.setAttribute('aria-expanded', 'false'); });
+  // Phones: the drawer is a bottom sheet (see ambience.css). A grab handle and tapping outside close it; swiping the handle down closes it too.
+  const phone = matchMedia('(max-width: 640px), (max-height: 500px) and (orientation: landscape)');
+  const closeDrawer = () => { drawer.hidden = true; main.setAttribute('aria-expanded', 'false'); drawer.style.transform = ''; };
+  const grip = document.createElement('div'); grip.className = 'amb-grip'; grip.setAttribute('aria-hidden', 'true'); drawer.prepend(grip);
+  const done = document.createElement('button'); done.type = 'button'; done.className = 'amb-done'; done.textContent = 'Done'; done.addEventListener('click', closeDrawer); drawer.append(done);
+  document.addEventListener('pointerdown', (e) => { if (phone.matches && !drawer.hidden && !wrap.contains(e.target)) closeDrawer(); });
+  let sy = null;
+  grip.addEventListener('pointerdown', (e) => { sy = e.clientY; try { grip.setPointerCapture(e.pointerId); } catch (_) {} drawer.style.transition = 'none'; });
+  grip.addEventListener('pointermove', (e) => { if (sy !== null) drawer.style.transform = `translateY(${Math.max(0, e.clientY - sy)}px)`; });
+  const endSwipe = (e) => { if (sy === null) return; const dy = e.clientY - sy; sy = null; drawer.style.transition = ''; if (dy > 70) closeDrawer(); else drawer.style.transform = ''; };
+  grip.addEventListener('pointerup', endSwipe); grip.addEventListener('pointercancel', endSwipe);
   if (q('music')) q('music').addEventListener('change', (e) => amb.setMusic(e.target.checked));
   q('prayer').addEventListener('change', (e) => amb.setPrayer(e.target.checked));
   q('vol').addEventListener('input', (e) => amb.setVolume(e.target.value / 100));

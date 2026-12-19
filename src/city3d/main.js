@@ -9,6 +9,7 @@ import { buildGround, C } from './ground.js';
 import { makeProcAssets } from './proc.js';
 import { populate, SPOTS } from './districts.js';
 import { SHOP_ROWS } from './neon.js';
+import { buildFestival } from './festival.js';
 import { Traffic, phaseAt } from './traffic.js';
 import { Environment, MOODS } from './env.js';
 import { Mesher } from './mesher.js';
@@ -25,18 +26,6 @@ import { Drive } from './drive.js';
 import { buildStats } from './stats.js';
 import { buildIdeas } from './ideas.js';
 import { createTimelapse } from './timelapse.js';
-
-// Story mode talks to a small audio interface (on, toggle, tone, duck); this maps it onto the shared ambience engine.
-const storyAudio = (() => {
-  const a = sharedAmbience();
-  return {
-    get on() { return a.on; },
-    get ctx() { return null; },          // no raw context: ducking and raw tones are not available, cues use the engine's own sounds
-    master: { gain: { setTargetAtTime() {} } },
-    toggle() { a.toggle(); },
-    tone(f0) { a.cue(f0 > 1500 ? 'tick' : 'tap'); },
-  };
-})();
 
 const $ = (id) => document.getElementById(id);
 const params = new URLSearchParams(location.search);
@@ -83,7 +72,7 @@ const setBar = (p, msg) => { $('bar').style.width = Math.round(p * 100) + '%'; i
 let lib, S, env, traffic, mats, dist, cute = true;
 const emissiveMats = [], glassMats = [];
 const WINDOW = new THREE.Color('#5E8FC4');
-let weekendOn = false, rain, signals, fireworks, lightning, animated, river, drv, story, neon;
+let festival, weekendOn = false, rain, signals, fireworks, lightning, animated, river, drv, story, neon;
 const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 async function boot() {
@@ -101,7 +90,7 @@ async function boot() {
   dist = populate(lib, proc, S, mats, tw);
   fireworks = new Fireworks(scene, lite ? 8 : 14); lightning = new Lightning(scene);
   try { animated = await buildAnimated(scene, REDUCED, lite, { masjid: SPOTS.masjid, shops: SHOP_ROWS, school: SPOTS.school }); } catch (e) { console.warn('animated', e); }
-  try { neon = await buildNeon(scene, REDUCED); } catch (e) { console.warn('neon', e); }
+  try { festival = await buildFestival(scene, SHOP_ROWS, SPOTS.masjid, REDUCED, lite); } catch (e) { console.warn('festival', e); }
   river = buildRiver(scene, REDUCED);
   if (animated?.bike) drv = new Drive(scene, $('hud'), animated.bike, lib.Bus || raw.Cute_Bus);
   try { buildSignage(scene); } catch (e) { console.warn('signage', e); }
@@ -132,8 +121,10 @@ async function boot() {
   animated?.setMoment?.(env.mood);
   const q = params.get('mood'); if (q && MOODS.includes(q)) setMood(q, true);
   $('loading').classList.add('done');
-  window.CITY = { get drv() { return drv; }, get tl() { return tlapse; }, ready: true, spots: SPOTS, rows: SHOP_ROWS, camera, cam, setPose, setMood, frame, stats: dist.stats, S, traffic, env, renderer, scene, paused: false, amb, updateSound, setMode: (m) => setMode(m) };
-  story = initStory({ scene, cam, lib, S, mats, setMode, setMood, env, traffic, audio: storyAudio }); window.CITY.story = story; // Story mode: follow a person through the city
+  // Shop signs and laundry (about 1.3 MB) stream in after the city is already showing, so slow phones reach the street sooner.
+  buildNeon(scene, REDUCED).then((n) => { neon = n; }).catch((e) => console.warn('neon', e));
+  window.CITY = { get drv() { return drv; }, get tl() { return tlapse; }, ready: true, spots: SPOTS, rows: SHOP_ROWS, get festival() { return festival; }, camera, cam, setPose, setMood, frame, stats: dist.stats, S, traffic, env, renderer, scene, paused: false, amb, updateSound, setMode: (m) => setMode(m) };
+  story = initStory({ scene, cam, lib, S, mats, setMode, setMood, env, traffic, amb }); window.CITY.story = story; // Story mode: follow a person through the city
   if (params.has('shot')) window.CITY.paused = true;
   if (!motion) setPose([22, 5, 270], [0, 9, 120], 'fly');
   requestAnimationFrame(loop);
@@ -259,12 +250,23 @@ $('b-timelapse').onclick = () => { if (!tlapse) return; if (tlapse.running) { tl
 $('tl-year').onclick = () => tlapse?.stop(true);
 addEventListener('keydown', (e) => { if (e.code === 'Escape') tlapse?.stop(true); });
 $('b-stats').onclick = () => { const o = stats.toggle(); $('b-stats').classList.toggle('on', o); };
+const FEST = ['off', 'raya', 'cny', 'deepavali'], FEST_NAME = { off: 'off', raya: 'Hari Raya', cny: 'Chinese New Year', deepavali: 'Deepavali' };
+$('b-fest').onclick = () => { if (!festival) return; const n = FEST[(FEST.indexOf(festival.current) + 1) % FEST.length]; festival.set(n); $('b-fest').classList.toggle('on', n !== 'off'); $('b-fest').textContent = 'Festival: ' + FEST_NAME[n]; };
 $('b-weekend').onclick = () => { const on = !weekendOn; weekendOn = on; traffic.setWeekend(on); animated?.setWeekend?.(on); $('b-weekend').classList.toggle('on', on); $('b-weekend').textContent = 'Weekend: ' + (on ? 'on' : 'off'); };
 $('b-fire').onclick = () => { const on = !fireworks.on; fireworks.set(on); $('b-fire').classList.toggle('on', on); $('b-fire').textContent = 'Fireworks: ' + (on ? 'on' : 'off'); if (on) setMood('night'); };
 $('photo-snap').onclick = () => { shoot = true; };
 $('photo-exit').onclick = () => photo(false);
 addEventListener('keydown', (e) => { if (e.code === 'KeyP') photo(!document.body.classList.contains('photo')); if (e.code === 'Escape') photo(false); });
-
+// one unified Ambience switch (shared with the other pages); off until the visitor taps
+const amb = sharedAmbience();
+mountSoundPanel($('sound-slot'), amb);
+amb.onChange(() => updateSound());
+function updateSound() {
+  if (!amb.on || !env) return;
+  let trainDist = 1e9; for (const tr of traffic.trains) trainDist = Math.min(trainDist, Math.hypot(tr.x - cam.pos.x, tr.s - cam.pos.z, 8.7 - cam.pos.y));
+  const z = zoneAt(cam.pos.x, cam.pos.z), cabin = cam.mode === 'mrt';
+  amb.setScene({ tod: mood === 'rain' || mood === 'storm' ? 'noon' : mood, rain: env.cur.wet || 0, zone: cabin ? 'blvd' : z.zone, station: z.station && cam.pos.y < 30, lrt: trainDist < 120, cabin, altitude: Math.min(1, Math.max(0, (cam.pos.y - 8) / 160)) });
+}
 $('b-style').onclick = () => { const u = new URL(location.href); u.searchParams.set('style', params.get('style') === 'detailed' ? 'cute' : 'detailed'); location.href = u; };
 $('b-style').textContent = params.get('style') === 'detailed' ? 'Style: detailed' : 'Style: cute';
 document.querySelectorAll('[data-go]').forEach((b) => b.onclick = () => { const j = JUMPS[b.dataset.go]; setPose(j[0], j[1], j[2]); });
@@ -343,17 +345,6 @@ function drawMini() {
 }
 mini.addEventListener('pointerdown', (e) => { const r = mini.getBoundingClientRect(); const u = (e.clientX - r.left) / r.width, v = (e.clientY - r.top) / r.height; const x = u * (WORLD.maxX - WORLD.minX + 20) + WORLD.minX - 10, z = v * (WORLD.maxZ - WORLD.minZ + 20) + WORLD.minZ - 10; if (cam.mode === 'tour' || cam.mode === 'mrt') setMode('fly'); cam.pos.set(x, cam.mode === 'walk' ? 2 : Math.max(cam.pos.y, 30), z); e.stopPropagation(); });
 
-// ---------------------------------------------------------------- sound (off until the visitor taps)
-const amb = sharedAmbience();
-mountSoundPanel($('sound-slot'), amb);
-amb.onChange(() => updateSound());
-function updateSound() {
-  if (!amb.on || !env) return;
-  let trainDist = 1e9; for (const tr of traffic.trains) trainDist = Math.min(trainDist, Math.hypot(tr.x - cam.pos.x, tr.s - cam.pos.z, 8.7 - cam.pos.y));
-  const z = zoneAt(cam.pos.x, cam.pos.z), cabin = cam.mode === 'mrt';
-  amb.setScene({ tod: mood === 'rain' ? 'noon' : mood, rain: env.cur.wet || 0, zone: cabin ? 'blvd' : z.zone, station: z.station && cam.pos.y < 30, lrt: trainDist < 120, cabin, altitude: Math.min(1, Math.max(0, (cam.pos.y - 8) / 160)) });
-}
-
 // ---------------------------------------------------------------- loop
 const clock = new THREE.Clock(); let acc = 0, lastDistrict = '', frustum = new THREE.Frustum(), pv = new THREE.Matrix4(), t0 = 0, fcount = 0;
 function frame(dt) {
@@ -383,7 +374,7 @@ function frame(dt) {
   } // shadow map only covers the area around the camera
   bloom.strength = env.cur.bloom; gradePass.uniforms.uExp.value = env.cur.exp + lightning.flash * 2.2;
   if (cycleOn) { cycleT += dt; if (cycleT > 28) { cycleT = 0; cycleI = (cycleI + 1) % CYCLE.length; setMood(CYCLE[cycleI]); } }
-  animated?.update(dt, cam.pos); neon?.update(dt, cam.pos); river?.update(dt, clock.elapsedTime); fireworks.update(dt, cam.pos); lightning.update(dt, env.mood === 'storm' && !REDUCED, cam.pos);
+  animated?.update(dt, cam.pos); neon?.update(dt, cam.pos); festival?.update(dt, cam.pos); river?.update(dt, clock.elapsedTime); fireworks.update(dt, cam.pos); lightning.update(dt, env.mood === 'storm' && !REDUCED, cam.pos);
   composer.render(); if (window.CITY?.paused) drawMini();
   if (shoot) { shoot = false; const a = document.createElement('a'); a.download = 'kota-kita.png'; a.href = renderer.domElement.toDataURL('image/png'); a.click(); }
 }
@@ -406,3 +397,8 @@ function loop() {
 if (coarse) $('hint').textContent = 'Drag to look · use the stick to move';
 setTimeout(() => $('hint').classList.add('hide'), 12000);
 boot().catch((e) => { console.error(e); $('loadmsg').textContent = 'Could not start 3D: ' + e.message; });
+
+// Keep the city's models after the first visit (see sw.js) so a return trip skips the multi-MB download.
+if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
+  addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}), { once: true });
+}

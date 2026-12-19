@@ -109,6 +109,15 @@ class Asset:
         faces = list({f for v in g for f in v.link_faces})
         self._put(m, bm, g + faces, _boxM(x, y, z, w, h, d, ry, rx, rz, c), False)
 
+    def rbox(self, m, x, y, z, w, h, d, bev=0.12, ry=0, rx=0, rz=0, c=False, seg=2):
+        """Chunky bevelled box (the 'cute' look)."""
+        bm = self._bm(m)
+        g = bmesh.ops.create_cube(bm, size=1.0)["verts"]
+        edges = list({e for v in g for e in v.link_edges}); faces = list({f for v in g for f in v.link_faces})
+        bmesh.ops.transform(bm, matrix=self.base @ _boxM(x, y, z, w, h, d, ry, rx, rz, c), verts=g)
+        bmesh.ops.bevel(bm, geom=edges, offset=min(bev, w * 0.45, h * 0.45, d * 0.45), segments=seg, affine="EDGES" if False else "RADIUS") if False else bmesh.ops.bevel(bm, geom=edges, offset=min(bev, w * 0.45, h * 0.45, d * 0.45), segments=seg, profile=0.6)
+        for f in bm.faces: f.smooth = True if seg > 1 and False else f.smooth
+
     def cyl(self, m, x, y, z, r, h, r2=None, seg=16, ry=0, rx=0, rz=0, c=False, smooth=True, cap=True):
         bm = self._bm(m)
         g = bmesh.ops.create_cone(bm, cap_ends=cap, segments=seg, radius1=r, radius2=r if r2 is None else r2, depth=h)["verts"]
@@ -209,7 +218,7 @@ def export(roots, path, draco=False):
         for ch in r.children_recursive: ch.select_set(True)
     kw = dict(filepath=path, export_format="GLB", use_selection=True, export_yup=True, export_apply=True,
               export_cameras=False, export_lights=False, export_normals=True,
-              export_draco_mesh_compression_enable=draco)
+              export_draco_mesh_compression_enable=draco, export_animations=True)
     if draco:
         kw.update(export_draco_mesh_compression_level=7, export_draco_position_quantization=14,
                   export_draco_normal_quantization=10, export_draco_texcoord_quantization=12)

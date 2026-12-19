@@ -36,12 +36,12 @@ Integration branch for the landing, city, builder and story streams. `main` is u
 
 - **Landing (`index.html`)**: tabbed map, Network, Plan, Build and Action in the portfolio-style look, with a hero, directional tab transitions, scroll reveals, and a first-visit hint pointing to Build, the 3D City and Sound. Desktop motion lives in `src/v2/epic.js` and `epic.css`.
 - **Sound**: one shared ambience engine (`src/ambience/engine.js`) across the landing, builder and city. The landing loads it on the first Sound tap (`lazy.js`), and story narration ducks it.
-- **3D city (`city3d.html`)**: continuous Malaysian city with LOD and far-culling, windows and night details, animated props, weekend mode and idle clips.
+- **3D city (`city3d.html`)**: continuous Malaysian city with LOD and far-culling, windows and night details, animated props, weekend mode, idle clips, festival decorations and transit life.
 - **Story mode**: follow a person through the city, with "Make your own" and narration.
 - **Builder (`play.html`) and transit kit (`transit.html`)**: street builder with animated life props, postcards and share cards.
 - **Mobile**: phone top bar, Network bottom sheet, touch pass, swipe-to-close, tablet layouts, an offline page and splash screens, with reduced motion respected.
 - **Performance and accessibility**: first load of the landing page is about 1 MB, 3D and audio load on demand, fonts do not block paint, and canvases are labelled.
-- **Not yet in the RC**: the story branch's MRT platform and postcard are not on the pushed story branch yet, so they are not merged.
+- **Story**: six stories now, including the MRT platform.
 
 ## Agent Handoff & Owner Rules (Read First!)
 
