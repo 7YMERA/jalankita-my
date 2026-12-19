@@ -82,7 +82,7 @@ async function boot() {
   dist = populate(lib, proc, S, mats, tw);
   fireworks = new Fireworks(scene, lite ? 8 : 14); lightning = new Lightning(scene);
   try { animated = await buildAnimated(scene, REDUCED); } catch (e) { console.warn('animated', e); }
-  try { neon = await buildNeon(scene, REDUCED); } catch (e) { console.warn('neon', e); }
+  try { neon = await buildNeon(scene, REDUCED, lite); } catch (e) { console.warn('neon', e); }
   river = buildRiver(scene, REDUCED);
   if (animated?.bike) drv = new Drive(scene, $('hud'), animated.bike, lib.Bus || raw.Cute_Bus);
   try { buildSignage(scene); } catch (e) { console.warn('signage', e); }

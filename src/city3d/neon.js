@@ -31,13 +31,15 @@ function bake(root) {
   return [...byMat.values()].map(({ material, geos }) => ({ material, geometry: geos.length > 1 ? BufferGeometryUtils.mergeBufferGeometries(geos, false) : geos[0] }));
 }
 
-export async function buildNeon(scene, reduced = false) {
+export async function buildNeon(scene, reduced = false, lite = false) {
   const rows = SHOP_ROWS.filter((r) => r);
   if (!rows.length) return null;
   const group = new THREE.Group(); group.name = 'neon';
   const loader = new GLTFLoader();
+  // WebP-texture copies with plain geometry (meshopt-quantised geometry breaks bake()); lite mode (phones) takes the half-resolution textures
+  const shopDir = lite ? 'webp_half' : 'webp';
   const [details, laundry] = await Promise.all([
-    loader.loadAsync(`${BASE}assets/models/cute/shop/cute_shop_details.glb`).catch(() => null),
+    loader.loadAsync(`${BASE}assets/models/cute/shop/${lite ? 'half/' : ''}cute_shop_details.glb`).catch(() => null),
     loader.loadAsync(`${BASE}assets/models/cute/anim/cute_anim_laundry.glb`).catch(() => null),
   ]);
   const mixers = [];
