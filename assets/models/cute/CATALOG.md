@@ -60,7 +60,7 @@ The busker's guitar in `weekend/cute_anim_busker` was rebuilt (body, hole, neck,
 
 ## School and clinic (`school/`)
 - `cute_school_clinic.glb`: roots `Cute_Clinic_Front` (ramp with rails, KLINIK board, green-cross sign), `Cute_School_Canteen` (stalls, tables, menu board), `Cute_Pharmacy_Fascia`, `Cute_Pharmacy_Blade`.
-- `cute_anim_crossing_guard.glb`: hi-vis guard raising and lowering a BERHENTI/STOP sign, 4 s loop, 5 clips.
+- `cute_anim_crossing_guard.glb`: hi-vis guard raising and lowering a stop sign (plain red octagon, no lettering: text quads clipped), 4 s loop, 5 clips.
 - `meshopt/` full-texture copies; `meshopt_half/` half-resolution textures for phones.
 
 ## Everyday (`everyday/`)

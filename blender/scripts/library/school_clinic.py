@@ -76,10 +76,8 @@ def crossing_guard(n=96):
     ch.MODE = "idle"; ch.N = n; ch.STEP = n // 8
     g = ch.figure("Cute_Crossing_Guard", dict(tag="Guard", top="#D8E83A", bottom="#2B3037", head="hair", scarf="#F7F4EE", hold_arm=1, amp=1.0, skin="skin2"))
     p = P(); pole = Asset("Guard_Pole"); pole.cyl(p["white"], 0, 0, 0, 0.03, 1.9, seg=6)
-    pole.cyl(mat("Cute_StopRed", "#D92332", 0.5), 0, 1.9, 0.0, 0.42, 0.06, seg=8, rx=90, ry=22.5); pole.cyl(p["white"], 0, 1.9, 0.0, 0.46, 0.04, seg=8, rx=90, ry=22.5)
+    pole.cyl(mat("Cute_StopRed", "#D92332", 0.5), 0, 1.9, 0.0, 0.42, 0.06, seg=8, rx=90, ry=22.5); pole.cyl(p["white"], 0, 1.9, 0.0, 0.46, 0.04, seg=8, rx=90, ry=22.5); pole.cyl(p["white"], 0, 1.9, 0.04, 0.34, 0.02, seg=8, rx=90, ry=22.5); pole.cyl(mat("Cute_StopRed", "#D92332", 0.5), 0, 1.9, 0.055, 0.27, 0.02, seg=8, rx=90, ry=22.5)
     pp = part(pole, g, (0.31, 0.7, 0.66))
-    q = quad("Guard_StopText", tex_mat("Guard_Stop", panel_tex("guardstop", [("BERHENTI", "#FFFFFF", 0.15, False), ("STOP", "#FFFFFF", 0.15, False)], "#D92332", (256, 256)), 0.5), 0.46, 0.46, 0.0, 0.0)
-    q.parent = pp; q.location = blender_loc(0, 1.6, 0.075)
     for f, y in ((1, 0.7), (16, 0.7), (32, 0.95), (64, 0.95), (80, 0.7), (n + 1, 0.7)): kf(pp, f, loc=blender_loc(0.31, y, 0.66))
     for f in range(1, n + 2, 12): kf(pp, f, rot=(0, math.radians(8 * math.sin(2 * math.pi * (f - 1) / n * 2)), 0)) if False else None
     return g
