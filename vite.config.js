@@ -11,8 +11,15 @@ function copyAssetsPlugin() {
       if (fs.existsSync(src)) {
         fs.cpSync(src, dest, {
           recursive: true,
-          // the uncompressed library GLBs are Blender exports; the pages load the meshopt copies
+          // the uncompressed library GLBs are Blender exports; the pages load the meshopt copies.
+          // Anything a page never requests is left out of dist (source files stay in the repo).
           filter: (p) => !/assets[\\/]models[\\/]library[\\/][^\\/]+\.glb$/.test(p)
+            // decimated drop-in copies kept in the repo for reference; no page loads them
+            && !/assets[\\/]models[\\/]lite([\\/]|$)/.test(p)
+            // city-only packs are read through loadCute (the meshopt/ copy), so the plain twins stay in the repo only
+            && !/assets[\\/]models[\\/]cute[\\/](festive|weekend|transit|station|school)[\\/][^\\/]+\.glb$/.test(p)
+            // unused half-resolution experiments
+            && !/[\\/]meshopt_half([\\/]|$)/.test(p)
         });
       }
       // Offline fallback for the home-screen app (see sw.js)
