@@ -2,6 +2,9 @@
 
 > Read this first alongside `7YMERA/skills/project-skills/alif-manifesto/SKILL.md`. Update it in the same commit as any change. Keep under ~200 lines.
 
+## 2026-12-19: everyday walkers skinned
+- `everyday.js` now skins the stroller and scooter walkers into one draw call each (same bake as the builder's animatedLife.js). They load the plain GLBs because the skin bake garbles meshopt-quantised vertex data (same reason as the neon bake). See the numbers in the reply to the coordinator.
+
 ## 2026-12-19: everyday draw-call pass
 - Measured the city scene (render calls with/without the `everyday` group): interchange view +57 before, +35 after baking static pieces per material, 70 m walker cull and 3 (lite 2) walkers per kind; walkers cost about 22 draws each (separate rigid parts, not skinned). Open: skin-bake the walkers like the builder thread did. The WebP 'image undefined' warning is three r128 rendering a material before its async WebP decode finishes; harmless, no loader fix.
 
