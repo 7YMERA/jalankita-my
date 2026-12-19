@@ -34,7 +34,7 @@ const params = new URLSearchParams(location.search);
 const coarse = matchMedia('(pointer:coarse)').matches;
 const lite = coarse || innerWidth <= 820 || params.has('lite');
 // frame-cost limits: chunks farther than this are not drawn at all (the fog has swallowed them), shadows only near the camera
-const LOD_DIST = lite ? 170 : 400, FAR_CULL = lite ? 520 : 1100, SHADOW_DIST = lite ? 110 : 190;
+const LOD_DIST = lite ? 170 : 400, FAR_CULL = lite ? 520 : 1100, SHADOW_DIST = lite ? 110 : 150, SMALL_DIST = lite ? 200 : 320;
 const canvas = $('c');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: !lite, powerPreference: 'high-performance', preserveDrawingBuffer: params.has('shot') });
 let dprMax = Math.min(window.devicePixelRatio || 1, lite ? 1.25 : 1.75), dpr = dprMax;
@@ -96,7 +96,7 @@ async function boot() {
   S = new Stamper(scene, 200);
   dist = populate(lib, proc, S, mats, tw);
   fireworks = new Fireworks(scene, lite ? 8 : 14); lightning = new Lightning(scene);
-  try { animated = await buildAnimated(scene, REDUCED, lite, { masjid: SPOTS.masjid, pasar: SPOTS.pasar, shops: SHOP_ROWS, school: SPOTS.school }); } catch (e) { console.warn('animated', e); }
+  try { animated = await buildAnimated(scene, REDUCED, lite, { masjid: SPOTS.masjid, pasar: SPOTS.pasar, park: SPOTS.park, shops: SHOP_ROWS, school: SPOTS.school }); } catch (e) { console.warn('animated', e); }
   try { everyday = await buildEveryday(scene, REDUCED, lite, SPOTS); } catch (e) { console.warn('everyday', e); }
   try { festival = await buildFestival(scene, SHOP_ROWS, SPOTS.masjid, REDUCED, lite); } catch (e) { console.warn('festival', e); }
   try { market = buildMarket(scene, SPOTS.pasar, REDUCED, lite); } catch (e) { console.warn('market', e); }
@@ -118,7 +118,7 @@ async function boot() {
   traffic = new Traffic(scene, lib, lite ? 0.55 : 1);
   ideas = buildIdeas(scene, dist, traffic, animated);
   tlapse = createTimelapse({ ideas, cam, stats, setMode, el: $('tl-year'), onEnd: () => $('b-timelapse').classList.remove('on') });
-  env = new Environment(scene, renderer);
+  env = new Environment(scene, renderer); env.still = REDUCED;
   env.sun.shadow.mapSize.set(lite ? 1024 : 2048, lite ? 1024 : 2048);
   for (const a of Object.values(lib)) for (const p of a.parts) for (const m of Array.isArray(p.material) ? p.material : [p.material]) if (m.userData.emissive && !emissiveMats.includes(m)) emissiveMats.push(m);
   for (const a of Object.values(lib)) for (const p of a.parts) for (const m of Array.isArray(p.material) ? p.material : [p.material]) if (/glass/i.test(m.name) && !glassMats.includes(m)) glassMats.push(m);
@@ -246,7 +246,7 @@ for (const [id, kind] of [['b-drive', 'moto'], ['b-bus', 'bus'], ['b-courier', '
 addEventListener('keydown', (e) => { if (e.code === 'KeyR' && cam.mode === 'drive' && drv?.kind === 'courier') drv.start('courier'); });
 
 // day-night cycle: morning, golden hour, night, back to morning, easing through the environment
-const CYCLE = ['morning', 'golden', 'night']; let cycleOn = false, cycleT = 0, cycleI = 1;
+const CYCLE = ['dawn', 'morning', 'golden', 'night']; let cycleOn = false, cycleT = 0, cycleI = 2;
 $('b-cycle').onclick = () => { cycleOn = !cycleOn; cycleT = 0; $('b-cycle').textContent = 'Day-night: ' + (cycleOn ? 'on' : 'off'); $('b-cycle').classList.toggle('on', cycleOn); cycleI = Math.max(0, CYCLE.indexOf(env.mood)); };
 // photo mode: hides the interface; Space or the button saves a PNG, Esc or P leaves
 let shoot = false;
@@ -379,6 +379,7 @@ function frame(dt) {
     let st = base.userData.st || false; if (!st && d > th + 18) st = true; else if (st && d < th - 18) st = false; base.userData.st = st; const isFar = st;
     let vis = (frustum.intersectsSphere(s) || d < s.radius + 140) && d < s.radius + FAR_CULL;
     if (m.userData.far) vis = vis && isFar; else if (m.userData.farMesh) vis = vis && !isFar; else if (m.userData.hideFar) vis = vis && d < LOD_DIST + 160;
+    if (base.userData.small) vis = vis && d < SMALL_DIST;
     m.visible = vis; m.castShadow = m.userData.casts !== false && d < s.radius + SHADOW_DIST;
   } // shadow map only covers the area around the camera
   bloom.strength = env.cur.bloom; gradePass.uniforms.uExp.value = env.cur.exp + lightning.flash * 2.2;

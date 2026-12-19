@@ -428,6 +428,37 @@ New `src/builder/animatedLife.js` (self-contained) plus 5 lines in `src/play3d.j
 
 
 
+
+
+
+
+
+## 2026-12-19 · Final push: more skinned packs
+- Skinned versions now used for the cyclist, satay seller, cats, walker files, phone commuters, weekend busker and bubble seller, and the lion dance (festival.js clones them with SkeletonUtils). E-hail car, feeder bus and delivery rider stay on the unskinned files. Draw calls full: boulevard 810, station 682, aerial 826, market 811, heritage 489 (lite 642 / 556 / 579 / 620 / 413).
+- Not checked: the lions, busker and commuters in a close-up still after this swap (screenshot reads were interrupted), and the glow strength of the updated packs at night. Play-test 9 of 9.
+
+## 2026-12-19 · Batched static props, skinned weekend and dawn packs
+- `batch.js` (`batchStatic`, `placement`): static GLB roots drawn as one InstancedMesh per mesh. Used for the weekend stalls (now removing the root offset), the station kit (kiosks, pillars, benches), and the festival static pieces (ketupat, kolam). Forecourt floor/canopy boxes merged per material. Batched station meshes are shown only within 220 m (150 lite) of a station, they are not frustum-culled.
+- Skinned packs swapped in: weekend cyclists and joggers (`weekend/skinned/`), dawn tai chi and sweeper (`dawn/skinned/`); the sweeper no longer needs the box broom, which remains only as a fallback.
+- Draw calls (full): boulevard 870, station 682, aerial 850, market 826 (lite 687 / 556 / 579 / 620). Since the start of the pass: 1098 / 761 / 1176 / 925.
+- Open: the tai chi group looks much like the idle one in a still frame; judge the clip in a browser.
+
+## 2026-12-19 · Skinned people, draw-call pass
+- Crowd people (`people`, idle, fidget, umbrella) load from `assets/models/cute/anim/skinned/` (plain GLBs, one draw call each, cloned with SkeletonUtils.clone); falls back to the meshopt files if they fail. Night-market crowd raised to 18 per block in 3 blocks (8 in 2 blocks lite).
+- Cheap wins: animated pieces cull at 110 m (70 lite) instead of 150/90, shadow casters to 150 m, and small static parts (bbox diagonal under 9 m: lamps, benches, bins, small plants) are hidden beyond 320 m (200 lite).
+- Draw calls (full, before to after): boulevard 1098 to 902, station 761 to 686, aerial 1176 to 938, market 925 to 858, heritage 507 to 489. Lite: 810 to 719, 600 to 560, 839 to 691, 752 to 652, 426 to 413.
+- Open: weekend joggers/cyclists, dawn people and the festival/transit pieces still use unskinned files (about 15 draws each); station kit props (kiosk, pillar) are not batched. Real tai chi/sweeper clips are on `claude/skinned-people` (assets/models/cute/dawn/), not yet swapped in.
+
+## 2026-12-19 · Sunrise inside dawn, dawn life
+- `env.js` `_dawn`: while the mood is dawn the sun climbs 7 to 17 degrees, mist thins by half, lights/emissives (tower windows, neon, lamps) fade to about 0.04 and stars fade, over ~90 s (`env.dawnT`, frozen at 0 with `env.still` for reduced motion; resets when dawn is chosen again).
+- `animated.js`: dawn-only people: six-person tai chi group (idle clip at 0.35x) on the park lawn, 2-4 joggers running along the park path, two street sweepers with brooms on the promenade. `SPOTS.park` from districts.js. Hidden in every other mood, culled beyond 75 m (50 lite).
+- Open: the sweepers use the walk clip with a box broom; the tai chi group is the idle clip slowed, not real tai chi.
+
+## 2026-12-19 · Dawn mood
+- New `dawn` mood (button first in the mood bar, first in the day-night cycle): low gold-blue sun, heavy mist (fogD 0.0034), lights still on (emit 0.55), faint stars, denser bird chorus in the audio. No pink. The night-market crowd waits for emit > 0.6 so it stays off at dawn.
+- No call to prayer: I did not synthesise one. It needs a real, respectful recording and the owner's say; the audio engine has no sample playback yet.
+- Checked: tour stepped through eight 12 s jumps and the story opened and advanced, no page errors.
+
 ## 2026-12-19 · Night-market polish, gantry glow
 - `market.js`: steam and grill smoke rising from the stalls (one Points object, CPU-updated, only within 200 m / 120 m lite) and a flickering warm bulb string along each pasar block's bunting line (additive Points, constant pixel size). Night crowd: 18 idle people per pasar block (3 blocks; 8 in 1 block in lite) appear when the lights come on (`animated.setNight`, driven by `U.emit > 0.5`).
 - Gantries now glow (emissive 0.9, scaled by the night like the neon).

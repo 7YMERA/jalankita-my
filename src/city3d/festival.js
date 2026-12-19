@@ -1,9 +1,11 @@
 import * as THREE from 'three';
-import { loadCute } from './glb.js';
+import { loadCute, loadPlain } from './glb.js';
+import { SkeletonUtils } from 'three/examples/jsm/utils/SkeletonUtils.js';
 import { neonMats } from './neon.js';
+import { batchStatic, placement } from './batch.js';
 
 const BASE = import.meta.env?.BASE_URL ?? './';
-const load = (n) => loadCute(`assets/models/cute/festive/${n}.glb`);
+const load = (n) => (n === 'cute_anim_lion_dance' ? loadPlain('assets/models/cute/festive/skinned/cute_anim_lion_dance.glb').then((g) => { g.skinned = true; return g; }).catch(() => loadCute(`assets/models/cute/festive/${n}.glb`)) : loadCute(`assets/models/cute/festive/${n}.glb`));
 
 /**
  * Festival dressing, one at a time: 'raya' (pelita rows, ketupat strings), 'cny' (lion dance with a drummer),
@@ -16,9 +18,11 @@ export async function buildFestival(scene, rows, masjids, reduced = false, lite 
   for (const g of Object.values(sets)) { g.visible = false; scene.add(g); }
   const mixers = [];
   const by0 = (list, re) => list.find((x) => re.test(x.r.name));
-  const roots = (g) => g.scene.children.map((r) => ({ r, clips: g.animations.filter((c) => c.tracks.some((t) => r.getObjectByName(THREE.PropertyBinding.parseTrackName(t.name).nodeName))) }));
+  const roots = (g) => g.scene.children.map((r) => ({ skinned: !!g.skinned, r, clips: g.animations.filter((c) => c.tracks.some((t) => r.getObjectByName(THREE.PropertyBinding.parseTrackName(t.name).nodeName))) }));
+  const statics = new Map(); // set -> Map(src -> placements): static pieces are instanced instead of cloned
   const put = (set, src, x, y, z, yaw, sc = 1) => {
-    const o = src.r.clone(true); o.position.set(x, y, z); o.rotation.y = yaw; o.scale.setScalar(sc);
+    if (!src.clips.length) { if (!statics.has(set)) statics.set(set, new Map()); const m = statics.get(set); if (!m.has(src)) m.set(src, []); m.get(src).push(placement(x, y, z, yaw, sc)); return null; }
+    const o = src.skinned ? SkeletonUtils.clone(src.r) : src.r.clone(true); o.position.set(x, y, z); o.rotation.y = yaw; o.scale.setScalar(sc);
     o.traverse((m) => { if (m.isMesh) m.castShadow = false; });
     set.add(o);
     if (src.clips.length && !reduced) { const mx = new THREE.AnimationMixer(o); src.clips.forEach((c) => mx.clipAction(c, o).play()); mixers.push({ mx, o, set }); }
@@ -62,6 +66,7 @@ export async function buildFestival(scene, rows, masjids, reduced = false, lite 
     const o = by0(DX, /Sweets/), t = by0(DX, /Rangoli/), a = by0(DX, /Arch/); const [x, z] = world(r, -8.2, 6.2), [x2, z2] = world(r, 7.4, 5.8), [x3, z3] = world(r, 0, 8.2);
     if (o) put(sets.deepavali, o, x, 0.2, z, r.yaw, 0.9); if (t) put(sets.deepavali, t, x2, 0.2, z2, r.yaw, 1); if (a && i === 0) put(sets.deepavali, a, x3, 0.2, z3, r.yaw, 1);
   });
+  for (const [set, m] of statics) for (const [src, list] of m) for (const im of batchStatic(scene, src.r, list)) { scene.remove(im); set.add(im); }
   let cur = 'off';
   return {
     get current() { return cur; },

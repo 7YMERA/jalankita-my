@@ -4,6 +4,7 @@ import { C } from './ground.js';
 
 // Time-of-day presets. Colours stay in the owner's blue/gold family: no pink or magenta sky.
 const P = {
+  dawn: { az: 85, el: 7, sun: '#FFC27A', sunI: 1.5, sky: '#2F5FA3', hor: '#F6D49C', glow: '#FFB45E', hemiS: '#86AEDC', hemiG: '#8E9A78', hemiI: 0.9, fog: '#C4D6E4', fogD: 0.0034, exp: 1.12, emit: 0.55, lamp: 0.55, stars: 0.18, bloom: 0.45, wet: 0 }, // mist and first light, still blue and gold
   morning: { az: 55, el: 30, sun: '#FFF1D6', sunI: 2.4, sky: '#7FB6E8', hor: '#E8F2F4', glow: '#FFE7B8', hemiS: '#BFE0FF', hemiG: '#9FB38A', hemiI: 1.05, fog: '#CFE4F0', fogD: 0.0008, exp: 1.0, emit: 0.0, lamp: 0, stars: 0, bloom: 0.18, wet: 0 },
   golden: { az: 75, el: 16, sun: '#FFB45A', sunI: 3.4, sky: '#2A74D4', hor: '#FFD39A', glow: '#FFA23A', hemiS: '#A9CCF4', hemiG: '#C09A66', hemiI: 1.25, fog: '#F6D9A8', fogD: 0.00085, exp: 1.05, emit: 0.35, lamp: 0.25, stars: 0, bloom: 0.38, wet: 0 },
   night: { az: 240, el: 38, sun: '#9DB9FF', sunI: 0.55, sky: '#05122E', hor: '#12305E', glow: '#2A5AA8', hemiS: '#2A4C8A', hemiG: '#1A2B4A', hemiI: 0.8, fog: '#0B1D3D', fogD: 0.001, exp: 1.35, emit: 1.0, lamp: 1, stars: 1, bloom: 0.9, wet: 0 },
@@ -58,10 +59,18 @@ export class Environment {
   _vals(m) { const p = P[m]; const a = THREE.MathUtils.degToRad(p.az), e = THREE.MathUtils.degToRad(p.el);
     return { dir: new THREE.Vector3(Math.cos(e) * Math.sin(a), Math.sin(e), Math.cos(e) * Math.cos(a)), sun: C(p.sun), sunI: p.sunI, sky: C(p.sky), hor: C(p.hor), glow: C(p.glow), hemiS: C(p.hemiS), hemiG: C(p.hemiG), hemiI: p.hemiI, fog: C(p.fog), fogD: p.fogD, exp: p.exp, emit: p.emit, lamp: p.lamp, stars: p.stars, bloom: p.bloom, wet: p.wet }; }
   set(mood, instant = false) {
-    this.mood = mood; this.target = this._vals(mood);
+    this.mood = mood; this.target = this._vals(mood); this.dawnT = 0;
     if (instant || !this.cur) { this.cur = this._vals(mood); this.apply(); }
   }
+  /** dawn is a slow sunrise: the sun climbs, the mist thins and the lights fade over about 90 s (frozen when `still`) */
+  _dawn(dt) {
+    if (!this.still) this.dawnT = Math.min(1, this.dawnT + dt / 90);
+    const u = this.dawnT, p = P.dawn, b = this.target, e = THREE.MathUtils.degToRad(p.el + u * 10), a = THREE.MathUtils.degToRad(p.az);
+    b.dir.set(Math.cos(e) * Math.sin(a), Math.sin(e), Math.cos(e) * Math.cos(a));
+    b.emit = p.emit * (1 - u) + 0.04 * u; b.lamp = p.lamp * (1 - u); b.fogD = p.fogD * (1 - 0.5 * u); b.sunI = p.sunI + 1.0 * u; b.stars = p.stars * (1 - u);
+  }
   update(dt, t, camPos) {
+    if (this.mood === 'dawn' && this.target) this._dawn(dt);
     if (this.cur) {
       const k = 1 - Math.exp(-dt * 2.2), a = this.cur, b = this.target;
       for (const key of ['sun', 'sky', 'hor', 'glow', 'hemiS', 'hemiG', 'fog']) a[key].lerp(b[key], k);
