@@ -89,7 +89,7 @@ async function boot() {
   dist = populate(lib, proc, S, mats, tw);
   fireworks = new Fireworks(scene, lite ? 8 : 14); lightning = new Lightning(scene);
   try { animated = await buildAnimated(scene, REDUCED, lite, { masjid: SPOTS.masjid, shops: SHOP_ROWS, school: SPOTS.school }); } catch (e) { console.warn('animated', e); }
-  try { neon = await buildNeon(scene, REDUCED); } catch (e) { console.warn('neon', e); }
+  try { neon = await buildNeon(scene, REDUCED, lite); } catch (e) { console.warn('neon', e); }
   try { everyday = await buildEveryday(scene, REDUCED, lite); } catch (e) { console.warn('everyday', e); }
   try { festival = await buildFestival(scene, SHOP_ROWS, SPOTS.masjid, REDUCED, lite); } catch (e) { console.warn('festival', e); }
   river = buildRiver(scene, REDUCED);

@@ -8,6 +8,9 @@
 
 
 
+## 2026-12-19: CNY and Deepavali extras, neon sign fix on the city base
+- `festival.js`: CNY gets a mandarin stall, angpao tree and red lantern arch; Deepavali a sweets stall, rangoli stand and gold arch (`cute/festive/cute_cny_extras`, `cute_deepavali_extras`). Fixed: `neon.js` loaded the meshopt shop file and drew black blobs (bake() reads raw arrays); it now loads the plain file, or `shop/half/` in lite mode. Pre-existing meshopt copies on this branch were restored to the city thread's versions.
+
 ## 2026-12-19: Raya extras and everyday set on the current city base
 - Branch `claude/city-raya-extras` (off `project-thread-0lkg3d`): `everyday.js` (interchanges, wakaf, skinned stroller and scooter walkers) wired into `main.js`; `festival.js` Raya set gains a kuih stall, lemang stand and gateway arch at the mosque courtyards (`cute/festive/cute_raya_extras.glb`). Not done on this base: half-res shop signs in lite mode (the city thread's `neon.js` differs; `shop/half/` is in the assets).
 

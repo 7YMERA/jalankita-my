@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { loadCute } from './glb.js';
+import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { BufferGeometryUtils } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 
 /**
@@ -33,12 +34,13 @@ function bake(root) {
   return [...byMat.values()].map(({ material, geos }) => ({ material, geometry: geos.length > 1 ? BufferGeometryUtils.mergeBufferGeometries(geos, false) : geos[0] }));
 }
 
-export async function buildNeon(scene, reduced = false) {
+export async function buildNeon(scene, reduced = false, lite = false) {
   const rows = SHOP_ROWS.filter((r) => r);
   if (!rows.length) return null;
   const group = new THREE.Group(); group.name = 'neon';
   const [details, laundry] = await Promise.all([
-    loadCute('assets/models/cute/shop/cute_shop_details.glb').catch(() => null),
+    // plain-geometry copy: bake() reads raw vertex arrays, which meshopt quantisation garbles; lite mode takes the half-resolution textures
+    new GLTFLoader().loadAsync(`${BASE}assets/models/cute/shop/${lite ? 'half/' : ''}cute_shop_details.glb`).catch(() => null),
     loadCute('assets/models/cute/anim/cute_anim_laundry.glb').catch(() => null),
   ]);
   const mixers = [];
