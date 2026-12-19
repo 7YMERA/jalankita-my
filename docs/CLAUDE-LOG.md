@@ -2,6 +2,13 @@
 
 > Read this first alongside `7YMERA/skills/project-skills/alif-manifesto/SKILL.md`. Update it in the same commit as any change. Keep under ~200 lines.
 
+## 2026-12-19 What's new on phones, story finale
+- Merged `claude/release-candidate` into `claude/mobile-builder` (took the RC's `loadCute` loader for the animated packs; kept the deferred neon load and the model cache).
+- "What's new": a 44 px "New" pill in the floating top-left cluster, and the panel is a bottom sheet with a grab handle (swipe down closes it; `.wn` added to `swipe.js`). Rules in `mobile.css` use `body .wn` to beat `epic.css`.
+- Map legend chip moved under the cluster on phones so the cluster no longer covers it.
+- Story day summary on phones now fits the screen with safe-area padding and a two-up button grid, "Back to the city" full width.
+- 390 px, software rendering only. The full-page map is the Map tab; nothing separate to polish.
+
 ## 2026-12-19 Builder meshopt models, story and driving tap targets
 - Builder (`animatedLife.js`, `nightDetails.js`) now loads the meshopt copies. `life_anim_*` were byte-identical to `cute_anim_*`, so it reads `cute/anim/meshopt/cute_anim_*`. No load errors at 390 px.
 - Story controls and the Tilt button were 40 to 42 px high; all are now 44 px (landscape keeps 38 on purpose, short screens). Tilt and Exit moved 10 px right so they no longer touch the stick.

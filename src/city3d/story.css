@@ -137,3 +137,13 @@ body.sm-fixed .sm-seg{display:none}
 
 .sm-cap .tag{white-space:nowrap;flex:none}.sm-cap .who{flex-wrap:nowrap}#sm-who{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
 @media (max-width:640px){.sm-cap .tag{font-size:.72rem;padding:3px 8px}.sm-cap .dots i{width:14px}}
+
+/* Day summary on phones: fits the screen, safe-area padding, tidy two-up button grid with the primary action last and full width. */
+@media (max-width: 640px) {
+  .sm-sum { align-content: safe center; padding: max(10px, env(safe-area-inset-top)) 10px calc(10px + env(safe-area-inset-bottom)); }
+  .sm-sum .card { padding: 16px 16px 14px; border-radius: 22px; }
+  .sm-sum .lead { font-size: .95rem; line-height: 1.35; margin-bottom: .7rem; }
+  .sm-sum .row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
+  .sm-sum .row button { min-height: 48px; width: 100%; justify-content: center; text-align: center; padding: 0 10px; font-size: .95rem; }
+  .sm-sum .row #sum-close { grid-column: 1 / -1; }
+}
