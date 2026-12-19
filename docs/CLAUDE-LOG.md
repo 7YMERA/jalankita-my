@@ -13,7 +13,7 @@
 ## 2026-12-19 · Night-market polish, gantry glow
 - `market.js`: steam and grill smoke rising from the stalls (one Points object, CPU-updated, only within 200 m / 120 m lite) and a flickering warm bulb string along each pasar block's bunting line (additive Points, constant pixel size). Night crowd: 18 idle people per pasar block (3 blocks; 8 in 1 block in lite) appear when the lights come on (`animated.setNight`, driven by `U.emit > 0.5`).
 - Gantries now glow (emissive 0.9, scaled by the night like the neon).
-- Open: standing at the edge of the canopy hall at night, the white bulb strips under the roof blow out the view into haze (pre-existing, `proc.market`, emissive 1.0 boxes at y 4.0); worth dimming them.
+- Dimmed the pasar canopy hall's roof strips (emissive 1.0 to 0.35), which blew out the view at night. Night crowd capped at 8 per block in 2 blocks (4 in 1 block lite), culled beyond 70 m (45 lite): each animated person costs about 15 draw calls. Market pose draw calls, full: morning 1020, night 911; lite: 787 / 650.
 
 ## 2026-12-19 · Neon fix after meshopt, tour stop at the gantries
 - neon.js bakes from raw vertex arrays, which meshopt quantisation garbles (signs drew as black blobs after the meshopt switch). Took the fix from `claude/city-raya-extras`: the shop details GLB loads from the plain copy (`half/` in lite mode). Checked at night, signs and interiors are back.

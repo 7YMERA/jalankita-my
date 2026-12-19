@@ -76,7 +76,7 @@ export function makeProcAssets(mats) {
     for (let x = -hw; x <= hw; x += 10) for (const z of [-hd, hd]) m.cyl(x, 0, z, 0.22, 0.22, 4.2, C('#5A6670'), 6);
     m.frustum(0, 4.2, 0, hw + 2, hd + 2, 6, 3, 3.2, C('#2C7BB8'));
     m.frustum(0, 4.2, 0, hw + 1.9, hd + 1.9, 5.9, 2.9, 3.1, C('#2B6EA4'));
-    for (let x = -hw + 2; x <= hw - 2; x += 2) { m.box(x - 0.08, 4.0, -hd + 0.2, x + 0.08, 4.18, hd - 0.2, C('#FFE29A'), 1.0); }
+    for (let x = -hw + 2; x <= hw - 2; x += 2) { m.box(x - 0.08, 4.0, -hd + 0.2, x + 0.08, 4.18, hd - 0.2, C('#FFE29A'), 0.35); }
     out.market = procAsset('market', m, mats.solid); }
 
   // ---- lamp post (street light) ------------------------------------------------------------
