@@ -2,6 +2,13 @@
 
 > Read this first alongside `7YMERA/skills/project-skills/alif-manifesto/SKILL.md`. Update it in the same commit as any change. Keep under ~200 lines.
 
+## 2026-12-19 Sound panel as a phone sheet, landscape fixes
+- Did NOT merge story branch `d33f5d4`: it rebuilds the unified Sound on `createAmbience` and conflicts heavily with the RC (which already mounts `mountSoundPanel` with `sharedAmbience` on the city page). Needs a decision on which side wins. Aborted cleanly, nothing half-merged.
+- Sound drawer (`src/ambience/panel.js`, `ambience.css`) is now a bottom sheet on phones: grab handle, swipe down, tap outside, big "Done", 48 px rows, safe-area padding. The dock, hint and Story pill step aside while it is open (`:has`). The landing's top-bar version keeps its dropdown.
+- City landscape phones (844x390, 667x375): the dock rules now also apply to short landscape screens, the place shortcuts hide, the hint moves to the top. Tablet dock block limited to height over 500.
+- Builder landscape: camera chips hide while a panel is open (they sat under it); they return on the 3D Street tab.
+- Software rendering only.
+
 ## 2026-12-19 What's new on phones, story finale
 - Merged `claude/release-candidate` into `claude/mobile-builder` (took the RC's `loadCute` loader for the animated packs; kept the deferred neon load and the model cache).
 - "What's new": a 44 px "New" pill in the floating top-left cluster, and the panel is a bottom sheet with a grab handle (swipe down closes it; `.wn` added to `swipe.js`). Rules in `mobile.css` use `body .wn` to beat `epic.css`.

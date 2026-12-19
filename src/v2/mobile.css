@@ -209,6 +209,8 @@
   .builder-root .studio-hero { padding: 6px 8px; gap: 4px; }
   .builder-root .score-pill { display: none; }
   .builder-root .studio-controls, .builder-root .studio-metrics { max-height: 62%; }
+  /* Sideways, an open panel would sit on the camera chips; they show again on the 3D Street tab. */
+  .builder-root:not([data-mobile-tab="none"]) .studio-cam-bar { display: none; }
   .builder-root .coach__card { max-width: 520px; }
   .builder-root .coach { place-items: center; padding: 8px; }
   .v2-plan, .v2-action { max-height: 78svh; }
