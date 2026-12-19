@@ -15,7 +15,7 @@ All checks were made in Playwright with software rendering (swiftshader) and emu
 1. **Install-to-home-screen hint.** Not built. Idea: show once after onboarding, only on phones and not when already installed. iOS Safari: "Tap Share, then Add to Home Screen". Android/Chrome: use `beforeinstallprompt` for an Install button. Store a flag in localStorage and show it once.
 2. **First Sound prompt polish.** The onboarding "Show me" for Sound rings the Ambience button for 3.5 s. Not reviewed on phones beyond a screenshot.
 3. **City load on slow networks is still about 26 s** (4x CPU, 1.6 Mbps; was 37 s). Remaining 4.9 MB is the street model library. Next steps: stream districts nearest-first (needs `populate()` split by district), or stop loading the non-cute models in cute style (needs a check of which `FILES` entries `styleLibrary` really uses).
-4. **Builder still loads `life_anim_*` and shop details from meshopt copies**, which is done; but `src/builder` has no skeleton beyond the shimmer (`data-loading`).
+4. **Builder loading state** is only a shimmer (`data-loading` on the canvas host, `mobile.css`); there is no progress bar or skeleton card. The builder already uses the meshopt model copies.
 
 ## Known issues and open decisions
 - **Share card URLs** (`og:image`, `twitter:image`) still use `jalankita-my.vercel.app` while the repo is `kakilima-my`. The coordinator will ask the owner; left untouched.
