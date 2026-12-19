@@ -89,7 +89,8 @@ export async function buildEveryday(scene, reduced = false, lite = false) {
     const mx = new THREE.AnimationMixer(o); mx.timeScale = reduced ? 0 : speed;
     src.animations.forEach((c) => mx.clipAction(c, o).play()); mixers.push(mx); return mx;
   };
-  const stat = (src, x, z, yaw) => { const o = bakeStatic(src.scene); o.position.set(x, 0.2, z); o.rotation.y = yaw; group.add(o); return o; };
+  const statics = [];
+  const stat = (src, x, z, yaw) => { const o = bakeStatic(src.scene); o.position.set(x, 0.2, z); o.rotation.y = yaw; group.add(o); statics.push(o); return o; };
   if (ic) { stat(ic, 70, -103, 0); if (!lite) stat(ic, -70, 103, Math.PI); }
   if (wk) stat(wk, -72, -10, 0);
   const tpls = strollers ? strollers.scene.children.map((r) => { r.position.set(0, 0, 0); return makeTemplate(r, strollers.animations); }) : [];
@@ -104,6 +105,7 @@ export async function buildEveryday(scene, reduced = false, lite = false) {
   if (scooterTpl) for (let k = 0; k < n; k++) { const dir = k % 2 ? -1 : 1; add(scooterTpl, -dir * 34.4, -300 + k * 150, dir > 0 ? 0 : Math.PI, dir, 3.2 + 0.3 * k, 1); }
   return {
     update(dt, cam) {
+      if (cam) for (const o of statics) { const far = Math.hypot(o.position.x - cam.x, o.position.z - cam.z) > 160; if (o.visible === far) o.visible = !far; } // static pieces are ~10 draws each: hide when far
       for (const w of walkers) {
         const mx = w.mixer, o = w.o; const far = cam && Math.hypot(o.position.x - cam.x, o.position.z - cam.z) > 70;
         if (o.visible === far) o.visible = !far; if (!far && !reduced) mx.update(dt);
