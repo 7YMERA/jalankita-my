@@ -76,3 +76,10 @@ Roots `Cute_Kuih_Raya_Stall` (green canopy, six kuih trays, hanging ketupat, sig
 - `cute_cny_extras.glb`: `Cute_Mandarin_Stall`, `Cute_CNY_Arch` (red/gold, lanterns, GONG XI FA CAI), `Cute_Angpao_Tree`.
 - `cute_deepavali_extras.glb`: `Cute_Sweets_Stall` (murukku and ladoo), `Cute_Deepavali_Arch` (gold, HAPPY DEEPAVALI), `Cute_Rangoli_Stand`.
 Generator `cute7.py`.
+
+## Weekday morning (`morning/`)
+- `cute_morning_static.glb`: `Cute_School_Bus` (yellow, BAS SEKOLAH, stop arm).
+- `cute_anim_roti_man.glb`: roti and newspaper man on a motorbike (wheels spin, bob), 2 s loop.
+- `cute_anim_poncho_rider.glb`: rider in a yellow rain poncho (flap flutters), 2 s loop.
+- `cute_anim_kopi_shutter.glb`: kopitiam whose shutter rolls up, holds and rolls down, 6 s loop.
+Generator `cute8.py`.
