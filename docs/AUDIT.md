@@ -26,3 +26,16 @@ Merged `claude/release-candidate` (`f718b45`) into `claude/audit-fixes`, built, 
 - **Real findings from it:** the landing's collapsed panel toggle and the ambience pill were icon-only with no accessible name (now labelled); the builder's first-run coach dropped keyboard focus on close (now returns to the Help button). Music and share popovers and the Sources drawer already behaved correctly (Esc closes, focus returns, Tab stays inside the dialog).
 - **Removed:** `src/app.js`, `src/whimsy.js`, `src/whimsy.css` (no importers). Still unreferenced and probably dead, left in place: `mapMode.js`, `scenarioCopy.js`, `simulator.js` and about a dozen modules under `src/city/` that only the deleted `scene.js` used.
 - **Station ticket gantries:** the only ticket gates in the code are in `src/city/underLine.js` (two 0.6 x 0.8 m cobalt boxes in the station concourse), part of the old Jalan Kita story scene. Their geometry is valid (the `slab` helper expects z0 > z1 and the call matches), and they sit under the concourse roof, so they cannot show in overhead or distant shots. That scene is not loaded by any page, so nothing renders them today. city3d's stations come from the `kl_viaduct_station` GLB, which contains no gate or ticket meshes. I did not render the old scene to confirm visually.
+
+## Follow-up 5: release-candidate regression run and city3d perf (2026-12-19)
+Merged `claude/audit-fixes` into `claude/release-candidate` at `aad0f4e` in a scratch copy (clean merge, not pushed) and ran everything: smoke suite 125 checks, 0 failures (pages 90, keyboard and dialogs 27, city3d motion and contrast 8). No regressions. `offline.html` is new in the RC and not in the suite's page list yet.
+
+`node tools/perf-city3d.mjs` (counts include shadow and post passes; no GPU, so ignore timings), RC build:
+
+| View | Loaded | GLBs | Requests | Overview calls / kTris | Street calls / kTris |
+|---|---|---|---|---|---|
+| Normal 1440 | 7.4 MB | 6.2 MB | 137 | 1303 / 3139 | 1203 / 3628 |
+| `?lite` 1440 | 7.4 MB | 6.2 MB | 137 | 888 / 1315 | 904 / 1465 |
+| Phone 390 (auto lite) | 7.5 MB | 6.2 MB | 145 | 656 / 1215 | 626 / 1324 |
+
+Takeaways: lite cuts draw calls about 32 percent and triangles about 58 percent, but loads exactly the same bytes, so a phone still downloads 7.5 MB of which 6.2 MB is models. Lite loads the same 6.2 MB of GLBs as desktop; skipping the festival, weekend, anim and detail packs until used (or on lite) is the next saving. Normal mode is above the 1000-call mark that the old story scene used as its budget.
