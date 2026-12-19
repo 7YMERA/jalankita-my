@@ -83,3 +83,8 @@ Generator `cute7.py`.
 - `cute_anim_poncho_rider.glb`: rider in a yellow rain poncho (flap flutters), 2 s loop.
 - `cute_anim_kopi_shutter.glb`: kopitiam whose shutter rolls up, holds and rolls down, 6 s loop.
 Generator `cute8.py`.
+
+## Dawn (`dawn/`)
+- `cute_anim_taichi.glb`: three practitioners (Cute_TaiChi_A/B/C), 4 s loop... 96 frames at 24 fps: slow double arm sweeps and weight shifts, phase-shifted so they are not in unison.
+- `cute_anim_sweeper.glb`: `Cute_Sweeper` with a lidi (coconut-rib) broom, 72-frame loop, broom sweeps side to side twice while the torso twists.
+Generator `cute9.py`. Static roots, node-animated (not skinned); run through `tools/skinpack.mjs` for a one-draw-call version.
