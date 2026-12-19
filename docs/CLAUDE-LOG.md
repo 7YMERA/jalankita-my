@@ -1,11 +1,18 @@
 # Jalan Kita (jalankita-my, formerly ruangkita-my / alif-manifesto) handoff & agent log
 
 - Audio: city page now uses the landing's unified ambience engine (one Sound panel in the dock, scene-aware via `zoneAt`). Story narration ducking and scene cues go through new `amb.duck` / `amb.cue` in `src/ambience/engine.js`; `cityaudio.js` deleted. Finale ribbons brightened.
+## 2026-12-19 Merged release candidate (its sound wins), finale screens on phones
+- Merged `origin/claude/release-candidate` (10fc4bd lineage) again; on sound conflicts in `main.js` its side won (`initStory({... amb })`). My Sound sheet styling (`src/ambience`) sits on top and still works (open, swipe, outside tap).
+- Day summary: new "All six together" button made five actions, so an odd one spans the row; time and stress boxes sit side by side so the card fits 390x844 with no scroll.
+- Closing chapter card (`.sm-fin`): lifted clear of the letterbox bars, legend rows on one line, buttons fit.
+- Not tested on a real phone.
+
 ## 2026-12-19 Story mode: landing merge, wider finale routes
 - Merged `claude/landing-combined` (Take Action tab opens with `?tab=action`, checked). City files kept as on the story branch; landing's ambience engine in `main.js` was NOT wired in, so the release merge must choose between `cityaudio.js` and the ambience engine. `cityaudio.js` restored because the landing branch deleted it.
 - Finale route ribbons widened 3.2 -> 9. Malay subtitles skipped (English-only rule).
 
 > Read this first alongside `7YMERA/skills/project-skills/alif-manifesto/SKILL.md`. Update it in the same commit as any change. Keep under ~200 lines.
+
 
 
 ## 2026-12-19 Sound panel as a phone sheet, landscape fixes

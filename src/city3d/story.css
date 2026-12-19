@@ -138,6 +138,21 @@ body.sm-fixed .sm-seg{display:none}
 .sm-cap .tag{white-space:nowrap;flex:none}.sm-cap .who{flex-wrap:nowrap}#sm-who{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
 @media (max-width:640px){.sm-cap .tag{font-size:.72rem;padding:3px 8px}.sm-cap .dots i{width:14px}}
 
+/* Day summary on phones: fits the screen, safe-area padding, tidy two-up button grid with the primary action last and full width. */
+@media (max-width: 640px) {
+  .sm-sum { align-content: safe center; padding: max(10px, env(safe-area-inset-top)) 10px calc(10px + env(safe-area-inset-bottom)); }
+  .sm-sum .card { padding: 16px 16px 14px; border-radius: 22px; }
+  .sm-sum .lead { font-size: .95rem; line-height: 1.35; margin-bottom: .7rem; }
+  .sm-sum .row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
+  .sm-sum .row button { min-height: 46px; width: 100%; justify-content: center; text-align: center; padding: 0 10px; font-size: .95rem; }
+  .sm-sum .sum-grid { grid-template-columns: 1fr 1.5fr; gap: 8px; }
+  .sm-sum .sum-box { padding: 12px; }
+  .sm-sum .sum-box b { font-size: 2.1rem; }
+  .sm-sum .sum-box small { font-size: .78rem; }
+  .sm-sum #sum-list li { padding: 7px 12px; flex-wrap: wrap; gap: 0 10px; }
+  .sm-sum .row #sum-close { grid-column: 1 / -1; }
+  .sm-sum .row button:nth-last-child(2):nth-child(odd) { grid-column: 1 / -1; } /* an odd one out spans the row instead of leaving a gap */
+}
 /* closing chapter */
 body.sm-finale .sm-hud{display:none!important}
 .sm-fin{position:fixed;left:50%;bottom:max(18px,env(safe-area-inset-bottom));transform:translate(-50%,24px);width:min(760px,calc(100vw - 20px));z-index:9;background:rgba(7,22,52,.9);color:#fff;border-radius:26px;padding:clamp(16px,3vw,26px);opacity:0;pointer-events:none;transition:opacity .8s ease,transform .8s ease;display:none}
@@ -155,12 +170,15 @@ body.sm-finale .sm-fin{display:block}
 .fin-act:hover{background:#ffc47e}.fin-act:focus-visible{outline:3px solid #fff;outline-offset:2px}
 @media (max-width:640px){.fin-legend{grid-template-columns:1fr 1fr}.sm-fin .row{justify-content:stretch}.sm-fin .row>*{flex:1 1 40%;justify-content:center}}
 
-/* Day summary on phones: fits the screen, safe-area padding, tidy two-up button grid with the primary action last and full width. */
+/* Closing chapter on phones: sits clear of the letterbox bars, legend rows stay on one line, buttons fit. */
 @media (max-width: 640px) {
-  .sm-sum { align-content: safe center; padding: max(10px, env(safe-area-inset-top)) 10px calc(10px + env(safe-area-inset-bottom)); }
-  .sm-sum .card { padding: 16px 16px 14px; border-radius: 22px; }
-  .sm-sum .lead { font-size: .95rem; line-height: 1.35; margin-bottom: .7rem; }
-  .sm-sum .row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
-  .sm-sum .row button { min-height: 48px; width: 100%; justify-content: center; text-align: center; padding: 0 10px; font-size: .95rem; }
-  .sm-sum .row #sum-close { grid-column: 1 / -1; }
+  .sm-fin { bottom: calc(52px + env(safe-area-inset-bottom)); padding: 14px 14px 12px; border-radius: 22px; }
+  .fin-num b { font-size: 3rem; }
+  .fin-legend { gap: 2px 10px; margin: 6px 0 4px; }
+  .fin-legend li { font-size: .84rem; white-space: nowrap; gap: 6px; }
+  .fin-legend i { width: 18px; }
+  .sm-fin .row { gap: 6px; }
+  .fin-act { padding: 0 12px; font-size: .92rem; justify-content: center; text-align: center; line-height: 1.15; }
+  .sm-fin .row button { min-height: 48px; }
+  .sm-fin .row #fin-exit, .sm-fin .row button:last-child { flex: 1 1 100%; }
 }
