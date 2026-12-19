@@ -28,9 +28,10 @@ export function initTabSwipe() {
 }
 
 // Swipe down on a bottom sheet's grip to close it. The sheet follows the finger, then closes or springs back.
-const SHEET_SEL = '.v2-plan, .v2-action, .tkn, .builder-root .studio-controls, .builder-root .studio-metrics';
+const SHEET_SEL = '.v2-plan, .v2-action, .tkn, .wn, .builder-root .studio-controls, .builder-root .studio-metrics';
 function closeSheet(sheet) {
-  if (sheet.matches('.v2-plan, .v2-action, .tkn')) document.querySelector('.v2-tab[data-main-tab="map"]')?.click();
+  if (sheet.matches('.wn')) sheet.querySelector('.wn__x')?.click();
+  else if (sheet.matches('.v2-plan, .v2-action, .tkn')) document.querySelector('.v2-tab[data-main-tab="map"]')?.click();
   else document.querySelector('.builder-root .mobile-tab-btn')?.click(); // 3D Street
 }
 function addGrips() {

@@ -38,7 +38,7 @@ export function initWhatsNew() {
   const host = $('.v2-top-right');
   if (!host || $('.wn-btn')) return;
   const b = document.createElement('button');
-  b.type = 'button'; b.className = 'wn-btn'; b.textContent = "What's new"; b.setAttribute('aria-haspopup', 'dialog');
+  b.type = 'button'; b.className = 'wn-btn'; b.textContent = "What's new"; b.setAttribute('aria-label', "What's new"); b.setAttribute('aria-haspopup', 'dialog');
   b.onclick = open;
   host.insertBefore(b, host.firstChild);
 }

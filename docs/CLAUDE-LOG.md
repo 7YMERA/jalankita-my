@@ -8,6 +8,25 @@
 > Read this first alongside `7YMERA/skills/project-skills/alif-manifesto/SKILL.md`. Update it in the same commit as any change. Keep under ~200 lines.
 
 
+## 2026-12-19 Sound panel as a phone sheet, landscape fixes
+- Did NOT merge story branch `d33f5d4`: it rebuilds the unified Sound on `createAmbience` and conflicts heavily with the RC (which already mounts `mountSoundPanel` with `sharedAmbience` on the city page). Needs a decision on which side wins. Aborted cleanly, nothing half-merged.
+- Sound drawer (`src/ambience/panel.js`, `ambience.css`) is now a bottom sheet on phones: grab handle, swipe down, tap outside, big "Done", 48 px rows, safe-area padding. The dock, hint and Story pill step aside while it is open (`:has`). The landing's top-bar version keeps its dropdown.
+- City landscape phones (844x390, 667x375): the dock rules now also apply to short landscape screens, the place shortcuts hide, the hint moves to the top. Tablet dock block limited to height over 500.
+- Builder landscape: camera chips hide while a panel is open (they sat under it); they return on the 3D Street tab.
+- Software rendering only.
+
+## 2026-12-19 What's new on phones, story finale
+- Merged `claude/release-candidate` into `claude/mobile-builder` (took the RC's `loadCute` loader for the animated packs; kept the deferred neon load and the model cache).
+- "What's new": a 44 px "New" pill in the floating top-left cluster, and the panel is a bottom sheet with a grab handle (swipe down closes it; `.wn` added to `swipe.js`). Rules in `mobile.css` use `body .wn` to beat `epic.css`.
+- Map legend chip moved under the cluster on phones so the cluster no longer covers it.
+- Story day summary on phones now fits the screen with safe-area padding and a two-up button grid, "Back to the city" full width.
+- 390 px, software rendering only. The full-page map is the Map tab; nothing separate to polish.
+
+## 2026-12-19 Builder meshopt models, story and driving tap targets
+- Builder (`animatedLife.js`, `nightDetails.js`) now loads the meshopt copies. `life_anim_*` were byte-identical to `cute_anim_*`, so it reads `cute/anim/meshopt/cute_anim_*`. No load errors at 390 px.
+- Story controls and the Tilt button were 40 to 42 px high; all are now 44 px (landscape keeps 38 on purpose, short screens). Tilt and Exit moved 10 px right so they no longer touch the stick.
+- Audited dock, story picker, story run and bus-driving screens at 390 px: nothing under 44 px, no text under 11 px, no errors. Software rendering only, not a real phone.
+
 ## 2026-12-19 City load: meshopt animated models and model cache
 - City loads the meshopt copies of the animated packs and shop signs (`cute/anim/meshopt`, `cute/shop/meshopt`, from `claude/city-night-details`, see `docs/COMPRESSION.md`) in `animated.js`, `neon.js` and `story.js`. Builder (`src/builder`) still uses the plain files.
 - 4x CPU, slow 4G: ready 30.1 s to 25.8 s, 5.8 MB to 4.9 MB (from 36.7 s and 7.9 MB at the start).

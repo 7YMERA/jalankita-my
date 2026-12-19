@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
 import { BufferGeometryUtils } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 
 /**
@@ -8,7 +9,7 @@ import { BufferGeometryUtils } from 'three/examples/jsm/utils/BufferGeometryUtil
  * Every sign type is drawn with InstancedMeshes (2 draw calls per type, however many copies).
  * Row-local frame (shophouse_row.glb): width x -6.2..6.2, front wall at z = +2.97, three 4 m bays.
  */
-const URL = (import.meta.env && import.meta.env.BASE_URL ? import.meta.env.BASE_URL : '/') + 'assets/models/cute/shop/cute_shop_details.glb';
+const URL = (import.meta.env && import.meta.env.BASE_URL ? import.meta.env.BASE_URL : '/') + 'assets/models/cute/shop/meshopt/cute_shop_details.glb';
 const BLADES = ['Cute_Sign_Jawi', 'Cute_Sign_Chinese', 'Cute_Sign_Tamil', 'Cute_Sign_Mamak', 'Cute_Sign_Sundry'];
 const FASCIAS = ['Cute_Fascia_NasiLemak', 'Cute_Fascia_Biriyani', 'Cute_Fascia_Restoran'];
 const BAYS = [-4.2, 0, 4.2];
@@ -39,7 +40,7 @@ export function loadNightKit() {
   if (kit) return Promise.resolve(kit);
   if (loadPromise) return loadPromise;
   loadPromise = new Promise((res) => {
-    new GLTFLoader().load(URL, (g) => {
+    new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).load(URL, (g) => {
       const out = {};
       g.scene.children.forEach((c) => { if (/^Cute_(Sign|Fascia)_/.test(c.name)) { c.position.set(0, 0, 0); c.rotation.set(0, 0, 0); out[c.name] = bake(c); } });
       Object.values(out).forEach((parts) => parts.forEach((p) => { if (p.material.emissiveMap) p.material.emissiveIntensity = 1.1; }));
