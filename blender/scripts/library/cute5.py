@@ -25,7 +25,13 @@ def interchange():
     for s in (-1, 1):
         a.box(p["dark"], 11.9, 0.7, s * 1.0, 4.0, 0.05, 0.05, rz=ang); a.cyl(p["dark"], 10.0, 0.35, s * 1.0, 0.03, 0.6, seg=5); a.cyl(p["dark"], 13.8, 0.0, s * 1.0, 0.03, 0.65, seg=5)
     a.rbox(p["red"] if "red" in p else blue, -10.1, 0.35, 0, 0.12, 0.5, 5.0, 0.03)
+    lane = mat("Cute_IC_BusLane", "#B5323A", 0.9); wl = mat("Cute_IC_Paint", "#F4F1E8", 0.8)
+    a.box(lane, 0, 0.0, 4.5, 20, 0.03, 4.0)                                           # red bus lane in front of the platform
+    a.box(wl, 0, 0.03, 2.6, 20, 0.012, 0.14); a.box(wl, 0, 0.03, 6.5, 20, 0.012, 0.14)  # solid edge lines
+    for x in range(-9, 10, 3): a.box(wl, x, 0.03, 4.5, 1.2, 0.012, 0.1)                # dashed centre guide
+    for x in (-6, 6): a.box(wl, x, 0.03, 3.4, 0.14, 0.012, 1.6)                        # bay stop lines
     a.finish().parent = root
+    for x in (-6, 6): board(root, f"IC_Bas{x}", [("BAS", "#F4F1E8", 0.5, False)], "#B5323A", 2.2, 1.1, (x + 2.4, 0.06, 5.0), size=(256, 128)).rotation_euler = (-math.pi / 2, 0, 0)
     board(root, "IC_Sign", [("PERTUKARAN", "#FFFFFF", 0.22, False), ("BAS / Interchange", "#FFB259", 0.17, False)], "#1F66D1", 6.0, 1.0, (0, 3.9, 2.7), size=(768, 256))
     board(root, "IC_Routes", [("T101  Pasar", "#FFFFFF", 0.14, False), ("T203  Stesen", "#FFB259", 0.14, False), ("T305  Taman", "#FFFFFF", 0.14, False)], "#0E7C59", 2.2, 1.5, (-6, 1.2, -2.3), size=(384, 256))
     return root
@@ -72,7 +78,11 @@ def scooter_student():
     sc.rbox(red, 0, 0.14, 0, 0.26, 0.05, 0.9, 0.02); sc.link(red, (0, 0.16, 0.45), (0, 0.9, 0.55), 0.03); sc.rbox(p["dark"], 0, 0.9, 0.55, 0.5, 0.05, 0.05, 0.02)
     part(sc, g, (0, 0.0, 0))
     wheel_part(g, p, (0, 0.1, 0.5), 0.1, 0.04, n, 6); wheel_part(g, p, (0, 0.1, -0.45), 0.1, 0.04, n, 6)
-    g.rotation_euler = (0, 0, 0)
+    kick = [o for o in bpy.data.objects if o.name.startswith("Cute_Scooter_Student_Leg1")]
+    for l in kick:                                                                    # push-off: swing back, drive, return, glide
+        for f, deg in ((1, 0), (9, -48), (17, -48), (27, 8), (33, 0), (48, 0), (49, 0)): key(l, f, rot=(math.radians(deg), 0, 0))
+    for l in [o for o in bpy.data.objects if o.name.startswith("Cute_Scooter_Student_Leg-1")]:
+        for f in (1, 24, 49): key(l, f, rot=(math.radians(-8), 0, 0))
     return g
 
 if __name__ == "__main__":
