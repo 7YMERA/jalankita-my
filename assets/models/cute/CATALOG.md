@@ -96,7 +96,7 @@ Generator `cute9.py`. `dawn/` roots are node-animated; `dawn/skinned/` has the o
 
 ## Skinned festival, transit and misc (`*/skinned/`)
 
-Single skinned mesh per root (1 draw call each), same root and clip names as the node-animated originals. Plain, uncompressed GLBs: clone with `SkeletonUtils.clone`. Emissive glows (headlights, phone screens, embers) are flattened into vertex colour.
+Single skinned mesh per root (1 draw call each), same root and clip names as the node-animated originals. Plain, uncompressed GLBs: clone with `SkeletonUtils.clone`. Emissive glows (headlights, phone screens, embers) are kept: emissive faces become extra primitives on the same skinned mesh with a shared emissive material (2 to 4 draws for the roots that have glow).
 
 - `festive/skinned/cute_anim_lion_dance.glb`: drummer and two lions (19 clips).
 - `transit/skinned/`: commuter_phone, commuter_walk_phone, delivery_rider, ehail_car, feeder_bus.
