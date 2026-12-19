@@ -2,6 +2,13 @@
 
 > Read this first alongside `7YMERA/skills/project-skills/alif-manifesto/SKILL.md`. Update it in the same commit as any change. Keep under ~200 lines.
 
+## 2026-12-19 · Weekend reel and Make-your-own-story demo (branch claude/share-trailer)
+
+- `weekend-reel.mp4` (28 s, 5.1 MB, sound): car-free Sunday (weekend mode on), Friday prayer at the masjid and school-out (golden hour), rain umbrellas in the five-foot way. Filmed from `claude/project-thread-0lkg3d` tip bac984f.
+- `make-your-own-story-demo.mp4` (26 s, sound): a scripted cursor opens Story mode, Make your own story, picks Faiz, turns ideas on and off, plays it (tunnel off stays "Today", lane and island flip to the idea). Filmed from `claude/project-thread-p6yiad` tip 10df53a.
+- Both are in the project files folder `kakilima-trailer/`, not in git (size). Capture scripts are in `tools/share-capture/`.
+- Open: the prayer shot ends under the masjid canopy; custom stories start in the "after" view, so the demo shows no flip on the first beat.
+
 ## 2026-12-18 · Pole fix and smaller loops (branch claude/share-trailer)
 
 - Story trailer re-filmed for the two island-stop clips with a higher, side-on camera (`off: [[9,3.0,-7],[10,2.4,-2]]`, set at runtime in the capture rig on the story branch, not committed there), so no palm trunk crosses the child or the wheelchair user. `story-trailer.mp4` 33 s, 6.4 MB.
