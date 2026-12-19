@@ -431,6 +431,49 @@ New `src/builder/animatedLife.js` (self-contained) plus 5 lines in `src/play3d.j
 - **Numbers:** ~860 draw calls and 6.8 M triangles for a worst-case aerial frame including the shadow pass (desktop-class GPU target). Not measured on a real phone.
 - **Open:** no mobile GPU test, no audio, no night-time interiors, buses do not dwell at stops, pedestrians do not cross streets, walking collides only with buildings. Not linked from any menu; link it from the landing once the owner picks main or round 4.
 
+## 2026-12-19: school and clinic props, half-res sign textures
+- Added `cute/school/` (clinic with ramp, canteen, pharmacy signs, animated crossing guard) and `meshopt_half/` texture variants for shop, station and school. Generator: `blender/scripts/library/school_clinic.py`. Open: not tested on a real phone.
+
+## 2026-12-18 (night): library meshopt and WebP textures
+Regenerated `library/meshopt/` and re-encoded textures as WebP q92 in the meshopt copies of the shop details, station static and library packs with textures. Details in `docs/COMPRESSION.md`.
+
+## 2026-12-18 (night): meshopt copies of every cute file
+Regenerated `meshopt/` beside all 84 cute GLBs (static, anim, weekend, festive, transit, station, shop); sizes and parity in `docs/COMPRESSION.md`.
+
+## 2026-12-18 (night): asset catalogue
+Added `docs/ASSETS.md` (every GLB: roots, clips, size, suggested use) and four contact sheets in the project files (`library-contact-sheet-*.jpg`).
+
+## 2026-12-18 (night): station kit, e-hail wheels
+`station_kit.py` builds PSD, escalator, lift, benches, wayfinding pillar and kiosk (`assets/models/cute/station/`). The e-hail car in `transit_life.py` has separate spinning wheels. Verified in three r128.
+
+## 2026-12-18 (night): transit-life set
+`transit_life.py` builds feeder bus with doors, e-hailing car, delivery rider, ticket gantry and phone commuters (`assets/models/cute/transit/`). Verified in three r128. No real branding.
+
+## 2026-12-18 (night): festive set
+`festive.py` builds Raya pelita and ketupat, CNY lion dance pair with drummer, Deepavali kolam and diyas (`assets/models/cute/festive/`). Busker guitar tidied in `weekend.py`. Verified in three r128.
+
+## 2026-12-18 (night): weekend set
+`blender/scripts/library/weekend.py` builds cyclists, joggers, busker, bubble seller and pop-up canopy stalls (`assets/models/cute/weekend/`). `characters.py` gained a `jog` mode. Verified in three r128; not wired into any scene.
+
+## 2026-12-18 (night): standing crowd poses
+`characters.py OUT MODE` now builds `cute_anim_people_idle`, `_umbrella` and `_fidget` (48 frame loops) next to the walk file, same roots and clip names so crowds can swap files. Verified in three r128.
+
+## 2026-12-18 (late): characters, night details
+Added `cute_anim_people` (8 characters; kids now 0.62 scale, wheelchair pushes clearer), `shop/cute_shop_details.glb` (neon signs in Jawi, Chinese, Tamil and Latin, lit shop interiors, lit upper windows) and `anim/cute_anim_laundry`. Generators: `characters.py`, `signs.py`, `laundry.py`. Signs use PIL text with raqm shaping and the WenQuanYi, FreeSans and DejaVu fonts. Not wired into any scene yet.
+
+## 2026-12-18 (late): animated life
+Added cyclist, moto, satay seller, cats and birds animated GLBs (`assets/models/cute/anim/`, meshopt copies in `anim/meshopt/`), plus corrected wau/flag/bus/walker clip lengths. All verified playing in three r128 with MeshoptDecoder. Not wired into `src/`.
+
+## 2026-12-18 · Cute models, branch `claude/lowpoly-lite`
+
+- **New:** `assets/models/cute/` (50 static + 4 animated GLBs, incl. animated wau, flag, bus doors, walkers, LRT platform, builder kit: bike lane, island stop, raised zebra, tunnel portal, masjid, kampung house, food trucks, clock tower, temple, gopuram, flats, road tiles, trishaw, lanterns, mamak, wakaf, surau, footbridge, cyclist, lamp, pasar malam, durian, kopitiam, delivery rider, monsoon drain, `cute.py`): chunky redesigns of bus, LRT, cars, shophouses, people, rider, trees, station, tower, bus stop. Not wired into `src/`; known nits: LRT noses hard to see, shophouse roof joins show slits.
+
+## 2026-12-18 · Lite models, branch `claude/lowpoly-lite`
+
+- **New:** `assets/models/lite/` (+ `meshopt/`), decimated drop-in copies of all old and library GLBs, see its CATALOG.md. Pipeline: `blender/scripts/library/lite.py`.
+- **Renderer fix:** `render.py` ignored `ry` on imported GLB roots (quaternion mode); fixed. Earlier hero stills placed with `ry` (01, 04, 06) were shot before this fix.
+- **Open:** these are decimations, not a restyle; no chunkier 'cute' redesign yet. Not wired into `src/`.
+
 ## 2026-12-18 · KL asset library (headless Blender), branch `claude/blender-asset-library`
 
 - **New:** 15 GLB packs in `assets/models/library/` (MRT/LRT trains, viaduct station, island bus stop, protected bike lane, five-foot-way before/after, cars, motorbikes, cargo/scooter/bike-share, hawker carts, kopitiam, tropical flora, flats/terrace/towers, rain FX). Catalog: `assets/models/library/CATALOG.md`. `meshopt/` copies are 3-4x smaller (~0.7 MB total) and need `MeshoptDecoder`.
