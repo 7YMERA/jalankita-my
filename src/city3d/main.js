@@ -88,7 +88,7 @@ async function boot() {
   S = new Stamper(scene, 200);
   dist = populate(lib, proc, S, mats, tw);
   fireworks = new Fireworks(scene, lite ? 8 : 14); lightning = new Lightning(scene);
-  try { animated = await buildAnimated(scene, REDUCED, lite, { masjid: SPOTS.masjid, pasar: SPOTS.pasar, shops: SHOP_ROWS, school: SPOTS.school }); } catch (e) { console.warn('animated', e); }
+  try { animated = await buildAnimated(scene, REDUCED, lite, { masjid: SPOTS.masjid, pasar: SPOTS.pasar, park: SPOTS.park, shops: SHOP_ROWS, school: SPOTS.school }); } catch (e) { console.warn('animated', e); }
   try { neon = await buildNeon(scene, REDUCED, lite); } catch (e) { console.warn('neon', e); }
   try { festival = await buildFestival(scene, SHOP_ROWS, SPOTS.masjid, REDUCED, lite); } catch (e) { console.warn('festival', e); }
   try { market = buildMarket(scene, SPOTS.pasar, REDUCED, lite); } catch (e) { console.warn('market', e); }
@@ -110,7 +110,7 @@ async function boot() {
   traffic = new Traffic(scene, lib, lite ? 0.55 : 1);
   ideas = buildIdeas(scene, dist, traffic, animated);
   tlapse = createTimelapse({ ideas, cam, stats, setMode, el: $('tl-year'), onEnd: () => $('b-timelapse').classList.remove('on') });
-  env = new Environment(scene, renderer);
+  env = new Environment(scene, renderer); env.still = REDUCED;
   env.sun.shadow.mapSize.set(lite ? 1024 : 2048, lite ? 1024 : 2048);
   for (const a of Object.values(lib)) for (const p of a.parts) for (const m of Array.isArray(p.material) ? p.material : [p.material]) if (m.userData.emissive && !emissiveMats.includes(m)) emissiveMats.push(m);
   for (const a of Object.values(lib)) for (const p of a.parts) for (const m of Array.isArray(p.material) ? p.material : [p.material]) if (/glass/i.test(m.name) && !glassMats.includes(m)) glassMats.push(m);

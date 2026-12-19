@@ -7,7 +7,7 @@ const SL = 0.2; // slab height
 const TAU = Math.PI * 2;
 
 import { SHOP_ROWS } from './neon.js';
-export const SPOTS = { surau: [], masjid: [], school: null, pasar: [] };
+export const SPOTS = { surau: [], masjid: [], school: null, pasar: [], park: [] };
 export function populate(lib, proc, S, mats, towers) {
   const solid = new Mesher(), water = new Mesher(), glow = new Mesher();
   const L = lib;
@@ -110,6 +110,7 @@ export function populate(lib, proc, S, mats, towers) {
       lampsAround(b, 22);
     },
     P(b, r) { // city park
+      SPOTS.park.push({ cx: b.cx, cz: b.cz, x0: b.x0, x1: b.x1, z0: b.z0, z1: b.z1 });
       pond(b.cx - 14, b.cz - 10, b.cx + 6, b.cz + 10);
       pathQuad(b.x0 + 3.2, b.cz - 1.2, b.x1 - 3.2, b.cz + 1.2); pathQuad(b.cx - 1.2, b.z0 + 3.2, b.cx + 1.2, b.z1 - 3.2);
       for (let k = 0; k < 7; k++) { put(rainTree, b.x0 + 8 + r() * (b.w - 16), b.z0 + 8 + r() * (b.d - 16), r() * TAU); stats.trees++; }

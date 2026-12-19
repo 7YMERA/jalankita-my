@@ -46,7 +46,7 @@ export async function buildAnimated(scene, reduced, lite = false, spots = {}) {
   }
   // City-life moments, shown by time of day: Friday-prayer crowd at the surraus, school-out at the gate
   // (golden hour = early afternoon), and people huddled in the five-foot way when it rains.
-  const moments = { prayer: [], school: [], rain: [] };
+  const moments = { prayer: [], school: [], rain: [], dawn: [] }, dawnRun = [];
   if (cast.length) {
     let ci = 0;
     const kidsCast = fidgetCast.filter((c) => /School/.test(c.name));
@@ -161,6 +161,22 @@ export async function buildAnimated(scene, reduced, lite = false, spots = {}) {
     const x = b.cx - 17 + (k % 9) * 4.2 + (k % 2) * 1.3, z = b.cz - 8 + ((k * 7) % 5) - 1.5, src = idleCast[(k * 5 + 1) % idleCast.length];
     const o = add(src, x, 0.2, z, k % 2 ? 0 : Math.PI, 1, 1); mixers[mixers.length - 1].setTime(Math.random() * 1.2); o.userData.off = true; o.userData.cull = lite ? 45 : 70; nightCrowd.push(o);
   }
+  // Early morning, dawn only: a tai chi group and joggers in the city park, street sweepers on the promenade
+  { const park = (spots.park || [])[0], jog = wkJogs.length ? wkJogs : cast;
+    const dp = (src, x, z, yaw, sp, sc = 1) => { const o = add(src, x, 0.2, z, yaw, sc, sp); mixers[mixers.length - 1].setTime(Math.random() * 1.2); o.userData.off = true; o.userData.cull = lite ? 50 : 75; moments.dawn.push(o); return o; };
+    if (park && idleCast.length) {
+      for (let r = 0; r < 2; r++) for (let c = 0; c < 3; c++) dp(idleCast[(r * 3 + c) % idleCast.length], park.cx + 14 + c * 1.7, park.cz - 8 - r * 1.7, Math.PI, 0.35); // slow, in unison
+      if (jog.length) for (let k = 0; k < (lite ? 2 : 4); k++) { const o = dp(jog[k % jog.length], park.x0 + 6 + k * 9, park.cz + (k % 2 ? 1.0 : -1.0), k % 2 ? Math.PI / 2 : -Math.PI / 2, wkJogs.length ? 1 : 1.7); dawnRun.push({ o, dir: k % 2 ? 1 : -1, speed: 2.7 + (k % 2) * 0.4, min: park.x0 + 4, max: park.x1 - 4 }); }
+    }
+    if (cast.length) for (let k = 0; k < (lite ? 1 : 2); k++) {
+      const sd = k ? 1 : -1, o = dp(cast[(k + 2) % cast.length], sd * 34.4, -120 + k * 200, sd > 0 ? 0 : Math.PI, 0.7);
+      const broom = new THREE.Group(), wood = new THREE.MeshLambertMaterial({ color: 0x8a5a33 }), bristle = new THREE.MeshLambertMaterial({ color: 0xd6cbb8 });
+      const pole = new THREE.Mesh(new THREE.BoxGeometry(0.06, 1.5, 0.06), wood); pole.position.set(0, 0.8, 0); pole.rotation.x = 0.5; broom.add(pole);
+      const head = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.12, 0.14), bristle); head.position.set(0, 0.08, 0.5); broom.add(head);
+      broom.position.set(0.35, 0.15, 0.35); o.add(broom);
+      walkers.push({ o, dir: sd, speed: 0.55 });
+    }
+  }
   { // chalk drawings on the carriageway (one merged mesh) and families strolling in groups
     const geos = [], col = new THREE.Color(), push = (g, hex, x, z, ry = 0) => { g.rotateX(-Math.PI / 2); g.rotateY(ry); g.translate(x, 0.29, z); const n = g.attributes.position.count, c = new Float32Array(n * 3); col.setHex(hex); for (let i = 0; i < n; i++) { c[i * 3] = col.r; c[i * 3 + 1] = col.g; c[i * 3 + 2] = col.b; } g.setAttribute('color', new THREE.BufferAttribute(c, 3)); geos.push(g.index ? g.toNonIndexed() : g); };
     const P = [0xffffff, 0xffe08a, 0x8fd3f4, 0xffb259, 0x7fd6a4];
@@ -182,8 +198,8 @@ export async function buildAnimated(scene, reduced, lite = false, spots = {}) {
     cyclists: riders,
     // phase: 'day' | 'golden' | 'night' | 'wet'
     setMoment(mood) {
-      const on = { prayer: mood === 'golden', school: mood === 'golden', rain: mood === 'rain' || mood === 'storm' };
-      for (const k of ['prayer', 'school', 'rain']) for (const o of moments[k]) o.userData.off = !on[k];
+      const on = { prayer: mood === 'golden', school: mood === 'golden', rain: mood === 'rain' || mood === 'storm', dawn: mood === 'dawn' };
+      for (const k of ['prayer', 'school', 'rain', 'dawn']) for (const o of moments[k]) o.userData.off = !on[k];
     },
     setWeekend(on) { for (const o of weekend.crowd) { o.userData.off = !on; o.userData.cull = lite ? 55 : 85; } for (const im of weekend.stalls) im.visible = on; },
     setNight(on) { for (const o of nightCrowd) o.userData.off = !on; },
@@ -193,6 +209,7 @@ export async function buildAnimated(scene, reduced, lite = false, spots = {}) {
       for (let i = 0; i < mixers.length; i++) { const o = mixers[i].getRoot(); if (o === bike) { if (!reduced) mixers[i].update(dt); continue; } const far = cam && Math.hypot(o.position.x - cam.x, o.position.z - cam.z) > (o.userData.cull || (lite ? 90 : 150)); const hide = far || o.userData.off; if (o.visible === hide) o.visible = !hide; if (!far && !reduced) mixers[i].update(dt); }
       if (reduced) return;
       for (const w of riders) { w.o.position.z += dt * w.speed * w.dir; if (w.o.position.z > 340) w.o.position.z = -340; if (w.o.position.z < -340) w.o.position.z = 340; }
+      for (const w of dawnRun) { if (w.o.userData.off) continue; w.o.position.x += dt * w.speed * w.dir; if (w.o.position.x > w.max || w.o.position.x < w.min) { w.dir *= -1; w.o.rotation.y += Math.PI; w.o.position.x = Math.min(w.max, Math.max(w.min, w.o.position.x)); } }
       for (const w of walkers) {
         w.o.position.z += dt * w.speed * w.dir;
         if (w.range) { if (Math.abs(w.o.position.z - w.home) > w.range) { w.dir *= -1; w.o.rotation.y += Math.PI; } }

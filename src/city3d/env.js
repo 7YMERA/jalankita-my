@@ -59,10 +59,18 @@ export class Environment {
   _vals(m) { const p = P[m]; const a = THREE.MathUtils.degToRad(p.az), e = THREE.MathUtils.degToRad(p.el);
     return { dir: new THREE.Vector3(Math.cos(e) * Math.sin(a), Math.sin(e), Math.cos(e) * Math.cos(a)), sun: C(p.sun), sunI: p.sunI, sky: C(p.sky), hor: C(p.hor), glow: C(p.glow), hemiS: C(p.hemiS), hemiG: C(p.hemiG), hemiI: p.hemiI, fog: C(p.fog), fogD: p.fogD, exp: p.exp, emit: p.emit, lamp: p.lamp, stars: p.stars, bloom: p.bloom, wet: p.wet }; }
   set(mood, instant = false) {
-    this.mood = mood; this.target = this._vals(mood);
+    this.mood = mood; this.target = this._vals(mood); this.dawnT = 0;
     if (instant || !this.cur) { this.cur = this._vals(mood); this.apply(); }
   }
+  /** dawn is a slow sunrise: the sun climbs, the mist thins and the lights fade over about 90 s (frozen when `still`) */
+  _dawn(dt) {
+    if (!this.still) this.dawnT = Math.min(1, this.dawnT + dt / 90);
+    const u = this.dawnT, p = P.dawn, b = this.target, e = THREE.MathUtils.degToRad(p.el + u * 10), a = THREE.MathUtils.degToRad(p.az);
+    b.dir.set(Math.cos(e) * Math.sin(a), Math.sin(e), Math.cos(e) * Math.cos(a));
+    b.emit = p.emit * (1 - u) + 0.04 * u; b.lamp = p.lamp * (1 - u); b.fogD = p.fogD * (1 - 0.5 * u); b.sunI = p.sunI + 1.0 * u; b.stars = p.stars * (1 - u);
+  }
   update(dt, t, camPos) {
+    if (this.mood === 'dawn' && this.target) this._dawn(dt);
     if (this.cur) {
       const k = 1 - Math.exp(-dt * 2.2), a = this.cur, b = this.target;
       for (const key of ['sun', 'sky', 'hor', 'glow', 'hemiS', 'hemiG', 'fog']) a[key].lerp(b[key], k);

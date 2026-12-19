@@ -11,6 +11,12 @@
 
 
 
+
+## 2026-12-19 · Sunrise inside dawn, dawn life
+- `env.js` `_dawn`: while the mood is dawn the sun climbs 7 to 17 degrees, mist thins by half, lights/emissives (tower windows, neon, lamps) fade to about 0.04 and stars fade, over ~90 s (`env.dawnT`, frozen at 0 with `env.still` for reduced motion; resets when dawn is chosen again).
+- `animated.js`: dawn-only people: six-person tai chi group (idle clip at 0.35x) on the park lawn, 2-4 joggers running along the park path, two street sweepers with brooms on the promenade. `SPOTS.park` from districts.js. Hidden in every other mood, culled beyond 75 m (50 lite).
+- Open: the sweepers use the walk clip with a box broom; the tai chi group is the idle clip slowed, not real tai chi.
+
 ## 2026-12-19 · Dawn mood
 - New `dawn` mood (button first in the mood bar, first in the day-night cycle): low gold-blue sun, heavy mist (fogD 0.0034), lights still on (emit 0.55), faint stars, denser bird chorus in the audio. No pink. The night-market crowd waits for emit > 0.6 so it stays off at dawn.
 - No call to prayer: I did not synthesise one. It needs a real, respectful recording and the owner's say; the audio engine has no sample playback yet.
