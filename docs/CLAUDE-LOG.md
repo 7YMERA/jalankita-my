@@ -2,6 +2,11 @@
 
 > Read this first alongside `7YMERA/skills/project-skills/alif-manifesto/SKILL.md`. Update it in the same commit as any change. Keep under ~200 lines.
 
+## 2026-12-19 Builder meshopt models, story and driving tap targets
+- Builder (`animatedLife.js`, `nightDetails.js`) now loads the meshopt copies. `life_anim_*` were byte-identical to `cute_anim_*`, so it reads `cute/anim/meshopt/cute_anim_*`. No load errors at 390 px.
+- Story controls and the Tilt button were 40 to 42 px high; all are now 44 px (landscape keeps 38 on purpose, short screens). Tilt and Exit moved 10 px right so they no longer touch the stick.
+- Audited dock, story picker, story run and bus-driving screens at 390 px: nothing under 44 px, no text under 11 px, no errors. Software rendering only, not a real phone.
+
 ## 2026-12-19 City load: meshopt animated models and model cache
 - City loads the meshopt copies of the animated packs and shop signs (`cute/anim/meshopt`, `cute/shop/meshopt`, from `claude/city-night-details`, see `docs/COMPRESSION.md`) in `animated.js`, `neon.js` and `story.js`. Builder (`src/builder`) still uses the plain files.
 - 4x CPU, slow 4G: ready 30.1 s to 25.8 s, 5.8 MB to 4.9 MB (from 36.7 s and 7.9 MB at the start).

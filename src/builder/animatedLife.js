@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
 import { BufferGeometryUtils } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 
 /**
@@ -15,7 +16,7 @@ import { BufferGeometryUtils } from 'three/examples/jsm/utils/BufferGeometryUtil
  *   life.update(dt);                                              // once per frame
  *   life.clear();                                                 // before a rebuild
  */
-const BASE = (import.meta.env && import.meta.env.BASE_URL ? import.meta.env.BASE_URL : '/') + 'assets/models/cute/anim/';
+const BASE = (import.meta.env && import.meta.env.BASE_URL ? import.meta.env.BASE_URL : '/') + 'assets/models/cute/anim/meshopt/';
 const FILES = ['walkers', 'people', 'cyclist', 'satay_seller', 'cats', 'birds', 'laundry'];
 
 let loadPromise = null;
@@ -78,9 +79,9 @@ function cloneBones(node) {
 export function loadAnimKit() {
   if (kit) return Promise.resolve(kit);
   if (loadPromise) return loadPromise;
-  const loader = new GLTFLoader();
+  const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
   loadPromise = Promise.all(FILES.map((f) => new Promise((res) => {
-    loader.load(`${BASE}life_anim_${f}.glb`, (g) => res([f, g]), undefined, () => res([f, null]));
+    loader.load(`${BASE}cute_anim_${f}.glb`, (g) => res([f, g]), undefined, () => res([f, null]));
   }))).then((list) => {
     const out = {};
     for (const [f, g] of list) {
