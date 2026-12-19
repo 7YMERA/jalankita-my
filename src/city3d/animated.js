@@ -1,9 +1,11 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
 import { STATIONS, ISLAND_STOPS } from './layout.js';
 
 const BASE = import.meta.env?.BASE_URL ?? './';
-const load = (n) => new GLTFLoader().loadAsync(`${BASE}assets/models/cute/anim/cute_anim_${n}.glb`);
+const meshoptLoader = () => new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
+const load = (n) => meshoptLoader().loadAsync(`${BASE}assets/models/cute/anim/meshopt/cute_anim_${n}.glb`);
 
 // Hero animated pieces (keyframed node transforms, played with AnimationMixer): spinning wau,
 // rippling flags, a bus with opening doors and a few walkers. Few instances, so no baking.

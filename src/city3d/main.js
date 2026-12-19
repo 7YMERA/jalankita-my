@@ -404,3 +404,8 @@ function loop() {
 if (coarse) $('hint').textContent = 'Drag to look · use the stick to move';
 setTimeout(() => $('hint').classList.add('hide'), 12000);
 boot().catch((e) => { console.error(e); $('loadmsg').textContent = 'Could not start 3D: ' + e.message; });
+
+// Keep the city's models after the first visit (see sw.js) so a return trip skips the multi-MB download.
+if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
+  addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}), { once: true });
+}

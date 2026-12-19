@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
 import { BufferGeometryUtils } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 
 /**
@@ -37,10 +38,10 @@ export async function buildNeon(scene, reduced = false) {
   const rows = SHOP_ROWS.filter((r) => r);
   if (!rows.length) return null;
   const group = new THREE.Group(); group.name = 'neon';
-  const loader = new GLTFLoader();
+  const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
   const [details, laundry] = await Promise.all([
-    loader.loadAsync(`${BASE}assets/models/cute/shop/cute_shop_details.glb`).catch(() => null),
-    loader.loadAsync(`${BASE}assets/models/cute/anim/cute_anim_laundry.glb`).catch(() => null),
+    loader.loadAsync(`${BASE}assets/models/cute/shop/meshopt/cute_shop_details.glb`).catch(() => null),
+    loader.loadAsync(`${BASE}assets/models/cute/anim/meshopt/cute_anim_laundry.glb`).catch(() => null),
   ]);
   const mixers = [];
   if (details) {
