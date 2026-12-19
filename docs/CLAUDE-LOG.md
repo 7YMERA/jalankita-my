@@ -1,6 +1,12 @@
 # Jalan Kita (jalankita-my, formerly ruangkita-my / alif-manifesto) handoff & agent log
 
 - Audio: city page now uses the landing's unified ambience engine (one Sound panel in the dock, scene-aware via `zoneAt`). Story narration ducking and scene cues go through new `amb.duck` / `amb.cue` in `src/ambience/engine.js`; `cityaudio.js` deleted. Finale ribbons brightened.
+## 2026-12-19 Reduced motion and low battery
+- Emulated `prefers-reduced-motion: reduce` on landing, builder and city at 390 px: no infinite CSS animations running in either mode, no errors. Landing and builder already pause their 3D loops when the tab is hidden; the city's frames stop natively when hidden, and now drop the elapsed time on return (`visibilitychange`), so nothing jumps.
+- Story mode now starts paused under reduced motion (button reads Play; the viewer steps with Next) instead of auto-playing a cinematic.
+- City: under 20% battery and not charging, the render resolution cap drops to 1 (Battery API only, so Chrome and Android; Safari ignores it). Checked with a faked battery: pixel ratio 3 to 1.
+- Software rendering only.
+
 ## 2026-12-19 iPad Pro, offline page, share cards, RC merge
 - iPad Pro (1024x1366, 1366x1024): no errors or overflow; music, Sources and KakiLima buttons in the top bar raised to 44 px on touch (`mobile.css` tablet block).
 - `offline.html` fits 390x844 (light and dark), 360x640 and 844x390 with a 48 px button. The share cards (`assets/share/og-*.jpg`, 1200x630) look right. Their URLs still say `jalankita-my.vercel.app`; the repo is now kakilima-my, so the owner should decide whether the domain changes too.

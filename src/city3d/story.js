@@ -335,7 +335,7 @@ export function initStory(ctx) {
     st.story = STORIES.find((s) => s.id === id); if (!st.story) return;
     pick.classList.remove('open'); sum.classList.remove('open'); st.on = true; document.body.classList.add('story');
     prevMood = prevMood || env.mood; setMood(st.story.mood || 'morning', false);
-    setMode('story'); buildPerson(st.story.kind); st.auto = true; $('#sm-play').textContent = 'Pause'; syncSound();
+    setMode('story'); buildPerson(st.story.kind); st.auto = !matchMedia('(prefers-reduced-motion: reduce)').matches; $('#sm-play').textContent = st.auto ? 'Pause' : 'Play'; // reduced motion: start paused, the viewer steps with Next syncSound();
     go(0);
   }
   function go(i) {
