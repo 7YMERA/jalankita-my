@@ -1,5 +1,6 @@
 # Jalan Kita (jalankita-my, formerly ruangkita-my / alif-manifesto) handoff & agent log
 
+- Audio: city page now uses the landing's unified ambience engine (one Sound panel in the dock, scene-aware via `zoneAt`). Story narration ducking and scene cues go through new `amb.duck` / `amb.cue` in `src/ambience/engine.js`; `cityaudio.js` deleted. Finale ribbons brightened.
 ## 2026-12-19 Story mode: landing merge, wider finale routes
 - Merged `claude/landing-combined` (Take Action tab opens with `?tab=action`, checked). City files kept as on the story branch; landing's ambience engine in `main.js` was NOT wired in, so the release merge must choose between `cityaudio.js` and the ambience engine. `cityaudio.js` restored because the landing branch deleted it.
 - Finale route ribbons widened 3.2 -> 9. Malay subtitles skipped (English-only rule).

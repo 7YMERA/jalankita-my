@@ -45,7 +45,7 @@ export function createAmbience(opts = {}) {
   const listeners = new Set();
   const emit = () => listeners.forEach((f) => f(api));
   let ctx, master, tone, comp, verb, verbIn, bed = {}, musicBus, tickTimer = 0, mixTimer = 0, musicTimer = 0, oneTimers = [];
-  let prayerBuf = null;
+  let prayerBuf = null, duckK = 1;
 
   // ------------------------------------------------------------------ buffers
   function noise(kind, secs) {
@@ -129,7 +129,7 @@ export function createAmbience(opts = {}) {
   function mix() {
     if (!ctx) return;
     const sc = st.scene, p = profile(), z = p.z, k = calm ? 0.8 : 1;
-    const out = st.on ? 0.9 * st.volume * k : 0;
+    const out = st.on ? 0.9 * st.volume * k * duckK : 0;
     set(master.gain, out, st.on ? 0.5 : 0.3);
     const alt = clamp(sc.altitude || 0, 0, 1);
     set(tone.frequency, sc.cabin ? 2600 : 16000 - alt * 14000, 0.4);
@@ -343,6 +343,10 @@ export function createAmbience(opts = {}) {
       if (!st.on) return;
       if (st.scene.zone !== prev.zone || st.scene.tod !== prev.tod || st.scene.rain !== prev.rain || st.scene.cabin !== prev.cabin || st.scene.lrt !== prev.lrt || st.scene.station !== prev.station) { mix(); if (st.scene.station && !prev.station) setTimeout(() => st.on && chime(0.7), 600); }
     },
+    // short one-shot tone through the master bus (used by Story mode cues)
+    cue(f0, f1, dur, vol, type = 'sine') { if (!ctx || !st.on) return; const t = T(), o = ctx.createOscillator(), g = ctx.createGain(); o.type = type; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + dur); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + dur * 0.2); g.gain.exponentialRampToValueAtTime(0.0001, t + dur); o.connect(g); g.connect(master); o.start(t); o.stop(t + dur + 0.05); },
+    // lower the whole mix while narration speaks (1 = normal)
+    duck(k) { duckK = clamp(k, 0, 1); mix(); },
     onChange(f) { listeners.add(f); return () => listeners.delete(f); },
     // for tests: fire a voice now
     _debug: { fire(n) { ({ motorbike, chime, lrtPass, clatter, hawker, templeBell, bird, frog, zincTick, prayer })[n](); }, get ctx() { return ctx; },

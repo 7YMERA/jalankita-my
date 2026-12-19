@@ -11,7 +11,8 @@ import { populate } from './districts.js';
 import { Traffic, phaseAt } from './traffic.js';
 import { Environment, MOODS } from './env.js';
 import { Mesher } from './mesher.js';
-import { CityAudio } from './cityaudio.js';
+import { createAmbience } from '../ambience/engine.js';
+import { mountSoundPanel } from '../ambience/panel.js';
 import { buildSignage } from './signage.js';
 import { Fireworks, Lightning } from './fx.js';
 import { buildAnimated } from './animated.js';
@@ -22,7 +23,7 @@ import { buildStats } from './stats.js';
 import { buildIdeas } from './ideas.js';
 import { createTimelapse } from './timelapse.js';
 import { initStory } from './story.js';
-import { XS, ZS, XHW, ZHW, GRID, WORLD, blocks, districtAt, BLVD, STATIONS } from './layout.js';
+import { XS, ZS, XHW, ZHW, GRID, WORLD, blocks, districtAt, zoneAt, BLVD, STATIONS } from './layout.js';
 
 const $ = (id) => document.getElementById(id);
 const params = new URLSearchParams(location.search);
@@ -117,7 +118,7 @@ async function boot() {
   const q = params.get('mood'); if (q && MOODS.includes(q)) setMood(q, true);
   $('loading').classList.add('done');
   window.CITY = { get drv() { return drv; }, get tl() { return tlapse; }, ready: true, camera, cam, setPose, setMood, frame, stats: dist.stats, S, traffic, env, renderer, scene, paused: false, setMode: (m) => setMode(m) };
-  story = initStory({ scene, cam, lib, S, mats, setMode, setMood, env, traffic, audio }); window.CITY.story = story; // Story mode: follow a person through the city
+  story = initStory({ scene, cam, lib, S, mats, setMode, setMood, env, traffic, amb }); window.CITY.story = story; // Story mode: follow a person through the city
   if (params.has('shot')) window.CITY.paused = true;
   requestAnimationFrame(loop);
 }
@@ -183,8 +184,9 @@ function setMode(m) {
   if (m === 'drive' && !coarse) { $('hint').textContent = 'W throttle · S brake · A D steer · Shift boost'; $('hint').classList.remove('hide'); }
   $('stick').classList.toggle('active', m === 'walk' || m === 'fly' || m === 'drive');
 }
+let mood = 'golden';
 function setMood(m, instant) {
-  env.set(m, instant);
+  mood = m; env.set(m, instant);
   for (const k of MOODS) $('m-' + k).classList.toggle('on', k === m);
 }
 // reduced motion: no tour, no auto cycle, no lightning flashes, gentler rain
@@ -216,8 +218,16 @@ $('b-fire').onclick = () => { const on = !fireworks.on; fireworks.set(on); $('b-
 $('photo-snap').onclick = () => { shoot = true; };
 $('photo-exit').onclick = () => photo(false);
 addEventListener('keydown', (e) => { if (e.code === 'KeyP') photo(!document.body.classList.contains('photo')); if (e.code === 'Escape') photo(false); });
-const audio = new CityAudio();
-$('b-sound').onclick = () => { if (audio.on) { audio.stop(); $('b-sound').textContent = 'Sound: off'; $('b-sound').classList.remove('on'); } else { audio.start(); $('b-sound').textContent = 'Sound: on'; $('b-sound').classList.add('on'); } };
+// one unified Ambience switch (shared with the other pages); off until the visitor taps
+const amb = createAmbience();
+mountSoundPanel($('sound-slot'), amb);
+amb.onChange(() => updateSound());
+function updateSound() {
+  if (!amb.on || !env) return;
+  let trainDist = 1e9; for (const tr of traffic.trains) trainDist = Math.min(trainDist, Math.hypot(tr.x - cam.pos.x, tr.s - cam.pos.z, 8.7 - cam.pos.y));
+  const z = zoneAt(cam.pos.x, cam.pos.z), cabin = cam.mode === 'mrt';
+  amb.setScene({ tod: mood === 'rain' || mood === 'storm' ? 'noon' : mood, rain: env.cur.wet || 0, zone: cabin ? 'blvd' : z.zone, station: z.station && cam.pos.y < 30, lrt: trainDist < 120, cabin, altitude: Math.min(1, Math.max(0, (cam.pos.y - 8) / 160)) });
+}
 $('b-style').onclick = () => { const u = new URL(location.href); u.searchParams.set('style', params.get('style') === 'detailed' ? 'cute' : 'detailed'); location.href = u; };
 $('b-style').textContent = params.get('style') === 'detailed' ? 'Style: detailed' : 'Style: cute';
 document.querySelectorAll('[data-go]').forEach((b) => b.onclick = () => { const j = JUMPS[b.dataset.go]; setPose(j[0], j[1], j[2]); });
@@ -311,7 +321,6 @@ function frame(dt) {
   // manual culling for instanced chunks (distance keeps shadow casters behind the camera)
   const cp = camera.position;
   for (const m of S.meshes) { const s = m.userData.sphere, d = s.center.distanceTo(cp); m.visible = (frustum.intersectsSphere(s) || d < s.radius + 140) && d < s.radius + FAR_CULL; m.castShadow = m.userData.casts !== false && d < s.radius + SHADOW_DIST; } // shadow map only covers the area around the camera
-  { let td = 1e9; for (const tr of traffic.trains) td = Math.min(td, Math.hypot(tr.x - cam.pos.x, tr.s - cam.pos.z, 8.7 - cam.pos.y)); audio.update(dt, { night: env.cur.stars, wet: env.cur.wet }, cam.pos.y, td); }
   bloom.strength = env.cur.bloom; gradePass.uniforms.uExp.value = env.cur.exp + lightning.flash * 2.2;
   if (cycleOn) { cycleT += dt; if (cycleT > 28) { cycleT = 0; cycleI = (cycleI + 1) % CYCLE.length; setMood(CYCLE[cycleI]); } }
   animated?.update(dt, cam.pos); neon?.update(dt, cam.pos); river?.update(dt, clock.elapsedTime); fireworks.update(dt, cam.pos); lightning.update(dt, env.mood === 'storm' && !REDUCED, cam.pos);
@@ -320,7 +329,7 @@ function frame(dt) {
 }
 function loop() {
   if (!window.CITY.paused) { const dt = Math.min(clock.getDelta(), 0.1); frame(dt); fcount++;
-    t0 += dt; if (t0 > 0.3) { t0 = 0; drawMini(); const d = districtAt(cam.pos.x, cam.pos.z); if (d !== lastDistrict) { lastDistrict = d; $('district').textContent = d; } } }
+    t0 += dt; if (t0 > 0.3) { t0 = 0; drawMini(); updateSound(); const d = districtAt(cam.pos.x, cam.pos.z); if (d !== lastDistrict) { lastDistrict = d; $('district').textContent = d; } } }
   requestAnimationFrame(loop);
 }
 if (coarse) $('hint').textContent = 'Drag to look · use the stick to move';
