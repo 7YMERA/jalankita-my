@@ -218,7 +218,7 @@ export function initStory(ctx) {
     <section class="sm-pick" role="dialog" aria-modal="true" aria-label="Choose a story">
       <div class="card"><h2>Follow someone through their day</h2>
         <p class="lead">Pick a person. We follow them through the city, then flip each place between <b>how it is today</b> and <b>how the KakiLima ideas change it</b>: five-foot ways, island bus stops, protected bike lanes and motorbike tunnels.</p>
-        <div class="sm-people"></div><div class="row"><button id="sm-make-open">Make your own story</button><button id="sm-close">Back to the city</button></div></div>
+        <div class="sm-people"></div><div class="row"><button id="sm-fin-open">Closing chapter: all six together</button><button id="sm-make-open">Make your own story</button><button id="sm-close">Back to the city</button></div></div>
     </section>
     <section class="sm-pick sm-make" role="dialog" aria-modal="true" aria-label="Make your own story">
       <div class="card"><h2>Make your own story</h2>
@@ -233,7 +233,14 @@ export function initStory(ctx) {
         <div class="sum-box"><span>Stress</span><div class="meter"><i id="sum-m-b"></i></div><small id="sum-sb"></small><div class="meter ok"><i id="sum-m-a"></i></div><small id="sum-sa"></small></div></div>
       <ul id="sum-list"></ul>
       <p class="note">Round-number what-if estimates from this model, not measured data.</p>
-      <div class="row"><button id="sum-card">Save postcard</button><button id="sum-replay">Replay</button><button id="sum-make">Make your own</button><button id="sum-next">Next story</button><button id="sum-close" class="on">Back to the city</button></div></div></section>
+      <div class="row"><button id="sum-card">Save postcard</button><button id="sum-replay">Replay</button><button id="sum-make">Make your own</button><button id="sum-fin">All six together</button><button id="sum-next">Next story</button><button id="sum-close" class="on">Back to the city</button></div></div></section>
+    <section class="sm-fin" role="region" aria-label="All six stories together">
+      <p class="eyebrow">Six commuters, one city</p><h2>Time saved together</h2>
+      <div class="fin-num"><b id="fin-n">0</b><span>minutes a day</span></div>
+      <ul class="fin-legend" id="fin-legend"></ul>
+      <p class="note">Illustrative what-if estimates from the story model, six imagined commuters, not measured data.</p>
+      <div class="row"><a class="fin-act" id="fin-act" href="./index.html?tab=action">Take Action for 2036</a><button id="fin-replay">Replay</button><button id="fin-exit">Back to the city</button></div>
+    </section>
     <div class="sm-hud" role="region" aria-label="Story controls">
       <div class="sm-cap" id="sm-cap" aria-live="polite"><div class="who"><span class="tag" id="sm-tag">Today</span><span id="sm-who"></span><span class="dots" id="sm-dots"></span></div><h3 id="sm-title"></h3><p id="sm-text"></p></div>
       <div class="sm-ctl">
@@ -284,7 +291,7 @@ export function initStory(ctx) {
   document.querySelectorAll('.sm-seg button').forEach((b) => b.onclick = () => { st.manual = true; setView(b.dataset.v); });
   addEventListener('keydown', (e) => {
     if (!st.on) return;
-    if (e.code === 'Escape') stop(); if (e.code === 'ArrowRight') go(st.i + 1); if (e.code === 'ArrowLeft') go(st.i - 1);
+    if (e.code === 'Escape') stop(); if (st.finale) { e.stopImmediatePropagation(); return; } if (e.code === 'ArrowRight') go(st.i + 1); if (e.code === 'ArrowLeft') go(st.i - 1);
     if (e.code === 'KeyB') { st.manual = true; setView(st.view === 'before' ? 'after' : 'before'); }
     e.stopImmediatePropagation();
   }, true);
@@ -321,7 +328,7 @@ export function initStory(ctx) {
   $('#mk-go').onclick = () => { make.classList.remove('open'); start(own.who, new Set(own.on)); };
   let prevMood = null;
   async function start(id, custom = null) {
-    st.custom = custom; make.classList.remove('open');
+    st.custom = custom; st.finale = false; finRoot.visible = false; document.body.classList.remove('sm-finale'); make.classList.remove('open');
     await Promise.race([animReady, new Promise((r) => setTimeout(r, 2500))]); personKind = '';
     st.story = STORIES.find((s) => s.id === id); if (!st.story) return;
     pick.classList.remove('open'); sum.classList.remove('open'); st.on = true; document.body.classList.add('story');
@@ -337,6 +344,7 @@ export function initStory(ctx) {
     root.visible = true; person.visible = pin.visible = ring.visible = !b.ride; cue(st.view, b.cue || b.scene); say(`${b.title}. ${st.view === 'after' ? b.after : b.before}`);
   }
   function exit() {
+    st.finale = false; finRoot.visible = false; document.body.classList.remove('sm-finale'); document.querySelector('.sm-fin').classList.remove('show');
     st.on = false; releaseTrains(); traffic.hold = null; document.body.classList.remove('story', 'sm-fixed'); showScene(null); root.visible = false; unhideAll(); synth?.cancel(); duck(0.8);
     if (prevMood) { setMood(prevMood, false); prevMood = null; }
     setMode('fly'); if (cam.pos.y < 8) cam.pos.y = 14;
@@ -357,6 +365,46 @@ export function initStory(ctx) {
     st.last = { story: S0, title: $('#sum-title').textContent, lead: $('#sum-lead').textContent, saved, sb, sa, rows: bs.map((b) => [b.title, onB(b) && b.save ? '-' + b.save + ' min' : 'no change', b.stress[0], b.stress[onB(b) ? 1 : 0]]) };
     sum.classList.add('open'); say(`${S0.name}'s day. ${S0.summary}`);
   }
+
+  // ------------------------------------------------------------ closing chapter: all six routes as glowing lines, seen from above
+  const GLOW = ['#3D8BFF', '#2ED39A', '#FF5A5F', '#FFC24D', '#9FD4FF', '#38D6E0'];
+  const finRoot = new THREE.Group(); finRoot.visible = false; root.add(finRoot); const finItems = []; // { mats:[...], k }
+  function buildFinale() {
+    if (finItems.length) return;
+    STORIES.forEach((S0, k) => {
+      const col = new THREE.Color(GLOW[k % GLOW.length]); const m = new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: 0, depthWrite: false, toneMapped: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide });
+      const mesh = new Mesher();
+      for (const b of S0.beats) {
+        if (b.ride || !b.walk || b.walk.length < 2) continue; const y = (b.y ?? 0.2) + 0.7;
+        for (let q = 1; q < b.walk.length; q++) { const [ax, az] = b.walk[q - 1], [bx, bz] = b.walk[q]; mesh.strip(ax, az, bx, bz, 3.2, y, C('#ffffff')); }
+        const [ex, ez] = b.walk[b.walk.length - 1], [sx, sz] = b.walk[0]; // a tall beam at each end so the route reads from far away
+        for (const [x, z] of [[sx, sz], [ex, ez]]) mesh.cyl(x, y, z, 1.3, 1.3, 70, C('#ffffff'), 10);
+      }
+      const o = new THREE.Mesh(mesh.toGeometry(), m); o.renderOrder = 7; o.frustumCulled = false; finRoot.add(o); finItems.push({ m, k, S0 });
+    });
+  }
+  const FIN_REVEAL = 1.6, FIN_CAM = 13;
+  const finTotal = () => STORIES.reduce((a, S0) => a + S0.beats.reduce((x, b) => x + (b.save || 0), 0), 0);
+  function finale() {
+    pick.classList.remove('open'); sum.classList.remove('open'); make.classList.remove('open');
+    buildFinale(); st.finale = true; st.on = true; st.ft = 0; st.story = st.story || STORIES[0];
+    document.body.classList.add('story', 'sm-finale'); prevMood = prevMood || env.mood; setMood('golden', false); setMode('story');
+    unhideAll(); for (const sc of Object.values(SCENES)) for (const v of ['_before', '_after']) if (sc[v]) sc[v].visible = false;
+    root.visible = true; person.visible = pin.visible = ring.visible = false; board.visible = false; finRoot.visible = true; traffic.hold = null;
+    $('#fin-legend').innerHTML = STORIES.map((S0, k) => `<li style="--c:${GLOW[k % GLOW.length]}"><i></i><b>${S0.name}</b><span>${S0.beats.reduce((a, b) => a + (b.save || 0), 0)} min</span></li>`).join('');
+    cue('after', 'station'); say(`Six commuters, one city. Together they save about ${finTotal()} minutes a day.`);
+  }
+  function finaleTick(dt) {
+    st.ft += dt; const t = st.ft;
+    for (const it of finItems) it.m.opacity = THREE.MathUtils.clamp((t - 1 - it.k * FIN_REVEAL) / 1.2, 0, 1) * (0.62 + 0.18 * Math.sin(t * 2.4 + it.k));
+    const e = ease(Math.min(1, t / FIN_CAM)), A = [[60, 30, 125], [30, 3, 92]], B = [[-70, 330, 310], [-70, 0, 5]];
+    const p = L3(A[0], B[0], e), l = L3(A[1], B[1], e); cam.pos.set(...p); _p.set(...l).sub(cam.pos).normalize(); cam.yaw = Math.atan2(-_p.x, -_p.z); cam.pitch = Math.asin(THREE.MathUtils.clamp(_p.y, -1, 1));
+    const n = Math.round(finTotal() * ease(THREE.MathUtils.clamp((t - 1) / (FIN_REVEAL * STORIES.length), 0, 1))); $('#fin-n').textContent = n;
+    document.querySelectorAll('#fin-legend li').forEach((li, k) => li.classList.toggle('on', t > 1 + k * FIN_REVEAL));
+    document.querySelector('.sm-fin').classList.toggle('show', t > 2.5);
+  }
+  $('#sm-fin-open').onclick = () => finale(); $('#sum-fin').onclick = () => finale(); $('#fin-replay').onclick = () => { st.ft = 0; };
+  $('#fin-exit').onclick = () => stop();
 
   // ------------------------------------------------------------ postcard: the summary card drawn to a 1200 x 800 PNG to save or share
   function postcard() {
@@ -389,6 +437,7 @@ export function initStory(ctx) {
   const _p = new THREE.Vector3();
   function update(dt) {
     if (!st.on) return;
+    if (st.finale) return finaleTick(dt);
     const b = beat(); const talking = narrate && synth && synth.speaking; if (st.auto && !(talking && st.t > b.dur + HOLD - 0.1 && st.t < b.dur + HOLD + 12)) st.t += dt;
     const u = Math.min(1, st.t / b.dur), e = ease(u);
     // auto flip from before to after at the middle of the beat (after the narrator finishes), unless the viewer took over
@@ -416,5 +465,5 @@ export function initStory(ctx) {
   }
   /** test hook: jump to beat i at fraction u of its move, in a given view */
   async function seek(id, i, u, view) { if (!st.on || st.story.id !== id) await start(id); st.auto = false; st.i = i; st.manual = true; st.t = u * beat().dur; st.view = view; showScene(beat().scene, view); caption(); update(0); }
-  return { update, start, stop, seek, postcard, active: () => st.on, state: st };
+  return { update, start, stop, seek, postcard, finale, active: () => st.on, state: st };
 }

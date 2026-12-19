@@ -137,3 +137,20 @@ body.sm-fixed .sm-seg{display:none}
 
 .sm-cap .tag{white-space:nowrap;flex:none}.sm-cap .who{flex-wrap:nowrap}#sm-who{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
 @media (max-width:640px){.sm-cap .tag{font-size:.72rem;padding:3px 8px}.sm-cap .dots i{width:14px}}
+
+/* closing chapter */
+body.sm-finale .sm-hud{display:none!important}
+.sm-fin{position:fixed;left:50%;bottom:max(18px,env(safe-area-inset-bottom));transform:translate(-50%,24px);width:min(760px,calc(100vw - 20px));z-index:9;background:rgba(7,22,52,.9);color:#fff;border-radius:26px;padding:clamp(16px,3vw,26px);opacity:0;pointer-events:none;transition:opacity .8s ease,transform .8s ease;display:none}
+body.sm-finale .sm-fin{display:block}
+.sm-fin.show{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+.sm-fin .eyebrow{margin:0;font-weight:700;font-size:.8rem;letter-spacing:.07em;text-transform:uppercase;color:var(--gold)}
+.sm-fin h2{margin:.2rem 0 .3rem;font:800 clamp(1.5rem,4vw,2.1rem)/1.05 "Bricolage Grotesque",sans-serif}
+.fin-num{display:flex;align-items:baseline;gap:10px}.fin-num b{font:800 clamp(3rem,10vw,4.6rem)/1 "Bricolage Grotesque",sans-serif;color:var(--gold);font-variant-numeric:tabular-nums}.fin-num span{font-weight:700;opacity:.85}
+.fin-legend{list-style:none;margin:10px 0 6px;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:6px 12px}
+.fin-legend li{display:flex;align-items:center;gap:8px;opacity:.28;transition:opacity .5s;font-size:.95rem}.fin-legend li.on{opacity:1}
+.fin-legend i{width:26px;height:6px;border-radius:99px;background:var(--c);box-shadow:0 0 12px var(--c)}.fin-legend span{margin-left:auto;font-weight:700;opacity:.85}
+.sm-fin .note{margin:.4rem 0 0;font-size:.8rem;opacity:.7}
+.sm-fin .row{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;margin-top:12px}
+.fin-act{display:inline-flex;align-items:center;min-height:48px;padding:0 22px;border-radius:999px;background:var(--gold);color:#3a2200;font-weight:800;text-decoration:none}
+.fin-act:hover{background:#ffc47e}.fin-act:focus-visible{outline:3px solid #fff;outline-offset:2px}
+@media (max-width:640px){.fin-legend{grid-template-columns:1fr 1fr}.sm-fin .row{justify-content:stretch}.sm-fin .row>*{flex:1 1 40%;justify-content:center}}
