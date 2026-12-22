@@ -22,7 +22,7 @@ Nothing is merged into `main`, no PR is open. Do not merge until the owner says 
 ## Known issues and rough spots
 - **Station entrance:** the forecourt (`ENT` x 9.8, z +17 from the station) was placed from a screenshot of where the footbridge stairs land. Palms are skipped inside it; the canopy is emerald with cobalt trim (no red, it read pink). The lift is placed but the escalator was dropped (it did not meet the viaduct deck). The viaduct station model itself has no ground concourse.
 - **Ketupat strings** hang at the upper-floor window line, not between buildings.
-- **Lions** stand in the five-foot way of every third heritage row (`festival.js`), a bit cramped against the shop pillars.
+- **Lions** shifted forward of the five-foot-way pillars (`lz = 6.3` in `festival.js`, `feat/finish-handoff-items`); re-verify visually on a real GPU.
 - **People poses:** prayer crowd, school-out crowd, rain huddles use idle, fidget and umbrella clips. They stand in tight clusters, not natural groupings. The school (own building at `SPOTS.school`, last terrace row of the first terrace estate) and its gate are plain boxes.
 - **LOD switch:** the detailed to box-impostor swap per chunk cannot cross-fade (shared baked material, three r128). It is staggered +-60 m with 18 m hysteresis. Window grid on far boxes is procedural.
 - **Weekend mode** hides cars and motorbikes on the boulevard (buses keep running), adds cyclists, joggers, busker, bubble seller, stalls, chalk drawings, families. It does not change the sky or the sound.

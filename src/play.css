@@ -664,3 +664,46 @@ body.studio-page #builder-mount { margin-top: var(--nav-h); }
   background: #101926;
   background: color-mix(in srgb, var(--sw, var(--blue)) 68%, #000);
 }
+
+/* Builder 3D kit progress indicator inside canvas host while models stream in */
+.studio-loader {
+  position: absolute;
+  left: 50%;
+  bottom: 84px;
+  transform: translateX(-50%);
+  z-index: 8;
+  display: grid;
+  gap: 6px;
+  min-width: 200px;
+  padding: 10px 14px;
+  border-radius: 14px;
+  background: rgba(252, 249, 243, 0.94);
+  border: 1.5px solid #d6cbb8;
+  box-shadow: 0 8px 24px rgba(16, 25, 38, 0.16);
+  pointer-events: none;
+}
+.studio-loader__txt {
+  font-family: var(--f-mono, ui-monospace, monospace);
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: #101926;
+  text-align: center;
+}
+.studio-loader__track {
+  display: block;
+  height: 6px;
+  border-radius: 99px;
+  background: #e4dccb;
+  overflow: hidden;
+}
+.studio-loader__bar {
+  display: block;
+  height: 100%;
+  width: 0;
+  border-radius: 99px;
+  background: #0047ab;
+  transition: width 0.16s ease;
+}
+@media (prefers-reduced-motion: reduce) {
+  .studio-loader__bar { transition: none; }
+}

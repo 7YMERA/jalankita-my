@@ -1245,12 +1245,37 @@ export function createStreetStudio3D(canvas, initialConfig, opts = {}) {
 
   rebuildStreet(currentCfg);
   updateCamera(1);
-  if (host) host.setAttribute('data-loading', '1');
-  Promise.all([loadKit(), life.load(), night.load()]).then(() => {
+  let loaderPill = null;
+  if (host) {
+    host.setAttribute('data-loading', '1');
+    loaderPill = document.createElement('div');
+    loaderPill.className = 'studio-loader';
+    loaderPill.setAttribute('role', 'status');
+    loaderPill.setAttribute('aria-live', 'polite');
+    loaderPill.innerHTML = '<span class="studio-loader__txt">Loading 3D street\u2026 0%</span><span class="studio-loader__track"><i class="studio-loader__bar"></i></span>';
+    host.appendChild(loaderPill);
+  }
+  let kitFrac = 0, extraDone = 0;
+  const setLoader = () => {
+    if (!loaderPill) return;
+    const pct = Math.min(99, Math.round((kitFrac * 0.78 + (extraDone / 2) * 0.22) * 100));
+    const txt = loaderPill.querySelector('.studio-loader__txt');
+    const bar = loaderPill.querySelector('.studio-loader__bar');
+    if (txt) txt.textContent = `Loading 3D street\u2026 ${pct}%`;
+    if (bar) bar.style.width = `${pct}%`;
+  };
+  Promise.all([
+    loadKit((p) => { kitFrac = p; setLoader(); }),
+    life.load().finally(() => { extraDone++; setLoader(); }),
+    night.load().finally(() => { extraDone++; setLoader(); }),
+  ]).then(() => {
     if (disposed) return;
     rebuildStreet(currentCfg);
     if (reducedMotion) { updateCamera(1); renderer.render(scene, camera); }
-  }).catch(() => {}).finally(() => { if (host) host.removeAttribute('data-loading'); });
+  }).catch(() => {}).finally(() => {
+    if (host) host.removeAttribute('data-loading');
+    if (loaderPill) loaderPill.remove();
+  });
 
   let disposed = false;
   let raf = 0;

@@ -39,3 +39,22 @@ Merged `claude/audit-fixes` into `claude/release-candidate` at `aad0f4e` in a sc
 | Phone 390 (auto lite) | 7.5 MB | 6.2 MB | 145 | 656 / 1215 | 626 / 1324 |
 
 Takeaways: lite cuts draw calls about 32 percent and triangles about 58 percent, but loads exactly the same bytes, so a phone still downloads 7.5 MB of which 6.2 MB is models. Lite loads the same 6.2 MB of GLBs as desktop; skipping the festival, weekend, anim and detail packs until used (or on lite) is the next saving. Normal mode is above the 1000-call mark that the old story scene used as its budget.
+
+## Follow-up 6: lazy-loading, lite byte cuts, and audit polish on `feat/finish-handoff-items` (2026-12-22)
+- **Fixed from earlier findings:**
+  - Removed the `THREE.WebGLRenderer: Texture marked for update but image is undefined` warning (`src/city3d/materials.js`: `grassFar` loads with repeat `900` directly instead of cloning an unloaded texture).
+  - Converted Google Fonts to non-blocking preload + `preconnect` (`crossorigin`) + `<noscript>` across `city3d.html`, `transit.html`, `city.html`, and `play.html`.
+  - Added a `Content-Security-Policy` header in `vercel.json`.
+  - Fixed reduced-motion visibility transition bug on `/` (`src/v2/mobile.css` `transition-duration: 0s !important` + `src/v2/epic.css` `transition: none !important` on `.v2-dock`), restoring Share popover keyboard focus after closing the welcome hero.
+  - Added crash logging, `--disable-dev-shm-usage`, and timer polling (`polling: 500`) in `tools/smoke.mjs`; fixed missing MIME and `Content-Length` headers in `tools/perf-city3d.mjs`.
+- **city3d lazy-loading & GLB pruning:** dropped 5 unreferenced GLBs and 10 detailed-only GLBs in cute mode (`assets.js`), lazy-loaded festival/weekend/dawn/morning/rain/umbrella/story packs on demand, skipped fallback `walkers` when `people` loads, and skipped `people_idle`/`people_fidget` on `lite`.
+
+`node tools/perf-city3d.mjs` after lazy-loading (note: includes the newer skinned people packs merged after Follow-up 5):
+
+| View | Loaded | GLBs | Requests | Overview calls / kTris | Street calls / kTris |
+|---|---|---|---|---|---|
+| Normal 1440 | 10.15 MB | 8.25 MB | 120 | 874 / 2794 | 946 / 4554 |
+| `?lite` 1440 | 7.37 MB | 5.86 MB | 118 | 711 / 2625 | 741 / 2821 |
+| Phone 390 (auto lite) | 6.98 MB | 5.86 MB | 102 | 502 / 1159 | 510 / 1310 |
+
+- **Verified:** `npm run build`, 28/28 Playwright functional checks (zero 404s, zero console/texture warnings), `smoke.mjs --only dialogs` (18/18), and `smoke.mjs --only city3d` (5/5). Software rendering only.

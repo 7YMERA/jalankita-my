@@ -29,13 +29,27 @@ function bakeParts(root) {
   return parts;
 }
 
-export function loadKit() {
-  if (kit) return Promise.resolve(kit);
+const progressListeners = new Set();
+let kitDone = 0;
+
+export function loadKit(onProgress) {
+  if (kit) { onProgress?.(1); return Promise.resolve(kit); }
+  if (onProgress) {
+    progressListeners.add(onProgress);
+    onProgress(kitDone / FILES.length);
+  }
   if (kitPromise) return kitPromise;
   const loader = new GLTFLoader();
   loader.setMeshoptDecoder(MeshoptDecoder);
+  kitDone = 0;
   kitPromise = Promise.all(FILES.map((f) => new Promise((res) => {
-    loader.load(`${BASE}cute_${f}.glb`, (gltf) => res([f, gltf.scene]), undefined, () => res([f, null]));
+    const finish = (scene) => {
+      kitDone++;
+      const frac = kitDone / FILES.length;
+      for (const fn of progressListeners) fn(frac);
+      res([f, scene]);
+    };
+    loader.load(`${BASE}cute_${f}.glb`, (gltf) => finish(gltf.scene), undefined, () => finish(null));
   }))).then((list) => {
     const models = {};
     for (const [f, scene] of list) {
@@ -51,6 +65,7 @@ export function loadKit() {
       }
     }
     kit = models;
+    progressListeners.clear();
     return kit;
   });
   return kitPromise;

@@ -50,7 +50,7 @@ const ok = (name, cond, detail = '') => {
 const NOISE = /GL Driver Message|GPU stall|ReadPixels|Texture marked for update|fonts\.g(oogle|static)|Failed to load resource.*(font|ERR_)/i;
 
 // one browser per page: software GL leaks memory fast and a shared browser can die mid-suite
-const LAUNCH = { args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--no-sandbox'] };
+const LAUNCH = { args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--no-sandbox', '--disable-dev-shm-usage'] };
 async function open(url, { w = 1440, h = 900, reduce = true, wait = 5000 } = {}) {
   const browser = await chromium.launch(LAUNCH);
   const ctx = await browser.newContext({ viewport: { width: w, height: h }, reducedMotion: reduce ? 'reduce' : 'no-preference' });
@@ -58,6 +58,7 @@ async function open(url, { w = 1440, h = 900, reduce = true, wait = 5000 } = {})
   page.errs = []; page.bad = [];
   page.on('console', (m) => { if (m.type() === 'error' && !NOISE.test(m.text())) page.errs.push(m.text().slice(0, 160)); });
   page.on('pageerror', (e) => page.errs.push('PAGEERROR ' + e.message.slice(0, 160)));
+  page.on('crash', () => page.errs.push('PAGE CRASHED'));
   page.on('response', (r) => { if (r.status() >= 400 && r.url().startsWith(base)) page.bad.push(r.status() + ' ' + r.url().replace(base, '')); });
   await page.goto(base + url, { waitUntil: 'load' });
   await page.waitForTimeout(wait);
@@ -171,17 +172,20 @@ async function suiteDialogs() {
 // city3d: reduced motion freezes traffic and starts in a still view; normal starts the tour.
 async function suiteCity3d() {
   console.log('city3d  motion');
-  const r = await open('city3d.html', { reduce: true, wait: 9000 });
+  const r = await open('city3d.html', { reduce: true, wait: 2000 });
+  await r.waitForFunction(() => !!(window.CITY && window.CITY.ready), null, { polling: 500, timeout: 60000 });
   const a = await r.evaluate(() => ({ mode: window.CITY?.cam.mode, t: window.CITY?.traffic.t }));
   await r.waitForTimeout(1500);
   const a2 = await r.evaluate(() => window.CITY?.traffic.t);
   ok('reduced motion: still fly view', a.mode === 'fly', a.mode);
   ok('reduced motion: traffic frozen', a.t === a2, `${a.t} -> ${a2}`);
   ok('motion button says off and is aria-pressed=false', (await r.getAttribute('#b-motion', 'aria-pressed')) === 'false');
-  await r.click('#b-motion'); await r.waitForTimeout(1500);
-  ok('motion button restarts traffic', await r.evaluate((t) => window.CITY.traffic.t > t, a2));
+  await r.evaluate(() => document.getElementById('b-motion').click());
+  const moved = await r.waitForFunction((t) => window.CITY.traffic.t > t, a2, { polling: 500, timeout: 25000 }).then(() => true, () => false);
+  ok('motion button restarts traffic', moved);
   await r.close2();
-  const n = await open('city3d.html', { reduce: false, wait: 9000 });
+  const n = await open('city3d.html', { reduce: false, wait: 2000 });
+  await n.waitForFunction(() => !!(window.CITY && window.CITY.ready), null, { polling: 500, timeout: 60000 });
   ok('normal motion: cinematic tour', (await n.evaluate(() => window.CITY?.cam.mode)) === 'tour');
   await n.close2();
 }

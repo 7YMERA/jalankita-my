@@ -248,7 +248,7 @@
 @media (prefers-reduced-motion: reduce) {
   body.v2-body *, body.v2-body *::before, body.v2-body *::after,
   .builder-root *, .builder-root *::before, .builder-root *::after {
-    animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important;
+    animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: 0s !important; scroll-behavior: auto !important;
   }
   .v2-viz i { animation: none !important; }
 }
@@ -341,3 +341,29 @@
   body .onb { animation: m-sheet-in .3s cubic-bezier(.2, .8, .2, 1) backwards; }
 }
 @keyframes m-sheet-in-onb { from { transform: translateY(40px); opacity: 0; } to { transform: none; opacity: 1; } }
+
+/* Once-only Install-to-Home-Screen hint on phones (shown after onboarding). */
+.a2hs { display: none; }
+@media (max-width: 780px) {
+  .a2hs {
+    position: fixed; z-index: 44; left: 10px; right: 10px;
+    bottom: calc(64px + env(safe-area-inset-bottom, 0px));
+    display: flex; flex-direction: column; gap: 10px;
+    padding: 14px 16px; border-radius: 18px;
+    background: var(--v2-ivory, #fcf9f3); color: #101926;
+    border: 1.5px solid var(--v2-sandstone, #d6cbb8);
+    box-shadow: 0 12px 32px rgba(10, 22, 40, .24);
+    animation: m-sheet-in .28s cubic-bezier(.2, .8, .2, 1) backwards;
+    transition: opacity .25s ease, transform .25s ease;
+  }
+  .a2hs.is-leaving { opacity: 0; transform: translateY(16px); pointer-events: none; }
+  .a2hs__copy { display: grid; gap: 3px; }
+  .a2hs__copy b { font-family: "Bricolage Grotesque", sans-serif; font-size: 1rem; color: #0047ab; }
+  .a2hs__copy span { font-size: .86rem; line-height: 1.38; color: #243b46; }
+  .a2hs__acts { display: flex; gap: 8px; }
+  .a2hs__go, .a2hs__x {
+    flex: 1; min-height: 44px; border-radius: 12px; font-weight: 700; font-size: .88rem; cursor: pointer;
+    border: 1.5px solid #d6cbb8; background: #fff; color: #101926;
+  }
+  .a2hs__go { background: #0047ab; border-color: #0047ab; color: #fff; }
+}

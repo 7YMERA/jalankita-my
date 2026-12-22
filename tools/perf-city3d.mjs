@@ -15,11 +15,14 @@ const chromium = pw.chromium || pw.default.chromium;
 let server;
 if (!base) {
   const dist = path.resolve('dist');
+  const types = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.glb': 'model/gltf-binary', '.mp3': 'audio/mpeg', '.woff2': 'font/woff2' };
   server = http.createServer((req, res) => {
     let p = decodeURIComponent(req.url.split('?')[0]); if (p.endsWith('/')) p += 'index.html';
     const f = path.join(dist, p);
     if (!f.startsWith(dist) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { res.writeHead(404); res.end(); return; }
-    res.writeHead(200); fs.createReadStream(f).pipe(res);
+    const st = fs.statSync(f);
+    res.writeHead(200, { 'content-type': types[path.extname(f)] || 'application/octet-stream', 'content-length': st.size });
+    fs.createReadStream(f).pipe(res);
   }).listen(0);
   base = `http://127.0.0.1:${server.address().port}/`;
 }

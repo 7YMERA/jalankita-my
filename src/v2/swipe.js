@@ -68,6 +68,14 @@ export function initSheetDismiss() {
     else { sheet.style.transform = ''; setTimeout(() => { sheet.style.transition = ''; }, 240); }
   };
   document.addEventListener('pointerup', end); document.addEventListener('pointercancel', end);
+  // Keyboard / external-keyboard Escape closes open phone bottom sheets when no modal dialog or popover owns Escape.
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape') return;
+    const blocking = [...document.querySelectorAll('[role="dialog"][aria-modal="true"], .v2-music-pop, .v2-share-pop')].some((el) => !el.hidden && el.getClientRects().length > 0);
+    if (blocking) return;
+    const open = [...document.querySelectorAll('.wn, .v2-plan, .v2-action, .tkn')].find((el) => !el.hidden && el.getClientRects().length > 0);
+    if (open && matchMedia('(max-width: 780px)').matches) closeSheet(open);
+  });
 }
 
 // Keep the current Plan chapter pill in view as the chapter changes.

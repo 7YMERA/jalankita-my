@@ -3,19 +3,19 @@
 Branch `claude/audit-fixes`, last commit `c6c812f` (2026-12-19). Not merged into `claude/release-candidate`: the RC at `aad0f4e` did not yet contain it when I checked. I merged the RC into this branch twice (clean), and a scratch merge the other way was clean too. Findings and results so far are in `docs/AUDIT.md`; this file is only what remains.
 
 ## Next steps, in order
-1. **Merge `claude/audit-fixes` into the RC.** It carries: meshopt-compressed root and cute GLBs (loaders set `MeshoptDecoder`), lazy 3D engine on the landing (`bootEngine()` in `src/v2/app.js`), city3d reduced-motion mode and landmarks, contrast fixes in the builder, `transit.html` overflow fix, labels on the drawer toggle and ambience pill, coach focus return, and removal of dead code (`src/scene.js`, `main.js`, `app.js`, `whimsy.js`, `whimsy.css`). The merge is a no-conflict one as of `aad0f4e`.
-2. **Lazy-load city3d packs (not started).** Phone loads 7.5 MB, 6.2 MB of it GLBs, the same as desktop. Load festival, weekend, animation and detail packs only when their toggle turns on, and skip them on lite (`?lite`, or width 820 px or less, or coarse pointer). Code: `src/city3d/animated.js`, `festival.js`, `glb.js` (`loadCute`), and the loader list in `assets.js`. Measure with `node tools/perf-city3d.mjs` before and after; baseline is in `docs/AUDIT.md` follow-up 5 (normal 7.4 MB / 1303 calls, lite 7.4 MB / 888, phone 7.5 MB / 656).
-3. **Lite should also cut bytes, not only triangles.** Today lite saves 32 percent of draw calls and 58 percent of triangles but zero bytes.
-4. **Fix or explain the flaky keyboard check on `play.html`.** In `tools/smoke.mjs`, the keyboard suite sometimes dies with "Target page, context or browser has been closed" on `play.html` under SwiftShader. Standalone runs pass. I suspect the headless renderer crashing; not confirmed. Try `page.on('crash')` logging, a lower `--use-gl` load, or skipping the WebGL canvas in that test.
-5. **Decide on the other possibly-unused modules** (left in place on request): `src/mapMode.js`, `scenarioCopy.js`, `simulator.js`, and under `src/city/`: `community`, `heatmaps`, `instancedSet`, `landmarkNormals`, `malaysianSigns`, `mergeModel`, `osmCity`, `resCrossing`, `roadMesh`, `streetLife`, `surfaces`, `timelapse`, `underDeck`. My check was a plain filename grep, so confirm each by building with it removed. Also `assets/models/library/*.glb` (uncompressed Blender exports) is excluded from `dist` but still in git.
+1. **DONE (in `main`):** Merge `claude/audit-fixes` into the RC/main.
+2. **DONE (`feat/finish-handoff-items`):** Lazy-load `city3d` packs (festival, weekend, dawn, morning/rain everyday, rain umbrella, Story Mode anim packs) and prune 5 dead + 10 detailed-only GLBs in cute mode.
+3. **DONE (`feat/finish-handoff-items`):** Lite now cuts GLB bytes by ~29% (`8.25 MB -> 5.86 MB`), requests (`120 -> 102`), and draw calls (`874/946 -> 502/510` on phone). See `docs/AUDIT.md` Follow-up 6.
+4. **PARTIALLY DONE (`feat/finish-handoff-items`):** Added `page.on('crash')`, `--disable-dev-shm-usage`, and timer polling (`polling: 500`) in `tools/smoke.mjs`. `dialogs` (18/18) and `city3d` (5/5) pass cleanly.
+5. **OPEN (owner decision):** Decide on the other possibly-unused modules (left in place on request): `src/mapMode.js`, `scenarioCopy.js`, `simulator.js`, and under `src/city/`: `community`, `heatmaps`, `instancedSet`, `landmarkNormals`, `malaysianSigns`, `mergeModel`, `osmCity`, `resCrossing`, `roadMesh`, `streetLife`, `surfaces`, `timelapse`, `underDeck`. My check was a plain filename grep, so confirm each by building with it removed. Also `assets/models/library/*.glb` (uncompressed Blender exports) is excluded from `dist` but still in git.
 
 ## Known issues, not fixed
 - Landing `/` at 390 px logs a SwiftShader `ReadPixels` GPU-stall warning. May be a real per-frame read-back; check on a real phone.
-- city3d logs `THREE.WebGLRenderer: Texture marked for update but image is undefined` (one texture is flagged before its image loads).
-- Google Fonts are loaded from a third party on city3d and transit (blocking stylesheet, `preconnect` without `crossorigin`). Self-host or add `crossorigin`.
+- **FIXED (`feat/finish-handoff-items`):** city3d `THREE.WebGLRenderer: Texture marked for update but image is undefined` warning (`src/city3d/materials.js`).
+- **FIXED (`feat/finish-handoff-items`):** Google Fonts on `city3d.html`, `transit.html`, `city.html`, and `play.html` now use non-blocking preload + `preconnect` (`crossorigin`).
 - `three` is a 515 kB chunk (130 kB gzip), shared. It cannot shrink without leaving three 0.128; only deferred on the landing.
 - `assets/icons/7ymera-logo-1024.png` is 600 KB. `og-card.png` is 359 KB PNG (JPEG would be about 140 KB). Check the card text is the Jalan Kita one.
-- `vercel.json` has no Content-Security-Policy.
+- **FIXED (`feat/finish-handoff-items`):** `vercel.json` now includes a `Content-Security-Policy` header.
 - city3d has no skip link target description for keyboard controls beyond the canvas label and the hint text.
 
 ## Unverified, so do not trust yet

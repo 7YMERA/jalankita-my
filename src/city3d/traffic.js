@@ -150,6 +150,7 @@ export class Traffic {
         if (v.s < lane.vis[0] || v.s > lane.vis[1]) continue;
         const x = lane.axis === 'z' ? lane.c : v.s, z = lane.axis === 'z' ? v.s : lane.c;
         if (lane.carfree && lane.axis === 'z' && v.s > lane.carfree[0] && v.s < lane.carfree[1]) continue;
+        if (this.hold?.skip && lane.busLane && Math.abs(lane.c - this.hold.c) < 1 && v.s > this.hold.skip[0] && v.s < this.hold.skip[1]) continue;
         if ((x - camPos.x) ** 2 + (z - camPos.z) ** 2 > R2) continue;
         const yaw = lane.axis === 'z' ? (lane.dir > 0 ? 0 : Math.PI) : (lane.dir > 0 ? Math.PI / 2 : -Math.PI / 2);
         this.groups.get(v.asset).push(place(x, 0.02, z, yaw));

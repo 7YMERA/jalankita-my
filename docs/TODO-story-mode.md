@@ -31,8 +31,8 @@ Six stories (Aina, Puan Siti, Faiz, Pak Hassan, Nadia, Cik Mariam), Before/After
 1. View the finale at three times on desktop and 390 px after the ribbon change; adjust if still faint.
 2. Listen to the cues and narration on a real device; tune levels and ducking.
 3. Play every story start to finish on a phone; check pacing, auto-advance and transitions.
-4. Reframe the platform scene (pull back, larger board on phones); watch the screen doors open.
-5. Fix the static after-bus overlap (hide or hold live buses over a wider zone).
-6. Trim Aina's promenade camera so the trunk is not in frame.
-7. Add a Before/After view for the MRT ride beat.
-8. Optionally add a hint on Take Action that tells people the numbers are illustrative.
+4. **DONE (`feat/finish-handoff-items`):** Reframed Nadia's platform scene (pulled back camera, raised/scaled board on phones). Still verify screen doors opening visually on a real GPU.
+5. **DONE (`feat/finish-handoff-items`):** Fixed static after-bus overlap (`traffic.hold.skip = [20, 72]` hides live buses already inside the island stop zone).
+6. **DONE (`feat/finish-handoff-items`):** Trimmed Aina's promenade camera away from the `x = 34.6` tree row.
+7. **DONE (`feat/finish-handoff-items`):** Added Before/After view for Nadia's MRT ride beat (Before = boulevard car traffic looking up at infrequent rail; After = elevated MRT cab).
+8. **DONE (`feat/finish-handoff-items`):** Added illustrative-model note on Take Action (`index.html`), and restored `syncSound()` on story start.

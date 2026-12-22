@@ -136,7 +136,7 @@ export function initStory(ctx) {
   function showScene(name, view) {
     unhideAll();
     for (const [k, sc] of Object.entries(SCENES)) { for (const v of ['before', 'after']) { const g = sc['_' + v]; if (g) g.visible = false; } }
-    root.visible = true; traffic.hold = name === 'island' ? { c: 17.3, z: 22 } : null; if (!name) return;
+    root.visible = true; traffic.hold = name === 'island' ? { c: 17.3, z: 22, skip: [20, 72] } : null; if (!name) return;
     const sc = SCENES[name];
     for (const v of ['before', 'after']) { if (sc[v] && !sc['_' + v]) sc['_' + v] = sc[v](); if (sc['_' + v]) sc['_' + v].visible = v === view; }
     for (const b of (sc.hide?.[view] ? [sc.hide[view]] : [])) hideBox(b);
@@ -144,10 +144,12 @@ export function initStory(ctx) {
   }
 
   // ------------------------------------------------------------ people
-  // Animated cast (walking cycles) from assets/models/cute/anim; falls back to the static cute people if it fails to load.
+  // Animated cast (walking cycles) from assets/models/cute/anim; lazy-loaded when Story mode opens so city boot downloads zero story bytes.
   const ANIM_ROOT = { kid: ['people', 'Cute_School_Girl'], mum: ['people', 'Cute_Mum_Pram'], chair: ['people', 'Cute_Wheelchair'], office: ['people', 'Cute_Office_Woman'], rider: ['moto', 'Cute_Moto_Spin'] };
   const animPacks = {};
-  const animReady = Promise.all([['people', 'anim/cute_anim_people'], ['moto', 'anim/cute_anim_moto'], ['psd', 'station/cute_anim_psd']].map(([k, f]) => loadCute(`assets/models/cute/${f}.glb`).then((g) => { animPacks[k] = g; }).catch((e) => console.warn('story: animated cast not loaded', e)))); const mixers = [];
+  let animReady = null;
+  const ensureAnimPacks = () => (animReady || (animReady = Promise.all([['people', 'anim/cute_anim_people'], ['moto', 'anim/cute_anim_moto'], ['psd', 'station/cute_anim_psd']].map(([k, f]) => loadCute(`assets/models/cute/${f}.glb`).then((g) => { animPacks[k] = g; }).catch((e) => console.warn('story: animated cast not loaded', e))))));
+  const mixers = [];
   function animatedBody(kind) {
     const [pk, rn] = ANIM_ROOT[kind] || []; const pack = animPacks[pk]; const src = pack && pack.scene.getObjectByName(rn); if (!src) return null;
     const root = src.clone(true); root.position.set(0, 0, 0); // the pack lays its eight figures out in a row
@@ -174,7 +176,7 @@ export function initStory(ctx) {
   const boardCv = document.createElement('canvas'); boardCv.width = 512; boardCv.height = 192; const bg = boardCv.getContext('2d');
   const boardTex = new THREE.CanvasTexture(boardCv);
   const board = new THREE.Mesh(new THREE.PlaneGeometry(7.2, 2.7), new THREE.MeshBasicMaterial({ map: boardTex, toneMapped: false }));
-  board.position.set(0.4, 11.2, 138); board.rotation.y = Math.PI; board.visible = false; root.add(board);
+  board.position.set(0.4, 11.5, 138); board.rotation.y = Math.PI; board.visible = false; root.add(board);
   let boardKey = '';
   function drawBoard(line1, line2, hot) {
     const k = line1 + line2 + hot; if (k === boardKey) return; boardKey = k;
@@ -186,7 +188,7 @@ export function initStory(ctx) {
   /** called every frame while the platform scene shows: hold the two southbound trains where the story needs them */
   function platformTick(view, vt) {
     const [t0, t1] = traffic.trains; if (!t0 || !t1) return;
-    t1.s = -300; t1.dwell = 999; t0.dwell = 999; t0.v = 0; board.visible = true; board.scale.setScalar(innerWidth / innerHeight < 0.8 ? 1.7 : 1);
+    t1.s = -300; t1.dwell = 999; t0.dwell = 999; t0.v = 0; board.visible = true; board.scale.setScalar(innerWidth / innerHeight < 0.8 ? 1.95 : 1.1);
     buildPSD(); if (psdGroup) { psdGroup.visible = true; }
     if (view === 'before') { setDoors(0); t0.s = -240; drawBoard('9 min', 'Next train · platform is full', false); return; }
     const a = ease(Math.min(1, vt / 5)); t0.s = 135 - 110 * (1 - a);
@@ -261,7 +263,7 @@ export function initStory(ctx) {
   }
   $('#sm-close').onclick = () => { pick.classList.remove('open'); };
   const open = document.createElement('button'); open.id = 'story-open'; open.textContent = 'Story mode';
-  $('.dock .group').prepend(open); open.onclick = () => pick.classList.add('open');
+  $('.dock .group').prepend(open); open.onclick = () => { ensureAnimPacks(); pick.classList.add('open'); };
   $('#sm-exit').onclick = () => stop();
   $('#sm-sound').onclick = () => { amb.toggle(); syncSound(); };
   amb.onChange(() => syncSound());
@@ -304,7 +306,7 @@ export function initStory(ctx) {
     showScene(beat().scene, v); caption();
   }
   function caption() {
-    const b = beat(); $('#sm-cap').classList.toggle('after', st.view === 'after'); document.body.classList.toggle('sm-fixed', !!(b.fixed || b.ride || (st.custom && ideaOf(b))));
+    const b = beat(); $('#sm-cap').classList.toggle('after', st.view === 'after'); document.body.classList.toggle('sm-fixed', !!(b.fixed || (st.custom && ideaOf(b))));
     $('#sm-tag').textContent = st.view === 'after' ? 'With KakiLima ideas' : 'Today';
     $('#sm-who').textContent = `${st.story.name} · ${st.i + 1} of ${st.story.beats.length}`;
     $('#sm-title').textContent = b.title; $('#sm-text').textContent = st.view === 'after' ? b.after : b.before;
@@ -331,23 +333,24 @@ export function initStory(ctx) {
   let prevMood = null;
   async function start(id, custom = null) {
     st.custom = custom; st.finale = false; finRoot.visible = false; document.body.classList.remove('sm-finale'); make.classList.remove('open');
-    await Promise.race([animReady, new Promise((r) => setTimeout(r, 2500))]); personKind = '';
+    await Promise.race([ensureAnimPacks(), new Promise((r) => setTimeout(r, 2500))]); personKind = '';
     st.story = STORIES.find((s) => s.id === id); if (!st.story) return;
     pick.classList.remove('open'); sum.classList.remove('open'); st.on = true; document.body.classList.add('story');
     prevMood = prevMood || env.mood; setMood(st.story.mood || 'morning', false);
-    setMode('story'); buildPerson(st.story.kind); st.auto = !matchMedia('(prefers-reduced-motion: reduce)').matches; $('#sm-play').textContent = st.auto ? 'Pause' : 'Play'; // reduced motion: start paused, the viewer steps with Next syncSound();
+    setMode('story'); buildPerson(st.story.kind); st.auto = !matchMedia('(prefers-reduced-motion: reduce)').matches; $('#sm-play').textContent = st.auto ? 'Pause' : 'Play'; // reduced motion: start paused, the viewer steps with Next
+    syncSound();
     go(0);
   }
   function go(i) {
     if (i < 0) i = 0; if (i >= st.story.beats.length) return finish();
-    st.i = i; st.t = 0; st.viewT = 0; st.manual = false; const b = beat(); st.flipped = !!(b.fixed || b.ride); st.view = st.flipped ? 'after' : 'before';
+    st.i = i; st.t = 0; st.viewT = 0; st.manual = false; const b = beat(); st.flipped = !!b.fixed; st.view = st.flipped ? 'after' : 'before';
     if (st.custom && ideaOf(b)) { st.flipped = true; st.view = st.custom.has(ideaOf(b)) ? 'after' : 'before'; } // your choices decide what each place looks like
     showScene(b.scene, st.view); caption(); if (b.mood) setMood(b.mood, false);
     root.visible = true; person.visible = pin.visible = ring.visible = !b.ride; cue(st.view, b.cue || b.scene); say(`${b.title}. ${st.view === 'after' ? b.after : b.before}`);
   }
   function exit() {
     st.finale = false; finRoot.visible = false; document.body.classList.remove('sm-finale'); document.querySelector('.sm-fin').classList.remove('show');
-    st.on = false; releaseTrains(); traffic.hold = null; document.body.classList.remove('story', 'sm-fixed'); showScene(null); root.visible = false; unhideAll(); synth?.cancel(); duck(0.8);
+    st.on = false; releaseTrains(); traffic.hold = null; traffic.fastRail = true; document.body.classList.remove('story', 'sm-fixed'); showScene(null); root.visible = false; unhideAll(); synth?.cancel(); duck(0.8);
     if (prevMood) { setMood(prevMood, false); prevMood = null; }
     setMode('fly'); if (cam.pos.y < 8) cam.pos.y = 14;
   }
@@ -446,9 +449,18 @@ export function initStory(ctx) {
     if (st.auto && !st.manual && !st.flipped && u >= (b.flip ?? 0.5) && (!talking || u > 0.9)) { st.flipped = true; setView('after'); }
     if (st.auto && st.t > b.dur + HOLD) return go(st.i + 1);
     if (b.scene === 'platform') platformTick(st.view, st.t - (st.viewT || 0)); else if (board.visible) releaseTrains();
-    if (b.ride) { // ride the MRT: the camera sits in the driver's cab for the beat
-      const c = traffic.cab(0); const k = 1 - e * 0.0; cam.pos.copy(c.pos); cam.pos.y -= 0.4; _p.copy(c.look).sub(c.pos).normalize();
-      cam.yaw = Math.atan2(-_p.x, -_p.z); cam.pitch = -0.05; for (const m of mixers) m.update(0); return;
+    if (b.ride) { // MRT ride beat: Before = sitting in boulevard car traffic looking up at the viaduct; After = gliding in the MRT cab
+      traffic.fastRail = st.view === 'after';
+      if (st.view === 'before') {
+        const z = 55 + e * 55;
+        cam.pos.set(13.25, 1.9, z);
+        _p.set(3, 8.2, z + 55).sub(cam.pos).normalize();
+        cam.yaw = Math.atan2(-_p.x, -_p.z); cam.pitch = Math.asin(THREE.MathUtils.clamp(_p.y, -1, 1));
+      } else {
+        const c = traffic.cab(0); cam.pos.copy(c.pos); cam.pos.y -= 0.4; _p.copy(c.look).sub(c.pos).normalize();
+        cam.yaw = Math.atan2(-_p.x, -_p.z); cam.pitch = -0.05;
+      }
+      for (const m of mixers) m.update(0); return;
     }
     // person
     const pu = Math.min(1, st.t / (b.dur * 0.94)); const [px, pz, yaw] = at(b.walk, ease(pu) * 0.5 + pu * 0.5);

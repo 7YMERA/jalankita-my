@@ -42,7 +42,10 @@
   <meta name="twitter:title" content="Kota Kita · a continuous Malaysian city">
   <meta name="twitter:description" content="Walk, fly or ride the MRT through one Malaysian city, from morning to night.">
   <meta name="twitter:image" content="https://jalankita-my.vercel.app/assets/share/og-city.jpg">
-  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Albert+Sans:wght@500;700&family=Bricolage+Grotesque:opsz,wght@12..96,800&display=swap">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Albert+Sans:wght@500;700&family=Bricolage+Grotesque:opsz,wght@12..96,800&display=swap" onload="this.onload=null;this.rel='stylesheet'">
+  <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Albert+Sans:wght@500;700&family=Bricolage+Grotesque:opsz,wght@12..96,800&display=swap"></noscript>
   <link rel="stylesheet" href="./src/city3d/city3d.css">
 </head>
 <body>
@@ -63,22 +66,22 @@
       <button id="b-drive">Ride a motorbike</button>
       <button id="b-bus">Drive the bus</button>
       <button id="b-courier">Delivery game</button>
-      <button id="b-stats">City stats</button>
-      <button id="b-timelapse">Time-lapse 2026 → 2036</button>
+      <button id="b-stats" aria-pressed="false">City stats</button>
+      <button id="b-timelapse" aria-pressed="false">Time-lapse 2026 → 2036</button>
       <button id="b-photo">Photo mode</button>
     </div>
     <div class="group" role="group" aria-label="Time of day">
       <button id="b-style">Style: cute</button>
-      <button id="b-cycle">Day-night: off</button>
-      <button id="m-dawn">Dawn</button>
-      <button id="m-morning">Morning</button>
-      <button id="m-golden" class="on">Golden hour</button>
-      <button id="m-night">Night</button>
-      <button id="m-rain">Rain</button>
-      <button id="m-storm">Storm</button>
-      <button id="b-fest">Festival: off</button>
-      <button id="b-weekend">Weekend: off</button>
-      <button id="b-fire">Fireworks: off</button>
+      <button id="b-cycle" aria-pressed="false">Day-night: off</button>
+      <button id="m-dawn" aria-pressed="false">Dawn</button>
+      <button id="m-morning" aria-pressed="false">Morning</button>
+      <button id="m-golden" class="on" aria-pressed="true">Golden hour</button>
+      <button id="m-night" aria-pressed="false">Night</button>
+      <button id="m-rain" aria-pressed="false">Rain</button>
+      <button id="m-storm" aria-pressed="false">Storm</button>
+      <button id="b-fest" aria-pressed="false">Festival: off</button>
+      <button id="b-weekend" aria-pressed="false">Weekend: off</button>
+      <button id="b-fire" aria-pressed="false">Fireworks: off</button>
     </div>
     <div class="group" role="group" aria-label="Motion"><button id="b-motion" aria-pressed="true">Motion: on</button></div>
     <div class="group" id="sound-slot" role="group" aria-label="Sound"></div>

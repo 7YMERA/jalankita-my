@@ -84,8 +84,9 @@ const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 async function boot() {
   setBar(0.02, 'Loading the asset library');
-  const raw = await loadLibrary((p) => setBar(0.05 + p * 0.6));
-  cute = params.get('style') !== 'detailed'; lib = styleLibrary(raw, cute);
+  cute = params.get('style') !== 'detailed';
+  const raw = await loadLibrary((p) => setBar(0.05 + p * 0.6), cute);
+  lib = styleLibrary(raw, cute);
   lib.Cute_Bus_Stop = raw.Cute_Bus_Stop; lib.Cute_Footbridge = raw.Cute_Footbridge;
   setBar(0.7, 'Laying out streets and districts');
   await new Promise((r) => setTimeout(r, 30));
@@ -97,7 +98,7 @@ async function boot() {
   dist = populate(lib, proc, S, mats, tw);
   fireworks = new Fireworks(scene, lite ? 8 : 14); lightning = new Lightning(scene);
   try { animated = await buildAnimated(scene, REDUCED, lite, { masjid: SPOTS.masjid, pasar: SPOTS.pasar, park: SPOTS.park, shops: SHOP_ROWS, school: SPOTS.school }); } catch (e) { console.warn('animated', e); }
-  try { everyday = await buildEveryday(scene, REDUCED, lite, SPOTS); } catch (e) { console.warn('everyday', e); }
+  if (!lite) { try { everyday = await buildEveryday(scene, REDUCED, lite, SPOTS); } catch (e) { console.warn('everyday', e); } }
   try { festival = await buildFestival(scene, SHOP_ROWS, SPOTS.masjid, REDUCED, lite); } catch (e) { console.warn('festival', e); }
   try { market = buildMarket(scene, SPOTS.pasar, REDUCED, lite); } catch (e) { console.warn('market', e); }
   river = buildRiver(scene, REDUCED);
@@ -128,9 +129,12 @@ async function boot() {
   drawMiniBase();
   setBar(1, 'Ready');
   animated?.setMoment?.(env.mood);
+  everyday?.setMoment?.(env.mood);
   const q = params.get('mood'); if (q && MOODS.includes(q)) setMood(q, true);
+  const fq = params.get('fest'); if (fq && FEST.includes(fq) && fq !== 'off' && festival) { festival.set(fq); $('b-fest').classList.add('on'); $('b-fest').textContent = 'Festival: ' + FEST_NAME[fq]; $('b-fest').setAttribute('aria-pressed', 'true'); }
   $('loading').classList.add('done');
-  // Shop signs and laundry (about 1.3 MB) stream in after the city is already showing, so slow phones reach the street sooner.
+  // Shop signs, laundry (and everyday extras on lite) stream in after the city is already showing, so slow phones reach the street sooner.
+  if (lite) buildEveryday(scene, REDUCED, lite, SPOTS).then((ev) => { everyday = ev; everyday?.setMoment?.(mood); }).catch((e) => console.warn('everyday', e));
   buildNeon(scene, REDUCED, lite).then((n) => { neon = n; }).catch((e) => console.warn('neon', e));
   window.CITY = { get drv() { return drv; }, get tl() { return tlapse; }, ready: true, spots: SPOTS, rows: SHOP_ROWS, get festival() { return festival; }, camera, cam, setPose, setMood, frame, stats: dist.stats, S, traffic, env, renderer, scene, paused: false, amb, updateSound, setMode: (m) => setMode(m) };
   story = initStory({ scene, cam, lib, S, mats, setMode, setMood, env, traffic, amb }); window.CITY.story = story; // Story mode: follow a person through the city
@@ -228,7 +232,7 @@ $('dr-tilt').onclick = () => setTilt(!tilt.on);
 let mood = 'golden';
 function setMood(m, instant) {
   mood = m; env.set(m, instant); animated?.setMoment?.(m); everyday?.setMoment?.(m);
-  for (const k of MOODS) $('m-' + k).classList.toggle('on', k === m);
+  for (const k of MOODS) { const el = $('m-' + k); el.classList.toggle('on', k === m); el.setAttribute('aria-pressed', String(k === m)); }
 }
 // reduced motion: no tour, no auto cycle, no lightning flashes, gentler rain
 if (REDUCED) { setTimeout(() => { setMode('fly'); }, 0); for (const id of ['b-cycle', 'b-fire']) { $(id).disabled = true; $(id).title = 'Off because reduced motion is on'; } }
@@ -247,7 +251,7 @@ addEventListener('keydown', (e) => { if (e.code === 'KeyR' && cam.mode === 'driv
 
 // day-night cycle: morning, golden hour, night, back to morning, easing through the environment
 const CYCLE = ['dawn', 'morning', 'golden', 'night']; let cycleOn = false, cycleT = 0, cycleI = 2;
-$('b-cycle').onclick = () => { cycleOn = !cycleOn; cycleT = 0; $('b-cycle').textContent = 'Day-night: ' + (cycleOn ? 'on' : 'off'); $('b-cycle').classList.toggle('on', cycleOn); cycleI = Math.max(0, CYCLE.indexOf(env.mood)); };
+$('b-cycle').onclick = () => { cycleOn = !cycleOn; cycleT = 0; $('b-cycle').textContent = 'Day-night: ' + (cycleOn ? 'on' : 'off'); $('b-cycle').classList.toggle('on', cycleOn); $('b-cycle').setAttribute('aria-pressed', String(cycleOn)); cycleI = Math.max(0, CYCLE.indexOf(env.mood)); };
 // photo mode: hides the interface; Space or the button saves a PNG, Esc or P leaves
 let shoot = false;
 function photo(on) { document.body.classList.toggle('photo', on); }
@@ -255,14 +259,14 @@ $('b-photo').onclick = () => photo(true);
 let ideas = null;
 let tlapse = null;
 const stats = buildStats((on) => { if (ideas && !tlapse?.running) for (const k in on) ideas.set(k, on[k]); });
-$('b-timelapse').onclick = () => { if (!tlapse) return; if (tlapse.running) { tlapse.stop(true); return; } $('b-timelapse').classList.add('on'); tlapse.start(REDUCED); if (REDUCED) $('b-timelapse').classList.remove('on'); };
-$('tl-year').onclick = () => tlapse?.stop(true);
-addEventListener('keydown', (e) => { if (e.code === 'Escape') tlapse?.stop(true); });
-$('b-stats').onclick = () => { const o = stats.toggle(); $('b-stats').classList.toggle('on', o); };
+$('b-timelapse').onclick = () => { if (!tlapse) return; if (tlapse.running) { tlapse.stop(true); $('b-timelapse').setAttribute('aria-pressed', 'false'); return; } $('b-timelapse').classList.add('on'); $('b-timelapse').setAttribute('aria-pressed', 'true'); tlapse.start(REDUCED); if (REDUCED) { $('b-timelapse').classList.remove('on'); $('b-timelapse').setAttribute('aria-pressed', 'false'); } };
+$('tl-year').onclick = () => { tlapse?.stop(true); $('b-timelapse').setAttribute('aria-pressed', 'false'); };
+addEventListener('keydown', (e) => { if (e.code === 'Escape') { tlapse?.stop(true); $('b-timelapse').setAttribute('aria-pressed', 'false'); } });
+$('b-stats').onclick = () => { const o = stats.toggle(); $('b-stats').classList.toggle('on', o); $('b-stats').setAttribute('aria-pressed', String(o)); };
 const FEST = ['off', 'raya', 'cny', 'deepavali'], FEST_NAME = { off: 'off', raya: 'Hari Raya', cny: 'Chinese New Year', deepavali: 'Deepavali' };
-$('b-fest').onclick = () => { if (!festival) return; const n = FEST[(FEST.indexOf(festival.current) + 1) % FEST.length]; festival.set(n); $('b-fest').classList.toggle('on', n !== 'off'); $('b-fest').textContent = 'Festival: ' + FEST_NAME[n]; };
-$('b-weekend').onclick = () => { const on = !weekendOn; weekendOn = on; traffic.setWeekend(on); animated?.setWeekend?.(on); $('b-weekend').classList.toggle('on', on); $('b-weekend').textContent = 'Weekend: ' + (on ? 'on' : 'off'); };
-$('b-fire').onclick = () => { const on = !fireworks.on; fireworks.set(on); $('b-fire').classList.toggle('on', on); $('b-fire').textContent = 'Fireworks: ' + (on ? 'on' : 'off'); if (on) setMood('night'); };
+$('b-fest').onclick = () => { if (!festival) return; const n = FEST[(FEST.indexOf(festival.current) + 1) % FEST.length]; festival.set(n); $('b-fest').classList.toggle('on', n !== 'off'); $('b-fest').textContent = 'Festival: ' + FEST_NAME[n]; $('b-fest').setAttribute('aria-pressed', String(n !== 'off')); };
+$('b-weekend').onclick = () => { const on = !weekendOn; weekendOn = on; traffic.setWeekend(on); animated?.setWeekend?.(on); $('b-weekend').classList.toggle('on', on); $('b-weekend').textContent = 'Weekend: ' + (on ? 'on' : 'off'); $('b-weekend').setAttribute('aria-pressed', String(on)); };
+$('b-fire').onclick = () => { const on = !fireworks.on; fireworks.set(on); $('b-fire').classList.toggle('on', on); $('b-fire').textContent = 'Fireworks: ' + (on ? 'on' : 'off'); $('b-fire').setAttribute('aria-pressed', String(on)); if (on) setMood('night'); };
 $('photo-snap').onclick = () => { shoot = true; };
 $('photo-exit').onclick = () => photo(false);
 addEventListener('keydown', (e) => { if (e.code === 'KeyP') photo(!document.body.classList.contains('photo')); if (e.code === 'Escape') photo(false); });

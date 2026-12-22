@@ -1,5 +1,26 @@
 # Jalan Kita (jalankita-my, formerly ruangkita-my / alif-manifesto) handoff & agent log
 
+## 2026-12-22 Handoff wrap-up: city3d lazy-loading, Story Mode fixes, mobile PWA hint, audit polish
+- **city3d lazy-loading & GLB pruning (`assets.js`, `animated.js`, `festival.js`, `everyday.js`, `story.js`, `main.js`)**:
+  - Dropped 5 unreferenced non-cute GLBs from `loadLibrary()` and skipped 10 detailed-only GLBs in the default cute style (preserving `?style=detailed`).
+  - Lazy-loaded festival packs per festival (`raya` / `cny` / `deepavali`) on first toggle (also wired `?fest=` URL param), weekend packs on `Weekend: on`, dawn packs on `Dawn`, morning/rain packs in `everyday.js`, rain umbrella crowd on `Rain`/`Storm`, and Story Mode animated packs on Story Mode open.
+  - Removed eager load of fallback `cute_anim_walkers.glb` when `people` loads, skipped `people_idle` and `people_fidget` on `lite` (clean fallback to `people` / `idleCast`), and deferred `buildEveryday` after loading screen closes on `lite`.
+  - `node tools/perf-city3d.mjs` (fixed MIME + Content-Length headers): Normal 1440 = `8.25 MB` GLBs, `874 / 946` draw calls (overview / street, down from `1303 / 1203`); `?lite` 1440 = `5.86 MB` GLBs, `711 / 741` calls; Phone 390 = `5.86 MB` GLBs (`6.98 MB` total, 102 reqs), `502 / 510` calls (down from `656 / 626`).
+- **Story Mode (`story.js`, `stories.js`, `traffic.js`, `index.html`)**:
+  - Fixed static after-bus overlap at the island stop (`traffic.hold.skip = [20, 72]` hides any live bus already inside the stop zone).
+  - Enabled Before / After toggle on Nadia's MRT ride beat (Before = street-level boulevard car traffic looking up at infrequent rail; After = elevated MRT driver's cab; restores `fastRail` on exit).
+  - Pulled back Nadia's MRT platform camera and raised/scaled the platform board for phones; trimmed Aina's promenade camera away from the `x = 34.6` tree row; restored accidentally commented-out `syncSound()` on story start; added illustrative-model note on Take Action.
+- **Mobile PWA & Builder (`onboard.js`, `mobile.css`, `swipe.js`, `cuteKit.js`, `play3d.js`, `play.css`)**:
+  - Added once-only Install-to-Home-Screen hint (`.a2hs`, persisted in `jk-install-v1`) on phones after onboarding (`beforeinstallprompt` Install button on Android/Chrome; Share -> Add to Home Screen on iOS Safari).
+  - Added real 3D Street Builder progress bar pill (`.studio-loader`) driven by `loadKit(onProgress)` + `life.load()` + `night.load()`.
+  - Added Escape-to-close on phone bottom sheets (`.v2-plan`, `.v2-action`, `.tkn`, `.wn`) when no modal dialog or popover is visible.
+- **Audit, a11y & city3d polish (`materials.js`, `festival.js`, `mobile.css`, `epic.css`, `city3d.html`, `transit.html`, `city.html`, `play.html`, `vercel.json`, `smoke.mjs`)**:
+  - Fixed `THREE.WebGLRenderer: Texture marked for update but image is undefined` warning in `materials.js` (`grassFar` loads directly with repeat 900 instead of cloning an unloaded texture).
+  - Fixed reduced-motion visibility bug on the landing page (`mobile.css` set `transition-duration: .01ms !important` on `*`, stalling `.v2-dock`'s `visibility: hidden -> visible` after closing the welcome hero; changed to `0s !important` and `transition: none !important` on `epic.css`).
+  - Converted Google Fonts to non-blocking preload + `preconnect` (`crossorigin`) + `<noscript>` across `city3d.html`, `transit.html`, `city.html`, and `play.html`.
+  - Added `aria-pressed` sync on city3d dock toggles, shifted CNY lion dance forward of shophouse arcade pillars (`lz = 6.3`), added CSP header to `vercel.json`, and improved `tools/smoke.mjs` stability (`page.on('crash')`, `--disable-dev-shm-usage`, timer polling in `suiteCity3d`).
+- **Verified**: `npm run build`, 28/28 functional checks (lazy packs, Story Mode, mobile iOS install hint & Escape, builder loader, zero 404s, zero console/texture warnings), `perf-city3d.mjs`, `smoke.mjs --only dialogs` (18/18), and `smoke.mjs --only city3d` (5/5). Software rendering only; real-device GPU/audio checks still needed.
+
 - Audio: city page now uses the landing's unified ambience engine (one Sound panel in the dock, scene-aware via `zoneAt`). Story narration ducking and scene cues go through new `amb.duck` / `amb.cue` in `src/ambience/engine.js`; `cityaudio.js` deleted. Finale ribbons brightened.
 ## 2026-12-19 First-visit onboarding as a phone sheet (stopped early)
 - "Three places to start" is now a compact bottom sheet on phones (was a 400 px floating card over the dock); swipe down or Got it closes it (`.onb` added to `swipe.js`). Rules at the end of `mobile.css`. Checked at 390x844 only.

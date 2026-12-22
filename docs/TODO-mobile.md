@@ -12,10 +12,11 @@ All checks were made in Playwright with software rendering (swiftshader) and emu
 - `assets/pwa/` (manifest, icons, 14 splash images), `sw.js`, `offline.html`: home-screen app and offline page. `sw.js` also caches `.glb` models.
 
 ## Unfinished
-1. **Install-to-home-screen hint.** Not built. Idea: show once after onboarding, only on phones and not when already installed. iOS Safari: "Tap Share, then Add to Home Screen". Android/Chrome: use `beforeinstallprompt` for an Install button. Store a flag in localStorage and show it once.
+1. **DONE (`feat/finish-handoff-items`):** Install-to-home-screen hint built in `src/v2/onboard.js` + `src/v2/mobile.css` (`.a2hs`, persisted in `jk-install-v1`, Android `beforeinstallprompt` Install button + iOS Safari Share instructions, skipped when standalone). Still needs a real iPhone/Android pass.
 2. **First Sound prompt polish.** The onboarding "Show me" for Sound rings the Ambience button for 3.5 s. Not reviewed on phones beyond a screenshot.
-3. **City load on slow networks is still about 26 s** (4x CPU, 1.6 Mbps; was 37 s). Remaining 4.9 MB is the street model library. Next steps: stream districts nearest-first (needs `populate()` split by district), or stop loading the non-cute models in cute style (needs a check of which `FILES` entries `styleLibrary` really uses).
-4. **Builder loading state** is only a shimmer (`data-loading` on the canvas host, `mobile.css`); there is no progress bar or skeleton card. The builder already uses the meshopt model copies.
+3. **PARTIALLY DONE (`feat/finish-handoff-items`):** Pruned 5 dead + 10 detailed-only GLBs in cute mode and lazy-loaded festival/weekend/dawn/morning/rain/umbrella/story packs + skipped `people_idle`/`people_fidget` on `lite` (phone GLBs now `5.86 MB`, `102` reqs). District streaming nearest-first (`populate()` split) remains optional.
+4. **DONE (`feat/finish-handoff-items`):** Builder loading state now shows a live progress bar pill (`.studio-loader`, driven by `loadKit(onProgress)` + `life.load()` + `night.load()`) in `src/play3d.js` + `src/play.css`.
+5. **DONE (`feat/finish-handoff-items`):** Added Escape-to-close on mobile bottom sheets in `src/v2/swipe.js` and fixed reduced-motion `transition-duration: 0s` so `.v2-dock` is never stuck hidden.
 
 ## Known issues and open decisions
 - **Share card URLs** (`og:image`, `twitter:image`) still use `jalankita-my.vercel.app` while the repo is `kakilima-my`. The coordinator will ask the owner; left untouched.

@@ -41,8 +41,7 @@ export function makeMaterials() {
   const asphalt = std({ map: asphaltC, normalMap: asphaltN, normalScale: new THREE.Vector2(0.35, 0.35), color: 0xc4c4cc, roughness: 0.92, metalness: 0 });
   const paving = std({ map: pavingC, vertexColors: true, roughness: 0.9 });
   const grass = std({ map: grassC, vertexColors: true, roughness: 1 });
-  const grassFar = std({ map: grassC.clone(), color: 0x8aa070, roughness: 1 });
-  grassFar.map.repeat.set(900, 900); grassFar.map.needsUpdate = true;
+  const grassFar = std({ map: loadTex('grass/color.webp', 900), color: 0x8aa070, roughness: 1 });
   const solid = bakedMaterial;
   const paint = std({ vertexColors: true, roughness: 0.75, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
   const lampGlow = new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending });

@@ -2,9 +2,61 @@
 // after the desktop hero closes or shortly after load on phones. Stored in localStorage;
 // if storage is blocked it simply shows again next visit. No tracking, no network.
 const KEY = 'jk-onboard-v1';
+const INSTALL_KEY = 'jk-install-v1';
 const seen = () => { try { return localStorage.getItem(KEY) === '1'; } catch { return false; } };
 const remember = () => { try { localStorage.setItem(KEY, '1'); } catch { /* ignore */ } };
+const seenInstall = () => { try { return localStorage.getItem(INSTALL_KEY) === '1'; } catch { return false; } };
+const rememberInstall = () => { try { localStorage.setItem(INSTALL_KEY, '1'); } catch { /* ignore */ } };
 const $ = (s) => document.querySelector(s);
+
+// Capture Chrome/Android install prompt early so the post-onboarding hint can offer a real Install button.
+let installPrompt = null;
+window.addEventListener('beforeinstallprompt', (e) => {
+  e.preventDefault();
+  installPrompt = e;
+});
+window.addEventListener('appinstalled', () => {
+  installPrompt = null;
+  rememberInstall();
+  document.getElementById('a2hs')?.remove();
+});
+
+const isStandalone = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+const isIosSafari = () => /iPhone|iPad|iPod/i.test(navigator.userAgent) && /Safari/i.test(navigator.userAgent) && !/CriOS|FxiOS|EdgiOS/i.test(navigator.userAgent);
+
+function showInstallHint() {
+  if (seenInstall() || isStandalone() || document.getElementById('a2hs') || document.getElementById('onb')) return;
+  if (!matchMedia('(max-width: 780px)').matches) return;
+  const ios = isIosSafari();
+  if (!installPrompt && !ios) return;
+  const card = document.createElement('aside');
+  card.id = 'a2hs';
+  card.className = 'a2hs';
+  card.setAttribute('role', 'region');
+  card.setAttribute('aria-label', 'Add Jalan Kita to your home screen');
+  card.innerHTML = installPrompt
+    ? `<div class="a2hs__copy"><b>Add Jalan Kita to your home screen</b><span>Opens full-screen and caches 3D models for faster return visits.</span></div>
+       <div class="a2hs__acts"><button type="button" class="a2hs__go">Install</button><button type="button" class="a2hs__x">Not now</button></div>`
+    : `<div class="a2hs__copy"><b>Add Jalan Kita to your home screen</b><span>Tap <strong>Share</strong>, then <strong>Add to Home Screen</strong>.</span></div>
+       <div class="a2hs__acts"><button type="button" class="a2hs__x">Got it</button></div>`;
+  document.body.appendChild(card);
+
+  const dismiss = () => {
+    rememberInstall();
+    card.classList.add('is-leaving');
+    document.removeEventListener('keydown', onKey);
+    setTimeout(() => card.remove(), 300);
+  };
+  const onKey = (e) => { if (e.key === 'Escape') dismiss(); };
+  document.addEventListener('keydown', onKey);
+  card.querySelector('.a2hs__x')?.addEventListener('click', dismiss);
+  card.querySelector('.a2hs__go')?.addEventListener('click', async () => {
+    const p = installPrompt;
+    installPrompt = null;
+    if (p) { try { await p.prompt(); await p.userChoice; } catch { /* ignore */ } }
+    dismiss();
+  });
+}
 
 const ITEMS = [
   { id: 'build', name: 'Build', text: 'Design your own 36 m Malaysian street and score it.', target: '#tab-btn-studio', act: 'Open Build' },
@@ -42,7 +94,7 @@ function show() {
     <button type="button" class="onb__done">Got it</button>`;
   document.body.appendChild(card);
 
-  const close = () => { clearRing(); card.classList.add('is-leaving'); remember(); document.removeEventListener('keydown', onKey); setTimeout(() => card.remove(), 400); };
+  const close = () => { clearRing(); card.classList.add('is-leaving'); remember(); document.removeEventListener('keydown', onKey); setTimeout(() => { card.remove(); setTimeout(showInstallHint, 1200); }, 400); };
   const onKey = (e) => { if (e.key === 'Escape') close(); };
   document.addEventListener('keydown', onKey);
   card.querySelector('.onb__x').addEventListener('click', close);
@@ -62,7 +114,15 @@ function show() {
 }
 
 function init() {
-  if (seen() || location.search || location.hash) return;
+  if (location.search || location.hash) return;
+  if (seen()) {
+    const waitInstall = () => {
+      if (document.body.classList.contains('epic-hero-open')) { setTimeout(waitInstall, 400); return; }
+      setTimeout(showInstallHint, 2500);
+    };
+    setTimeout(waitInstall, 1500);
+    return;
+  }
   const wait = () => {
     if (document.body.classList.contains('epic-hero-open')) { setTimeout(wait, 400); return; }
     setTimeout(show, 900);

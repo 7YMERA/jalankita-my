@@ -129,7 +129,7 @@
   .epic-hero__cta .v2-btn--ghost { background: #fff; border: 1.5px solid var(--v2-border-strong); }
   .epic-hero__hint { margin-top: 22px; font-family: var(--v2-f-mono); font-size: 0.7rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--v2-muted); }
   .epic-hero__hint kbd { font: inherit; border: 1px solid var(--v2-border-strong); border-bottom-width: 2px; border-radius: 5px; padding: 1px 6px; background: #fff; }
-  body.epic-hero-open .v2-drawer, body.epic-hero-open .v2-dock { visibility: hidden; }
+  body.epic-hero-open .v2-drawer, body.epic-hero-open .v2-dock { visibility: hidden; transition: none !important; }
 }
 @media (min-width: 901px) and (prefers-reduced-motion: no-preference) {
   .epic-hero__label, .epic-hero__lede, .epic-hero__stats li, .epic-hero__cta, .epic-hero__hint { animation: epic-rise 0.9s var(--epic-ease) both; }
