@@ -1,0 +1,47 @@
+/* Sound control: a big pill plus a drawer. Cobalt when on. No animation beyond opacity. */
+.amb { position: relative; display: inline-block; font-family: "Albert Sans", system-ui, sans-serif; }
+.amb-main { display: inline-flex; align-items: center; gap: 8px; min-height: 48px; padding: 0 18px; border: 0; border-radius: 999px; background: rgba(255,255,255,.9); color: #0047AB; font: 700 1rem "Albert Sans", system-ui, sans-serif; cursor: pointer; box-shadow: 0 6px 18px rgba(0,0,0,.18); }
+.amb-main:focus-visible, .amb-off:focus-visible, .amb input:focus-visible { outline: 3px solid #FFB259; outline-offset: 2px; }
+.amb.is-on .amb-main { background: #0047AB; color: #fff; }
+.amb-ico { width: 18px; height: 18px; background: currentColor; -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3 9v6h4l5 4V5L7 9H3zm13.5 3a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4z'/%3E%3C/svg%3E") center/contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3 9v6h4l5 4V5L7 9H3zm13.5 3a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4z'/%3E%3C/svg%3E") center/contain no-repeat; }
+.amb-drawer { position: absolute; bottom: calc(100% + 10px); right: 0; width: min(300px, 86vw); padding: 14px; border-radius: 18px; background: rgba(255,255,255,.96); color: #0f1e24; box-shadow: 0 12px 32px rgba(0,0,0,.28); display: grid; gap: 10px; z-index: 30; text-align: left; }
+.amb-drawer[hidden] { display: none !important; }
+.amb-row { display: flex; align-items: center; gap: 10px; font-weight: 600; font-size: .95rem; min-height: 36px; }
+.amb-row input[type=checkbox] { width: 22px; height: 22px; accent-color: #0047AB; flex: none; }
+.amb-row small { font-weight: 500; opacity: .65; }
+.amb-vol { justify-content: space-between; } .amb-vol input { flex: 1; accent-color: #0047AB; }
+.amb-off { min-height: 44px; border: 2px solid #D92332; border-radius: 999px; background: #fff; color: #D92332; font: 700 .95rem "Albert Sans", system-ui, sans-serif; cursor: pointer; }
+.amb-note { margin: 0; font-size: .78rem; opacity: .6; }
+
+.amb--down .amb-drawer { bottom: auto; top: calc(100% + 10px); }
+.amb--down .amb-main { min-height: 40px; padding: 0 14px; font-size: .92rem; box-shadow: none; border: 1px solid rgba(0,71,171,.25); }
+@media (max-width: 720px) { .amb--down .amb-lbl { display: none; } .amb--down .amb-main { min-width: 44px; min-height: 44px; padding: 0 12px; } }
+/* Phones: the landing's top bar is full, so every pill there shrinks a little to fit the Ambience button */
+@media (max-width: 480px) {
+  .v2-topbar__inner .v2-tab { min-width: 38px; padding: 0 4px; }
+  .v2-topbar__inner .v2-music-pill__play, .v2-topbar__inner .v2-music-pill__menu, .v2-topbar__inner .v2-top-btn { min-width: 40px; }
+  .v2-topbar__inner .amb--down .amb-main { min-width: 40px; min-height: 40px; padding: 0 10px; }
+  .v2-topbar__inner .v2-top-right { gap: 2px; }
+}
+
+/* Phones: the Sound drawer is a bottom sheet (the landing's top-bar version keeps its dropdown). */
+.amb-grip, .amb-done { display: none; }
+@media (max-width: 640px), (max-height: 500px) and (orientation: landscape) {
+  .amb:not(.amb--down) .amb-drawer { position: fixed; left: 0; right: 0; bottom: 0; top: auto; width: 100%; border-radius: 22px 22px 0 0; padding: 8px 18px calc(16px + env(safe-area-inset-bottom)); gap: 12px; z-index: 40; max-height: calc(100svh - 8px); overflow: auto; box-shadow: 0 -14px 40px rgba(0,0,0,.35); transition: transform .2s ease; animation: amb-sheet-in .28s cubic-bezier(.2,.8,.2,1) backwards; }
+  .amb:not(.amb--down) .amb-grip { display: block; width: 100%; height: 26px; margin: 0 0 -6px; position: relative; touch-action: none; cursor: grab; }
+  .amb:not(.amb--down) .amb-grip::after { content: ""; position: absolute; left: 50%; top: 10px; width: 44px; height: 5px; margin-left: -22px; border-radius: 3px; background: rgba(15,30,36,.25); }
+  .amb:not(.amb--down) .amb-row { min-height: 48px; font-size: 1rem; }
+  .amb:not(.amb--down) .amb-row input[type=checkbox] { width: 26px; height: 26px; }
+  .amb:not(.amb--down) .amb-vol input { min-height: 44px; }
+  .amb:not(.amb--down) .amb-row:not(.amb-vol) { flex-wrap: wrap; row-gap: 0; }
+  .amb:not(.amb--down) .amb-row small { flex: 1 0 100%; padding-left: 36px; margin-top: -8px; }
+  .amb:not(.amb--down) .amb-off, .amb:not(.amb--down) .amb-done { min-height: 48px; }
+  .amb:not(.amb--down) .amb-done { display: block; border: 0; border-radius: 999px; background: #0047AB; color: #fff; font: 700 1rem "Albert Sans", system-ui, sans-serif; cursor: pointer; }
+}
+@keyframes amb-sheet-in { from { transform: translateY(28px); opacity: 0; } to { transform: none; opacity: 1; } }
+/* While the sheet is open on a phone, the controls behind it step aside so nothing shows through. */
+@media (max-width: 640px), (max-height: 500px) and (orientation: landscape) {
+  body:has(.amb:not(.amb--down) .amb-drawer:not([hidden])) :is(.dock, .hint, #story-open) { visibility: hidden; }
+  .amb:not(.amb--down) .amb-drawer { background: #fff; visibility: visible; }
+}
+@media (prefers-reduced-motion: reduce) { .amb-drawer { animation: none !important; transition: none !important; } }

@@ -1,6 +1,7 @@
 import { mergeStaticGroup, bakePlain } from './mergeStatic.js';
 import * as THREE from 'three';
 import { CROSS, X, STOPS, BIKE_OFF, TUNNEL_Z0, TUNNEL_Z1, stopZones, motoCentre, bikeCentre } from './layout.js';
+import { beats } from './growth.js';
 
 /**
  * Fix 2 in 3D: the centre bus lanes become a walled "BAS & MOTOSIKAL" lane (low concrete kerbs,
@@ -128,13 +129,28 @@ export function createBusMotoLane() {
       bx(x0 - 0.03, x1 + 0.03, a, b, 0.82, 0.9, 0xa8a49b);                   // coping
       for (let z = a - 3; z > b + 0.4; z -= 6) bx(x0 - 0.05, x1 + 0.05, z + 0.12, z - 0.12, 0.2, 0.84, 0x9b978e);   // pilasters every 6 m
       let k = 0;
-      for (let z = a - 1.2; z > b + 0.3; z -= 2.4, k++) {                    // shrubs: a lumpy hedge, 0.5 to 0.85 m high above the coping
-        const h = 0.5 + ((k * 37) % 7) * 0.05, w = 0.78 + ((k * 13) % 3) * 0.06;
-        bx(sd * X.kerbC - w / 2, sd * X.kerbC + w / 2, z + 1.25, z - 1.25, 0.88, 0.88 + h, greens[k % 5]);
+      const shrubGeo = new THREE.IcosahedronGeometry(0.46, 0);
+      const tuftGeo = new THREE.IcosahedronGeometry(0.32, 0);
+      const dropGeo = new THREE.IcosahedronGeometry(0.24, 0);
+      for (let z = a - 1.1; z > b + 0.4; z -= 2.1, k++) {                    // organic layered tropical shrubs & spilling creepers (merged into 1 draw)
+        const h = 0.48 + ((k * 37) % 7) * 0.055;
+        const w = 0.72 + ((k * 13) % 3) * 0.08;
+        const s = shrubGeo.clone();
+        s.scale(w * 1.12, h * 1.18, 1.38);
+        s.rotateY(((k * 1.17) % 6.28));
+        s.translate(sd * X.kerbC + ((k % 3) - 1) * 0.05, 0.86 + h * 0.52, z);
+        list.push({ geo: s, color: lin(greens[k % 5]) });
         if (k % 2 === 0) {
-          bx(sd * X.kerbC - 0.3, sd * X.kerbC + 0.3, z + 0.7, z - 0.7, 0.88 + h, 0.88 + h + 0.22, greens[(k + 2) % 5]);   // taller tuft
-          const e = (k % 4 ? 1 : -1);                                        // creepers hanging over one face, then the other
-          bx(sd * X.kerbC + e * (half - 0.02), sd * X.kerbC + e * (half + 0.08), z + 0.5, z - 0.5, 0.5, 0.95, greens[(k + 1) % 4]);
+          const t = tuftGeo.clone();
+          t.scale(0.95, 0.85 + (k % 3) * 0.14, 1.15);
+          t.rotateY(k * 0.83);
+          t.translate(sd * X.kerbC - ((k % 2) ? 0.06 : -0.06), 0.94 + h * 0.88, z + 0.25);
+          list.push({ geo: t, color: lin(greens[(k + 2) % 5]) });
+          const e = (k % 4 ? 1 : -1);                                        // trailing creepers spilling naturally over the planter coping
+          const cr = dropGeo.clone();
+          cr.scale(0.55, 1.55, 1.15);
+          cr.translate(sd * X.kerbC + e * (half - 0.01), 0.72, z - 0.15);
+          list.push({ geo: cr, color: lin(greens[(k + 1) % 4]) });
         }
       }
     }));
@@ -274,11 +290,13 @@ export function createBusMotoLane() {
 
   group.visible = false;
   function setFactor(f) {
+    const b = beats(f);
     group.visible = f > 0.003;
-    kerbs.scale.y = Math.max(0.001, smooth(0, 0.6, f));
-    wall.scale.y = Math.max(0.001, smooth(0.15, 0.75, f));
-    stopsG.scale.y = Math.max(0.001, smooth(0.1, 0.7, f));
-    Object.keys(decalMats).forEach((k) => { decalMats[k].opacity = f; });
+    kerbs.scale.y = Math.max(0.001, b.mark);
+    wall.scale.y = Math.max(0.001, b.build);
+    stopsG.scale.y = Math.max(0.001, smooth(0.1, 0.62, f));
+    const dec = b.mark;
+    Object.keys(decalMats).forEach((k) => { decalMats[k].opacity = dec; });
   }
   setFactor(0);
   return { group, setFactor, kerbMat };

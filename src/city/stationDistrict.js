@@ -1,5 +1,7 @@
 import * as THREE from 'three';
 import { FRONT_SHIFT as SH } from './layout.js';
+import { mergeStaticGroup } from './mergeStatic.js';
+import { easeOutCubic } from './growth.js';
 
 /**
  * Signature Goal 2: a grand station with a city around it. Everything is built once from loaded models;
@@ -51,7 +53,7 @@ function cloneMaterials(root, fn) {
   });
 }
 
-export function createStationDistrict({ oldScene, grandScene, todScene, interchangeScene, treeScene, lrtScene, prep, phone, surfaces, registerSet }) {
+export function createStationDistrict({ oldScene, grandScene, todScene, interchangeScene, treeScene, lrtScene, prep, phone, surfaces, registerSet, registerTree }) {
   const group = new THREE.Group();
   const grow = [];   // { obj, from, to, ease, vis } scale.y growth windows
   const set = (obj, k, minVis = 0.02) => {
@@ -116,28 +118,31 @@ export function createStationDistrict({ oldScene, grandScene, todScene, intercha
   svc.position.set(INTERCHANGE_AT.x - 4.2, 0.14, -85.5);
   const trees = [];
   if (treeScene) {
-    // proxies (position / rotation / growth); the instanced draw is registered with the scene (one set for all 10 trees)
+    // proxies (position / rotation / growth); routed into the unified scene tree InstancedSet when available
     for (let r = 0; r < 5; r++) {
       [33.2 + SH, 38 + SH].forEach((x, c) => {
         const t = new THREE.Group();
         t.rotation.y = (r * 2 + c) * 0.7;
         t.position.set(x, 0.1, PLAZA.z1 - 7 - r * 9.5);
-        t.userData.s = 1;
+        t.userData.s = registerTree ? registerTree(t, 5.4) : 1;
         plaza.add(t);
         trees.push(t);
       });
     }
-    registerSet({ template: prep(treeScene, 5.4, 0), proxies: trees, parent: group, chunkSize: 0, cull: 5 });
+    if (!registerTree) registerSet({ template: prep(treeScene, 5.4, 0), proxies: trees, parent: group, chunkSize: 0, cull: 5 });
   }
   const benchMat = new THREE.MeshStandardMaterial({ color: 0x8a5a33, roughness: 0.7 });
   const benchGeo = new THREE.BoxGeometry(0.6, 0.45, 2.2);
   benchGeo.translate(0, 0.32, 0);
+  const benchGrp = new THREE.Group();
   for (let r = 0; r < 5; r++) {
     const b = new THREE.Mesh(benchGeo, benchMat);
     b.position.set(35.6 + SH, 0.1, PLAZA.z1 - 11.7 - r * 9.5);
-    b.castShadow = true;
-    plaza.add(b);
+    b.castShadow = !phone;
+    benchGrp.add(b);
   }
+  mergeStaticGroup(benchGrp);
+  plaza.add(benchGrp);
   // (the dedicated bike track that used to run here is now the 'Under the line' track, src/city/underLine.js)
   plaza.visible = false;
   group.add(plaza);
@@ -154,33 +159,47 @@ export function createStationDistrict({ oldScene, grandScene, todScene, intercha
   svc.visible = false;
   group.add(svc);
 
-  // ---- transit-oriented blocks ---------------------------------------------------------------------
+  // ---- transit-oriented blocks (instanced per archetype A/B/C with per-instance Facade_Accent tint; saves ~30+ draws) ----
   const blocks = [];
   if (todScene) {
     const slots = phone ? TOD_SLOTS.slice(0, 6) : TOD_SLOTS;
+    const byType = new Map();
     slots.forEach(([name, x, z, rot], i) => {
+      if (!todScene.getObjectByName('TOD_Block_' + name)) return;
+      const p = new THREE.Group();
+      p.position.set(x + SH, 0, z);
+      p.rotation.set(0, rot, 0);
+      p.scale.set(1, 0.001, 1);
+      p.visible = false;
+      p.userData.accent = ACCENTS[i % ACCENTS.length];
+      group.add(p);
+      blocks.push({ obj: p, x });
+      if (!byType.has(name)) byType.set(name, []);
+      byType.get(name).push(p);
+    });
+    byType.forEach((proxies, name) => {
       const src = todScene.getObjectByName('TOD_Block_' + name);
       if (!src) return;
-      const b = src.clone(true);
-      b.position.set(x + SH, 0, z);
-      b.rotation.set(0, rot, 0);
-      b.scale.set(1, 0.001, 1);
-      b.visible = false;
-      const accent = ACCENTS[i % ACCENTS.length];
-      cloneMaterials(b, (m) => {
+      const tpl = src.clone(true);
+      tpl.position.set(0, 0, 0);
+      tpl.rotation.set(0, 0, 0);
+      tpl.scale.set(1, 1, 1);
+      cloneMaterials(tpl, (m) => {
         const n = m.name || '';
         if (n === 'Balcony') m.color.setHex(0xece7dd);
         else if (n === 'Facade_Main') m.color.setHex(0xf4f1ea);
         else if (n === 'Louvres') m.color.setHex(0xb98a5a);
-        else if (n === 'Facade_Accent') m.color.setHex(accent);
+        else if (n === 'Facade_Accent') m.color.setHex(0xffffff);   // tinted per instance by InstancedSet
         else if (n === 'Shopfront_Glow' && m.emissive) { m.emissive.setHex(0xffcf8a); m.emissiveIntensity = 0.6; }
       });
-      b.traverse((o) => { if (o.isMesh) { o.castShadow = false; o.receiveShadow = !phone; } });
-      group.add(b);
-      blocks.push({ obj: b, x });
+      tpl.traverse((o) => { if (o.isMesh) { o.castShadow = false; o.receiveShadow = !phone; } });
+      registerSet({
+        template: tpl, proxies, parent: group, chunkSize: 0, cast: false, receive: !phone, cull: 28,
+        tint: (p, part) => (part.mat.name === 'Facade_Accent' ? p.userData.accent : null)
+      });
     });
     blocks.sort((p, q) => p.x - q.x);   // nearest the boulevard first
-    blocks.forEach((b, i) => { b.start = 0.45 + (blocks.length > 1 ? (i / (blocks.length - 1)) * 0.25 : 0); });
+    blocks.forEach((b, i) => { b.start = 0.42 + (blocks.length > 1 ? (i / (blocks.length - 1)) * 0.24 : 0); });
   }
 
   // ---- Komuter at the platform --------------------------------------------------------------------------
@@ -205,20 +224,20 @@ export function createStationDistrict({ oldScene, grandScene, todScene, intercha
   group.add(train);
 
   function update(f) {
-    if (oldSt) set(oldSt, 1 - smooth(0, 0.45, f));
-    if (grandSt) set(grandSt, easeOut(clamp01((f - 0.35) / 0.4)), 0.01);
-    const p = smooth(0.45, 0.85, f);
+    if (oldSt) set(oldSt, 1 - smooth(0, 0.42, f));
+    if (grandSt) set(grandSt, easeOutCubic(clamp01((f - 0.30) / 0.42)), 0.01);
+    const p = smooth(0.42, 0.82, f);
     plaza.visible = p > 0.02;
     svc.visible = plaza.visible;
     if (plaza.visible) {
       paving.scale.y = Math.max(0.001, p);
       for (let i = 0; i < trees.length; i++) trees[i].scale.setScalar(Math.max(0.001, p) * trees[i].userData.s);
     }
-    if (inter) set(inter, smooth(0.5, 0.85, f));
-    for (let i = 0; i < blocks.length; i++) set(blocks[i].obj, smooth(blocks[i].start, blocks[i].start + 0.3, f));
-    lotMat.opacity = 1 - smooth(0.5, 0.8, f);
+    if (inter) set(inter, easeOutCubic(clamp01((f - 0.46) / 0.36)));
+    for (let i = 0; i < blocks.length; i++) set(blocks[i].obj, easeOutCubic(clamp01((f - blocks[i].start) / 0.32)));
+    lotMat.opacity = 1 - smooth(0.45, 0.78, f);
     lot.visible = lotMat.opacity > 0.01;
-    train.visible = f > 0.6;
+    train.visible = f > 0.62;
   }
   update(0);
   return { group, update };

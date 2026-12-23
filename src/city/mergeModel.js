@@ -5,6 +5,31 @@ const _inv = new THREE.Matrix4();
 const _m = new THREE.Matrix4();
 
 /**
+ * gltf-transform writes InterleavedBufferAttributes into optimized GLBs, which Three.js 0.128's
+ * BufferGeometryUtils.mergeBufferGeometries() rejects. De-interleave every attribute into a plain
+ * Float32BufferAttribute so all meshes merge cleanly into minimal draw calls with zero console errors.
+ */
+export function deinterleaveGeometry(geo) {
+  if (!geo || !geo.attributes) return geo;
+  Object.keys(geo.attributes).forEach((name) => {
+    const attr = geo.attributes[name];
+    if (!attr || !attr.isInterleavedBufferAttribute) return;
+    const count = attr.count;
+    const itemSize = attr.itemSize;
+    const arr = new Float32Array(count * itemSize);
+    for (let i = 0; i < count; i++) {
+      const base = i * itemSize;
+      arr[base] = attr.getX(i);
+      if (itemSize > 1) arr[base + 1] = attr.getY(i);
+      if (itemSize > 2) arr[base + 2] = attr.getZ(i);
+      if (itemSize > 3) arr[base + 3] = attr.getW(i);
+    }
+    geo.setAttribute(name, new THREE.BufferAttribute(arr, itemSize, attr.normalized));
+  });
+  return geo;
+}
+
+/**
  * glTF exports from Blender arrive as hundreds of tiny meshes (one per bolt, vine and stair). Each is a draw call, and a
  * shadow-pass draw call too. This folds every static mesh under `root` into ONE mesh per material (and per optional
  * `tagOf(mesh)` bucket, kept as userData.tag), in root-local space, so a whole model costs a handful of calls.
@@ -16,13 +41,14 @@ export function mergeUnder(root, tagOf) {
   const groups = new Map();
   const meshes = [];
   root.traverse((o) => { if (o.isMesh && !o.isSkinnedMesh && o.geometry && !Array.isArray(o.material)) meshes.push(o); });
+  meshes.forEach((o) => deinterleaveGeometry(o.geometry));
   if (meshes.length < 2) return;
   meshes.forEach((o) => {
     const tag = tagOf ? tagOf(o) || '' : '';
     const key = o.material.uuid + '|' + tag + '|' + (o.geometry.index ? 'i' : 'n');
     let g = groups.get(key);
     if (!g) { g = { mat: o.material, tag, geos: [] }; groups.set(key, g); }
-    const geo = o.geometry.clone();
+    const geo = deinterleaveGeometry(o.geometry.clone());
     Object.keys(geo.attributes).forEach((k) => { if (k !== 'position' && k !== 'normal' && k !== 'uv') geo.deleteAttribute(k); });
     if (!geo.attributes.normal) geo.computeVertexNormals();
     if (!geo.attributes.uv) geo.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(geo.attributes.position.count * 2), 2));
@@ -49,6 +75,7 @@ export function mergeUnder(root, tagOf) {
 
 /** Merge a loaded glTF scene in place: per top-level node (so names like Ped_Worker / TOD_Block_A survive), loose meshes together. */
 export function mergeScene(scene, tagOf) {
+  scene.traverse((o) => { if (o.isMesh && o.geometry) deinterleaveGeometry(o.geometry); });
   const tops = scene.children.slice();
   const loose = [];
   tops.forEach((t) => {
@@ -77,8 +104,14 @@ export function bakeVertexColors(scene) {
   mergeScene(scene);                        // one mesh per material first (also folds loose meshes directly under the scene)
   const bake = (host, parts) => {
     if (parts.length < 2) return;
+    // Bucket by indexedness so BufferGeometryUtils.mergeBufferGeometries never fails on mixed indexed/non-indexed meshes
     const geos = parts.map((o) => {
-      const g = o.geometry.clone();
+      const raw = deinterleaveGeometry(o.geometry.clone());
+      const g = raw.index ? raw.toNonIndexed() : raw;
+      if (g !== raw) raw.dispose();
+      Object.keys(g.attributes).forEach((k) => { if (k !== 'position' && k !== 'normal' && k !== 'uv') g.deleteAttribute(k); });
+      if (!g.attributes.normal) g.computeVertexNormals();
+      if (!g.attributes.uv) g.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(g.attributes.position.count * 2), 2));
       const c = o.material.color;
       const n = g.attributes.position.count;
       const arr = new Float32Array(n * 3);
@@ -88,6 +121,7 @@ export function bakeVertexColors(scene) {
     });
     const merged = BufferGeometryUtils.mergeBufferGeometries(geos, false);
     if (!merged) return;
+    geos.forEach((g) => g.dispose());
     parts.forEach((o) => o.parent.remove(o));
     const mesh = new THREE.Mesh(merged, bakedMat);
     mesh.name = (host.name || 'model') + '_baked';

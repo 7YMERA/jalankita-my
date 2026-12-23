@@ -93,6 +93,16 @@ function sweep(profile, i0, i1) {
     if (z > f[i0].z + 6 || z < f[i1].z - 6) return;   // only the chunk that holds the bridge
     addBox(slab(RIVER.x - 15.5, RIVER.x + 15.5, z + 5.75, z - 5.75, -0.9, 0.0), 0x9a978f);
     [z + 5.75, z - 5.75].forEach((zz) => addBox(slab(RIVER.x - 15.5, RIVER.x + 15.5, zz - 0.15, zz + 0.15, 0.1, 1.0), KERB));
+    // tapered concrete bridge piers & bank abutments (merged into channel mesh, 0 extra draws)
+    [-5.8, 5.8].forEach((dx) => {
+      [-3.4, 3.4].forEach((dz) => {
+        const pier = new THREE.CylinderGeometry(0.48, 0.64, 2.7, 8);
+        pier.translate(RIVER.x + dx, -2.15, z + dz);
+        addBox(pier, 0x82817a);
+      });
+      addBox(slab(RIVER.x + dx - 0.65, RIVER.x + dx + 0.65, z + 4.8, z - 4.8, -1.35, -0.85), 0x8c8a82);   // pier cap beam
+    });
+    [-13.8, 13.8].forEach((ax) => addBox(slab(RIVER.x + ax - 1.2, RIVER.x + ax + 1.2, z + 5.6, z - 5.6, -2.6, -0.8), 0x88867e));
   });
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));

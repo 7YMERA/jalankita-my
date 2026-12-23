@@ -1,14 +1,4 @@
-# Handoff: Jalan Kita + KakiLima (written 2026-12-01, refocused 2026-12-23)
-
-## 0. Refocus (2026-12-23, owner): local streets first
-The product is **grounded and local**: the safer street near *you*. Sidewalks, proper highway design, bus lanes, bike lanes, underground motorbike tunnels, safe streets for school students. People should look and say "I really want that in my area, city or kampung". It is **not** a grand build-a-city project.
-Rules that follow:
-- No "18 km" or any other single-commute claim anywhere. No route number, no named origin or destination. Say "your street", "every neighbourhood".
-- The owner is a voice for many places, not the subject. Don't write copy that makes the plan about one person's journey.
-- Every feature must pass the test: *would a resident recognise their own street in it?* If it only serves a big-city spectacle (fly-through skyline, festival sets, trailers), park it.
-- Honest numbers only: label estimates as illustrative.
-- Base line for this focus: branch `claude/project-thread-wnupej`, built from the street-focused scroll story (`c771237`), not from the big merged city.
-
+# Handoff: Jalan Kita + KakiLima (written 2026-12-01)
 
 This is for a Claude project that works on two repos in parallel. Read this file first, then each repo's own log:
 - **Jalan Kita:** `docs/CLAUDE-LOG.md`, plus the skill at `7YMERA/skills` → `project-skills/jalankita-my/SKILL.md`.
@@ -38,7 +28,7 @@ This is for a Claude project that works on two repos in parallel. Read this file
 - **Privacy:**
   - Never mention age; use years only.
   - No employer, client or colleague names.
-  - No residence, route or commute figures from the owner's own life. The site is about every neighbourhood.
+  - Residence only as "Section 13, Shah Alam".
   - No GitHub source links in the UI.
   - Don't name the hypermarket brand from his Goal 3 story.
 - **English by default.** Malay terms are fine where natural (kaki lima, jalan-jalan, wakaf, pasar malam, Stesen).
@@ -73,7 +63,7 @@ This is for a Claude project that works on two repos in parallel. Read this file
 - Footbridges (jejantas) are fine only if they're low, have lifts, are connected to walkways and are maintained.
 - **A driving-school module:** pedestrians have priority, always stop. It teaches the law and the penalty to new drivers and test retakers, with enforcement after.
 - Evening and weekend buses so young people can *jalan-jalan* without a car.
-- **The spine is the local street, not one commute.** Show what a proper street looks like (sidewalks, a bus lane, a protected bike lane, safe crossings, school streets, a motorbike tunnel) so a visitor thinks "I want that in my area, my town, my kampung". Do not anchor the story to one route or one distance. *"You can add a bus every second, but if it still shares congestion with cars, what's the point?"*
+- The **RapidKL 750 audit** is the spine: Section 13, Shah Alam → Mid Valley, 18 km in 40 min. *"You can add a bus every second, but if it still shares congestion with cars, what's the point?"*
 
 ---
 
@@ -83,7 +73,7 @@ This is for a Claude project that works on two repos in parallel. Read this file
   - New work: keep using a feature branch; merge to `main` only when the owner says "merge".
 - **Checks:** `npm run check` (road graph, background-block clearance, camera oracle), `node --check src/*.js`, `npm run build`. All passed at `7b06055`.
 - **Story (scroll order, every scenario is a full-screen stage + detail card where one exists):**
-  - Gate → `#opening` → `#frustration` ("the bus is stuck in the same jam", no route or distance).
+  - Gate → `#opening` → `#frustration` (750 audit).
   - `#stage-widen` "Why another lane won't fix it": the five simulator scenarios played BY SCROLL (`setSimScenario`), with a "Play the congestion game" button.
   - `#stage-highways` (greens the highway), `#stage-underdeck` (the riverside park under the elevated highway, key `deck`, `deckFactor`), `#highways-reimagined` card, then `#stage-skyline` (what-if: flyovers ghost away, a lively street grows; never a demolition).
   - `#goal-1` + `#phase-1` (lane), `#stage-stops` (pole and a puddle to shelter + live board), `#stage-underline` (the covered street under the LRT, key `under`, `underFactor`), `#goal-2` + `#phase-2` (station), `#stage-transit` (Dream transit: an Elizabeth-line style cutaway diorama east of the station district, key `transit`, `transitFactor`), `#stage-bridges` (footbridge makeover), `#goal-3` + `#phase-3` (crossing on the residential street, L-plate car; the boulevard itself has no at-grade crossing: people cross it on footbridges), `#stage-jalan` (evening, bikes and buses), `#goal-shared` + `#shared-spaces`, `#stage-connect` (door to door, key `connect`, `connectFactor`: one traveller walks, cycles, rides a bus and walks again over the joined network).
@@ -115,7 +105,7 @@ This is for a Claude project that works on two repos in parallel. Read this file
      - title
      - the three goals, each with a stage render
      - the four fixes
-     - the bus-stuck-in-traffic story (general, no route)
+     - the 750 audit
      - the 10-year path
      - the creed
    - Export `assets/ruang-kita-manifesto.pdf` via Playwright `page.pdf()`.

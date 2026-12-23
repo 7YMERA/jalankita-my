@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Transit kit · Jalan Kita</title>
+  <meta name="theme-color" content="#0047ab">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Albert+Sans:wght@400;500;600;700&family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=JetBrains+Mono:wght@500;700&display=swap">
+  <link rel="stylesheet" href="./src/transit/kit.css">
+  <link rel="stylesheet" href="./src/transit/signage.css">
+  <link rel="stylesheet" href="./src/transit/preview.css">
+</head>
+<body>
+  <header class="top"><span class="brand">Jalan Kita <i>/ transit kit</i></span><span>Selamat, bukan nasib.</span></header>
+  <main>
+    <section class="hero">
+      <canvas id="hero" aria-label="3D street scene: bus lane, island stop, bus, and an LRT train on a viaduct"></canvas>
+      <div class="hero-copy">
+        <p class="eyebrow">Shared module</p>
+        <h1>Every stop, bus and train, one kit.</h1>
+        <p>Icons, line badges, map pins, live boards and 3D models that every page can import. Owner palette only, no purple.</p>
+        <div id="hero-badges" class="row"></div>
+      </div>
+    </section>
+
+    <section><h2>3D models</h2>
+      <div class="grid4">
+        <figure><canvas data-model="stop" role="img" aria-label="3D preview: Island bus stop shade, seat, live board, roundel"></canvas><figcaption><b>Island bus stop</b> shade, seat, live board, roundel</figcaption></figure>
+        <figure><canvas data-model="bus" role="img" aria-label="3D preview: Bus 750 LED destination, cobalt livery"></canvas><figcaption><b>Bus 750</b> LED destination, cobalt livery</figcaption></figure>
+        <figure><canvas data-model="train" role="img" aria-label="3D preview: LRT, 3 cars line stripe, pantograph"></canvas><figcaption><b>LRT, 3 cars</b> line stripe, pantograph</figcaption></figure>
+        <figure><canvas data-model="station" role="img" aria-label="3D preview: Grand station umbrella roof, heritage arcade"></canvas><figcaption><b>Grand station</b> umbrella roof, heritage arcade</figcaption></figure>
+      </div>
+    </section>
+
+    <section><h2>3D signage</h2>
+      <div class="grid4">
+        <figure><canvas data-model="pylon" role="img" aria-label="3D preview: Station pylon two faces, line badges, interchange"></canvas><figcaption><b>Station pylon</b> two faces, line badges, interchange</figcaption></figure>
+        <figure><canvas data-model="wayfind" role="img" aria-label="3D preview: Wayfinding gantry arrows and line badges"></canvas><figcaption><b>Wayfinding gantry</b> arrows and line badges</figcaption></figure>
+        <figure><canvas data-model="totem" role="img" aria-label="3D preview: Stop totem routes and a live board you can update"></canvas><figcaption><b>Stop totem</b> routes and a live board you can update</figcaption></figure>
+      </div>
+    </section>
+    <section><h2>Riders</h2>
+      <div class="grid4">
+        <figure><canvas data-model="moto" role="img" aria-label="3D preview: Motorbike + rider for the amber lane and the underpass"></canvas><figcaption><b>Motorbike + rider</b> for the amber lane and the underpass</figcaption></figure>
+        <figure><canvas data-model="cyclist" role="img" aria-label="3D preview: Cyclist for the protected track"></canvas><figcaption><b>Cyclist</b> for the protected track</figcaption></figure>
+      </div>
+    </section>
+    <section><h2>Street pieces</h2>
+      <div class="grid2">
+        <figure><canvas data-scene="stop" class="wide" role="img" aria-label="3D preview: Island stop on a bus lane bus lane, motorbike lane swinging round the island, raised zebra"></canvas><figcaption><b>Island stop on a bus lane</b> bus lane, motorbike lane swinging round the island, raised zebra</figcaption></figure>
+        <figure><canvas data-scene="under" class="wide" role="img" aria-label="3D preview: Motorbike underpass ramps, covered middle, LED strips, cobalt band, planters"></canvas><figcaption><b>Motorbike underpass</b> ramps, covered middle, LED strips, cobalt band, planters</figcaption></figure>
+        <figure><canvas data-scene="bike" class="wide" role="img" aria-label="3D preview: Protected bike lane kerb, hedge buffer, tactile strip, trees, hoops"></canvas><figcaption><b>Protected bike lane</b> kerb, hedge buffer, tactile strip, trees, hoops</figcaption></figure>
+        <figure><canvas data-scene="viaduct" class="wide" role="img" aria-label="3D preview: Viaduct station island platform, canopy, heritage concourse, lift tower"></canvas><figcaption><b>Viaduct station</b> island platform, canopy, heritage concourse, lift tower</figcaption></figure>
+      </div>
+    </section>
+    <section><h2>Station signage and wayfinding</h2>
+      <div class="sign-stage">
+        <div id="s-station"></div>
+        <div class="row" style="align-items:flex-start"><div id="s-way"></div><div class="col"><div id="s-platform"></div><div id="s-exit"></div></div></div>
+        <div id="s-strip"></div>
+        <div class="row" style="align-items:flex-start;gap:22px"><div id="s-flag"></div><div id="s-live"></div><div id="s-crowd" class="col"></div></div>
+      </div>
+    </section>
+    <section><h2>Icons</h2><div id="icons" class="icons"></div></section>
+    <section class="two">
+      <div><h2>Line badges</h2><div id="badges" class="row"></div>
+        <h2>Map pins</h2><div id="pins" class="row pins"></div>
+        <h2>Door to door</h2><div id="trip"></div></div>
+      <div class="cols"><div><h2>Route</h2><div id="route"></div></div><div><h2>Live board</h2><div id="board"></div></div></div>
+    </section>
+  </main>
+  <script type="module" src="./src/transit/preview.js"></script>
+</body>
+</html>

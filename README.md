@@ -1,3 +1,28 @@
+<p align="center">
+  <img src="docs/hero/banner.jpg" alt="Jalan Kita: Selamat, bukan nasib. Alif Najmi's plan for 2026 to 2036, shown as a 3D Malaysian boulevard with bus, motorbike and bike lanes." width="100%">
+</p>
+
+<p align="center">
+  <b>Own lanes for buses and motorbikes · A city around every station · Car parks turned into places for people</b><br>
+  <a href="https://jalankita-my.vercel.app/">Open the site</a> ·
+  <a href="https://jalankita-my.vercel.app/city3d.html">Walk Kota Kita in 3D</a> ·
+  <a href="assets/share/trailer.mp4">Trailer (40 s)</a> ·
+  <a href="assets/share/story-trailer.mp4">Story trailer: Aina and Pak Hassan (33 s)</a> ·
+  <a href="assets/share/trailer-vertical.mp4">Phone cut (15 s)</a> ·
+  <a href="assets/share/story-vertical.mp4">Phone story cut (15 s)</a>
+</p>
+
+<table align="center">
+  <tr>
+    <td align="center"><img src="docs/hero/loop-city.webp" alt="Flying down the Kota Kita boulevard at golden hour" width="360"><br><sub>Kota Kita: one continuous Malaysian city</sub></td>
+    <td align="center"><img src="docs/hero/loop-story.webp" alt="Pak Hassan boards a bus: today, then with the island bus stop" width="360"><br><sub>Story mode: Pak Hassan, today and with the idea in</sub></td>
+  </tr>
+</table>
+
+<p align="center"><sub>My RapidKL bus takes 40 minutes for 18 km today (measured). With its own lane the owner projects about 22 minutes, which is a projection, not a measurement.</sub></p>
+
+---
+
 # Jalan Kita · Alif Najmi’s plan for 2026–2036
 
 > **Jalan Kita** ("Our Street") · slogan **"Selamat, bukan nasib"** (safe, not lucky). Repo `7YMERA/jalankita-my` (renamed from `alif-manifesto`, then `ruangkita-my`, on 2026-12-01), live at `jalankita-my.vercel.app`.
@@ -5,6 +30,19 @@
 An interactive, scroll-driven 3D Malaysian civic & political manifesto for **Muhammad Alif Najmi (`7YMERA`)** charting a personal 10-year roadmap (2026–2036) toward Malaysian public office, told as a five-act story with the voter as hero. Three signature goals lead: a shared lane for buses and motorbikes, a city beside every train station, and shared community spaces built on underused car parks. It also covers high-frequency railways, greened & flower-decorated existing highways, continuous shaded sidewalks (*kaki lima*), elderly-first crossings, and vibrant shared community spaces.
 
 ---
+
+## Release candidate notes (`claude/release-candidate`)
+
+Integration branch for the landing, city, builder and story streams. `main` is untouched.
+
+- **Landing (`index.html`)**: tabbed map, Network, Plan, Build and Action in the portfolio-style look, with a hero, directional tab transitions, scroll reveals, and a first-visit hint pointing to Build, the 3D City and Sound. Desktop motion lives in `src/v2/epic.js` and `epic.css`.
+- **Sound**: one shared ambience engine (`src/ambience/engine.js`) across the landing, builder and city. The landing loads it on the first Sound tap (`lazy.js`), and story narration ducks it.
+- **3D city (`city3d.html`)**: continuous Malaysian city with LOD and far-culling, windows and night details, animated props, weekend mode, idle clips, festival decorations and transit life.
+- **Story mode**: follow a person through the city, with "Make your own" and narration.
+- **Builder (`play.html`) and transit kit (`transit.html`)**: street builder with animated life props, postcards and share cards.
+- **Mobile**: phone top bar, Network bottom sheet, touch pass, swipe-to-close, tablet layouts, an offline page and splash screens, with reduced motion respected.
+- **Performance and accessibility**: first load of the landing page is about 1 MB, 3D and audio load on demand, fonts do not block paint, and canvases are labelled.
+- **Story**: six stories now, including the MRT platform.
 
 ## Agent Handoff & Owner Rules (Read First!)
 
@@ -16,12 +54,12 @@ Read [`docs/CLAUDE-LOG.md`](docs/CLAUDE-LOG.md) and `7YMERA/skills/project-skill
 
 1. **Privacy (Public Repo)**:
    - Personal manifesto only — never publish any employer or company names, client details, or colleagues' info.
-   - Never publish where the owner lives, or any personal route or commute figures.
+   - Keep Shah Alam residence general as **"Section 13, Shah Alam"** — never publish exact apartment names or street numbers.
    - Do **not** link the public GitHub source code in the UI.
 2. **Timeline & Copy**:
    - **Never mention age** — anchor all milestones strictly by **year** (`2026`, `2026–2027`, `2028–2029`, `2030–2031`, `2036`).
    - Emphasize pragmatism on highways: **do NOT destroy existing highways** — keep them utilized with traffic on top, stop building *new* urban mega-highways, and decorate existing concrete pillars/decks with **tropical greenery & flowers**.
-   - Tell the bus-stuck-in-traffic story in general terms (no route, no distance, no single commute): *"You can add a bus every second, but if it still shares congestion with cars, what's the point?"* The focus is **safer local streets for every neighbourhood** (see `docs/HANDOFF.md` section 0).
+   - Highlight the real **RapidKL 750** commute audit (**Section 13, Shah Alam → Mid Valley, KL · 18 km · 40 min · 2.22 min/km**): *"You can add a bus every second, but if it still shares congestion with cars, what's the point?"*
 3. **Three signature goals must stay prominent** (owner's words: "I need it to be very obvious what my goal is"):
    1. **Own lanes for buses and motorbikes**, out of car traffic: a 3.6 m bus lane and a 3.6 m motorbikes-only lane on the far left (builds on the Federal Highway's motorcycle lane), then a planted buffer and a wide, tree-lined shared promenade (3.0 m two-way bike track, tactile strip, 4.2 m walking zone), island bus stops with a raised zebra, and a wide, lit, dry motorbike tunnel. The aim is that nobody is *forced* to ride a motorbike: the bus is quick enough to choose instead. Includes Dutch-style **Bike & Ride** parking at major stops (bicycles first, a separate motorbike bay) and dedicated, kerbed bike tracks only in neighbourhoods and station districts (cyclists on the highway use the promenade's bike track, never the motorbike lane; one residential street has protected bike lanes and no motorbike lane, 30 km/h).
    1a. **Under the highway.** The gravel car park under the elevated highway, beside the river, becomes a riverside park: futsal and basketball courts in the shade of the deck, a walk and bike track along the bank, terraced planted banks, a wetland pond and rain gardens that hold the flood (`#stage-underdeck`).
@@ -119,7 +157,7 @@ Plain HTML5, Vanilla CSS, Vanilla JS (ES modules) + Three.js `0.128.0` from npm,
 2. **Real KL Models & Year-Driven Timeline (`dc7f1a7`)**: Removed all age mentions in favor of pure years (`2026`–`2036`), imported the 4 real 3D KL models from `7YMERA/7ymera.github.io`, added kinetic year watermark & Auto-Cruise.
 3. **Keep & Green Highways (`51f2c79`)**: Added Chapter `02` (*"Does this mean destroying highways? No."*), kept the 3D concrete overpass standing permanently, and wrapped it in living greenery.
 4. **Steady Camera & Railway Advocacy (`abb2dba`)**: Removed mouse-follow camera parallax, added elevated railway viaduct + gliding 4-car electric train, and expanded the 2036 Charter to 6 pillars led by Railways.
-5. **Commute audit (superseded 2026-12-23)**: the single-commute figure was removed in the local-streets refocus; the bus story is now told generally.
+5. **Real RapidKL 750 Commute Audit (`20266c4`)**: Added Alif's real **Section 13, Shah Alam → Mid Valley (18 km · 40 min · 2.22 min/km)** commute math while keeping his exact apartment private.
 6. **RapidKL Red & Blue Showcase + Portfolio Assets (`65a95b6`, `cca9425`)**: Switched to RapidKL Red & Blue theme, imported portfolio terrain/facade textures, added gradient sky dome + 900 stars, fixed choppy Exchange 106 shading, removed white footer bar & source link, moved KakiLima & Portfolio to top nav, expanded into a sprawling colorful Malaysian metropolis with prominent RapidKL bus stops and map-accurate KL coordinates.
 7. **Highway Traffic, Flowers, Parks, Basketball Court & Solid LRT (`d5d2a0b`, `6552cb5`)**: Added 34 visible vehicles on top of the highway deck, decorated highway pillars & planters with vibrant Malaysian flowers, fixed floating LRT station roofs with full columns + KL Sentral concourse, built a community park + 3D basketball court, colored all 4 KL landmarks accurately, and upgraded scroll cards with big highlighted headlines.
 8. **Ugliness → Shared Spaces + End-of-Scroll Before/After (`f0aac9c`)**: Made sky haze, sidewalks, shophouses, awnings, and towers progressively transform from drab 2026 grey to vibrant 2036 colors, and added the end-of-scroll Before/After slider.
