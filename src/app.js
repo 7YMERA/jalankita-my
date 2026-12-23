@@ -196,7 +196,7 @@ export function initApp(ManifestoScene) {
 
   // ── Kinetic Year & Transit Line HUD + Klang Valley Route Drawer ────────
   const HUD_CHAPTERS = [
-    { id: 'opening',             year: '2026', stage: 'Shah Alam gridlock',   line: 'red' },
+    { id: 'opening',             year: '2026', stage: 'Street gridlock',   line: 'red' },
     { id: 'frustration',         year: '2026', stage: 'RapidKL bus · 40 min', line: 'red' },
     { id: 'stage-widen',         year: '2026', stage: 'Why widening fails',   line: 'red' },
     { id: 'stage-highways',      year: '2027', stage: 'Fix 1 · Green highways', line: 'green', stop: 'highways-reimagined' },

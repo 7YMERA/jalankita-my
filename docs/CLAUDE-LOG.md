@@ -2,6 +2,13 @@
 
 > Read this first alongside `7YMERA/skills/project-skills/alif-manifesto/SKILL.md`. Update it in the same commit as any change. Keep under ~200 lines.
 
+## 2026-12-23 · Refocus on local streets (branch claude/project-thread-wnupej)
+
+- Rebuilt from `c771237`, the street-focused scroll story (road, sidewalks, bus and motorbike lanes, tunnel, bike lanes), not the big merged city. Main and the other branches are untouched.
+- Removed every "18 km / 40 min / Section 13 / Mid Valley / 750" claim from the page, simulator, scenario copy, share text and docs. Reworded the opening, hero and 2036 scene for "your street".
+- Rewrote HANDOFF section 0, OWNER-STORIES (bus story, new school-streets story) and README rules.
+- Open: a real school-street scene and a Street Studio (builder) port from the release candidate; see `docs/TODO-street-focus.md`.
+
 ## 2026-12-05 · Dream transit (spec 4) with fixes A to F
 
 - **Fix A, full buses:** `city/busPassengers.js` bakes ~half the 18 seats (low-poly torso + head, 5 skin tones, 8 clothing tones) and 3 standing people into ONE vertex-coloured mesh and adds it to the bus root (`addBusPassengers`), so the hero bus and the instanced set (lane, stop, feeder and journey buses) are all full for one extra draw each. The glass is the model's own 42% tinted pane, so people read through the windows. Kept in the 2026 jam too.

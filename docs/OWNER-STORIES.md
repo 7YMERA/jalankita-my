@@ -55,16 +55,21 @@ After: courts, seats, bike lanes, walk paths, parks, a riverside, flood mitigati
 - Bicycles and motorbikes must not share on highways ("you know how dangerous motorcycles are"). Bicycles get a track inside a wide sidewalk, like major cities do. In residential areas there's no motorbike lane, just bike lanes.
 - To reduce motorcycle deaths, make sure nobody feels *forced* to ride one: the bus has to be quick enough to choose instead. The owner doesn't fancy motorcycles much either.
 
-## The 750: stuck in the same jam as the cars
-*Drives: the whole site, the opening, `#frustration`, Goal 1.*
+## The bus is stuck in the same jam as the cars
+*Drives: the opening, `#frustration`, Goal 1.*
 
-**Site rule (owner, Dec 2026):** on the site, keep buses general ("the bus", "RapidKL bus"). Everyone takes buses and everyone gets stuck, so don't name route 750 in the UI, the copy or the bus signs. The measured 18 km / 40 min audit stays, as "my RapidKL bus".
+**Site rule (owner, Dec 2026, refocus):** tell this as every neighbourhood's story, not one commute. No route number, no named origin or destination, no "18 km / 40 min". Keep buses general ("the bus").
 
-- The owner timed RapidKL 750 from Section 13, Shah Alam to Mid Valley: **18 km in 40 minutes**, every morning.
 - The bus isn't the problem. It shares a lane with cars, so it crawls with them.
 - In the owner's words: *"You can add a bus every second, but if it still shares congestion with cars, what's the point?"*
-- With its own lane (a projection, not measured): ~22 minutes, or **≈140 hours a year back** for one daily rider.
+- With its own lane the bus keeps moving, rain or jam. Any time saving shown is an illustration, never a measurement.
 - Bus stops today are "a pole and a puddle". Nobody uses the bus to go *jalan-jalan* in the evenings or at weekends.
+
+## Safe streets for school students
+*Drives: school streets, raised crossings, the driving-school course.*
+
+- A child walking to school should not need luck. Slow 30 km/h streets at the gate, raised zebras, a wide sidewalk, a protected bike lane, no car parking on the crossing.
+- Parents should be able to let their kids walk or cycle. That is the test.
 
 ## Crossing the road: safe, not lucky
 *Drives: the crossing stage, the footbridge stage, the driving-school course.*
