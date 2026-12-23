@@ -123,7 +123,7 @@ export const MAP_PLACES = [
     before2026: 'Morning tail lights backed up from Shah Alam toward KL. Even the RapidKL bus sits trapped in the same lane.',
     after2036: 'Protected home bike lanes feed straight to the Bike & Ride hub and a cobalt bus lane moving freely toward KL.',
     metrics: {
-      time: '40 min -> 22–26 min* (18 km corridor)',
+      time: 'Bus stuck in traffic -> keeps moving in its own lane*',
       safety: 'Separated bus, moto & bike flows',
       noise: '~84 dB kerb -> ~61 dB behind noise wall*',
       shade: 'Tree-lined 7.5 m promenade + covered stops',
@@ -339,7 +339,7 @@ export const MAP_PLACES = [
     before2026: 'Smog-dulled entry into the city where every commuter funnel chokes into gridlock before reaching the skyline.',
     after2036: 'Crisp blue skies, greened highway decks, free-flowing cobalt bus spine, and Merdeka 118, Menara KL, KLCC and TRX shining on the horizon.',
     metrics: {
-      time: '18 km corridor end-point from Section 13',
+      time: 'Corridor end-point',
       safety: 'Grade-separated LRT + lift footbridges',
       noise: 'Cleaner, calmer urban gateway',
       shade: 'Shaded destination plazas & station links',
@@ -385,7 +385,7 @@ export const MAP_PERSONAS = [
     focusPlaceId: 'federal-corridor',
     routePoints: [[-X.busC, 160], [-X.busC, 40], [-X.busC, -60], [-X.busC, -178], [-X.busC, -240]],
     before2026: {
-      time: '40 min stuck in mixed traffic (18 km)',
+      time: 'Stuck in mixed traffic',
       safety: 'Waiting at an exposed kerb pole beside roaring traffic',
       noise: '~84 dB highway edge',
       shade: 'Pole and puddle in 4:30 p.m. rain',
@@ -777,7 +777,7 @@ export const MAP_DISCOVERIES = [
     title: 'Shah Alam Blue Mosque Horizon',
     malayTag: 'Masjid Sultan Salahuddin Abdul Aziz',
     hint: 'Look south from Section 13 along the Shah Alam skyline.',
-    story: 'Anchoring the southern end of the corridor, the cobalt dome and four minarets ground the 18 km commute in real Malaysian geography.',
+    story: 'Anchoring the southern end of the corridor, the cobalt dome and four minarets ground the street in real Malaysian geography.',
     camera: { x: -4, z: 162, dist: 96, yaw: 3.14, pitch: 0.28 },
     worldPos: [0, 12, 410],
     requiresRain: false,
@@ -789,7 +789,7 @@ export const MAP_DISCOVERIES = [
 export const COMMUTE_RACE_PRESETS = [
   {
     id: 'shah-alam-kl',
-    label: 'Section 13 → Mid Valley (18 km)',
+    label: 'Across the valley: car vs bus lane',
     fromId: 'section-13',
     toId: 'mid-valley-gateway',
     distanceKm: 18,

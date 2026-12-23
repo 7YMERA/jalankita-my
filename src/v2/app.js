@@ -1338,7 +1338,7 @@ function initV2App() {
         canvas,
         title: d ? `Jalan Kita · ${d.name}` : 'Jalan Kita · Klang Valley 2036',
         subtitle: d ? d.subtitle : 'Floating Diamond Klang Valley — own lanes, station cities & shared parks.',
-        stat: state.xray ? 'Underground X-Ray · Dream Transit' : (state.year >= 0.5 ? '2036 · 22–26 min*' : '2026 · 40 min jam'),
+        stat: state.xray ? 'Underground X-Ray · Dream Transit' : (state.year >= 0.5 ? '2036 · own bus lane*' : '2026 · shared-lane jam'),
         stageKey: state.districtId || 'diamond',
         yearLabel: state.year >= 0.5 ? '2036' : '2026',
       });

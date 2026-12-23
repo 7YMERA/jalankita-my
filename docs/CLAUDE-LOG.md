@@ -1,6 +1,14 @@
 # Jalan Kita (jalankita-my, formerly ruangkita-my / alif-manifesto) handoff & agent log
 
 - Audio: city page now uses the landing's unified ambience engine (one Sound panel in the dock, scene-aware via `zoneAt`). Story narration ducking and scene cues go through new `amb.duck` / `amb.cue` in `src/ambience/engine.js`; `cityaudio.js` deleted. Finale ribbons brightened.
+
+## 2026-12-23 · Refocus on local streets (branch claude/project-thread-wnupej)
+
+- Based on main's tabbed landing (UI kept). Message changed to safer local streets for any neighbourhood.
+- Removed every "18 km / 40 min / 22–26 min / Section 13 → Mid Valley / 750" claim from the hero, data, evidence cards, studio, race presets, postcards and share text. Time-saving numbers remain only as labelled illustrations or user-entered inputs.
+- Rewrote HANDOFF section 0 (new rules), the bus story and a new school-streets story in OWNER-STORIES; triage in `docs/TODO-street-focus.md`.
+- Open: a school-street scene, more neighbourhood-neutral district copy in `src/v2/data.js` and `src/mapData.js`, share-card images that still show 18 km (`assets/share/`).
+
 ## 2026-12-19 First-visit onboarding as a phone sheet (stopped early)
 - "Three places to start" is now a compact bottom sheet on phones (was a 400 px floating card over the dock); swipe down or Got it closes it (`.onb` added to `swipe.js`). Rules at the end of `mobile.css`. Checked at 390x844 only.
 - NOT done: the install-to-home-screen hint (nothing exists yet; idea: iOS Share then Add to Home Screen, Android `beforeinstallprompt`, shown once after onboarding) and a first Sound prompt polish.

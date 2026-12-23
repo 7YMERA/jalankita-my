@@ -329,7 +329,7 @@ export async function exportStagePostcard({
   canvas = null,
   title = 'Own lanes for buses & motorbikes',
   subtitle = 'One painted lane, one solid barrier, and Klang Valley moves on time.',
-  stat = '40 min → 22 min',
+  stat = 'Own lane, on time',
   stageKey = 'lane',
   yearLabel = '2036 VISION',
   filename = null,

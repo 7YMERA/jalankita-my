@@ -117,20 +117,20 @@ function initHero() {
   hero.setAttribute('aria-label', 'Welcome to Jalan Kita');
   hero.innerHTML = `
     <div class="epic-hero__inner">
-      <p class="epic-hero__label"><i></i>Jalan Kita · 2026 → 2036 · Klang Valley</p>
+      <p class="epic-hero__label"><i></i>Jalan Kita · Safer local streets · 2026 → 2036</p>
       <p class="epic-hero__title" role="presentation">
         <span class="epic-hero__line"><span>Selamat,</span></span>
         <span class="epic-hero__line"><span><em>bukan nasib.</em></span></span>
       </p>
       <div class="epic-hero__route" aria-hidden="true"></div>
-      <p class="epic-hero__lede">Alif Najmi's plan to make the Klang Valley safe, not lucky: own lanes for buses and motorbikes, a city around every station, and car parks turned into places for people.</p>
-      <ul class="epic-hero__stats" aria-label="The morning audit">
-        <li><b><span data-count="18">18</span><small>km</small></b><span>Shah Alam → Mid Valley</span></li>
-        <li><b><span data-count="40">40</span><small>min</small></b><span>by bus, today</span></li>
-        <li><b>22–26<small>min</small></b><span>on its own lane*</span></li>
+      <p class="epic-hero__lede">Safe, not lucky: proper sidewalks, own lanes for buses, bikes and motorbikes, safe crossings and school streets, and car parks turned into places for people. Built for any neighbourhood, city or kampung.</p>
+      <ul class="epic-hero__stats" aria-label="What a safer street looks like">
+        <li><b><span data-count="30">30</span><small>km/h</small></b><span>at every school gate</span></li>
+        <li><b>3.6<small>m</small></b><span>own bus lane</span></li>
+        <li><b>0<small>gaps</small></b><span>walk, bike, bus, rail*</span></li>
       </ul>
       <div class="epic-hero__cta">
-        <button type="button" class="v2-btn v2-btn--navy" id="epic-enter">Enter the map &rarr;</button>
+        <button type="button" class="v2-btn v2-btn--navy" id="epic-enter">Explore your street &rarr;</button>
         <button type="button" class="v2-btn v2-btn--ghost" id="epic-plan">Read the plan</button>
       </div>
       <p class="epic-hero__hint"><kbd>Enter</kbd> to explore · <kbd>Esc</kbd> to skip · *illustrative projection</p>

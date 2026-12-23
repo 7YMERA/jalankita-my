@@ -98,7 +98,7 @@ export function evaluateStreet(cfg) {
   const busPphE = busPph + E.stops * 500 + (E.lrt ? 3200 : 0);
   totalPph = carPph + busPphE + motoPphE + bikePphE + walkPphE;
 
-  // 18 km morning bus time (measured 40 min baseline; 22-24 min* express bus lane projection)
+  // illustrative morning bus trip time (40 min shared lane; 22-24 min* with its own lane)
   let busMin = 40;
   if (L.bus) {
     busMin = (L.wall || L.cars <= 2 ? 22 : 24) + (E.stops ? 0 : 1);
@@ -155,10 +155,10 @@ export function evaluateStreet(cfg) {
     verdict = `Balanced Malaysian corridor: moves ${totalPph.toLocaleString()} people/hr inside 36.0 m — more than 2x a car-only highway — while keeping riders dry and protected.`;
   } else if (!L.bus) {
     verdictTone = 'bad';
-    verdict = 'Without a dedicated cobalt bus lane, RapidKL buses stay trapped behind single-occupant cars at 40 min for 18 km.';
+    verdict = 'Without a dedicated cobalt bus lane, RapidKL buses stay trapped behind single-occupant cars in a slow morning trip.';
   } else {
     verdictTone = 'neutral';
-    verdict = `Bus priority cuts the 18 km commute to ~${busMin} min*. Add separated motorbike/bike lanes and a 1.2 m noise wall for Grade A safety.`;
+    verdict = `Bus priority cuts a typical morning bus trip to ~${busMin} min*. Add separated motorbike/bike lanes and a 1.2 m noise wall for Grade A safety.`;
   }
 
   return {
@@ -577,7 +577,7 @@ if (el.exportBtn) {
     // Metric columns
     const stats = [
       ['PEOPLE / HR', ev.totalPph.toLocaleString(), '#0047ab'],
-      ['18 KM BUS', state.bus ? `${ev.busMin} min*` : `${ev.busMin} min`, state.bus ? '#0e7c59' : '#d92332'],
+      ['BUS TRIP', state.bus ? `${ev.busMin} min*` : `${ev.busMin} min`, state.bus ? '#0e7c59' : '#d92332'],
       ['STREET NOISE', `~${ev.noiseDb} dB*`, ev.noiseDb <= 66 ? '#0e7c59' : '#b5670b'],
       ['SHADE & RAIN', `${ev.shade}%`, ev.shade >= 70 ? '#0e7c59' : '#b5670b'],
       ['SAFETY', `Grade ${ev.safetyGrade}`, ev.safetyGrade === 'A' ? '#0e7c59' : '#d92332']

@@ -78,33 +78,32 @@ export function getCommuteState() {
 export const EVIDENCE_ITEMS = [
   {
     id: 'audit',
-    shortLabel: '18 km audit',
-    badge: 'Measured · Primary',
+    shortLabel: 'Bus in traffic',
+    badge: 'Everyday observation',
     tone: 'blue',
-    title: 'The 18 km / 40 min morning bus audit',
+    title: 'Why the bus is stuck: it shares the lane with cars',
     summary:
-      'First-person morning peak timing by the author on a RapidKL bus from Section 13, Shah Alam to Mid Valley, Kuala Lumpur: 18 km in 40 minutes (2.22 min/km, 27.0 km/h average).',
+      'In most Malaysian towns the bus shares its lane with cars, so it crawls with them. A dedicated, enforced lane is the cheapest way to make buses reliable.',
     details: [
-      'Arithmetic check: 40 min / 18 km = 2.22 min/km; 18 km / (40 / 60 hr) = 27.0 km/h.',
-      'Why no route number is named on the site: every Klang Valley bus corridor shares the same mixed-lane jam, so the manifesto keeps the bus general for every daily rider.',
-      'This is the only directly measured commute figure on the site; every other time or capacity figure below is explicitly labelled as a projection, public statistic, or illustrative model.'
+      'No single route, distance or commute is measured on this site. The plan is about any neighbourhood, city or kampung.',
+      'Every time or capacity figure here is labelled as a projection, a public statistic or an illustrative model.'
     ],
-    source: 'Author primary morning commute timing (Section 13, Shah Alam to Mid Valley corridor).'
+    source: 'Everyday observation; see the projection card for the assumptions behind any time saving.'
   },
   {
     id: 'projection',
-    shortLabel: '22–26 min math',
+    shortLabel: 'Time-saving math',
     badge: 'Projection · Assumptions shown',
     tone: 'amber',
-    title: 'The 22–26 min & ~140 hours/year projection',
+    title: 'How the illustrative time saving is worked out',
     summary:
-      'Projected travel time in a physically defended, signal-prioritised express bus lane: 22 minutes at a 49 km/h express average (~138–140 hours/year saved), or ~26 minutes at a conservative 42 km/h average.',
+      'In the personal calculator, a physically defended, signal-prioritised bus lane is assumed to cut a typical bus trip by roughly 45%. It is an illustration, not a promise.',
     details: [
-      'Exact math shown on the card: 18 km at 49 km/h = 22.0 min (1.22 min/km). Saving 18 min x 2 trips/day x 230 commuting days/year = 8,280 min = 138 hours/year (rounded to ~140 hrs).',
-      'Planner caveat: a 49 km/h average only holds on an express highway corridor with limited stops and bus-priority junctions (such as Shah Alam to Mid Valley along the Federal Highway).',
-      'Standard urban stopping BRT with frequent local stops typically averages 25–35 km/h. The personal calculator applies the same illustrative ~45% express-lane ratio and flags that real savings depend on stop spacing and feeder links.'
+      'Saved hours per year = minutes saved per trip x 2 trips a day x 230 commuting days, divided by 60.',
+      'Planner caveat: the saving only holds with limited stops and bus-priority junctions. Stopping urban BRT with frequent stops typically averages 25–35 km/h.',
+      'The calculator uses the trip time you enter, so the result is about your own street, not a fixed corridor.'
     ],
-    source: 'Corridor projection derived from the 18 km / 40 min baseline; ITDP / NACTO BRT speed benchmarks.'
+    source: 'Illustrative model; ITDP / NACTO BRT speed benchmarks.'
   },
   {
     id: 'safety',

@@ -1608,7 +1608,7 @@ export function initMapMode({
       : (activePlace ? activePlace.after2036 : 'Roam the 2036 corridor, toggle proposals live, and compare 2026 vs 2036.');
     const stat = activePlace && activePlace.metrics && activePlace.metrics.time
       ? activePlace.metrics.time
-      : (state.year < 0.5 ? '2026 · Today' : '40 min → 22 min · 2036');
+      : (state.year < 0.5 ? '2026 · Today' : 'Own bus lane · 2036');
     try {
       const res = await exportStagePostcard({
         canvas,

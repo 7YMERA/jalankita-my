@@ -14,7 +14,7 @@
  *     (#0E7C59), Sandstone (#D6CBB8), Golden Sky (#FFB259), Transit Teal
  *     (#0f6e6a), and Warm Amber/Brass (#D98218 / #B5670B / #c9a24a).
  *     ZERO purple, magenta, or pink anywhere.
- *   - Honesty: Measured 18 km / 40 min baseline separated cleanly from
+ *   - Honesty: no measured commute on the site; every time figure is a projection, separated from
  *     express-corridor projections (22-26 min*), public statistics (PDRM/MIROS,
  *     WHO), and explicit trade-offs for drivers, shopkeepers, and residents.
  *   - Existing highways are kept and greened — never destroyed.
@@ -41,7 +41,7 @@ export const DISTRICTS = [
     after2036:
       '30 km/h home streets with protected bike lanes feed straight to a sheltered Bike & Ride and a free-moving cobalt bus lane. Parking stacks cleanly into one structure so the ground returns as a park, futsal court, wakaf, and evening pasar malam.',
     metrics: {
-      commute: '40 min -> 22–26 min* (18 km corridor)',
+      commute: 'Bus stuck in traffic -> keeps moving in its own lane*',
       noise: '~84 dB highway edge -> ~61 dB buffered*',
       shade: 'Rain-tree canopy + covered stops & wakaf',
       safety: '30 km/h raised zebras & separated bike lanes'
@@ -164,9 +164,9 @@ export const DISTRICTS = [
     before2026:
       'World-class towers rise above streets where even short hops across town feel locked to a private car, toll plazas, and hunting RM 15–25 parking.',
     after2036:
-      'Walk, bike, bus, and rail lock together with zero gaps — an illustrative 26-minute door-to-door trip from home in Shah Alam to the city centre without touching a steering wheel.',
+      'Walk, bike, bus, and rail lock together with zero gaps — an illustrative door-to-door trip from a neighbourhood to the city centre without touching a steering wheel.',
     metrics: {
-      commute: 'Illustrative 26 min door-to-door* (walk + bus + link)',
+      commute: 'Illustrative door-to-door trip* (walk + bus + link)',
       noise: 'Electric buses, priority junctions & calmer plazas',
       shade: 'Tree-lined avenues linked to station concourses',
       safety: 'Students & seniors jalan-jalan freely into the evening'
@@ -322,29 +322,29 @@ export const PLAN_CHAPTERS = [
   {
     id: 'morning-audit',
     number: '01',
-    kicker: 'The Morning Audit',
-    badge: 'Measured · Primary data',
+    kicker: 'The Bus Problem',
+    badge: 'Every neighbourhood',
     accent: '#D92332',
-    title: '18 km. 40 minutes. Every morning.',
+    title: 'The bus is stuck in the same jam.',
     lead:
-      'From Section 13, Shah Alam to Mid Valley is 18 kilometres. On a normal weekday morning bus it takes 40 minutes — because the bus sits in the exact same jam as every solo car.',
+      'Wherever you live, the morning bus sits in the exact same jam as every solo car. The bus is not the problem. It shares a lane with the cars.',
     districtId: 'subang-pj',
     viewMode: 'diamond',
     yearTarget: 0,
     highlightLayers: ['busLane', 'motoLane'],
     hasCalculator: true,
     stats: [
-      { label: 'Measured today', value: '40 min', sub: '18 km · 27.0 km/h avg' },
-      { label: 'Express bus lane*', value: '22–26 min', sub: '~138–140 hrs/yr back' }
+      { label: 'Shared lane today', value: 'Stuck', sub: 'crawls with the cars' },
+      { label: 'Own bus lane*', value: 'Moving', sub: 'rain or jam' }
     ],
     fieldNote: {
-      place: 'Author morning bus timing · Section 13 -> Mid Valley',
+      place: 'A bus stuck beside a roaring road · any neighbourhood',
       quote:
         '“You can add a bus every second, but if it still shares congestion with cars, what’s the point?”'
     },
     bullets: [
-      'Measured baseline: 18 km in 40 min (2.22 min/km). Every other travel-time number on this site is explicitly marked as an illustrative projection.',
-      'Honest planner caveat: 22 min assumes a 49 km/h limited-stop express highway corridor (~26 min at 42 km/h); stopping urban BRT averages 25–35 km/h.',
+      'No single route or commute is measured here. Every travel-time number on this site is an illustrative projection and is marked with an asterisk.',
+      'Honest planner caveat: a bus lane only helps if it is enforced and the stops and junctions give buses priority.',
       'Try your own one-way commute below to see how many days a year traffic quietly takes.'
     ],
     evidenceId: 'audit'
@@ -496,7 +496,7 @@ export const PLAN_CHAPTERS = [
       'dreamTransit'
     ],
     promiseIntro:
-      'I’m Alif, a commuter from Section 13, Shah Alam. I’m not a politician yet. Here’s my honest path.',
+      'I’m Alif, an everyday commuter. This plan is for any neighbourhood or kampung, not one street. I’m not a politician yet. Here’s my honest path.',
     promiseSteps: [
       {
         span: '2026–2027 · Learn the system',
@@ -536,22 +536,22 @@ export const PERSONAS = [
   {
     id: 'bus-rider',
     name: 'Daily bus rider',
-    role: 'Section 13 Shah Alam -> Mid Valley',
+    role: 'Any neighbourhood',
     color: '#0047AB',
     districtId: 'subang-pj',
     before2026: {
-      time: '40 min stuck in mixed traffic (18 km)',
+      time: 'Stuck in mixed traffic',
       safety: 'Waiting at an exposed kerb pole beside roaring traffic',
       noise: '~84 dB highway edge',
       shade: 'A pole and a puddle in 4:30 p.m. Hujan',
-      summary: 'Leaves early every morning because one fender-bender turns 40 minutes into an hour.'
+      summary: 'Leaves early every morning because one fender-bender turns a slow trip into a very long one.'
     },
     after2036: {
-      time: '22–26 min* in defended cobalt bus lane',
+      time: 'Keeps moving in a defended cobalt bus lane*',
       safety: 'Set back 1.5 m behind island barrier + raised zebra',
       noise: '~61 dB behind 1.2 m green noise wall*',
       shade: 'Wide monsoon roof, seating & live arrival board',
-      summary: 'Glides past stalled car lanes reliably, recovering ~138–140 hours a year*.'
+      summary: 'Glides past stalled car lanes reliably, with hours a year given back*.'
     },
     gain: 'Predictable commute, dry sheltered stops, and ~140 hours/year back* without buying a car.',
     tradeoff:
@@ -601,7 +601,7 @@ export const PERSONAS = [
       shade: 'Cool multi-storey/underground parking buildings',
       summary: 'Existing highways stay open and maintained; fewer forced solo commuters clog the road.'
     },
-    gain: 'Existing highways are never demolished, blind-spot weaving drops sharply, parking is shaded, and a real 22–26 min transit backup exists.',
+    gain: 'Existing highways are never demolished, blind-spot weaving drops sharply, parking is shaded, and a reliable transit backup exists.',
     tradeoff:
       'Honest trade-off: general cars give up 1 outer lane to buses/motorbikes, slow to 30 km/h on residential streets, and must yield at every zebra crossing.'
   },
@@ -906,7 +906,7 @@ export const PASS_PRIORITIES = [
 export const RACE_PRESETS = [
   {
     id: 'section13-midvalley',
-    label: 'Section 13 -> Mid Valley (18 km)',
+    label: 'Across the valley: car vs bus lane',
     fromId: 'section-13',
     toId: 'midvalley-okr',
     distanceKm: 18,

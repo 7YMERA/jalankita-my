@@ -1,5 +1,21 @@
 # Handoff: Jalan Kita + KakiLima (written 2026-12-01)
 
+## 0. Refocus (2026-12-23, owner): local streets first
+The product is **grounded and local**: the safer street near *you*. Sidewalks, proper highway design, bus lanes, bike lanes, underground motorbike tunnels, safe streets for school students. People should look and say "I really want that in my area, city or kampung". It is **not** a grand build-a-city project.
+Rules that follow:
+- No "18 km" or any other single-commute claim anywhere. No route number, no named origin or destination. Say "your street", "every neighbourhood".
+- The owner is a voice for many places, not the subject. Don't write copy that makes the plan about one person's journey.
+- Every feature must pass the test: *would a resident recognise their own street in it?* If it only serves a big-city spectacle (fly-through skyline, festival sets, trailers), park it.
+- Honest numbers only: label estimates as illustrative.
+- Base for this focus: the tabbed landing on `main` (Klang Valley map, Plan, Build Street studio, Take Action) with the local-streets message. The Build Street studio is the star feature. The continuous 3D city is parked.
+- UI style stays (serif headline, 3D scene, legend card); only the message changes.
+
+
+This is for a Claude project that works on two repos in parallel. Read this file first, then each repo's own log:
+- **Jalan Kita:** `docs/CLAUDE-LOG.md`, plus the skill at `7YMERA/skills` → `project-skills/jalankita-my/SKILL.md`.
+- **KakiLima:** `docs/claudes-corner.md`, plus its `CLAUDE.md`.
+
+
 This is for a Claude project that works on two repos in parallel. Read this file first, then each repo's own log:
 - **Jalan Kita:** `docs/CLAUDE-LOG.md`, plus the skill at `7YMERA/skills` → `project-skills/jalankita-my/SKILL.md`.
 - **KakiLima:** `docs/claudes-corner.md`, plus its `CLAUDE.md`.
@@ -63,7 +79,7 @@ This is for a Claude project that works on two repos in parallel. Read this file
 - Footbridges (jejantas) are fine only if they're low, have lifts, are connected to walkways and are maintained.
 - **A driving-school module:** pedestrians have priority, always stop. It teaches the law and the penalty to new drivers and test retakers, with enforcement after.
 - Evening and weekend buses so young people can *jalan-jalan* without a car.
-- The **RapidKL 750 audit** is the spine: Section 13, Shah Alam → Mid Valley, 18 km in 40 min. *"You can add a bus every second, but if it still shares congestion with cars, what's the point?"*
+- **The spine is the local street, not one commute.** Show a proper street (sidewalks, bus lane, protected bike lane, safe crossings, school streets, motorbike tunnel) so a visitor thinks "I want that in my area". No single route or distance. *"You can add a bus every second, but if it still shares congestion with cars, what's the point?"*
 
 ---
 

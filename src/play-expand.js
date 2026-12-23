@@ -52,7 +52,7 @@ export function personas(ev, st) {
   const pick = (v, g, o, b) => (v >= 75 ? g : v >= 45 ? o : b);
   const rows = [
     ['Aminah, 9', 'walks to school', clamp(aminah + (E.zebra || 0) * 5 + (E.bridge ? 8 : 0), 5, 98), E.zebra || E.bridge ? 'A raised zebra and a signal. My friends and I cross together.' : 'I can cross with my friends and I stay in the shade.', 'The crossing is long, but there is a kerb to wait behind.', 'Cars are fast and the road is so wide.'],
-    ['Pak Ali, 58', 'takes the 18 km bus', clamp(ali + (E.stops || 0) * 6 + (E.lrt ? 6 : 0), 5, 98), E.lrt ? 'I change to the LRT in two minutes. The platform is right there.' : E.stops ? 'Level boarding on a shaded island. The board says three minutes.' : 'The bus comes on time and I am dry at the stop.', 'It moves, but it still queues at some junctions.', 'Forty minutes stuck behind cars again.'],
+    ['Pak Ali, 58', 'takes the bus', clamp(ali + (E.stops || 0) * 6 + (E.lrt ? 6 : 0), 5, 98), E.lrt ? 'I change to the LRT in two minutes. The platform is right there.' : E.stops ? 'Level boarding on a shaded island. The board says three minutes.' : 'The bus comes on time and I am dry at the stop.', 'It moves, but it still queues at some junctions.', 'Forty minutes stuck behind cars again.'],
     ['Siti, 24', 'rides a motorbike', clamp(siti + (E.tunnel ? 10 : 0), 5, 98), E.tunnel ? 'My lane dips under the junction. I never wait at the lights.' : 'My own lane. Nobody squeezes me into the gutter.', 'I share the road and stay alert.', 'I weave between cars and trucks every day.'],
     ['Ravi, 31', 'cycles to work', clamp(ravi + (E.bikepark ? 8 : 0), 5, 98), E.bikepark ? 'Kerb-protected track, and a covered rack at the stop.' : 'A kerb-protected track, finally.', 'It is okay on a quiet day.', 'I would never take my kids on this road.'],
     ['Mak Cik Zainab, 67', 'walks with a pram and a stick', clamp(zainab + (E.bridge ? 14 : 0) + (E.zebra || 0) * 4, 5, 96), E.bridge ? 'The lift takes me over the road. No stairs, and it is covered.' : 'Wide, level and shaded all the way.', 'I manage, though it is tight at the bus stops.', 'The footpath is too narrow for the pram.']
@@ -73,7 +73,7 @@ const MISSIONS = [
   },
   {
     id: 'bus', title: 'Beat the 40-minute bus', start: 'federal',
-    brief: 'The 18 km bus takes 40 minutes. Get it to 25 or less without leaving drivers with a single lane.',
+    brief: 'A typical morning bus trip takes 40 minutes here. Get it to 25 or less without leaving drivers with a single lane.',
     rules: [
       ['Bus journey 25 min or less', (c) => c.ev.busMin <= 25],
       ['At least 2 car lanes each way', (c) => c.state.cars >= 2],
