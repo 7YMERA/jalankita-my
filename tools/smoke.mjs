@@ -2,7 +2,7 @@
 //   npm run build && node tools/smoke.mjs            (starts Next itself)
 //   node tools/smoke.mjs --url https://host/         (test a deployed copy)
 //   node tools/smoke.mjs --pages plan,3d/map         (subset of pages in the pages and keyboard suites)
-//   node tools/smoke.mjs --only play,city3d          (subset of suites)
+//   node tools/smoke.mjs --only pages,dialogs         (subset of suites)
 // Needs Playwright (preinstalled in Claude Code cloud sessions; otherwise `npm i -D playwright`).
 // Exit code is the number of failed checks (0 = pass). SwiftShader has no GPU, so nothing here is timed.
 import fs from 'node:fs';
@@ -60,7 +60,7 @@ async function open(url, { w = 1440, h = 900, reduce = true, wait = 5000 } = {})
 }
 
 // ── suites ─────────────────────────────────────────────────────────────────
-const PAGES = arg('pages') ? arg('pages').split(',') : ['', 'jalan-kita', 'oku-safety', 'clean-energy', 'ideas', 'worth-it', 'nuclear-101', 'explore', 'people', 'about', '3d/map', '3d/drive', '3d/klang-valley', '3d/city3d', '3d/play', '3d/city.html', '3d/buses'];
+const PAGES = arg('pages') ? arg('pages').split(',') : ['', 'jalan-kita', 'oku-safety', 'clean-energy', 'ideas', 'worth-it', 'nuclear-101', 'courtyard-flats', 'explore', 'people', 'early-days', 'about', '3d/map', '3d/drive', '3d/klang-valley', '3d/play', '3d/city.html', '3d/buses'];
 
 async function suitePages() {
   for (const url of PAGES) for (const [w, h] of [[1440, 900], [390, 844]]) {
@@ -186,27 +186,9 @@ async function suiteDialogs() {
   await b.close2();
 }
 
-// city3d: reduced motion freezes traffic and starts in a still view; normal starts the tour.
-async function suiteCity3d() {
-  console.log('city3d  motion');
-  const r = await open('3d/city3d', { reduce: true, wait: 9000 });
-  const a = await r.evaluate(() => ({ mode: window.CITY?.cam.mode, t: window.CITY?.traffic.t }));
-  await r.waitForTimeout(1500);
-  const a2 = await r.evaluate(() => window.CITY?.traffic.t);
-  ok('reduced motion: still fly view', a.mode === 'fly', a.mode);
-  ok('reduced motion: traffic frozen', a.t === a2, `${a.t} -> ${a2}`);
-  ok('motion button says off and is aria-pressed=false', (await r.getAttribute('#b-motion', 'aria-pressed')) === 'false');
-  await r.click('#b-motion'); await r.waitForTimeout(1500);
-  ok('motion button restarts traffic', await r.evaluate((t) => window.CITY.traffic.t > t, a2));
-  await r.close2();
-  const n = await open('3d/city3d', { reduce: false, wait: 9000 });
-  ok('normal motion: cinematic tour', (await n.evaluate(() => window.CITY?.cam.mode)) === 'tour');
-  await n.close2();
-}
-
 // Text over 3D or imagery: sample the real pixels behind each label.
 async function suiteContrastOver3D() {
-  for (const url of ['3d/city3d?mood=golden', '3d/city3d?mood=night', '3d/city.html']) {
+  for (const url of ['3d/map?stop=station&year=2036', '3d/drive', '3d/city.html']) {
     console.log(`contrast  ${url}`);
     const p = await open(url, { wait: 8000 });
     // late buttons (Story mode) push the others along, so wait until nothing has moved for 2 seconds before measuring
@@ -221,7 +203,9 @@ async function suiteContrastOver3D() {
         const s = getComputedStyle(e); if (s.visibility === 'hidden' || s.display === 'none' || +s.opacity === 0) continue;
         const r = e.getBoundingClientRect(); if (r.width < 2 || r.height < 2 || r.bottom < 0 || r.top > innerHeight || r.right < 0 || r.left > innerWidth) continue;
         const top = document.elementFromPoint(Math.min(innerWidth - 1, r.left + r.width / 2), Math.min(innerHeight - 1, r.top + r.height / 2)); if (!top || !(e === top || e.contains(top) || top.contains(e))) continue;
-        out.push({ t: t.slice(0, 26), color: s.color.match(/[\d.]+/g).map(Number), r: [r.left, r.top, r.width, r.height], fs: parseFloat(s.fontSize), fw: +s.fontWeight });
+        // the box of the letters, not of the button around them: a button can hold an icon too
+        const g = document.createRange(); g.selectNodeContents(n); const b = g.getBoundingClientRect(); if (b.width < 2 || b.height < 2) continue;
+        out.push({ t: t.slice(0, 26), color: s.color.match(/[\d.]+/g).map(Number), r: [b.left, b.top, b.width, b.height], fs: parseFloat(s.fontSize), fw: +s.fontWeight });
       }
       return out;
     });
@@ -250,7 +234,7 @@ async function suiteContrastOver3D() {
   }
 }
 
-const SUITES = { pages: suitePages, keyboard: suiteKeyboard, dialogs: suiteDialogs, city3d: suiteCity3d, contrast: suiteContrastOver3D };
+const SUITES = { pages: suitePages, keyboard: suiteKeyboard, dialogs: suiteDialogs, contrast: suiteContrastOver3D };
 for (const [name, fn] of Object.entries(SUITES)) {
   if (only.length && !only.includes(name)) continue;
   try { await fn(); } catch (e) { failed++; console.log(`  FAIL suite ${name} crashed: ${e.message.split('\n')[0]}`); }

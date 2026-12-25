@@ -44,7 +44,7 @@ export default defineConfig({
     assetsInlineLimit: 0,
     chunkSizeWarningLimit: 560, // three 0.128 alone is ~515 kB and is shared by every page
     rollupOptions: {
-      input: { map: 'map.html', drive: 'drive.html', klang: 'klang-valley.html', play: 'play.html', city3d: 'city3d.html', city: 'city.html', buses: 'buses.html' },
+      input: { map: 'map.html', drive: 'drive.html', klang: 'klang-valley.html', play: 'play.html', city: 'city.html', buses: 'buses.html' },
       output: {
         manualChunks: {
           three: ['three'],

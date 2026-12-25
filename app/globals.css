@@ -374,7 +374,7 @@ main:focus-visible {
 
 /* The hypermarket car park. Same idea as the crossing: scrolling builds it, and the sky goes from day to evening. */
 .carpark-section { background: #a9d4ee; color: #14191f; }
-.carpark { height: 560svh; background: color-mix(in srgb, #10263f var(--night, 0%), #a9d4ee); }
+.carpark { height: calc(var(--steps, 6) * 93svh); background: color-mix(in srgb, #10263f var(--night, 0%), #a9d4ee); }
 .carpark-stage { position: sticky; top: 0; height: 100svh; overflow: hidden; }
 .carpark-stage :is(img, canvas) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .carpark-stage picture:has(+ canvas[data-ready]) { visibility: hidden; }
@@ -394,7 +394,7 @@ main:focus-visible {
   .carpark-stage canvas { display: none; }
   .carpark-stage img { position: static; height: auto; }
   .carpark-steps { display: grid; gap: 1rem; margin-top: 1.5rem; padding-inline: 1.25rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); }
-  .carpark-steps li { position: static; width: auto; opacity: 1; translate: none; }
+  .carpark-steps li, .carpark-steps li.is-on { position: static; width: auto; opacity: 1; translate: none; }
 }
 
 /* The home page ride: one 3D map, scrolled from home to KL. The sky colours are set by src/journey/ride.js. */
@@ -516,3 +516,24 @@ body:has(.ride) header.sticky { background: rgb(255 255 255 / 0.97); }
     .fold::details-content { content-visibility: visible; height: auto; }
   }
 }
+
+/* Early days: two train lines run down the page and become one at the merge. */
+.early, .early-key { --kl: var(--green); --jk: var(--brand); --one: #ffc02e; }
+.early > li { position: relative; padding: 0 0 4.5rem 3.25rem; scroll-margin-top: 6rem; }
+.early > li::before, .early > li::after { content: ""; position: absolute; top: 0; bottom: 0; width: 6px; }
+.early > li::before { left: 6px; background: var(--kl); }
+.early > li::after { left: 20px; background: var(--jk); }
+.early > li[data-line="kakilima"]::after { content: none; }
+.early > li[data-line="kakilima"] + li[data-line="jalankita"]::after { top: 8px; }
+.early > li:first-child::before { top: 8px; }
+.early > li[data-line="both"]::before { left: 13px; background: var(--one); }
+.early > li[data-line="both"]::after { content: none; }
+.early > li[data-end] { padding-bottom: 0; }
+.early > li[data-end]::before { bottom: auto; height: 1rem; }
+.early > li > :first-child::before { content: ""; position: absolute; z-index: 1; top: 0; left: -1px; width: 20px; height: 20px; border: 4px solid #14191f; border-radius: 50%; background: #fff; }
+.early > li[data-line="jalankita"] > :first-child::before { left: 13px; }
+.early > li[data-line="both"] > :first-child::before { left: 2px; width: 28px; height: 28px; }
+.early-key span::before { content: ""; display: inline-block; width: 1.5rem; height: 6px; margin-right: 0.5rem; vertical-align: middle; background: var(--kl); }
+.early-key [data-line="jalankita"]::before { background: var(--jk); }
+.early-key [data-line="both"]::before { background: var(--one); }
+@media (max-width: 639px) { .early > li { padding: 0 0 3.5rem 2.6rem; } }

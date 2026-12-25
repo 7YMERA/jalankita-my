@@ -29,7 +29,7 @@ Run lint, check, build and smoke before pushing.
 | `/explore` | The way into the 3D pages | `app/explore/page.tsx` |
 | `/3d/map` | Home to KL: six stops, 2026 and 2036 | `map.html`, `src/journey/` (words in `stops.js`, scene in `world.js`) |
 | `/3d/klang-valley` | The older, detailed Klang Valley map | `klang-valley.html`, `src/mapMode.js`, `src/v2/` |
-| `/3d/play`, `/3d/city3d`, `/3d/buses` | Vite and Three.js pages | `play.html`, `city3d.html`, `buses.html`, `src/` |
+| `/3d/play`, `/3d/buses` | Vite and Three.js pages | `play.html`, `buses.html`, `src/` |
 
 ## Blender pictures
 

@@ -124,6 +124,11 @@ export default function PlanPage() {
             <div className="mt-8">
               <Compare before={u.before} after={u.after} beforeAlt={u.beforeAlt} afterAlt={u.afterAlt} label={u.title} start={u.id === "flats" ? 22 : 50} />
             </div>
+            {u.id === "flats" && (
+              <p className="mt-6">
+                Going further: <Link href="/courtyard-flats" className="link">New flats with a garden every kitchen can see</Link>
+              </p>
+            )}
             {u.quote && (
             <blockquote className="mt-10 font-display text-h3 leading-snug font-semibold">
               “{u.quote.text}”

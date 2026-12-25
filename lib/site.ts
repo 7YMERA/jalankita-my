@@ -7,10 +7,12 @@ export const navLinks = [
 
 export const footerLinks = [
   { href: "/ideas", text: "Map of ideas" },
+  { href: "/courtyard-flats", text: "Courtyard flats" },
   { href: "/worth-it", text: "Is it worth the money?" },
   { href: "/nuclear-101", text: "Nuclear crash course" },
   { href: "/people", text: "People" },
   { href: "/explore", text: "Explore in 3D" },
+  { href: "/early-days", text: "Early days" },
   { href: "/about", text: "About" },
 ];
 
