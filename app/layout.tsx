@@ -53,10 +53,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             <FooterList
               title="Straight into 3D"
               links={[
+                { href: "/3d/drive", text: "Drive my bus" },
                 { href: "/3d/map", text: "Home to KL" },
                 { href: "/3d/klang-valley", text: "Klang Valley, in detail" },
                 { href: "/3d/play", text: "Street builder" },
-                { href: "/3d/city3d", text: "Kota Kita" },
               ]}
               plain
             />

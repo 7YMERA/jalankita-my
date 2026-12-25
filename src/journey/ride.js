@@ -19,7 +19,7 @@ export const LEGS = [
   { id: 'road', view: { ...by.road, d: 66, el: 22 }, len: 1.15, line: [-25, 27] },
   { id: 'station', view: { ...by.station, d: 100, el: 25 }, len: 1.15, line: [27, 88] },
   { id: 'city', view: { ...by.city, d: 80, el: 27 }, len: 1.15, line: [88, 158] },
-  { id: 'power', view: { ...by.power, d: 94, el: 22 }, len: 1.15, line: [158, 230] },
+  { id: 'power', view: { ...by.power, d: 135, el: 21 }, len: 1.15, line: [158, 230] },
   { id: 'end', view: { ...over, az: 14, el: 30 }, len: 1, line: [230, 230] },
 ];
 const TOTAL = LEGS.reduce((a, l) => a + l.len, 0);
@@ -74,15 +74,16 @@ export async function startRide({ canvas, section, onTick }) {
   for (const m of [pole, lamp, pool]) { m.frustumCulled = false; scene.add(m); }
 
   const tall = () => innerWidth < 760 || innerHeight > innerWidth;
-  const view = (v) => ({ y: 3, ...v, ...(tall() ? v.tall ?? { d: v.d * 1.12 } : {}) });
+  const view = (v) => ({ y: 3, ...v, ...(tall() ? v.tall ?? { d: v.d * 1.8, el: v.el + 7 } : {}) });
   let w = 1, h = 1, open = 0, shift = -1, p = 0, want = 0, front = 1e9, live = false, dead = false, raf = 0, last = 0, clock = 0, yaw = 0, yawTo = 0, tilt = 0, drag = null, leg = -1, sum = 0, n = 0, slow = 0, prev = 0;
   const size = () => {
     w = canvas.clientWidth; h = canvas.clientHeight; if (!w || !h) return; R.setSize(w, h, false); cam.aspect = w / h;
     street.layout(tall()); aim(Math.max(0, shift)); if (front !== 1e9) R.render(scene, cam);
   };
   // the letters sit in the middle of the screen, the stops sit beside their road sign
-  const aim = (k) => { shift = k; if (tall()) cam.setViewOffset(w, h, 0, h * .1 * k, w, h); else cam.setViewOffset(w, h, -w * .13 * k, -h * .02 * k, w, h); cam.updateProjectionMatrix(); };
-  const read = () => { const r = section.getBoundingClientRect(); want = clamp(-r.top / (r.height - innerHeight)); };
+  const aim = (k) => { shift = k; if (tall()) cam.setViewOffset(w, h, 0, h * .07 * k, w, h); else cam.setViewOffset(w, h, -w * .13 * k, -h * .02 * k, w, h); cam.updateProjectionMatrix(); };
+  // measured against the stage, not the window: phone toolbars come and go
+  const read = () => { const r = section.getBoundingClientRect(); want = clamp(-r.top / (r.height - canvas.clientHeight)); };
   const A = new THREE.Color(), B = new THREE.Color(), hex = (a, b, k) => A.set(a).lerp(B.set(b), k);
   const v3 = new THREE.Vector3();
   function light(tgt, dist) {

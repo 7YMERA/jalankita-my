@@ -41,10 +41,13 @@ button { font: inherit; color: inherit; cursor: pointer; }
 
 @media (max-width: 760px), (orientation: portrait) {
   .year button { padding-inline: 15px; }
-  .card { top: auto; bottom: calc(var(--bar, 96px) + 14px); left: 14px; right: 14px; width: auto; max-width: 34rem; padding: 14px 18px 10px; }
-  .card h1 { font-size: 1.6rem; } .card p { margin-top: 6px; font-size: 1.0625rem; line-height: 1.4; } .do { margin-top: 10px; gap: 4px 14px; } .do button { padding-inline: 14px; }
-  .line { padding-inline: 4px; }
-  .line button { font-size: .875rem; }
+  .top { padding: 10px 12px; } .year button { min-height: 44px; padding-inline: 13px; font-size: 1.15rem; }
+  .card { top: auto; bottom: calc(var(--bar, 72px) + 10px); left: 10px; right: 10px; width: auto; max-width: 34rem; padding: 10px 14px 6px; border-width: 3px; outline-width: 3px; border-radius: 12px; }
+  .card h1 { font-size: 1.3rem; } .card p { margin-top: 4px; font-size: 1rem; line-height: 1.35; } .do { margin-top: 6px; gap: 2px 14px; } .do button { min-height: 44px; padding-inline: 14px; } .do a { min-height: 44px; }
+  .line { padding: 6px 4px max(6px, env(safe-area-inset-bottom)); }
+  .line ol::before { top: 8px; height: 6px; }
+  .line button { min-height: 48px; font-size: .8125rem; }
+  .line button::before { width: 18px; height: 18px; margin: 2px auto 6px; border-width: 4px; outline-width: 2px; }
   .pin { font-size: .875rem; padding: 5px 8px 3px; }
 }
 @media (orientation: landscape) and (max-height: 560px) {

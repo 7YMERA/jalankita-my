@@ -1,3 +1,4 @@
+import { Fold } from "@/components/Fold";
 import type { Metadata } from "next";
 import Link from "next/link";
 import Commute from "@/components/Commute";
@@ -79,6 +80,7 @@ export default function PlanPage() {
               <div className="mt-8">
                 <Compare before={g.before} after={g.after} beforeAlt={g.beforeAlt} afterAlt={g.afterAlt} label={g.title} />
               </div>
+              <Fold label="What gets built, and the cost" topic={g.title}>
               <div className="mt-8 grid gap-8 sm:grid-cols-2">
                 <div>
                   <h3 className="text-h3">What gets built</h3>
@@ -93,6 +95,7 @@ export default function PlanPage() {
                   <p className="mt-2">{g.cost}</p>
                 </div>
               </div>
+              </Fold>
               <blockquote className="mt-10 font-display text-h3 leading-snug font-semibold">
                 “{g.quote.text}”
                 <footer className="mt-2 font-sans text-small font-normal text-muted">{g.quote.place}</footer>
@@ -121,6 +124,13 @@ export default function PlanPage() {
             <div className="mt-8">
               <Compare before={u.before} after={u.after} beforeAlt={u.beforeAlt} afterAlt={u.afterAlt} label={u.title} start={u.id === "flats" ? 22 : 50} />
             </div>
+            {u.quote && (
+            <blockquote className="mt-10 font-display text-h3 leading-snug font-semibold">
+              “{u.quote.text}”
+              <footer className="mt-2 font-sans text-small font-normal text-muted">{u.quote.place}</footer>
+            </blockquote>
+            )}
+            <Fold label={u.rule ? "The build, cost and rules" : "The build, cost and proof"} topic={u.title}>
             <div className="mt-8 grid gap-8 sm:grid-cols-2">
               <div>
                 <h3 className="text-h3">What gets built</h3>
@@ -146,12 +156,6 @@ export default function PlanPage() {
                 </ol>
               </div>
             )}
-            {u.quote && (
-            <blockquote className="mt-10 font-display text-h3 leading-snug font-semibold">
-              “{u.quote.text}”
-              <footer className="mt-2 font-sans text-small font-normal text-muted">{u.quote.place}</footer>
-            </blockquote>
-            )}
             {u.proofs.map((x) => (
             <p key={x.text} className="mt-6">
               {x.text}{" "}
@@ -161,6 +165,7 @@ export default function PlanPage() {
               </a>
             </p>
             ))}
+            </Fold>
           </section>
           ))}
 

@@ -8,7 +8,7 @@ const securityHeaders = [
 ];
 
 // The Vite pages (map, street builder, 3D city) live in public/3d after `npm run build:3d`.
-const lab = ["map", "klang-valley", "play", "city3d", "city", "buses", "offline"];
+const lab = ["map", "drive", "klang-valley", "play", "city3d", "city", "buses", "offline"];
 
 const nextConfig: NextConfig = {
   async headers() {
@@ -41,7 +41,7 @@ const nextConfig: NextConfig = {
       ...["district", "year"].map((k) => oldHome(k, "/3d/map")),
 
       to("/index.html", "/"),
-      ...["play", "city3d", "city", "buses"].flatMap((p) => [
+      ...["drive", "play", "city3d", "city", "buses"].flatMap((p) => [
         to(`/${p}`, `/3d/${p}`),
         to(`/${p}.html`, `/3d/${p}`),
       ]),

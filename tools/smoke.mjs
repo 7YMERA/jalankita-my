@@ -60,7 +60,7 @@ async function open(url, { w = 1440, h = 900, reduce = true, wait = 5000 } = {})
 }
 
 // ── suites ─────────────────────────────────────────────────────────────────
-const PAGES = arg('pages') ? arg('pages').split(',') : ['', 'jalan-kita', 'oku-safety', 'clean-energy', 'ideas', 'worth-it', 'nuclear-101', 'explore', 'people', 'about', '3d/map', '3d/klang-valley', '3d/city3d', '3d/play', '3d/city.html', '3d/buses'];
+const PAGES = arg('pages') ? arg('pages').split(',') : ['', 'jalan-kita', 'oku-safety', 'clean-energy', 'ideas', 'worth-it', 'nuclear-101', 'explore', 'people', 'about', '3d/map', '3d/drive', '3d/klang-valley', '3d/city3d', '3d/play', '3d/city.html', '3d/buses'];
 
 async function suitePages() {
   for (const url of PAGES) for (const [w, h] of [[1440, 900], [390, 844]]) {
@@ -158,6 +158,19 @@ async function suiteDialogs() {
   ok('the year switch says 2036', (await m.getAttribute('[data-year="2036"]', 'aria-pressed')) === 'true');
   ok('the link keeps the stop and year', m.url().endsWith('?stop=road&year=2036'), m.url());
   await m.close2();
+
+  console.log('dialogs  drive my bus');
+  const d = await open('3d/drive', { wait: 500, reduce: true });
+  await d.waitForSelector('body[data-ready]', { timeout: 40000 });
+  await d.focus('#start'); await d.keyboard.press('Enter'); await d.waitForTimeout(300);
+  ok('starting moves focus to Go', (await d.evaluate(() => document.activeElement.id)) === 'go');
+  await d.keyboard.down('Space'); await d.evaluate(() => window.DRIVE.tick(2)); await d.keyboard.up('Space');
+  ok('holding Space drives the bus', await d.evaluate(() => window.DRIVE.state.x > -217));
+  await d.focus('#lane'); await d.keyboard.press('Enter'); await d.waitForTimeout(300);
+  ok('the lane button turns the street to 2036', (await d.textContent('#year')) === '2036' && await d.evaluate(() => window.DRIVE.state.lane));
+  await d.evaluate(() => { window.DRIVE.at(121); window.DRIVE.tick(1); });
+  ok('arriving shows the result and moves focus there', (await d.textContent('#title')).startsWith('KL in') && (await d.evaluate(() => document.activeElement.id)) === 'start');
+  await d.close2();
 
   console.log('dialogs  builder coach');
   const b = await open('3d/play', { wait: 4000, reduce: true });

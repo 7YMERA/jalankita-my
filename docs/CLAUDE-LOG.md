@@ -1,6 +1,8 @@
 # Jalan Kita (jalankita-my, formerly ruangkita-my / alif-manifesto) handoff & agent log
 
 ## 2026-12-25 Car park scroll, under the highway, two new ideas
+- Phones come first: most visitors open the link on one. The ride shows one slim sign with the words swapping by year, the camera stands further back, and long lists on Jalan Kita fold (`Fold.tsx`). In the 3D world the railway runs through the station, the KL street ends at a roundabout and the power plant has its own headland.
+- Drive my bus (`drive.html`, `src/journey/drive.js`) takes Kota Kita's place on Explore, in the footer and in goal 1. The owner called Kota Kita ugly. Its page still opens at `/3d/city3d` but nothing links to it.
 - New opening for the ride: a shophouse row spelling KAKILIMA (`src/journey/street.js`), repainted as the owner's bus pulls the yellow line past. Phones get KAKI over LIMA. The owner's own line, "what if i were to have power to change my country in 10 years? what would i do?", stays word for word on the home page and in the README. Never reword it, only expand under it.
 - README cut to a short page with GIFs (`docs/gifs`). How to work on the site is now in `docs/DEVELOPING.md`, the first version's notes in `docs/OLD-3D-NOTES.md`. The repo was renamed to `7YMERA/kakilima-my`.
 - Main page is now a ride: `components/Ride.tsx` and `src/journey/ride.js` fly through the `/3d/map` world on scroll, with a 2026/2036 line (`world.setFront`), day to night light and a stop bar. With reduced motion or no WebGL it becomes a still map and a list. The crossing scene moved to `/oku-safety`. `public/img/ride-*.webp` are screenshots of the first view: retake them if that view changes.

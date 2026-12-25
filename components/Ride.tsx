@@ -28,7 +28,7 @@ export default function Ride() {
       .then(async ({ startRide, seat }) => {
         jump.current = (i) => {
           const el = root.current!;
-          scrollTo({ top: el.offsetTop + seat(i) * (el.offsetHeight - innerHeight), behavior: "smooth" });
+          scrollTo({ top: el.offsetTop + seat(i) * (el.offsetHeight - canvas.current!.clientHeight), behavior: "smooth" });
         };
         stop = await startRide({
           canvas: canvas.current!,
@@ -82,7 +82,7 @@ export default function Ride() {
         </p>
 
         <a href="#after-ride" className={cn("ride-skip", away && "is-away")}>
-          Skip the ride ↓
+          Skip <span className="max-sm:sr-only">the ride</span> <span aria-hidden="true">↓</span>
         </a>
 
         <ol className="ride-signs">
@@ -133,7 +133,7 @@ export default function Ride() {
         <nav aria-label="Stops on the ride" className="ride-line">
           <div>
             <span ref={train} className="ride-train" aria-hidden="true" />
-            {[...stops.map((s) => s.name), "Whole map"].map((name, i) => (
+            {[...stops.map((s) => s.name), "Map"].map((name, i) => (
               <button key={name} type="button" aria-current={leg === i + 1 ? "step" : undefined} onClick={() => jump.current(i + 1)}>
                 {name}
               </button>

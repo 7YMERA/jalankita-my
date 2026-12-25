@@ -41,7 +41,7 @@ export const goals: Goal[] = [
     after: "/img/lanes-2036.webp",
     beforeAlt: "3D model of a six-lane road full of cars, with a bus stuck among them",
     afterAlt: "The same road with a blue bus lane, a yellow motorbike lane and a green bike track on each side",
-    see: { href: "/3d/play", label: "Build this street yourself" },
+    see: { href: "/3d/drive", label: "Drive my bus and feel it" },
   },
   {
     n: 2,

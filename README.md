@@ -21,6 +21,12 @@ I’m Alif, and I’d start with the street outside your house. My bus takes 40 
 
 ## The ideas
 
+### Give the bus its own lane
+
+Don't take my word for it. [Drive my bus](https://kakilima-my.vercel.app/3d/drive): sit in the 2026 jam, then press one button.
+
+<a href="https://kakilima-my.vercel.app/3d/drive"><img src="docs/gifs/drive.gif" alt="A bus creeps along behind cars. A yellow line sweeps down the road, a blue bus lane opens up, and the bus drives off towards Kuala Lumpur." width="100%"></a>
+
 ### Turn the car park into a place to hang out
 
 The hypermarket stays. The cars stack up in one building, and cafés, futsal and a cinema move in.

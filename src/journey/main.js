@@ -43,7 +43,7 @@ async function start() {
   const tall = () => innerWidth < 760 || innerHeight > innerWidth;
   let fly = null, morph = null, y = year === 2036 ? 1 : 0, clock = 0, last = 0, prev = 0, sum = 0, n = 0, slow = 0, dirty = true;
   const view = (s) => {
-    const o = tall() ? { ...s, d: s.d * 1.12, ...s.tall } : s, a = o.az * Math.PI / 180, e = o.el * Math.PI / 180;
+    const o = tall() ? { ...s, d: s.d * 1.7, el: s.el + 5, ...s.tall } : s, a = o.az * Math.PI / 180, e = o.el * Math.PI / 180;
     const t = new THREE.Vector3(o.x, 2, o.z);
     return { t, p: new THREE.Vector3(Math.sin(a) * Math.cos(e), Math.sin(e), Math.cos(a) * Math.cos(e)).multiplyScalar(o.d).add(t) };
   };
@@ -85,7 +85,7 @@ async function start() {
     if (fly) { fly.k = Math.min(1, fly.k + dt / 1.7); const e = ease(fly.k); ctl.target.lerpVectors(fly.t0, fly.t, e); cam.position.lerpVectors(fly.p0, fly.p, e); cam.position.y += Math.sin(Math.PI * e) * fly.lift; if (fly.k === 1) fly = null; dirty = true; }
     if (morph) { morph.k = Math.min(1, morph.k + dt / morph.len); y = morph.from + (morph.to - morph.from) * morph.k; world.setYear(y, morph.x); if (morph.k === 1) morph = null; dirty = true; }
     if (!calm.matches) { clock += dt; world.move(clock); dirty = true; }
-    ctl.target.x = Math.max(EDGE.x0, Math.min(EDGE.x1, ctl.target.x)); ctl.target.z = Math.max(EDGE.z0, Math.min(EDGE.z1, ctl.target.z)); ctl.target.y = 2;
+    ctl.target.x = Math.max(EDGE.x0, Math.min(EDGE.x1, ctl.target.x)); ctl.target.z = Math.max(EDGE.z0 - 50, Math.min(EDGE.z1, ctl.target.z)); ctl.target.y = 2;
     ctl.update();
     // slow machine: fewer pixels first, then no shadows
     if (slow < 3 && document.body.dataset.ready !== undefined && !fly) { sum += now - prev; if (++n === 50) { if (sum / n > 30) { slow++; if (slow === 1) R.setPixelRatio(1); else { R.shadowMap.autoUpdate = false; sun.castShadow = false; } size(); } sum = n = 0; } } prev = now;

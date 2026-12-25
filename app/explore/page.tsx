@@ -4,18 +4,18 @@ import { buttonVariants } from "@/components/ui/button";
 
 export const metadata: Metadata = {
   title: "Explore in 3D",
-  description: "Walk a Malaysian city built on the plan, design your own 36 metre street, or fly over the Klang Valley in 2026 and 2036.",
+  description: "Drive my bus through the jam, design your own 36 metre street, or fly over the Klang Valley in 2026 and 2036.",
 };
 
 const places = [
   {
-    href: "/3d/city3d",
-    title: "Kota Kita",
-    body: "One continuous Malaysian city: shophouses, a night market, a kampung and a lake. Walk it, ride the MRT, drive the bus, or follow someone’s day in story mode.",
-    action: "Enter the city",
-    size: "About 5 MB. Best on a laptop.",
-    img: "/img/city.webp",
-    alt: "Street view of Kota Kita with bus, motorbike and bike lanes leading to the skyline",
+    href: "/3d/drive",
+    title: "Drive my bus",
+    body: "Get stuck in the 2026 jam, like I do every morning. Then press one button, give the bus its own lane and drive to KL.",
+    action: "Start driving",
+    size: "Works on phones. One button to drive.",
+    img: "/img/drive.webp",
+    alt: "Behind a bus in its own blue lane. A yellow line crosses the road ahead, and past it every lane is still jammed with cars",
   },
   {
     href: "/3d/play",
