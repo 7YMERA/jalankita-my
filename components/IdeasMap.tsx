@@ -2,7 +2,7 @@ import Link from "next/link";
 import { cn } from "@/lib/cn";
 
 // Every idea on the site as a transit map. Each line is a theme and they all meet at the station.
-type Stop = { text: string; href: string; x: number; y: number; at?: "above" | "below" };
+type Stop = { text: string; href: string; x: number; y: number; at?: "above" | "below" | "left" };
 type Line = { id: string; name: string; bg: string; stroke: string; path: string; stops: Stop[] };
 
 const lines: Line[] = [
@@ -42,7 +42,7 @@ const lines: Line[] = [
       { text: "Under highways", href: "/jalan-kita#under", x: 225, y: 550, at: "below" },
       { text: "Stacked parking", href: "/jalan-kita#flats", x: 325, y: 550, at: "above" },
       { text: "Homes by the station", href: "/jalan-kita#goal-2", x: 395, y: 550, at: "below" },
-      { text: "Courtyard flats", href: "/courtyard-flats", x: 490, y: 451, at: "below" },
+      { text: "Courtyard flats", href: "/courtyard-flats", x: 490, y: 451, at: "left" },
     ],
   },
   {
@@ -68,9 +68,9 @@ export default function IdeasMap() {
             <g key={l.id}>
               {l.stops.map((s) => (
                 <Link key={s.text} href={s.href} className="map-stop" aria-label={s.text}>
-                  <rect x={s.x - 78} y={s.at === "above" ? s.y - 46 : s.y - 16} width="156" height="62" fill="transparent" />
+                  <rect x={s.at === "left" ? s.x - 155 : s.x - 78} y={s.at === "above" ? s.y - 46 : s.at === "left" ? s.y - 31 : s.y - 16} width={s.at === "left" ? 171 : 156} height="62" fill="transparent" />
                   <circle cx={s.x} cy={s.y} r="10" fill="var(--bg)" stroke="var(--text)" strokeWidth="4.5" />
-                  <text x={s.x} y={s.at === "above" ? s.y - 25 : s.y + 37} textAnchor="middle">
+                  <text x={s.at === "left" ? s.x - 21 : s.x} y={s.at === "above" ? s.y - 25 : s.at === "left" ? s.y + 6 : s.y + 37} textAnchor={s.at === "left" ? "end" : "middle"}>
                     {s.text}
                   </text>
                 </Link>

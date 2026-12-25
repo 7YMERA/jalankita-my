@@ -394,7 +394,7 @@ main:focus-visible {
   .carpark-stage canvas { display: none; }
   .carpark-stage img { position: static; height: auto; }
   .carpark-steps { display: grid; gap: 1rem; margin-top: 1.5rem; padding-inline: 1.25rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); }
-  .carpark-steps li { position: static; width: auto; opacity: 1; translate: none; }
+  .carpark-steps li, .carpark-steps li.is-on { position: static; width: auto; opacity: 1; translate: none; }
 }
 
 /* The home page ride: one 3D map, scrolled from home to KL. The sky colours are set by src/journey/ride.js. */
