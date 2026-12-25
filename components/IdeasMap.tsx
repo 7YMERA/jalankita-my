@@ -35,6 +35,7 @@ const lines: Line[] = [
     id: "places", name: "Places", bg: "bg-lane-moto", stroke: "var(--lane-moto)", path: "M140 550H380L600 330",
     stops: [
       { text: "Car parks into parks", href: "/jalan-kita#goal-3", x: 200, y: 550, at: "below" },
+      { text: "Recycling points", href: "/ideas#recycling", x: 290, y: 550, at: "above" },
       { text: "Homes by the station", href: "/jalan-kita#goal-2", x: 380, y: 550, at: "below" },
     ],
   },

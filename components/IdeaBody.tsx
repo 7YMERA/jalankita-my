@@ -35,6 +35,12 @@ export default function IdeaBody({ idea, level = 4 }: { idea: Idea; level?: 3 | 
             </div>
           </div>
         )}
+        {idea.id === "recycling" && (
+          <figure className="my-8 flex items-center gap-5">
+            <Image src="/img/recycled-28kg.webp" alt="Screen on the clothing bin reading: Tack! Thank you! Total recyclables collected, 28.0 kg" width={960} height={880} sizes="240px" className="w-1/2 max-w-60 rounded-md" />
+            <figcaption className="font-display text-h3 font-bold">28 kg of clothes, one trip</figcaption>
+          </figure>
+        )}
         <H className="mt-8 text-h3">What I’d ask for</H>
         <ul className="mt-2 list-disc space-y-2 pl-5 marker:text-brand">
           {idea.asks.map((a) => (

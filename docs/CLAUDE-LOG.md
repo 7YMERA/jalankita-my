@@ -5,6 +5,7 @@
 - Slogan is now "Lintas dengan selamat dan tak harapkan nasib" (owner's words). Never bring back "Selamat, bukan nasib"; the owner finds it cringy.
 - Images and clips with the old slogan baked in: `docs/hero/*` and any share trailers. Not remade; the capture scripts now use the new line but the longer text is unchecked there.
 - Main page opens with a street you cross by scrolling (`components/Crossing.tsx`), then three points: teach drivers to let people pass, sidewalks that cars climb over, streets that force low speed (`content/ways.ts`). Frames and stills come from `blender/scripts/integration/crossing.py`.
+- Recycling idea added at `/ideas#recycling` (2026-12-25, from the owner's IPC visit): drop-off walls at malls and stations for points or cash. Render from `blender/scripts/integration/recycling.py`. Only the photo with no people in it is used.
 - Structure (owner's list): main page, then Jalan Kita, OKU safety and Clean energy in the menu, and links to other sites as a split-flap board at the bottom of the main page (`components/Departures.tsx`). Everything else is in the footer.
 - New: `/oku-safety` (step-free trip, Singapore lessons, Blender station renders), a transit-style map of ideas on `/` and `/ideas`, a larger `/people`.
 - Address: `kakilima-my.vercel.app` becomes the main one after the merge and `jalankita-my.vercel.app` redirects to it (owner's decision). Links in the code already use the new address.

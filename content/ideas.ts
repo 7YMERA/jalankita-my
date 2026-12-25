@@ -92,6 +92,46 @@ export const ideas: Idea[] = [
     ],
   },
   {
+    id: "recycling",
+    title: "Recycle where you already shop",
+    short: "I travelled across town to recycle my old clothes, and the place was busy. The demand is there. The drop-off points aren’t.",
+    lane: "bg-lane-bike",
+    body: [
+      "I went all the way to IPC, in Mutiara Damansara, just to use its recycling centre. It was busy. People were scanning their phones, weighing bags and collecting points.",
+      "So don’t tell me Malaysians won’t recycle. Most of us just don’t have anywhere close to do it. Put one at the mall or hypermarket I already go to, give me points or a bit of cash, and I’d do it every week. Serious.",
+    ],
+    asks: [
+      "A drop-off wall at every big mall and hypermarket, in a couple of parking bays by the entrance",
+      "The same wall at LRT and MRT stations, so it’s on the way and you don’t need a car",
+      "Points you can spend in that shop, or cash. A small amount is enough to build the habit",
+      "Clothes too, not only bottles and cans",
+    ],
+    catch: "Nobody gets rich from this. It’s pocket money, not an income. Someone also has to empty the machines, clean them and have a real buyer for what’s inside, or it’s only a nicer-looking bin.",
+    links: { goal: "goal-3", text: "Goal 3: car parks into places for people" },
+    checks: [
+      {
+        claim: "The demand is there",
+        finding: "One busy visit is what I saw, not a survey. But the national recycling rate did go up, from 35.38% in 2023 to 37.9% in 2024.",
+        sources: [{ name: "Asia News Network, April 2026", href: "https://asianews.network/40-of-malaysias-trash-is-recyclable/" }],
+      },
+      {
+        claim: "There’s nowhere to do it",
+        finding:
+          "It’s starting to change. In October 2025 Selangor’s waste company planned about 100 machines that pay you for paper, cartons, plastic, aluminium and cooking oil. Masjid Jamek and KLCC LRT stations have machines that give points.",
+        sources: [
+          { name: "The Star, on Selangor", href: "https://www.thestar.com.my/metro/metro-news/2025/10/06/selangor-rolls-out-ai-powered-recycling-vending-machines" },
+          { name: "The Star, on the LRT", href: "https://www.thestar.com.my/metro/metro-news/2026/01/06/green-win-for-commuters-at-two-lrt-stations-in-kl" },
+        ],
+      },
+      {
+        claim: "Putting it at supermarkets can work nationwide",
+        finding:
+          "Singapore is doing it for bottles and cans. You pay a 10-cent deposit and get it back at over 1,000 machines, many at large supermarkets. More than 90% of public housing homes are within a five-minute walk of one.",
+        sources: [{ name: "National Environment Agency, Singapore", href: "https://www.nea.gov.sg/our-services/waste-management/beverage-container-return-scheme" }],
+      },
+    ],
+  },
+  {
     id: "power",
     title: "Run the trains on nuclear",
     short: "Electric trains are only as clean, and as cheap to run, as the power behind them. Ours still comes mostly from coal and gas.",

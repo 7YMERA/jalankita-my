@@ -357,15 +357,17 @@ main:focus-visible {
 .crossing-signs p { margin-top: 0.5rem; }
 .crossing-skip { position: absolute; right: 1.25rem; bottom: 1rem; display: inline-flex; min-height: 44px; align-items: center; padding-inline: 1rem; border-radius: 8px; background: #14191f; color: #fff; font-weight: 700; }
 @media (orientation: portrait) {
+  .crossing-title { bottom: 1rem; }
+  .crossing-hint { position: absolute; left: 0; bottom: 0; min-height: 44px; display: flex; align-items: center; margin: 0; }
   .crossing-title { top: 5.4rem; width: auto; left: 1.25rem; right: 1.25rem; }
   .crossing-title h1 { font-size: clamp(2.3rem, 10.6vw, 5rem); }
-  .crossing-signs li { bottom: 4.6rem; left: 1.25rem; right: 1.25rem; margin-inline: auto; }
+  .crossing-signs li { top: 5.4rem; bottom: auto; left: 1.25rem; right: 1.25rem; margin-inline: auto; }
 }
 @media (prefers-reduced-motion: reduce) {
   .crossing { height: auto; }
   .crossing-stage { position: static; height: auto; margin: 0; padding-bottom: 3rem; }
   .crossing-stage canvas, .crossing-hint, .crossing-skip { display: none !important; }
   .crossing-stage img, .crossing-title, .crossing-signs li { position: static; height: auto; width: auto; opacity: 1; translate: none; }
-  .crossing-words { height: auto; }
+  .crossing-words { height: auto; padding-top: 1.5rem; }
   .crossing-signs { display: grid; gap: 1.5rem; margin-top: 2.5rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); }
 }

@@ -119,7 +119,7 @@ export default function Crossing() {
                 Read Jalan Kita
               </Link>
             </div>
-            <p className="crossing-hint mt-5 font-bold">Scroll to cross the road ↓</p>
+            <p className="crossing-hint mt-5 font-bold">Scroll to cross<span className="max-sm:hidden"> the road</span> ↓</p>
           </div>
           <ol className="crossing-signs">
             {signs.map((s) => (
