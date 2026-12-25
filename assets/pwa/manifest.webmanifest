@@ -1,13 +1,13 @@
 {
-  "name": "Jalan Kita",
-  "short_name": "Jalan Kita",
+  "name": "KakiLima",
+  "short_name": "KakiLima",
   "description": "An interactive 3D plan for safer Malaysian streets, 2026 to 2036.",
-  "start_url": "../../index.html",
-  "scope": "../../",
+  "start_url": "/",
+  "scope": "/",
   "display": "standalone",
   "orientation": "any",
   "background_color": "#0a2a63",
-  "theme_color": "#fcf9f3",
+  "theme_color": "#ffffff",
   "icons": [
     {
       "src": "icon-192.png",

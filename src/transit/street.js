@@ -10,7 +10,7 @@ import { Parts, extrudeCentered, rrShape, labelTexture, plane, materials, create
 const smooth = (t) => { t = Math.min(1, Math.max(0, t)); return t * t * (3 - 2 * t); };
 const decal = (text, w, h, bg, fg, px) => {
   const t = labelTexture((c, W, H) => {
-    c.clearRect(0, 0, W, H); c.fillStyle = fg; c.font = `800 ${px}px "JetBrains Mono", ui-monospace, monospace`;
+    c.clearRect(0, 0, W, H); c.fillStyle = fg; c.font = `800 ${px}px "Atkinson Hyperlegible Next Variable", ui-monospace, monospace`;
     c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(text, W / 2, H / 2);
   }, 512, 128);
   const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: t, transparent: true, depthWrite: false, toneMapped: false }));
@@ -76,7 +76,7 @@ export function createCyclist({ rider = true, frame = 'emerald' } = {}) {
 
 /* ---------- Street with island bus stop, bus lane and swinging motorbike lane ---------- */
 
-export function createBusLaneStop({ length = 90, line = '750', name = 'Section 13' } = {}) {
+export function createBusLaneStop({ length = 90, line = 'BUS', name = 'Section 13' } = {}) {
   const P = new Parts(); const h = length / 2;
   P.box(length, 0.2, 7, 'asphalt', 0, -0.1, 9.9);                                // two car lanes (z 6.4..13.4)
   P.box(length, 0.2, 3.8, 'cobalt', 0, -0.1, 4.2);                               // bus lane (z 2.3..6.1)
@@ -240,7 +240,7 @@ export function createViaductStation({ name = 'Stesen Section 13', line = 'LRT',
   for (let i = 0; i < n; i++) P.box(0.27, 0.08, 1.5, 'steel', tx + 1.6 + (i + 0.5) * 0.27, top - 0.1 - (i + 1) * r2 + 0.04, 0);
   [-0.8, 0.8].forEach((o) => P.rod([tx + 1.6, top + 0.9, o], [tx + 1.6 + n * 0.27, deckY + 1.5, o], 0.03, 'gold'));
   const g = v; g.add(P.build());
-  const sign = labelTexture((c, w, h) => { c.fillStyle = PAL.cobaltDeep; c.fillRect(0, 0, w, h); c.fillStyle = LINES[line].color; c.fillRect(0, 0, 120, h); c.fillStyle = '#fff'; c.font = '800 54px "JetBrains Mono", monospace'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(LINES[line].label, 60, h / 2 + 3); c.textAlign = 'left'; c.font = '700 44px "Albert Sans", system-ui, sans-serif'; c.fillText(name, 142, h / 2 + 3); }, 1024, 128);
+  const sign = labelTexture((c, w, h) => { c.fillStyle = PAL.cobaltDeep; c.fillRect(0, 0, w, h); c.fillStyle = LINES[line].color; c.fillRect(0, 0, 120, h); c.fillStyle = '#fff'; c.font = '800 54px "Atkinson Hyperlegible Next Variable", monospace'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(LINES[line].label, 60, h / 2 + 3); c.textAlign = 'left'; c.font = '700 44px "Atkinson Hyperlegible Next Variable", system-ui, sans-serif'; c.fillText(name, 142, h / 2 + 3); }, 1024, 128);
   const CXS = (-11 + length / 2 - 2) / 2;
   const s = plane(8, 1.0, sign); s.position.set(0, 4.85, 13.62); g.add(s);
   const s2 = plane(6, 0.75, sign); s2.position.set(CXS, deckY + 3.55, 2.2); g.add(s2);

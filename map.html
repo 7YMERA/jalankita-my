@@ -3,24 +3,24 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Jalan Kita · Alif Najmi’s plan for 2026–2036</title>
+  <title>KakiLima · Alif Najmi’s plan for 2026–2036</title>
   <meta name="description" content="Muhammad Alif Najmi's interactive 3D Malaysian civic manifesto (2026–2036): explore the sunlit Floating Diamond Klang Valley, inspect live Underground X-Ray Dream Transit, design your own 36 m street, and compare 2026 vs 2036.">
-  <meta property="og:title" content="Jalan Kita · Selamat, bukan nasib">
+  <meta property="og:title" content="KakiLima · Selamat, bukan nasib">
   <meta property="og:description" content="Three signature goals for 2036: own lanes for buses and motorbikes, a city around every station, and car parks turned into places for people, all joined end to end, door to door. Explore Klang Valley in 3D.">
   <meta property="og:type" content="website">
-  <meta property="og:url" content="https://jalankita-my.vercel.app/">
+  <meta property="og:url" content="https://jalankita-my.vercel.app/3d/map">
   <meta property="og:locale" content="en_MY">
-  <meta property="og:video" content="https://jalankita-my.vercel.app/assets/share/trailer.mp4">
+  <meta property="og:video" content="https://jalankita-my.vercel.app/3d/assets/share/trailer.mp4">
   <meta property="og:video:type" content="video/mp4">
   <meta property="og:video:width" content="1280">
   <meta property="og:video:height" content="720">
-  <meta property="og:image" content="https://jalankita-my.vercel.app/assets/share/og-card.jpg">
+  <meta property="og:image" content="https://jalankita-my.vercel.app/3d/assets/share/og-card.jpg">
   <meta property="og:image:type" content="image/jpeg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="Jalan Kita: Alif Najmi’s plan for 2026–2036. Selamat, bukan nasib (safe, not lucky).">
-  <link rel="canonical" href="https://jalankita-my.vercel.app/">
-  <meta name="theme-color" content="#fcf9f3" media="(prefers-color-scheme: light)">
+  <meta property="og:image:alt" content="KakiLima: Alif Najmi’s plan for 2026–2036. Selamat, bukan nasib (safe, not lucky).">
+  <link rel="canonical" href="https://jalankita-my.vercel.app/3d/map">
+  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#0f1e24" media="(prefers-color-scheme: dark)">
   <link rel="manifest" href="./assets/pwa/manifest.webmanifest">
   <link rel="apple-touch-icon" href="./assets/pwa/apple-touch-icon.png">
@@ -40,38 +40,28 @@
   <link rel="apple-touch-startup-image" href="./assets/pwa/splash/splash-2360x1640.png" media="(device-width: 820px) and (device-height: 1180px) and (-webkit-device-pixel-ratio: 2) and (orientation: landscape)">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-title" content="Jalan Kita">
+  <meta name="apple-mobile-web-app-title" content="KakiLima">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="Jalan Kita · Selamat, bukan nasib">
+  <meta name="twitter:title" content="KakiLima · Selamat, bukan nasib">
   <meta name="twitter:description" content="Three signature goals for 2036: own lanes for buses and motorbikes, a city around every station, and car parks turned into places for people, all joined end to end.">
-  <meta name="twitter:image" content="https://jalankita-my.vercel.app/assets/share/og-card.jpg">
+  <meta name="twitter:image" content="https://jalankita-my.vercel.app/3d/assets/share/og-card.jpg">
   <link rel="icon" type="image/png" href="./assets/icons/github-avatar.png">
-
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Albert+Sans:wght@400;500;600;700&family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600&display=swap" onload="this.onload=null;this.rel='stylesheet'">
-  <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Albert+Sans:wght@400;500;600;700&family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600&display=swap"></noscript>
   <link rel="stylesheet" href="./src/v2/v2.css">
   <link rel="stylesheet" href="./src/v2/mobile.css">
   <link rel="stylesheet" href="./src/v2/epic.css">
+  <link rel="stylesheet" href="./src/theme.css">
 </head>
 <body class="v2-body" data-active-tab="map">
   <noscript>
-    <p class="v2-noscript">Jalan Kita is an interactive 3D Malaysian civic plan for 2026–2036: own lanes for buses and motorbikes, a city around every station, and empty car parks turned into places for people. Please enable JavaScript to explore the Floating Diamond Klang Valley.</p>
+    <p class="v2-noscript">KakiLima is an interactive 3D Malaysian civic plan for 2026–2036: own lanes for buses and motorbikes, a city around every station, and empty car parks turned into places for people. Please enable JavaScript to explore the Floating Diamond Klang Valley.</p>
   </noscript>
   <a class="v2-skip" href="#main-content">Skip to controls</a>
 
   <!-- Top Architectural Navigation Bar (54px) -->
   <header class="v2-topbar" id="v2-topbar">
     <div class="v2-topbar__inner">
-      <button type="button" class="v2-brand" id="v2-brand-home" aria-label="Jalan Kita home — reset Floating Diamond view">
-        <img class="v2-brand__avatar" src="./assets/icons/github-avatar.png" alt="" width="32" height="32">
-        <span class="v2-brand__text">
-          <span class="v2-brand__name">Jalan Kita</span>
-          <span class="v2-brand__sub">Selamat, bukan nasib</span>
-        </span>
-      </button>
+      <a class="v2-brand" href="/" aria-label="Back to KakiLima"><svg class="jk-mark" viewBox="0 0 32 32" width="32" height="32" aria-hidden="true"><rect width="32" height="32" rx="5" fill="#2b3138"/><path d="M5 27 13 5" stroke="#f7f8f8" stroke-width="2.4" stroke-dasharray="5 3.4"/><path d="M10.5 27 16 5h4l-2.5 22z" fill="#2f7bf0"/><path d="M18.7 27 21 5h3v22z" fill="#f5b518"/><path d="M25.2 27V5h2.3v22z" fill="#1fa877"/></svg><span class="v2-brand__text"><span class="v2-brand__name">KakiLima</span></span></a>
 
       <nav class="v2-tabs" role="tablist" aria-label="Primary sections">
         <button type="button" class="v2-tab is-active" role="tab" id="tab-btn-map" data-main-tab="map" aria-selected="true" aria-controls="v2-drawer">
@@ -82,17 +72,9 @@
           <span class="v2-tab__full">Network</span>
           <span class="v2-tab__short" aria-hidden="true">Lines</span>
         </button>
-        <button type="button" class="v2-tab" role="tab" id="tab-btn-plan" data-main-tab="plan" aria-selected="false" aria-controls="v2-plan-panel">
-          <span class="v2-tab__full">The Plan</span>
-          <span class="v2-tab__short" aria-hidden="true">Plan</span>
-        </button>
-        <button type="button" class="v2-tab" role="tab" id="tab-btn-studio" data-main-tab="studio" aria-selected="false" aria-controls="v2-studio-panel">
-          <span class="v2-tab__full">Build Street</span>
-          <span class="v2-tab__short" aria-hidden="true">Build</span>
-        </button>
         <button type="button" class="v2-tab" role="tab" id="tab-btn-action" data-main-tab="action" aria-selected="false" aria-controls="v2-action-panel">
-          <span class="v2-tab__full">Take Action</span>
-          <span class="v2-tab__short" aria-hidden="true">Act</span>
+          <span class="v2-tab__full">Commuter pass</span>
+          <span class="v2-tab__short" aria-hidden="true">Pass</span>
         </button>
       </nav>
 
@@ -112,10 +94,7 @@
           <span class="v2-top-btn__label">Sources</span>
         </button>
 
-        <a class="v2-top-btn v2-top-btn--kakilima" href="https://kakilima-iota.vercel.app" target="_blank" rel="noopener" aria-label="KakiLima: report broken walkways" title="Report broken walkways on KakiLima">
-          <img src="./assets/icons/kakilima-logo.svg" alt="" width="18" height="18">
-          <span class="v2-top-btn__label">KakiLima</span>
-        </a>
+        <a class="v2-top-btn" href="/plan"><span>The plan</span></a>
       </div>
     </div>
   </header>
@@ -159,7 +138,7 @@
 
   <!-- Locked 100svh Interactive Stage -->
   <main class="v2-stage" id="main-content">
-    <h1 class="v2-sr-only">Jalan Kita · Interactive 3D Floating Diamond Klang Valley (2026–2036)</h1>
+    <h1 class="v2-sr-only">KakiLima · Interactive 3D Floating Diamond Klang Valley (2026–2036)</h1>
 
     <!-- Full-Viewport Live 3D Floating Diamond Canvas -->
     <canvas id="v2-canvas" class="v2-canvas" aria-label="Interactive 3D Floating Diamond Klang Valley. Drag to pan, shift-drag or right-drag to orbit, scroll to zoom."></canvas>
@@ -349,8 +328,8 @@
               </div>
             </form>
             <div class="v2-pin-list" id="v2-pin-list"></div>
-            <a class="v2-btn v2-btn--emerald v2-btn--full v2-mt-sm" href="https://kakilima-iota.vercel.app" target="_blank" rel="noopener">
-              <span>Report real street issues on KakiLima &rarr;</span>
+            <a class="v2-btn v2-btn--emerald v2-btn--full v2-mt-sm" href="/people">
+              <span>Meet the people already fixing streets &rarr;</span>
             </a>
           </section>
         </div>
@@ -403,35 +382,11 @@
     <!-- TAB: Network - interactive transit network diagram (src/transit/network.js) -->
     <section class="tkn" id="v2-network-panel" role="tabpanel" aria-labelledby="tab-btn-network" hidden></section>
 
-    <!-- TAB 2: The Plan — Zero-Scroll 6-Chapter Sliding Deck -->
-    <section class="v2-plan" id="v2-plan-panel" role="tabpanel" aria-labelledby="tab-btn-plan" hidden>
-      <div class="v2-plan__head">
-        <div class="v2-plan__pills" id="v2-plan-pills" role="tablist" aria-label="Plan chapters"></div>
-        <button type="button" class="v2-mini-btn" id="v2-plan-to-map">Explore Map</button>
-      </div>
-      <div class="v2-plan__body" id="v2-plan-body"></div>
-      <div class="v2-plan__foot">
-        <button type="button" class="v2-btn v2-btn--ghost" id="v2-plan-prev">&larr; Previous</button>
-        <span class="v2-plan__counter" id="v2-plan-counter">1 / 6</span>
-        <button type="button" class="v2-btn v2-btn--primary" id="v2-plan-next">Next &rarr;</button>
-      </div>
-    </section>
-
-    <!-- TAB 3: Build Street — Embedded Reborn 36.0 m 3D Street Studio -->
-    <section class="v2-studio" id="v2-studio-panel" role="tabpanel" aria-labelledby="tab-btn-studio" hidden>
-      <div class="v2-studio__bar">
-        <span class="v2-studio__title">36.0 m Malaysian Street Designer (Live 3D)</span>
-        <a class="v2-mini-btn" href="./city3d.html">3D City &nearr;</a>
-        <a class="v2-mini-btn" href="./play.html" target="_blank" rel="noopener">Open Full Page &nearr;</a>
-      </div>
-      <div class="v2-studio__frame v2-studio__mount" id="v2-studio-mount" role="region" aria-label="Build your own Malaysian street"><p class="v2-studio__loading">Loading the street builder&hellip;</p></div>
-    </section>
-
     <!-- TAB 4: Take Action — 2036 Commuter Pass, Local Witness & KakiLima -->
     <section class="v2-action" id="v2-action-panel" role="tabpanel" aria-labelledby="tab-btn-action" hidden>
       <div class="v2-action__scroll">
-        <span class="v2-eyebrow">Jalan Kita · Selamat, bukan nasib</span>
-        <h2 class="v2-action__title">Take Action for <em>2036</em></h2>
+        <span class="v2-eyebrow">KakiLima · Selamat, bukan nasib</span>
+        <h2 class="v2-action__title">Your 2036 commuter pass</h2>
         <p class="v2-action__lead">No account, no mailing list, no personal data collected. Stamp a local witness card on your device, save a 3D postcard, or report a real broken crossing today.</p>
 
         <div class="v2-pass-box">
@@ -453,14 +408,14 @@
           <p class="v2-pass-box__note">Honest local witness stamp — stays on this device only. Zero personal data collected.</p>
         </div>
 
-        <a class="v2-kakilima-cta" href="https://kakilima-iota.vercel.app" target="_blank" rel="noopener">
+        <a class="v2-kakilima-cta" href="/access">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
-          <span>Spot a broken crossing or bus stop? Report it on KakiLima &rarr;</span>
+          <span>Follow one trip from front door to train seat &rarr;</span>
         </a>
 
         <div class="v2-action__links">
           <button type="button" class="v2-mini-btn" data-evidence-open="audit">Sources &amp; math</button>
-          <button type="button" class="v2-mini-btn" id="v2-action-open-studio">Build 36 m Street &rarr;</button>
+          <a class="v2-mini-btn" href="./play">Build a 36 m street</a>
           <a class="v2-mini-btn" href="https://7ymera.github.io" target="_blank" rel="noopener">3D Portfolio</a>
           <a class="v2-mini-btn" href="https://www.linkedin.com/in/muhammad-alif-najmi-md-hisamudin" target="_blank" rel="noopener">LinkedIn</a>
         </div>
@@ -472,7 +427,5 @@
 
   <script type="module" src="./src/v2/app.js"></script>
   <script type="module" src="./src/v2/epic.js"></script>
-  <script type="module" src="./src/v2/onboard.js"></script>
-    <script type="module" src="./src/v2/whatsnew.js"></script>
 </body>
 </html>

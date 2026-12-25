@@ -1,14 +1,14 @@
 // Playwright smoke test for the built site.
-//   npm run build && node tools/smoke.mjs            (serves dist/ itself)
+//   npm run build && node tools/smoke.mjs            (starts Next itself)
 //   node tools/smoke.mjs --url https://host/         (test a deployed copy)
+//   node tools/smoke.mjs --pages plan,3d/map         (subset of pages in the pages and keyboard suites)
 //   node tools/smoke.mjs --only play,city3d          (subset of suites)
 // Needs Playwright (preinstalled in Claude Code cloud sessions; otherwise `npm i -D playwright`).
 // Exit code is the number of failed checks (0 = pass). SwiftShader has no GPU, so nothing here is timed.
-import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
 import { createRequire } from 'node:module';
-import { execSync } from 'node:child_process';
+import { execSync, spawn } from 'node:child_process';
 
 const args = process.argv.slice(2);
 const arg = (k) => { const i = args.indexOf('--' + k); return i >= 0 ? args[i + 1] : null; };
@@ -23,21 +23,15 @@ async function loadPlaywright() {
 const pw = await loadPlaywright();
 const chromium = pw.chromium || pw.default?.chromium;
 
-// ── static server for dist/ ────────────────────────────────────────────────
+// ── the built site, served by Next ─────────────────────────────────────────
 let server = null;
 if (!base) {
-  const dist = path.resolve('dist');
-  if (!fs.existsSync(dist)) { console.error('dist/ missing: run `npm run build` first'); process.exit(2); }
-  const types = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.glb': 'model/gltf-binary', '.mp3': 'audio/mpeg', '.woff2': 'font/woff2' };
-  server = http.createServer((req, res) => {
-    let p = decodeURIComponent(req.url.split('?')[0]);
-    if (p.endsWith('/')) p += 'index.html';
-    const f = path.join(dist, p);
-    if (!f.startsWith(dist) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { res.writeHead(404); res.end('nf'); return; }
-    res.writeHead(200, { 'content-type': types[path.extname(f)] || 'application/octet-stream' });
-    fs.createReadStream(f).pipe(res);
-  }).listen(0);
-  base = `http://127.0.0.1:${server.address().port}/`;
+  if (!fs.existsSync('.next/BUILD_ID') || !fs.existsSync('public/3d/map.html')) { console.error('No build found: run `npm run build` first'); process.exit(2); }
+  const port = Number(arg('port')) || 3000 + Math.floor(Math.random() * 5000);
+  server = spawn(process.execPath, ['node_modules/next/dist/bin/next', 'start', '-p', String(port)], { stdio: 'ignore' });
+  process.on('exit', () => server.kill());
+  base = `http://127.0.0.1:${port}/`;
+  for (let i = 0; i < 60; i++) { try { await fetch(base); break; } catch { await new Promise((r) => setTimeout(r, 250)); } }
 }
 if (!base.endsWith('/')) base += '/';
 
@@ -66,7 +60,7 @@ async function open(url, { w = 1440, h = 900, reduce = true, wait = 5000 } = {})
 }
 
 // ── suites ─────────────────────────────────────────────────────────────────
-const PAGES = ['', 'city3d.html', 'play.html', 'transit.html', 'city.html', 'offline.html'];
+const PAGES = arg('pages') ? arg('pages').split(',') : ['', 'plan', 'ideas', 'access', 'explore', 'people', 'about', '3d/map', '3d/city3d', '3d/play', '3d/city.html', '3d/buses'];
 
 async function suitePages() {
   for (const url of PAGES) for (const [w, h] of [[1440, 900], [390, 844]]) {
@@ -103,14 +97,14 @@ async function suiteKeyboard() {
   for (const url of PAGES) {
     console.log(`keyboard  ${url || '/'}`);
     const p = await open(url, { wait: 4000 });
-    if (url === 'play.html') await p.keyboard.press('Escape');
+    if (url === '3d/play') await p.keyboard.press('Escape');
     const seen = new Set(); let invisible = 0, stuck = 0, last = '';
     for (let i = 0; i < 45; i++) {
       await p.keyboard.press('Tab');
       const d = await p.evaluate(() => {
         const e = document.activeElement; if (!e || e === document.body) return null;
         const s = getComputedStyle(e);
-        const sig = e.tagName + '#' + e.id + '.' + String(e.className).slice(0, 30) + ':' + (e.innerText || e.getAttribute('aria-label') || '').slice(0, 20);
+        const sig = e.tagName + '#' + e.id + '.' + String(e.getAttribute("class")).slice(0, 30) + ':' + (e.textContent || e.getAttribute('aria-label') || '').slice(0, 20);
         return { sig, ring: (s.outlineStyle !== 'none' && parseFloat(s.outlineWidth) > 0) || s.boxShadow !== 'none' };
       });
       if (!d) continue;
@@ -128,7 +122,7 @@ async function suiteKeyboard() {
 
 // Popovers, dialogs: open, Escape closes, focus returns to the opener.
 async function suiteDialogs() {
-  const p = await open('', { wait: 4000 });
+  const p = await open('3d/map', { wait: 4000 });
   console.log('dialogs  landing');
   for (const [btn, pop, label] of [['#v2-music-menu-btn', '#v2-music-popover', 'music popover'], ['#v2-dock-share', '#v2-share-popover', 'share popover']]) {
     if (!(await p.$(btn))) { ok(`${label} trigger exists`, false, btn); continue; }
@@ -155,7 +149,7 @@ async function suiteDialogs() {
   await p.close2();
 
   console.log('dialogs  builder coach');
-  const b = await open('play.html', { wait: 4000, reduce: true });
+  const b = await open('3d/play', { wait: 4000, reduce: true });
   const coach = await b.evaluate(() => { const c = document.getElementById('coach'); return c && !c.hidden ? { role: c.getAttribute('role'), label: c.getAttribute('aria-label') || c.getAttribute('aria-labelledby'), focus: document.activeElement && c.contains(document.activeElement) } : null; });
   ok('first-run coach shows', !!coach);
   if (coach) {
@@ -171,7 +165,7 @@ async function suiteDialogs() {
 // city3d: reduced motion freezes traffic and starts in a still view; normal starts the tour.
 async function suiteCity3d() {
   console.log('city3d  motion');
-  const r = await open('city3d.html', { reduce: true, wait: 9000 });
+  const r = await open('3d/city3d', { reduce: true, wait: 9000 });
   const a = await r.evaluate(() => ({ mode: window.CITY?.cam.mode, t: window.CITY?.traffic.t }));
   await r.waitForTimeout(1500);
   const a2 = await r.evaluate(() => window.CITY?.traffic.t);
@@ -181,14 +175,14 @@ async function suiteCity3d() {
   await r.click('#b-motion'); await r.waitForTimeout(1500);
   ok('motion button restarts traffic', await r.evaluate((t) => window.CITY.traffic.t > t, a2));
   await r.close2();
-  const n = await open('city3d.html', { reduce: false, wait: 9000 });
+  const n = await open('3d/city3d', { reduce: false, wait: 9000 });
   ok('normal motion: cinematic tour', (await n.evaluate(() => window.CITY?.cam.mode)) === 'tour');
   await n.close2();
 }
 
 // Text over 3D or imagery: sample the real pixels behind each label.
 async function suiteContrastOver3D() {
-  for (const url of ['city3d.html?mood=golden', 'city3d.html?mood=night', 'city.html']) {
+  for (const url of ['3d/city3d?mood=golden', '3d/city3d?mood=night', '3d/city.html']) {
     console.log(`contrast  ${url}`);
     const p = await open(url, { wait: 8000 });
     const els = await p.evaluate(() => {
@@ -232,6 +226,6 @@ for (const [name, fn] of Object.entries(SUITES)) {
   if (only.length && !only.includes(name)) continue;
   try { await fn(); } catch (e) { failed++; console.log(`  FAIL suite ${name} crashed: ${e.message.split('\n')[0]}`); }
 }
-server?.close();
+server?.kill();
 console.log(`\n${passed} passed, ${failed} failed`);
 process.exit(Math.min(failed, 100));

@@ -123,16 +123,16 @@ export function labelTexture(draw, w = 512, h = 128) {
 }
 export const ledSign = (text, color = '#ffb259') => labelTexture((g, w, h) => {
   g.fillStyle = '#0a1218'; g.fillRect(0, 0, w, h);
-  g.fillStyle = color; g.font = `700 ${h * 0.58}px "JetBrains Mono", ui-monospace, monospace`;
+  g.fillStyle = color; g.font = `700 ${h * 0.58}px "Atkinson Hyperlegible Next Variable", ui-monospace, monospace`;
   g.textBaseline = 'middle'; g.textAlign = 'center'; g.fillText(text, w / 2, h / 2 + 3);
 });
 export const plane = (w, h, tex) => new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: tex, toneMapped: false }));
 
 /* ---------- Bus (about 12 m, faces +X) ---------- */
 
-export function createBus({ line = '750', dest = 'KL SENTRAL', scale = 1 } = {}) {
+export function createBus({ line = 'BUS', dest = 'KL SENTRAL', scale = 1 } = {}) {
   const P = new Parts();
-  const L = line in LINES ? line : '750';
+  const L = line in LINES ? line : 'BUS';
   const body = L === 'T1' ? 'gold' : L === 'BRT' ? 'emerald' : 'cobalt';
   // shell
   P.add(extrudeCentered(rrShape(12, 2.9, 0.42), 2.5, 0.08), body, 0, 1.95, 0);
@@ -230,9 +230,9 @@ export function createTrack({ length = 120, ballast = true } = {}) {
 
 /* ---------- Bus stop, floating island shelter (local +Z faces the bus lane) ---------- */
 
-export function createBusStop({ line = '750', name = 'Section 13', rows } = {}) {
+export function createBusStop({ line = 'BUS', name = 'Section 13', rows } = {}) {
   const P = new Parts();
-  const L = line in LINES ? line : '750';
+  const L = line in LINES ? line : 'BUS';
   P.rbox(11, 0.3, 3.4, 0.08, 'concrete', 0, 0.15, 0);                           // island
   P.box(11, 0.012, 0.5, 'gold', 0, 0.31, 1.45);                                 // tactile strip on bus side
   P.box(11, 0.1, 0.12, 'sand', 0, 0.35, 1.7); P.box(11, 0.1, 0.12, 'sand', 0, 0.35, -1.7);
@@ -263,13 +263,13 @@ export function createBusStop({ line = '750', name = 'Section 13', rows } = {}) 
     board.userData.draw = (c, w, h) => {
       c.fillStyle = '#0a1218'; c.fillRect(0, 0, w, h);
       c.fillStyle = '#00307a'; c.fillRect(0, 0, w, 30);
-      c.fillStyle = '#fff'; c.font = '700 20px "Albert Sans", system-ui, sans-serif'; c.textBaseline = 'middle'; c.fillText(name, 12, 16);
+      c.fillStyle = '#fff'; c.font = '700 20px "Atkinson Hyperlegible Next Variable", system-ui, sans-serif'; c.textBaseline = 'middle'; c.fillText(name, 12, 16);
       rs.slice(0, 3).forEach((r, i) => {
         const y = 52 + i * 34;
         c.fillStyle = LINES[r.line] ? LINES[r.line].color : PAL.cobalt; c.fillRect(10, y - 13, 56, 26);
-        c.fillStyle = LINES[r.line] ? LINES[r.line].ink : '#fff'; c.font = '700 18px "JetBrains Mono", monospace'; c.textAlign = 'center'; c.fillText(r.line, 38, y + 1);
-        c.textAlign = 'left'; c.fillStyle = '#eaf1f5'; c.font = '500 19px "Albert Sans", system-ui, sans-serif'; c.fillText(r.to, 76, y + 1);
-        c.textAlign = 'right'; c.fillStyle = r.min <= 1 ? '#6be3b0' : '#ffd28a'; c.font = '700 19px "JetBrains Mono", monospace'; c.fillText(r.min <= 1 ? 'Due' : r.min + ' min', 244 - 0, y + 1);
+        c.fillStyle = LINES[r.line] ? LINES[r.line].ink : '#fff'; c.font = '700 18px "Atkinson Hyperlegible Next Variable", monospace'; c.textAlign = 'center'; c.fillText(r.line, 38, y + 1);
+        c.textAlign = 'left'; c.fillStyle = '#eaf1f5'; c.font = '500 19px "Atkinson Hyperlegible Next Variable", system-ui, sans-serif'; c.fillText(r.to, 76, y + 1);
+        c.textAlign = 'right'; c.fillStyle = r.min <= 1 ? '#6be3b0' : '#ffd28a'; c.font = '700 19px "Atkinson Hyperlegible Next Variable", monospace'; c.fillText(r.min <= 1 ? 'Due' : r.min + ' min', 244 - 0, y + 1);
       });
       c.textAlign = 'left';
     };
@@ -280,7 +280,7 @@ export function createBusStop({ line = '750', name = 'Section 13', rows } = {}) 
   const bf = new THREE.Group();
   [mk(-0.88, Math.PI)].forEach((b) => bf.add(b));
   g.add(bf);
-  const roundel = labelTexture((c, w, h) => { c.fillStyle = LINES[L].color; c.fillRect(0, 0, w, h); c.fillStyle = LINES[L].ink; c.font = `800 ${h * 0.5}px "JetBrains Mono", monospace`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(LINES[L].label, w / 2, h / 2 + 4); }, 128, 128);
+  const roundel = labelTexture((c, w, h) => { c.fillStyle = LINES[L].color; c.fillRect(0, 0, w, h); c.fillStyle = LINES[L].ink; c.font = `800 ${h * 0.5}px "Atkinson Hyperlegible Next Variable", monospace`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(LINES[L].label, w / 2, h / 2 + 4); }, 128, 128);
   [0.05, -0.05].forEach((o, i) => { const r = new THREE.Mesh(new THREE.CircleGeometry(0.4, 28), new THREE.MeshBasicMaterial({ map: roundel, toneMapped: false })); r.position.set(4.6, 3.45, 1.1 + (i ? -o : o)); r.rotation.y = i ? Math.PI : 0; g.add(r); });
   g.userData.kit = { kind: 'busStop', line: L, updateBoard: draw };
   return g;
@@ -315,7 +315,7 @@ export function createStation({ name = 'Stesen Section 13', line = 'LRT' } = {})
   P.box(1.8, 3.6, 1.8, 'glassClear', 14.2, 2.3, 2.6); P.box(1.9, 0.12, 1.9, 'steel', 14.2, 4.14, 2.6); P.box(0.12, 3.6, 0.12, 'steel', 13.3, 2.3, 1.7); P.box(0.12, 3.6, 0.12, 'steel', 15.1, 2.3, 1.7);
   P.box(0.12, 3.6, 0.12, 'steel', 13.3, 2.3, 3.5); P.box(0.12, 3.6, 0.12, 'steel', 15.1, 2.3, 3.5);
   const g = P.build();
-  const sign = labelTexture((c, w, h) => { c.fillStyle = PAL.cobaltDeep; c.fillRect(0, 0, w, h); c.fillStyle = LINES[L].color; c.fillRect(0, 0, 120, h); c.fillStyle = '#fff'; c.font = '800 54px "JetBrains Mono", monospace'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(LINES[L].label, 60, h / 2 + 3); c.textAlign = 'left'; c.font = '700 44px "Albert Sans", system-ui, sans-serif'; c.fillText(name, 142, h / 2 + 3); }, 1024, 128);
+  const sign = labelTexture((c, w, h) => { c.fillStyle = PAL.cobaltDeep; c.fillRect(0, 0, w, h); c.fillStyle = LINES[L].color; c.fillRect(0, 0, 120, h); c.fillStyle = '#fff'; c.font = '800 54px "Atkinson Hyperlegible Next Variable", monospace'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(LINES[L].label, 60, h / 2 + 3); c.textAlign = 'left'; c.font = '700 44px "Atkinson Hyperlegible Next Variable", system-ui, sans-serif'; c.fillText(name, 142, h / 2 + 3); }, 1024, 128);
   const s = plane(8, 1.0, sign); s.position.set(0, 5.6, -4.82); g.add(s);
   g.userData.kit = { kind: 'station', line: L };
   return g;

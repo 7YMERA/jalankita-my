@@ -103,7 +103,7 @@ function makeRoadTextTexture(text, bgHex, fgHex) {
   g.fillStyle = bgHex;
   g.fillRect(0, 0, 512, 128);
   g.fillStyle = fgHex;
-  g.font = '800 58px "Bricolage Grotesque", Arial, sans-serif';
+  g.font = '800 58px "Overpass Variable", Arial, sans-serif';
   g.textAlign = 'center';
   g.textBaseline = 'middle';
   g.fillText(text, 256, 68);

@@ -1,5 +1,5 @@
-// Epic pass (desktop only): hero, sliding tab pill, staggered panel entrances,
-// scroll reveals and count-up numbers. Everything is DOM + one IntersectionObserver
+// Epic pass (desktop only): sliding tab pill, staggered panel entrances
+// and scroll reveals. Everything is DOM + one IntersectionObserver
 // per scroller and a few MutationObservers; no per-frame work, transform/opacity only.
 const DESKTOP = window.matchMedia('(min-width: 901px)');
 const REDUCED = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -94,78 +94,10 @@ function initPanels() {
   run();
 }
 
-/* ---- Count-up ---------------------------------------------------------------- */
-function countUp(el, to, ms = 1400, delay = 0) {
-  if (REDUCED.matches) { el.textContent = String(to); return; }
-  const t0 = performance.now() + delay;
-  const step = (now) => {
-    const k = Math.min(1, Math.max(0, (now - t0) / ms));
-    el.textContent = String(Math.round(to * (1 - Math.pow(1 - k, 3))));
-    if (k < 1) requestAnimationFrame(step);
-  };
-  el.textContent = '0';
-  requestAnimationFrame(step);
-}
-
-/* ---- Hero --------------------------------------------------------------------- */
-function initHero() {
-  if (!DESKTOP.matches) return;
-  if (location.search || location.hash) return; // deep links go straight to the map
-  const hero = document.createElement('section');
-  hero.className = 'epic-hero';
-  hero.id = 'epic-hero';
-  hero.setAttribute('aria-label', 'Welcome to Jalan Kita');
-  hero.innerHTML = `
-    <div class="epic-hero__inner">
-      <p class="epic-hero__label"><i></i>Jalan Kita · 2026 → 2036 · Klang Valley</p>
-      <p class="epic-hero__title" role="presentation">
-        <span class="epic-hero__line"><span>Selamat,</span></span>
-        <span class="epic-hero__line"><span><em>bukan nasib.</em></span></span>
-      </p>
-      <div class="epic-hero__route" aria-hidden="true"></div>
-      <p class="epic-hero__lede">Alif Najmi's plan to make the Klang Valley safe, not lucky: own lanes for buses and motorbikes, a city around every station, and car parks turned into places for people.</p>
-      <ul class="epic-hero__stats" aria-label="The morning audit">
-        <li><b><span data-count="18">18</span><small>km</small></b><span>Shah Alam → Mid Valley</span></li>
-        <li><b><span data-count="40">40</span><small>min</small></b><span>by bus, today</span></li>
-        <li><b>22–26<small>min</small></b><span>on its own lane*</span></li>
-      </ul>
-      <div class="epic-hero__cta">
-        <button type="button" class="v2-btn v2-btn--navy" id="epic-enter">Enter the map &rarr;</button>
-        <button type="button" class="v2-btn v2-btn--ghost" id="epic-plan">Read the plan</button>
-      </div>
-      <p class="epic-hero__hint"><kbd>Enter</kbd> to explore · <kbd>Esc</kbd> to skip · *illustrative projection</p>
-    </div>`;
-  document.body.appendChild(hero);
-  document.body.classList.add('epic-hero-open');
-  hero.querySelectorAll('[data-count]').forEach((el, i) => countUp(el, +el.dataset.count, 1400, 1000 + i * 150));
-
-  let closed = false;
-  const close = (toTab) => {
-    if (closed) return;
-    closed = true;
-    document.removeEventListener('keydown', onKey);
-    hero.classList.add('is-leaving');
-    document.body.classList.remove('epic-hero-open');
-    if (toTab) { const b = $(`#tab-btn-${toTab}`); if (b) b.click(); }
-    setTimeout(() => hero.remove(), REDUCED.matches ? 0 : 850);
-  };
-  const onKey = (e) => {
-    if (e.key === 'Enter' && document.activeElement && document.activeElement.id === 'epic-plan') return;
-    if (e.key === 'Enter' || e.key === 'Escape') close();
-  };
-  document.addEventListener('keydown', onKey);
-  $('#epic-enter').addEventListener('click', () => close());
-  $('#epic-plan').addEventListener('click', () => close('plan'));
-  // Tapping any main tab (or the brand) also dismisses the welcome, so it never sits over a panel on tablets
-  document.querySelectorAll('.v2-tabs .v2-tab, #v2-brand-home').forEach((b) => b.addEventListener('click', () => close(), { once: true }));
-  $('#epic-enter').focus({ preventScroll: true });
-}
-
 function init() {
   initTabPill();
   initTabDirection();
   initPanels();
-  initHero();
 }
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
 else init();

@@ -950,8 +950,8 @@ export const TIME_OF_DAY_OPTIONS = [
 /** Verified external & internal action links (strictly zero GitHub repo links). */
 export const ACTION_LINKS = {
   kakilima: {
-    label: 'Report a broken crossing or stop on KakiLima',
-    url: 'https://kakilima-iota.vercel.app'
+    label: 'People already working on safer streets',
+    url: '/people'
   },
   studio: {
     label: 'Design Your Own 36 m Street (3D)',

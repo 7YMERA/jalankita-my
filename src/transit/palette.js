@@ -19,7 +19,7 @@ export const hex = (s) => parseInt(s.replace('#', ''), 16);
  * kept inside the owner palette on purpose (they are not the real operator colours).
  */
 export const LINES = {
-  '750':  { id: '750',  label: '750',  name: 'RapidKL 750',        mode: 'bus',   color: PAL.cobalt,  ink: '#fff' },
+  'BUS':  { id: 'BUS',  label: 'BUS',  name: 'RapidKL bus',        mode: 'bus',   color: PAL.cobalt,  ink: '#fff' },
   'T1':   { id: 'T1',   label: 'T1',   name: 'Feeder T1',          mode: 'bus',   color: PAL.gold,    ink: PAL.ink },
   'BRT':  { id: 'BRT',  label: 'BRT',  name: 'Bus lane express',   mode: 'bus',   color: PAL.teal, ink: '#fff' },
   'LRT':  { id: 'LRT',  label: 'LRT',  name: 'Light rail',         mode: 'train', color: PAL.red,     ink: '#fff' },

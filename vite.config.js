@@ -2,12 +2,15 @@ import { defineConfig } from 'vite';
 import fs from 'node:fs';
 import path from 'node:path';
 
+// The 3D pages are built into public/3d, and Next.js serves them from there under /3d/.
+const OUT = path.resolve(process.cwd(), 'public', '3d');
+
 function copyAssetsPlugin() {
   return {
     name: 'copy-static-assets',
     closeBundle() {
       const src = path.resolve(process.cwd(), 'assets');
-      const dest = path.resolve(process.cwd(), 'dist', 'assets');
+      const dest = path.resolve(OUT, 'assets');
       if (fs.existsSync(src)) {
         fs.cpSync(src, dest, {
           recursive: true,
@@ -25,7 +28,7 @@ function copyAssetsPlugin() {
       // Offline fallback for the home-screen app (see sw.js)
       for (const f of ['sw.js', 'offline.html']) {
         const from = path.resolve(process.cwd(), f);
-        if (fs.existsSync(from)) fs.copyFileSync(from, path.resolve(process.cwd(), 'dist', f));
+        if (fs.existsSync(from)) fs.copyFileSync(from, path.resolve(OUT, f));
       }
     }
   };
@@ -36,12 +39,12 @@ export default defineConfig({
   publicDir: false,
   plugins: [copyAssetsPlugin()],
   build: {
-    outDir: 'dist',
+    outDir: OUT,
     emptyOutDir: true,
     assetsInlineLimit: 0,
     chunkSizeWarningLimit: 560, // three 0.128 alone is ~515 kB and is shared by every page
     rollupOptions: {
-      input: { main: 'index.html', play: 'play.html', city3d: 'city3d.html', transit: 'transit.html', city: 'city.html' },
+      input: { map: 'map.html', play: 'play.html', city3d: 'city3d.html', city: 'city.html', buses: 'buses.html' },
       output: {
         manualChunks: {
           three: ['three'],

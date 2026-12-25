@@ -1,0 +1,103 @@
+import Link from "next/link";
+import { cn } from "@/lib/cn";
+
+// Every idea on the site as a transit map. Each line is a theme and they all meet at the station.
+type Stop = { text: string; href: string; x: number; y: number; at?: "above" | "below" };
+type Line = { id: string; name: string; bg: string; stroke: string; path: string; stops: Stop[] };
+
+const lines: Line[] = [
+  {
+    id: "walk", name: "On foot and on wheels", bg: "bg-lane-bike", stroke: "var(--lane-bike)", path: "M70 330H600",
+    stops: [
+      { text: "Real sidewalks", href: "/access#sidewalk", x: 110, y: 330, at: "above" },
+      { text: "Raised crossings", href: "/access#crossing", x: 235, y: 330, at: "below" },
+      { text: "Covered walks", href: "/access#singapore", x: 360, y: 330, at: "above" },
+      { text: "No-step entrance", href: "/access#door", x: 480, y: 330, at: "below" },
+    ],
+  },
+  {
+    id: "bus", name: "Bus and motorbike", bg: "bg-lane-bus", stroke: "var(--lane-bus)", path: "M140 110H500L600 210V330",
+    stops: [
+      { text: "Own lanes", href: "/plan#goal-1", x: 180, y: 110, at: "above" },
+      { text: "More buses", href: "/ideas#buses", x: 325, y: 110, at: "above" },
+      { text: "Stops with a roof", href: "/plan#fixes", x: 480, y: 110, at: "above" },
+    ],
+  },
+  {
+    id: "rail", name: "Rail", bg: "bg-signal", stroke: "var(--signal)", path: "M600 330H1130",
+    stops: [
+      { text: "Level boarding", href: "/access#platform", x: 760, y: 330, at: "above" },
+      { text: "Trains between states", href: "/ideas#rail", x: 920, y: 330, at: "below" },
+      { text: "Run on nuclear", href: "/ideas#power", x: 1080, y: 330, at: "above" },
+    ],
+  },
+  {
+    id: "places", name: "Places", bg: "bg-lane-moto", stroke: "var(--lane-moto)", path: "M140 550H380L600 330",
+    stops: [
+      { text: "Car parks into parks", href: "/plan#goal-3", x: 200, y: 550, at: "below" },
+      { text: "Homes by the station", href: "/plan#goal-2", x: 380, y: 550, at: "below" },
+    ],
+  },
+  {
+    id: "habits", name: "Calmer streets", bg: "bg-muted", stroke: "var(--muted)", path: "M600 330L820 550H1090",
+    stops: [
+      { text: "Quieter roads", href: "/plan#fixes", x: 850, y: 550, at: "below" },
+      { text: "Better drivers", href: "/plan#fixes", x: 1010, y: 550, at: "below" },
+    ],
+  },
+];
+
+export default function IdeasMap() {
+  return (
+    <>
+      {/* Wide screens get the map, small ones and large text get the same links as strip maps. */}
+      <div className="max-lg:hidden">
+        <svg viewBox="40 60 1130 540" className="w-full" role="group" aria-label="Map of ideas">
+          {lines.map((l) => (
+            <path key={l.id} d={l.path} fill="none" stroke={l.stroke} strokeWidth="13" strokeLinejoin="round" strokeLinecap="round" />
+          ))}
+          {lines.map((l) => (
+            <g key={l.id}>
+              {l.stops.map((s) => (
+                <Link key={s.text} href={s.href} className="map-stop" aria-label={s.text}>
+                  <rect x={s.x - 78} y={s.at === "above" ? s.y - 46 : s.y - 16} width="156" height="62" fill="transparent" />
+                  <circle cx={s.x} cy={s.y} r="10" fill="var(--bg)" stroke="var(--text)" strokeWidth="4.5" />
+                  <text x={s.x} y={s.at === "above" ? s.y - 25 : s.y + 37} textAnchor="middle">
+                    {s.text}
+                  </text>
+                </Link>
+              ))}
+            </g>
+          ))}
+          <Link href="/plan#goal-2" className="map-stop map-hub" aria-label="One station">
+            <circle cx="600" cy="330" r="21" fill="var(--bg)" stroke="var(--text)" strokeWidth="6" />
+            <text x="600" y="432" textAnchor="middle">One station</text>
+          </Link>
+          <text x="140" y="146" className="map-line">Bus and motorbike</text>
+          <text x="1130" y="368" textAnchor="end" className="map-line">Rail</text>
+          <text x="140" y="526" className="map-line">Places</text>
+          <text x="1090" y="526" textAnchor="end" className="map-line">Calmer streets</text>
+          <text x="70" y="368" className="map-line">On foot</text>
+        </svg>
+      </div>
+      <div className="grid gap-8 sm:grid-cols-2 lg:hidden">
+        {lines.map((l) => (
+          <section key={l.id} aria-label={l.name}>
+            <h3 className="text-h3">{l.name}</h3>
+            <ul className="relative mt-2">
+              <span aria-hidden="true" className={cn("absolute top-5 bottom-5 left-2 w-2 rounded-full", l.bg)} />
+              {l.stops.map((s) => (
+                <li key={s.text}>
+                  <Link href={s.href} className="relative flex min-h-11 items-center gap-4 font-bold text-text no-underline hover:text-brand">
+                    <span aria-hidden="true" className="size-6 shrink-0 rounded-full border-4 border-solid border-text bg-bg" />
+                    {s.text}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </section>
+        ))}
+      </div>
+    </>
+  );
+}

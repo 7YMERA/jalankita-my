@@ -100,7 +100,7 @@ export const EVIDENCE_ITEMS = [
     summary:
       'Projected travel time in a physically defended, signal-prioritised express bus lane: 22 minutes at a 49 km/h express average (~138–140 hours/year saved), or ~26 minutes at a conservative 42 km/h average.',
     details: [
-      'Exact math shown on the card: 18 km at 49 km/h = 22.0 min (1.22 min/km). Saving 18 min x 2 trips/day x 230 commuting days/year = 8,280 min = 138 hours/year (rounded to ~140 hrs).',
+      'The arithmetic: 18 km at 49 km/h = 22.0 min (1.22 min/km). Saving 18 min x 2 trips/day x 230 commuting days/year = 8,280 min = 138 hours/year (rounded to ~140 hrs).',
       'Planner caveat: a 49 km/h average only holds on an express highway corridor with limited stops and bus-priority junctions (such as Shah Alam to Mid Valley along the Federal Highway).',
       'Standard urban stopping BRT with frequent local stops typically averages 25–35 km/h. The personal calculator applies the same illustrative ~45% express-lane ratio and flags that real savings depend on stop spacing and feeder links.'
     ],
@@ -132,7 +132,7 @@ export const EVIDENCE_ITEMS = [
     details: [
       'Duranton & Turner (2011) measured metropolitan highway expansion and found the "fundamental law of road congestion": new road lane-kilometres generate an almost matching increase in vehicle-kilometres travelled.',
       'Therefore Jalan Kita keeps existing highways in use and greens them, rather than demolishing them or stacking new urban bypasses over living shophouses.',
-      'Congestion game note (/play): the 1,800 -> 12,800 people/hr, noise, and open-shop readouts are explicitly an illustrative model, reflecting standard lane-capacity ratios (NACTO / ITDP: ~1,500–2,000 people/hr per mixed car lane vs 10,000–25,000+ people/hr on grade-separated mass rail).'
+      'Congestion game: the 1,800 -> 12,800 people/hr, noise, and open-shop readouts are explicitly an illustrative model, reflecting standard lane-capacity ratios (NACTO / ITDP: ~1,500–2,000 people/hr per mixed car lane vs 10,000–25,000+ people/hr on grade-separated mass rail).'
     ],
     source: 'G. Duranton & M. A. Turner (2011), "The Fundamental Law of Road Congestion", American Economic Review, 101(6): 2616–2652; NACTO Transit Street Design Guide.'
   },
@@ -179,11 +179,11 @@ export const EVIDENCE_ITEMS = [
     summary:
       'End-to-end connectivity joins walking, protected cycling, and dedicated-lane buses so daily trips work without a car even where rail does not reach.',
     details: [
-      'Door-to-door stage moving-time breakdown: 4 min walk + 6 min protected cycle + 12 min dedicated-lane bus + 4 min walk over the footbridge = 26 minutes total moving time.',
+      'Moving time: 4 min walk + 6 min protected cycle + 12 min dedicated-lane bus + 4 min walk over the footbridge = 26 minutes total moving time.',
       'Illustrative scope: excludes Bike & Ride lock-up and bus wait time (typically 2–5 minutes with frequent dedicated-lane headways).',
       'The "10-minute walk" station-city catchment corresponds to a ~800 m radius along continuous, tree-shaded kaki lima with step-free interchanges.'
     ],
-    source: 'Illustrative corridor trip synthesis (#stage-connect); standard 800 m / 10-minute TOD catchment.'
+    source: 'Illustrative corridor trip; standard 800 m / 10-minute TOD catchment.'
   }
 ];
 
@@ -409,7 +409,7 @@ export function initEvidenceDrawer() {
       <div class="evidence-body" data-lenis-prevent>
         ${cardsMarkup}
         <footer class="evidence-foot">
-          <p>Spot a better source or want to challenge a figure? Share your street evidence on <a href="https://kakilima-iota.vercel.app" target="_blank" rel="noopener">KakiLima</a>.</p>
+          <p>These ideas build on other people’s work. <a href="/people">Meet them</a>.</p>
         </footer>
       </div>
     </div>

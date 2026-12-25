@@ -10,14 +10,14 @@
   justify-self: center;
   display: inline-flex; align-items: baseline; gap: 8px;
   padding: 5px 14px; border-radius: 999px;
-  background: #101926; color: #fefbf5;
+  background: #101926; color: #ffffff;
   font-family: var(--f-mono); font-size: 0.72rem; letter-spacing: 0.05em; text-transform: uppercase;
 }
 .score-pill__label { color: rgba(246,241,231,.7); }
 .score-pill__val { font-family: var(--f-display); font-size: 1.25rem; font-weight: 800; color: var(--gold); font-variant-numeric: tabular-nums; min-width: 2ch; text-align: right; }
 .score-pill__tier { font-weight: 700; }
 .score-pill__best { color: rgba(246,241,231,.6); }
-.score-pill__best b { color: #fefbf5; }
+.score-pill__best b { color: #ffffff; }
 .score-pill[data-tier="top"] .score-pill__val { color: #5fd3a2; }
 .score-pill[data-tier="low"] .score-pill__val { color: #ff8a93; }
 
@@ -224,7 +224,7 @@
 /* contrast: small emerald text on light tints was 4.2:1, now above 4.5:1 */
 .score-card__unlock.is-done, .kpi-delta.is-good { color: #0b6b4c; }
 
-.challenge-hud { position: absolute; left: 50%; top: 270px; transform: translateX(-50%); z-index: 6; margin: 0; padding: 9px 18px; border-radius: 999px; background: #D92332; color: #fff; font: 800 15px/1 "JetBrains Mono", monospace; letter-spacing: .04em; box-shadow: 0 8px 24px rgba(120,10,20,.3); pointer-events: none; }
+.challenge-hud { position: absolute; left: 50%; top: 270px; transform: translateX(-50%); z-index: 6; margin: 0; padding: 9px 18px; border-radius: 999px; background: #D92332; color: #fff; font: 800 15px/1 "Atkinson Hyperlegible Next Variable", monospace; letter-spacing: .04em; box-shadow: 0 8px 24px rgba(120,10,20,.3); pointer-events: none; }
 .challenge-hud[hidden] { display: none !important; }
 #btn-challenge[aria-pressed="true"] { background: var(--signal, #D92332); color: #fff; }
 @media (max-width: 760px) { .challenge-hud { top: 150px; font-size: 13px; } }

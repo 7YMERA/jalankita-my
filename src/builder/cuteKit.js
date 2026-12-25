@@ -29,6 +29,16 @@ function bakeParts(root) {
   return parts;
 }
 
+// The variants in one file sit side by side (cars 3 m apart), so each is moved back to x = 0;
+// otherwise a taxi placed in a car lane is drawn in the bus lane.
+function centreX(parts) {
+  const box = new THREE.Box3();
+  for (const p of parts) { p.geometry.computeBoundingBox(); box.union(p.geometry.boundingBox); }
+  const cx = (box.min.x + box.max.x) / 2;
+  for (const p of parts) p.geometry.translate(-cx, 0, 0);
+  return parts;
+}
+
 export function loadKit() {
   if (kit) return Promise.resolve(kit);
   if (kitPromise) return kitPromise;
@@ -44,7 +54,7 @@ export function loadKit() {
         // several variants in one file: one entry per top-level child
         const variants = [];
         scene.updateMatrixWorld(true);
-        scene.children.forEach((c) => { const p = bakeParts(c); if (p.length) variants.push(p); });
+        scene.children.forEach((c) => { const p = bakeParts(c); if (p.length) variants.push(centreX(p)); });
         models[f] = { variants };
       } else {
         models[f] = { parts: bakeParts(scene) };

@@ -5,7 +5,7 @@
 <p align="center">
   <b>Own lanes for buses and motorbikes · A city around every station · Car parks turned into places for people</b><br>
   <a href="https://jalankita-my.vercel.app/">Open the site</a> ·
-  <a href="https://jalankita-my.vercel.app/city3d.html">Walk Kota Kita in 3D</a> ·
+  <a href="https://jalankita-my.vercel.app/3d/city3d">Walk Kota Kita in 3D</a> ·
   <a href="assets/share/trailer.mp4">Trailer (40 s)</a> ·
   <a href="assets/share/story-trailer.mp4">Story trailer: Aina and Pak Hassan (33 s)</a> ·
   <a href="assets/share/trailer-vertical.mp4">Phone cut (15 s)</a> ·
@@ -23,13 +23,45 @@
 
 ---
 
-# Jalan Kita · Alif Najmi’s plan for 2026–2036
+# KakiLima
 
-> **Jalan Kita** ("Our Street") · slogan **"Selamat, bukan nasib"** (safe, not lucky). Repo `7YMERA/jalankita-my` (renamed from `alif-manifesto`, then `ruangkita-my`, on 2026-12-01), live at `jalankita-my.vercel.app`.
+> *Selamat, bukan nasib*: safe, not lucky. Alif Najmi's site for better Malaysian streets. Repo `7YMERA/jalankita-my`, live at `jalankita-my.vercel.app` until the owner moves the address.
 
-An interactive, scroll-driven 3D Malaysian civic & political manifesto for **Muhammad Alif Najmi (`7YMERA`)** charting a personal 10-year roadmap (2026–2036) toward Malaysian public office, told as a five-act story with the voter as hero. Three signature goals lead: a shared lane for buses and motorbikes, a city beside every train station, and shared community spaces built on underused car parks. It also covers high-frequency railways, greened & flower-decorated existing highways, continuous shaded sidewalks (*kaki lima*), elderly-first crossings, and vibrant shared community spaces.
+One site, merged on 2026-12-25 from two: **Jalan Kita** (the 2026 to 2036 plan and its 3D pages) and the old **KakiLima** (the people behind safer streets). It is the owner's portfolio of ideas and manifesto. KakiLima is the site's name. Jalan Kita is the name of the plan inside it. No accounts, posting or database: the owner retired them on purpose.
+
+| Path | What it is | Where |
+|---|---|---|
+| `/` | The slogan, a street drawn to scale (2026 and 2036), the three goals | `app/page.tsx`, `components/Street.tsx` |
+| `/plan` | The plan, trade-offs, year by year, sources | `content/plan.ts`, `src/evidence.js`, `src/v2/data.js` |
+| `/ideas` | Every idea as a transit map, then buses, rail and power with each claim checked | `components/IdeasMap.tsx`, `content/ideas.ts` |
+| `/access` | One step-free trip from front door to train seat, and what to copy from Singapore | `content/access.ts` |
+| `/people` | Credits: who was already doing the work | `data/advocates.ts` |
+| `/explore` | The way into the 3D pages | `app/explore/page.tsx` |
+| `/3d/map`, `/3d/play`, `/3d/city3d`, `/3d/buses` | Vite and Three.js pages | `map.html`, `play.html`, `city3d.html`, `buses.html`, `src/` |
+
+## Run it
+
+- `npm install`, then `npm run build:3d` once (writes `public/3d`, not committed) and `npm run dev`.
+- `npm run dev:3d` works on the 3D pages alone.
+- Before pushing: `npm run lint`, `npm run check`, `npm run build`, `npm run smoke`. Smoke takes `--only pages --pages plan,3d/map` to run a part.
+
+There are no environment variables.
+
+## Pictures of the station
+
+`public/img/link-*.webp` are rendered by `blender/scripts/integration/station_link.py` from the models in `assets/models`. The header of the script says how to run it.
+
+## Style
+
+- Overpass for headings (it descends from road-sign lettering), Atkinson Hyperlegible Next for text. White ground, asphalt sections, lane-paint colours. No purple.
+- Colours are tokens in `app/globals.css`. Dark mode and high contrast swap the values, never the classes.
+- A new figure needs a source, and a projection has to say it is one.
 
 ---
+
+# The 3D pages (older notes)
+
+Written before the merge. Where they say `index.html`, read `map.html`; where they say `dist/`, read `public/3d/`.
 
 ## Release candidate notes (`claude/release-candidate`)
 

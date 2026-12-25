@@ -1,5 +1,17 @@
 # Jalan Kita (jalankita-my, formerly ruangkita-my / alif-manifesto) handoff & agent log
 
+## 2026-12-25 One site: KakiLima and Jalan Kita merged, site rebuilt
+- Owner decision, same day: no logins, posting, wall or database. The site is a portfolio of ideas and a manifesto that credits the people already doing the work. `/report`, `/wall*` and `/admin` redirect to `/people`. The old code is still in the KakiLima repo.
+- New: `/access` (step-free trip, Singapore lessons, Blender station renders), a transit-style map of ideas on `/` and `/ideas`, a larger `/people`.
+- Unconfirmed: the `kakijalankaki.jb` link (Instagram refused the check) and who "urbandesignkl" is (not listed; Urbanist Kuala Lumpur is).
+- Owner asked for the merge, which replaces the 2026-12-01 "do not merge" decision. Site name is KakiLima (owner's pick, 2026-12-25); Jalan Kita is the plan inside it. Repo and address not renamed.
+- Next.js 16 now serves everything. The Vite pages build into `public/3d` and live at `/3d/*`; old addresses redirect (`next.config.ts`). `index.html` became `map.html`; its Plan and Build tabs open `/plan` and `/3d/play`.
+- New `/ideas`: more buses, trains between states, nuclear to power them, each with a visible fact check. `/3d/buses` came from `suggestion/more-buses`.
+- Dropped: Malay, Chinese and Tamil text (still in the old KakiLima repo), first-visit and "What's new" popups, the transit parts sheet from the public build, the "750" label in the UI (now "BUS").
+- Fixed: builder vehicles sat in the wrong lanes (`centreX` in `src/builder/cuteKit.js`).
+- Open: the old KakiLima address should redirect here; `src/scene.js`, `styles.css` and other scroll-story code look unused but were left alone.
+- Checked in software rendering and phone-sized windows only, not on a real phone.
+
 - Audio: city page now uses the landing's unified ambience engine (one Sound panel in the dock, scene-aware via `zoneAt`). Story narration ducking and scene cues go through new `amb.duck` / `amb.cue` in `src/ambience/engine.js`; `cityaudio.js` deleted. Finale ribbons brightened.
 ## 2026-12-19 First-visit onboarding as a phone sheet (stopped early)
 - "Three places to start" is now a compact bottom sheet on phones (was a 400 px floating card over the dock); swipe down or Got it closes it (`.onb` added to `swipe.js`). Rules at the end of `mobile.css`. Checked at 390x844 only.

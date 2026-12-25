@@ -457,6 +457,9 @@ function initV2App() {
     step();
   }
   function setMainTab(tabId) {
+    // The plan and the street builder have their own pages now.
+    if (tabId === 'plan') { window.location.href = '/plan'; return; }
+    if (tabId === 'studio') { window.location.href = './play'; return; }
     if (tabId !== 'map') clearTimeout(tourTimer);
     const valid = ['map', 'network', 'plan', 'studio', 'action'].includes(tabId) ? tabId : 'map';
     const prevTab = state.mainTab;
@@ -1336,7 +1339,7 @@ function initV2App() {
       if (engine && engine.captureFrame) engine.captureFrame();
       await exportStagePostcard({
         canvas,
-        title: d ? `Jalan Kita · ${d.name}` : 'Jalan Kita · Klang Valley 2036',
+        title: d ? `KakiLima · ${d.name}` : 'KakiLima · Klang Valley 2036',
         subtitle: d ? d.subtitle : 'Floating Diamond Klang Valley — own lanes, station cities & shared parks.',
         stat: state.xray ? 'Underground X-Ray · Dream Transit' : (state.year >= 0.5 ? '2036 · 22–26 min*' : '2026 · 40 min jam'),
         stageKey: state.districtId || 'diamond',

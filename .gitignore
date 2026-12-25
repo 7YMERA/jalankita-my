@@ -1,4 +1,11 @@
 node_modules/
 dist/
+.next/
+public/3d/
+public/uploads/
+next-env.d.ts
+*.tsbuildinfo
+.env*
+.vercel
 .DS_Store
 *.blend1

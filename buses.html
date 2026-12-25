@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>What if the bus just came? · KakiLima</title>
+  <meta name="description" content="Slide the timetable and watch a bus stop fill up or clear out. A toy about how often the bus should come.">
+  <meta name="theme-color" content="#ffffff">
+  <link rel="icon" href="/icon.svg" type="image/svg+xml">
+  <link rel="canonical" href="https://jalankita-my.vercel.app/3d/buses">
+  <link rel="stylesheet" href="./src/theme.css">
+  <link rel="stylesheet" href="./src/buses.css">
+</head>
+<body>
+  <header class="bz-top"><a class="brand" href="/" aria-label="Back to KakiLima"><svg class="jk-mark" viewBox="0 0 32 32" width="32" height="32" aria-hidden="true"><rect width="32" height="32" rx="5" fill="#2b3138"/><path d="M5 27 13 5" stroke="#f7f8f8" stroke-width="2.4" stroke-dasharray="5 3.4"/><path d="M10.5 27 16 5h4l-2.5 22z" fill="#2f7bf0"/><path d="M18.7 27 21 5h3v22z" fill="#f5b518"/><path d="M25.2 27V5h2.3v22z" fill="#1fa877"/></svg><span class="brand-name">KakiLima</span></a><a href="/ideas#buses">Back to the idea</a></header>
+  <main>
+    <section class="bz-stage">
+      <div class="bz-head">
+        <h1>What if the bus just came?</h1>
+        <p>Slide how often it comes. Watch the stop clear, or watch people give up and take a car.</p>
+      </div>
+      <canvas id="bz-cv" role="img" aria-label="A bus stop beside a bus lane and two car lanes. People gather at the stop, board when a bus comes, or give up and take a car."></canvas>
+      <div class="bz-dock">
+        <label for="bz-every">A bus every <output id="bz-out" for="bz-every">30 minutes</output></label>
+        <input id="bz-every" type="range" min="3" max="45" step="1" value="30">
+        <div class="bz-pre" role="group" aria-label="Quick settings">
+          <button type="button" data-every="45">45 min</button><button type="button" data-every="20">20 min</button><button type="button" data-every="10">10 min</button><button type="button" data-every="5">5 min</button>
+        </div>
+        <button type="button" id="bz-play" class="bz-play" aria-pressed="false">Pause</button>
+      </div>
+    </section>
+
+    <section class="bz-nums" aria-label="What this timetable means">
+      <p><b id="n-wait">15 min</b>average wait if you just turn up</p>
+      <p><b id="n-bus">2 buses</b>to run a 45-minute loop</p>
+      <p><b id="n-on">0</b>caught the bus so far</p>
+      <p><b id="n-off">0</b>gave up and took a car</p>
+    </section>
+    <p class="bz-say" id="bz-say" role="status"></p>
+
+    <section class="bz-pay">
+      <h2>More buses, in their own lane</h2>
+      <p>Everyone who gives up becomes a car, and the cars slow the next bus. That’s why frequency and the bus lane go together.</p>
+      <a class="bz-go" href="./play">Build a street with a bus lane</a>
+    </section>
+
+    <section class="bz-how">
+      <h2>What is real and what is a toy</h2>
+      <ul>
+        <li>Average wait is half the gap between buses, if they keep to time and you turn up at random.</li>
+        <li>Buses needed is the loop time divided by the gap, rounded up. It leaves out spares and driver breaks.</li>
+        <li>The crowd is a toy. One second is one minute, 40 people an hour turn up, a bus fits 40, and each person gives up after 12 to 25 minutes. Those numbers are my guess, not a survey.</li>
+      </ul>
+    </section>
+  </main>
+  <script type="module" src="./src/buses.js"></script>
+</body>
+</html>

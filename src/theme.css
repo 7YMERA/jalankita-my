@@ -1,0 +1,23 @@
+/* Shared by every 3D page so they match the main site: same type, white ground, plain labels. */
+@import "@fontsource-variable/overpass";
+@import "@fontsource-variable/atkinson-hyperlegible-next";
+
+/* Overpass sets tighter and has no serif italic, so the old display italics become plain weight. */
+h1 em, h2 em, h3 em, [class*="title"] em, [class*="coach"] em { font-style: normal; }
+[class*="eyebrow"], [class*="kicker"], [class*="sub-label"] { letter-spacing: 0 !important; text-transform: none !important; }
+.v2-brand, .brand { text-decoration: none; color: #14191f; }
+.v2-brand__name, .brand-name { font: 800 1.3rem/1 "Overpass Variable", sans-serif; letter-spacing: -0.02em; padding-top: 0.2em; }
+.jk-home { display: block; font-weight: 700; font-size: 0.85rem; color: #0047ab; min-height: 28px; }
+.v2-top-btn { text-decoration: none; }
+
+/* The older stylesheets name fonts that no longer load. Doubled :root so these win wherever this file is bundled. */
+:root:root {
+  --f-display: "Overpass Variable", system-ui, sans-serif;
+  --f-serif: "Overpass Variable", system-ui, sans-serif;
+  --f-body: "Atkinson Hyperlegible Next Variable", system-ui, sans-serif;
+  --f-mono: "Atkinson Hyperlegible Next Variable", system-ui, sans-serif;
+}
+.coach .coach__title { font-style: normal; font-weight: 800; }
+.bz-top .brand-name { display: block; }
+.top-link span { display: inline !important; }
+.topbar .brand-name { display: block; }
