@@ -1,5 +1,37 @@
 # Jalan Kita (jalankita-my, formerly ruangkita-my / alif-manifesto) handoff & agent log
 
+## 2026-12-25 Car park scroll, under the highway, two new ideas
+- Phones come first: most visitors open the link on one. The ride shows one slim sign with the words swapping by year, the camera stands further back, and long lists on Jalan Kita fold (`Fold.tsx`). In the 3D world the railway runs through the station, the KL street ends at a roundabout and the power plant has its own headland.
+- Drive my bus (`drive.html`, `src/journey/drive.js`) takes Kota Kita's place on Explore, in the footer and in goal 1. The owner called Kota Kita ugly. Its page still opens at `/3d/city3d` but nothing links to it.
+- New opening for the ride: a shophouse row spelling KAKILIMA (`src/journey/street.js`), repainted as the owner's bus pulls the yellow line past. Phones get KAKI over LIMA. The owner's own line, "what if i were to have power to change my country in 10 years? what would i do?", stays word for word on the home page and in the README. Never reword it, only expand under it.
+- README cut to a short page with GIFs (`docs/gifs`). How to work on the site is now in `docs/DEVELOPING.md`, the first version's notes in `docs/OLD-3D-NOTES.md`. The repo was renamed to `7YMERA/kakilima-my`.
+- Main page is now a ride: `components/Ride.tsx` and `src/journey/ride.js` fly through the `/3d/map` world on scroll, with a 2026/2036 line (`world.setFront`), day to night light and a stop bar. With reduced motion or no WebGL it becomes a still map and a list. The crossing scene moved to `/oku-safety`. `public/img/ride-*.webp` are screenshots of the first view: retake them if that view changes.
+- Main page has a second scroll scene, `components/CarPark.tsx`: the hypermarket car park becomes a café crescent, then evening. Frames from `blender/scripts/integration/gather.py`. Both scroll scenes share `components/useFrames.ts`.
+- `/jalan-kita#under` (land under the DASH), `/ideas#highways` and `/ideas#trains` added, with renders from `blender/scripts/integration/visions.py`.
+- New pages: `/worth-it` (what doing nothing costs, who gains, a car cost calculator, what isn't costed yet) and `/nuclear-101` (cutaway from `blender/scripts/integration/reactor.py`, true or false quiz in `content/crash-course.ts`).
+- Parked: the owner's "strong commission" journal. Feedback given in chat, not published.
+- The 3D map's car park stop shows the same café crescent.
+- The owner is deleting the `jalankita-my` Vercel project and putting the site live on `kakilima-my` themselves. Don't touch Vercel until they say it's safe.
+
+## 2026-12-25 One site: KakiLima and Jalan Kita merged, site rebuilt
+- Owner decision, same day: no logins, posting, wall or database. The site is a portfolio of ideas and a manifesto that credits the people already doing the work. `/report`, `/wall*` and `/admin` redirect to `/people`. The old code is still in the KakiLima repo.
+- `/3d/map` rebuilt (2026-12-25, owner's request) as "Home to KL": six stops, one 2026/2036 switch, `src/journey/`. The older detailed map moved to `/3d/klang-valley` (`klang-valley.html`). Old `?district=` links open the matching stop.
+- Slogan is now "Lintas dengan selamat dan tak harapkan nasib" (owner's words). Never bring back "Selamat, bukan nasib"; the owner finds it cringy.
+- Images and clips with the old slogan baked in: `docs/hero/*` and any share trailers. Not remade; the capture scripts now use the new line but the longer text is unchecked there.
+- Main page opens with a street you cross by scrolling (`components/Crossing.tsx`), then three points: teach drivers to let people pass, sidewalks that cars climb over, streets that force low speed (`content/ways.ts`). Frames and stills come from `blender/scripts/integration/crossing.py`.
+- Recycling idea added at `/ideas#recycling` (2026-12-25, from the owner's IPC visit): drop-off walls at malls and stations for points or cash. Render from `blender/scripts/integration/recycling.py`. Only the photo with no people in it is used.
+- Structure (owner's list): main page, then Jalan Kita, OKU safety and Clean energy in the menu, and links to other sites as a split-flap board at the bottom of the main page (`components/Departures.tsx`). Everything else is in the footer.
+- New: `/oku-safety` (step-free trip, Singapore lessons, Blender station renders), a transit-style map of ideas on `/` and `/ideas`, a larger `/people`.
+- Address: `kakilima-my.vercel.app` becomes the main one after the merge and `jalankita-my.vercel.app` redirects to it (owner's decision). Links in the code already use the new address.
+- Unconfirmed: the `kakijalankaki.jb` link (Instagram refused the check) and who "urbandesignkl" is (not listed; Urbanist Kuala Lumpur is).
+- Owner asked for the merge, which replaces the 2026-12-01 "do not merge" decision. Site name is KakiLima (owner's pick, 2026-12-25); Jalan Kita is the plan inside it. The owner is renaming the repo.
+- Next.js 16 now serves everything. The Vite pages build into `public/3d` and live at `/3d/*`; old addresses redirect (`next.config.ts`). `index.html` became `klang-valley.html`; its Plan and Build tabs open `/plan` and `/3d/play`.
+- New `/ideas`: more buses, trains between states, nuclear to power them, each with a visible fact check. `/3d/buses` came from `suggestion/more-buses`.
+- Dropped: Malay, Chinese and Tamil text (still in the old KakiLima repo), first-visit and "What's new" popups, the transit parts sheet from the public build, the "750" label in the UI (now "BUS").
+- Fixed: builder vehicles sat in the wrong lanes (`centreX` in `src/builder/cuteKit.js`).
+- Open: the old KakiLima address should redirect here; `src/scene.js`, `styles.css` and other scroll-story code look unused but were left alone.
+- Checked in software rendering and phone-sized windows only, not on a real phone.
+
 - Audio: city page now uses the landing's unified ambience engine (one Sound panel in the dock, scene-aware via `zoneAt`). Story narration ducking and scene cues go through new `amb.duck` / `amb.cue` in `src/ambience/engine.js`; `cityaudio.js` deleted. Finale ribbons brightened.
 ## 2026-12-19 First-visit onboarding as a phone sheet (stopped early)
 - "Three places to start" is now a compact bottom sheet on phones (was a 400 px floating card over the dock); swipe down or Got it closes it (`.onb` added to `swipe.js`). Rules at the end of `mobile.css`. Checked at 390x844 only.
@@ -884,7 +916,7 @@ Owner feedback: "the lag is crazy", "the ground is like a stretched ground.png",
 
 ## 2026-12-01 · Renamed again: Jalan Kita
 
-- The owner renamed the brand to **Jalan Kita** ("Our Street"; it also echoes *jalan-jalan*) because "Ruang Kita" was hard to remember. The slogan stays **"Selamat, bukan nasib"**. Repo `7YMERA/jalankita-my` (GitHub redirects the old names). Live at `jalankita-my.vercel.app` (`ruangkita-my.vercel.app` now 404s). All site copy, the package name, README and HANDOFF were updated; older log entries below keep the names used at the time.
+- The owner renamed the brand to **Jalan Kita** ("Our Street"; it also echoes *jalan-jalan*) because "Ruang Kita" was hard to remember. The slogan stays **"Selamat, bukan nasib"**. Repo `7YMERA/kakilima-my` (GitHub redirects the old names). Live at `jalankita-my.vercel.app` (`ruangkita-my.vercel.app` now 404s). All site copy, the package name, README and HANDOFF were updated; older log entries below keep the names used at the time.
 
 ## 2026-12-01 · Cross-project handoff
 

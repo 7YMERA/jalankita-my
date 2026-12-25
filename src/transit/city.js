@@ -114,7 +114,7 @@ export function buildCity({ modules = 6, M = 90 } = {}) {
   // moving traffic (positions wrap around the strip)
   const movers = [];
   const add = (obj, z, speed, x, dir = 1) => { obj.position.set(x, 0, z); if (dir < 0) obj.rotation.y = Math.PI; root.add(obj); movers.push({ obj, speed: speed * dir, z }); };
-  for (let i = 0; i < 5; i++) add(createBus({ line: i % 2 ? 'BRT' : '750', dest: i % 2 ? 'SUBANG' : 'KL SENTRAL' }), 4.2, 7 + (i % 3), 40 + i * 110);
+  for (let i = 0; i < 5; i++) add(createBus({ line: i % 2 ? 'BRT' : 'BUS', dest: i % 2 ? 'SUBANG' : 'KL SENTRAL' }), 4.2, 7 + (i % 3), 40 + i * 110);
   for (let i = 0; i < 9; i++) add(createMotorbike({ body: ['red', 'cobalt', 'gold', 'emerald'][i % 4] }), -0.4, 9 + (i % 4), 20 + i * 62);
   for (let i = 0; i < 6; i++) add(createCyclist({ frame: i % 2 ? 'gold' : 'emerald' }), -10.6, 4.5, 30 + i * 90);   // on the promenade bike track
   for (let i = 0; i < 3; i++) { const t = createTrain({ cars: 3, line: i % 2 ? 'MRT' : 'LRT' }); add(t, -52 + 1.75, 14, 60 + i * 190); t.position.y = 16; }

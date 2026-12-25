@@ -7,8 +7,8 @@ import { Parts, labelTexture, plane } from './models.js';
  * Each builder returns a THREE.Group (metres, y = 0 ground, front faces +Z).
  */
 
-const F = (w, px, fam = '"Albert Sans", system-ui, sans-serif') => `${w} ${px}px ${fam}`;
-const MONO = '"JetBrains Mono", ui-monospace, monospace';
+const F = (w, px, fam = '"Atkinson Hyperlegible Next Variable", system-ui, sans-serif') => `${w} ${px}px ${fam}`;
+const MONO = '"Atkinson Hyperlegible Next Variable", ui-monospace, monospace';
 function pill(c, x, y, id, h = 40) {
   const L = LINES[id]; const w = 28 + id.length * h * 0.62;
   c.fillStyle = L.color; c.beginPath(); c.roundRect ? c.roundRect(x, y, w, h, h / 2) : c.rect(x, y, w, h); c.fill();
@@ -36,7 +36,7 @@ export function createStationPylon({ name = 'KL Sentral', lines = ['LRT', 'MRT']
 }
 
 /** Overhead wayfinding gantry sign on two posts. rows = [{text, line?, arrow:'left'|'right'|'up'}]. */
-export function createWayfindingSign({ rows = [{ text: 'LRT platforms', line: 'LRT', arrow: 'right' }, { text: 'Bus bay', line: '750', arrow: 'left' }, { text: 'Exit', arrow: 'up' }], width = 6 } = {}) {
+export function createWayfindingSign({ rows = [{ text: 'LRT platforms', line: 'LRT', arrow: 'right' }, { text: 'Bus bay', line: 'BUS', arrow: 'left' }, { text: 'Exit', arrow: 'up' }], width = 6 } = {}) {
   const P = new Parts(); const h = 0.9 + rows.length * 0.62;
   P.box(0.16, 4.4, 0.16, 'steel', -width / 2 - 0.1, 2.2, 0); P.box(0.16, 4.4, 0.16, 'steel', width / 2 + 0.1, 2.2, 0);
   P.rbox(width + 0.3, h + 0.2, 0.18, 0.06, 'cobaltDeep', 0, 4.3 - h / 2 + 0.6, 0);
@@ -58,7 +58,7 @@ export function createWayfindingSign({ rows = [{ text: 'LRT platforms', line: 'L
 }
 
 /** Slim bus stop totem with route badges and a live board that can be updated: g.userData.kit.update(rows). */
-export function createStopTotem({ name = 'Section 13', code = 'SA 4021', routes = ['750', 'BRT'], rows } = {}) {
+export function createStopTotem({ name = 'Section 13', code = 'SA 4021', routes = ['BUS', 'BRT'], rows } = {}) {
   const P = new Parts();
   P.rbox(0.8, 0.15, 0.8, 0.03, 'concrete', 0, 0.08, 0);
   P.rbox(0.62, 3.3, 0.18, 0.05, 'cobalt', 0, 1.8, 0);

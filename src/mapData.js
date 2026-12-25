@@ -247,7 +247,7 @@ export const MAP_PLACES = [
   {
     id: 'safe-crossing',
     name: '30 km/h Home Street & Crossing',
-    malayTag: 'Selamat, bukan nasib',
+    malayTag: 'Lintas dengan selamat dan tak harapkan nasib',
     district: 'Residential East',
     storyId: 'goal-3',
     camera: { x: RES.x, z: RES_CROSS.z, dist: 42, yaw: 3.35, pitch: 0.44 },

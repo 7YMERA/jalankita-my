@@ -145,7 +145,7 @@
     position: fixed; z-index: 39;
     top: calc(var(--v2-topbar-h) + 6px); left: max(8px, env(safe-area-inset-left, 0px));
     display: flex; align-items: center; gap: 4px; padding: 4px;
-    background: var(--v2-ivory, #fcf9f3); border: 1px solid var(--v2-border, rgba(17,27,43,.13));
+    background: var(--v2-ivory, #ffffff); border: 1px solid var(--v2-border, rgba(17,27,43,.13));
     border-radius: 16px; box-shadow: 0 6px 18px rgba(16, 25, 38, .14);
   }
   .v2-top-right .v2-music-pill { border: 0; background: transparent; }
@@ -299,7 +299,7 @@
 /* "What's new" on phones: a compact "New" pill in the floating cluster, and the panel as a bottom sheet. */
 @media (max-width: 900px) {
   .v2-top-right .wn-btn { display: inline-flex !important; align-items: center; justify-content: center; font-size: 0 !important; min-width: 44px; min-height: 44px; margin: 0; padding: 0 10px; border-radius: 14px; }
-  .v2-top-right .wn-btn::before { content: "New"; font: 600 .74rem/1 "JetBrains Mono", ui-monospace, monospace; letter-spacing: .02em; }
+  .v2-top-right .wn-btn::before { content: "New"; font: 600 .74rem/1 "Atkinson Hyperlegible Next Variable", ui-monospace, monospace; letter-spacing: .02em; }
   body .wn { top: auto; left: 0; right: 0; bottom: 0; width: 100%; max-height: 78svh; border-radius: 22px 22px 0 0; border-bottom: 0; padding-bottom: env(safe-area-inset-bottom); animation: m-sheet-in .3s cubic-bezier(.2,.8,.2,1) backwards; }
   body .wn .m-grip { margin: 0 0 -30px; }
   body .wn .wn__head { padding: 20px 16px 10px; }

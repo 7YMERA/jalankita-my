@@ -179,9 +179,9 @@ export function initStory(ctx) {
   function drawBoard(line1, line2, hot) {
     const k = line1 + line2 + hot; if (k === boardKey) return; boardKey = k;
     bg.fillStyle = '#071a33'; bg.fillRect(0, 0, 512, 192); bg.fillStyle = '#0047AB'; bg.fillRect(0, 0, 512, 54);
-    bg.fillStyle = '#fff'; bg.font = '700 34px "Albert Sans",sans-serif'; bg.textBaseline = 'middle'; bg.fillText('MRT · Stesen Tengah  >  Pusat Bandar', 16, 28);
-    bg.fillStyle = hot ? '#3DFF8A' : '#FFB259'; bg.font = '800 70px "Bricolage Grotesque",sans-serif'; bg.fillText(line1, 20, 108);
-    bg.fillStyle = '#c9d6e6'; bg.font = '500 30px "Albert Sans",sans-serif'; bg.fillText(line2, 20, 164); boardTex.needsUpdate = true;
+    bg.fillStyle = '#fff'; bg.font = '700 34px "Atkinson Hyperlegible Next Variable",sans-serif'; bg.textBaseline = 'middle'; bg.fillText('MRT · Stesen Tengah  >  Pusat Bandar', 16, 28);
+    bg.fillStyle = hot ? '#3DFF8A' : '#FFB259'; bg.font = '800 70px "Overpass Variable",sans-serif'; bg.fillText(line1, 20, 108);
+    bg.fillStyle = '#c9d6e6'; bg.font = '500 30px "Atkinson Hyperlegible Next Variable",sans-serif'; bg.fillText(line2, 20, 164); boardTex.needsUpdate = true;
   }
   /** called every frame while the platform scene shows: hold the two southbound trains where the story needs them */
   function platformTick(view, vt) {
@@ -240,7 +240,7 @@ export function initStory(ctx) {
       <div class="fin-num"><b id="fin-n">0</b><span>minutes a day</span></div>
       <ul class="fin-legend" id="fin-legend"></ul>
       <p class="note">Illustrative what-if estimates from the story model, six imagined commuters, not measured data.</p>
-      <div class="row"><a class="fin-act" id="fin-act" href="./index.html?tab=action">Take Action for 2036</a><button id="fin-replay">Replay</button><button id="fin-exit">Back to the city</button></div>
+      <div class="row"><a class="fin-act" id="fin-act" href="./map?tab=action">Get a commuter pass</a><button id="fin-replay">Replay</button><button id="fin-exit">Back to the city</button></div>
     </section>
     <div class="sm-hud" role="region" aria-label="Story controls">
       <div class="sm-cap" id="sm-cap" aria-live="polite"><div class="who"><span class="tag" id="sm-tag">Today</span><span id="sm-who"></span><span class="dots" id="sm-dots"></span></div><h3 id="sm-title"></h3><p id="sm-text"></p></div>
@@ -415,17 +415,17 @@ export function initStory(ctx) {
     const wrap = (t, x, y, w, lh, font, color) => { g.font = font; g.fillStyle = color; let line = ''; for (const word of t.split(' ')) { const test = line + word + ' '; if (g.measureText(test).width > w && line) { g.fillText(line, x, y); line = word + ' '; y += lh; } else line = test; } g.fillText(line, x, y); return y; };
     const grd = g.createLinearGradient(0, 0, W, H); grd.addColorStop(0, '#0a2a63'); grd.addColorStop(0.62, '#0047AB'); grd.addColorStop(1, '#FFB259'); g.fillStyle = grd; g.fillRect(0, 0, W, H);
     rr(40, 40, W - 80, H - 80, 36, '#ffffff'); g.textBaseline = 'alphabetic';
-    g.beginPath(); g.arc(112, 128, 44, 0, 7); g.fillStyle = L.story.color; g.fill(); g.fillStyle = '#fff'; g.font = '800 48px "Bricolage Grotesque",sans-serif'; g.textAlign = 'center'; g.fillText(L.story.name[0], 112, 146); g.textAlign = 'left';
-    g.fillStyle = '#0E7C59'; g.font = '700 22px "Albert Sans",sans-serif'; g.fillText('DAY SUMMARY · KOTA KITA', 180, 100);
-    g.fillStyle = '#0047AB'; g.font = '800 58px "Bricolage Grotesque",sans-serif'; g.fillText(L.title, 180, 152);
-    const ly = wrap(L.lead, 84, 216, W - 168, 32, '500 24px "Albert Sans",sans-serif', '#1f3a46');
-    const by = ly + 36; rr(84, by, 360, 170, 24, '#eef4ff'); g.fillStyle = '#33505e'; g.font = '700 20px "Albert Sans",sans-serif'; g.fillText('TIME SAVED', 108, by + 40);
-    g.fillStyle = '#0E7C59'; g.font = '800 78px "Bricolage Grotesque",sans-serif'; g.fillText(L.saved + ' min', 108, by + 118); g.fillStyle = '#33505e'; g.font = '500 20px "Albert Sans",sans-serif'; g.fillText('per day, illustrative', 108, by + 150);
-    rr(468, by, W - 552, 170, 24, '#eef4ff'); g.fillStyle = '#33505e'; g.font = '700 20px "Albert Sans",sans-serif'; g.fillText('STRESS (0 to 10)', 492, by + 40);
-    const bw = W - 552 - 48; [[L.sb, '#D92332', 'Today'], [L.sa, '#0E7C59', 'With KakiLima ideas']].forEach(([v, c, n], k) => { const y = by + 62 + k * 56; rr(492, y, bw, 16, 8, '#d4deee'); rr(492, y, Math.max(16, bw * v / 10), 16, 8, c); g.fillStyle = '#33505e'; g.font = '500 20px "Albert Sans",sans-serif'; g.fillText(`${n}: ${v.toFixed(1)}`, 492, y + 38); });
-    let y = by + 216; for (const [t, sv, a, b] of L.rows) { rr(84, y - 28, W - 168, 42, 14, '#f4f7fb'); g.fillStyle = '#1f3a46'; g.font = '700 22px "Albert Sans",sans-serif'; g.fillText(t, 104, y); g.textAlign = 'right'; g.fillStyle = '#0E7C59'; g.fillText(`${sv} · stress ${a} → ${b}`, W - 104, y); g.textAlign = 'left'; y += 50; }
-    g.fillStyle = '#5a7380'; g.font = '500 18px "Albert Sans",sans-serif'; g.fillText('Round-number what-if estimates from the KakiLima story model, not measured data.', 84, H - 66);
-    g.fillStyle = '#0047AB'; g.font = '800 22px "Bricolage Grotesque",sans-serif'; g.textAlign = 'right'; g.fillText('Kota Kita · KakiLima', W - 84, H - 66); g.textAlign = 'left';
+    g.beginPath(); g.arc(112, 128, 44, 0, 7); g.fillStyle = L.story.color; g.fill(); g.fillStyle = '#fff'; g.font = '800 48px "Overpass Variable",sans-serif'; g.textAlign = 'center'; g.fillText(L.story.name[0], 112, 146); g.textAlign = 'left';
+    g.fillStyle = '#0E7C59'; g.font = '700 22px "Atkinson Hyperlegible Next Variable",sans-serif'; g.fillText('DAY SUMMARY · KOTA KITA', 180, 100);
+    g.fillStyle = '#0047AB'; g.font = '800 58px "Overpass Variable",sans-serif'; g.fillText(L.title, 180, 152);
+    const ly = wrap(L.lead, 84, 216, W - 168, 32, '500 24px "Atkinson Hyperlegible Next Variable",sans-serif', '#1f3a46');
+    const by = ly + 36; rr(84, by, 360, 170, 24, '#eef4ff'); g.fillStyle = '#33505e'; g.font = '700 20px "Atkinson Hyperlegible Next Variable",sans-serif'; g.fillText('TIME SAVED', 108, by + 40);
+    g.fillStyle = '#0E7C59'; g.font = '800 78px "Overpass Variable",sans-serif'; g.fillText(L.saved + ' min', 108, by + 118); g.fillStyle = '#33505e'; g.font = '500 20px "Atkinson Hyperlegible Next Variable",sans-serif'; g.fillText('per day, illustrative', 108, by + 150);
+    rr(468, by, W - 552, 170, 24, '#eef4ff'); g.fillStyle = '#33505e'; g.font = '700 20px "Atkinson Hyperlegible Next Variable",sans-serif'; g.fillText('STRESS (0 to 10)', 492, by + 40);
+    const bw = W - 552 - 48; [[L.sb, '#D92332', 'Today'], [L.sa, '#0E7C59', 'With KakiLima ideas']].forEach(([v, c, n], k) => { const y = by + 62 + k * 56; rr(492, y, bw, 16, 8, '#d4deee'); rr(492, y, Math.max(16, bw * v / 10), 16, 8, c); g.fillStyle = '#33505e'; g.font = '500 20px "Atkinson Hyperlegible Next Variable",sans-serif'; g.fillText(`${n}: ${v.toFixed(1)}`, 492, y + 38); });
+    let y = by + 216; for (const [t, sv, a, b] of L.rows) { rr(84, y - 28, W - 168, 42, 14, '#f4f7fb'); g.fillStyle = '#1f3a46'; g.font = '700 22px "Atkinson Hyperlegible Next Variable",sans-serif'; g.fillText(t, 104, y); g.textAlign = 'right'; g.fillStyle = '#0E7C59'; g.fillText(`${sv} · stress ${a} → ${b}`, W - 104, y); g.textAlign = 'left'; y += 50; }
+    g.fillStyle = '#5a7380'; g.font = '500 18px "Atkinson Hyperlegible Next Variable",sans-serif'; g.fillText('Round-number what-if estimates from the KakiLima story model, not measured data.', 84, H - 66);
+    g.fillStyle = '#0047AB'; g.font = '800 22px "Overpass Variable",sans-serif'; g.textAlign = 'right'; g.fillText('Kota Kita · KakiLima', W - 84, H - 66); g.textAlign = 'left';
     cv.toBlob(async (blob) => {
       const file = new File([blob], `kota-kita-${L.story.id}-postcard.png`, { type: 'image/png' });
       if (navigator.canShare && navigator.canShare({ files: [file] })) { try { await navigator.share({ files: [file], title: L.title }); return; } catch (e) { if (e.name === 'AbortError') return; } }

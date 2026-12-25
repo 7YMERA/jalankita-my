@@ -24,16 +24,16 @@
   <link rel="apple-touch-startup-image" href="./assets/pwa/splash/splash-2360x1640.png" media="(device-width: 820px) and (device-height: 1180px) and (-webkit-device-pixel-ratio: 2) and (orientation: landscape)">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-title" content="Jalan Kita">
+  <meta name="apple-mobile-web-app-title" content="KakiLima">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="description" content="Walk, ride and fly through one continuous Malaysian city: shophouse streets, a viaduct boulevard with island bus stops and bike lanes, a night market, a kampung, a mosque and temples.">
-  <link rel="canonical" href="https://jalankita-my.vercel.app/city3d.html">
+  <link rel="canonical" href="https://kakilima-my.vercel.app/3d/city3d">
   <meta property="og:title" content="Kota Kita · a continuous Malaysian city">
   <meta property="og:description" content="Walk, fly or ride the MRT through one Malaysian city: shophouse streets, a viaduct boulevard, a night market and a kampung, from morning to night.">
   <meta property="og:type" content="website">
   <meta property="og:locale" content="en_MY">
-  <meta property="og:url" content="https://jalankita-my.vercel.app/city3d.html">
-  <meta property="og:image" content="https://jalankita-my.vercel.app/assets/share/og-city.jpg">
+  <meta property="og:url" content="https://kakilima-my.vercel.app/3d/city3d">
+  <meta property="og:image" content="https://kakilima-my.vercel.app/3d/assets/share/og-city.jpg">
   <meta property="og:image:type" content="image/jpeg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
@@ -41,15 +41,15 @@
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Kota Kita · a continuous Malaysian city">
   <meta name="twitter:description" content="Walk, fly or ride the MRT through one Malaysian city, from morning to night.">
-  <meta name="twitter:image" content="https://jalankita-my.vercel.app/assets/share/og-city.jpg">
-  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Albert+Sans:wght@500;700&family=Bricolage+Grotesque:opsz,wght@12..96,800&display=swap">
+  <meta name="twitter:image" content="https://kakilima-my.vercel.app/3d/assets/share/og-city.jpg">
   <link rel="stylesheet" href="./src/city3d/city3d.css">
+  <link rel="stylesheet" href="./src/theme.css">
 </head>
 <body>
   <a class="skip" href="#dock">Skip to controls</a>
   <canvas id="c" role="img" aria-label="Interactive 3D Malaysian city, a continuous street scene. Use the controls below, or W A S D and the mouse, to move."></canvas>
   <div id="loading" role="status"><div class="load-card"><h1>Kota Kita</h1><p>Building the city</p><div class="bar"><i id="bar"></i></div><small id="loadmsg">Loading models</small></div></div>
-  <header class="title"><b>Kota Kita</b><span id="district">Jalan Kita Boulevard</span></header>
+  <header class="title"><a class="jk-home" href="/explore">KakiLima</a><b>Kota Kita</b><span id="district">Jalan Kita Boulevard</span></header>
   <div id="hud" hidden></div>
   <div id="tl-year" hidden aria-live="off"></div>
   <canvas id="mini" width="220" height="220" role="img" aria-label="City map. Tap to jump."></canvas>

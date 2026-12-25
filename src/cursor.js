@@ -76,7 +76,7 @@ html.jk-cursor-on input[type="range"] {
   margin: -4px 0 0 -4px;
   border-radius: 50%;
   background: #0047AB;
-  border: 1.5px solid #FCF9F3;
+  border: 1.5px solid #ffffff;
   opacity: 1;
   transition: opacity 0.14s ease;
 }
@@ -106,8 +106,8 @@ html.jk-cursor-on input[type="range"] {
   border-radius: 999px;
   background: rgba(16, 25, 38, 0.94);
   border: 1px solid #FFB259;
-  color: #FCF9F3;
-  font: 700 11px/1 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+  color: #ffffff;
+  font: 700 11px/1 'Atkinson Hyperlegible Next Variable', ui-monospace, SFMono-Regular, monospace;
   letter-spacing: 0.05em;
   text-transform: uppercase;
   white-space: nowrap;
@@ -138,8 +138,8 @@ html.jk-cursor-on input[type="range"] {
   border-radius: 7px;
   background: #101926;
   border: 1.5px solid #D6CBB8;
-  color: #FCF9F3;
-  font: 700 9.5px/1 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+  color: #ffffff;
+  font: 700 9.5px/1 'Atkinson Hyperlegible Next Variable', ui-monospace, SFMono-Regular, monospace;
   letter-spacing: 0.08em;
   text-transform: uppercase;
   white-space: nowrap;
@@ -158,7 +158,7 @@ html.jk-cursor-on input[type="range"] {
   height: 2px;
   width: 100%;
   border-radius: 1px;
-  background: #FCF9F3;
+  background: #ffffff;
 }
 .jk-cursor__zebra-dot {
   width: 5px;

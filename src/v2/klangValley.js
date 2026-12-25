@@ -143,12 +143,12 @@ function makeGantryTexture(line1, line2) {
   g.lineWidth = 8;
   g.strokeRect(8, 8, 496, 144);
   g.fillStyle = '#ffffff';
-  g.font = '800 44px "Bricolage Grotesque", Arial, sans-serif';
+  g.font = '800 44px "Overpass Variable", Arial, sans-serif';
   g.textAlign = 'center';
   g.textBaseline = 'middle';
   g.fillText(line1, 256, 60);
   g.fillStyle = '#ffb259';
-  g.font = '700 30px "JetBrains Mono", monospace';
+  g.font = '700 30px "Atkinson Hyperlegible Next Variable", monospace';
   g.fillText(line2, 256, 114);
   const tex = new THREE.CanvasTexture(c);
   tex.anisotropy = 4;
@@ -179,8 +179,8 @@ function makeShophouseTexture(wallHex, shutterHex, signHex, signLabel) {
   // Multilingual Malaysian fascia signboard (generic names only, zero brands!)
   g.fillStyle = signHex;
   g.fillRect(14, 118, 228, 32);
-  g.fillStyle = '#fcf9f3';
-  g.font = '800 18px "Bricolage Grotesque", Arial, sans-serif';
+  g.fillStyle = '#ffffff';
+  g.font = '800 18px "Overpass Variable", Arial, sans-serif';
   g.textAlign = 'center';
   g.textBaseline = 'middle';
   g.fillText(signLabel, 128, 134);

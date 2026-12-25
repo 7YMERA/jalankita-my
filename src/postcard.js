@@ -11,7 +11,7 @@ const MAX_BYTES = 390 * 1024; // Guaranteed under 400 KB target
 // Strict Jalan Kita Malaysian Transit Palette (ZERO purple/magenta/pink)
 const PALETTE = {
   paper: '#F6F1E7',
-  paperBright: '#FCF9F3',
+  paperBright: '#ffffff',
   sandstone: '#D6CBB8',
   ink: '#101926',
   inkSoft: '#2C3A4C',
@@ -343,7 +343,7 @@ export async function exportStagePostcard({
 
   const key = String(stageKey || 'showcase').toLowerCase().replace(/^stage-|^goal-/, '');
   const meta = STAGE_META[key] || STAGE_META.showcase;
-  const cleanTitle = sanitizeCopy(title, 'Jalan Kita · 2036');
+  const cleanTitle = sanitizeCopy(title, 'KakiLima · 2036');
   const cleanSubtitle = sanitizeCopy(subtitle, '');
   const cleanStat = sanitizeCopy(stat, '');
   const cleanYear = sanitizeCopy(yearLabel, '2036 VISION').toUpperCase();
@@ -392,7 +392,7 @@ export async function exportStagePostcard({
   const padL = frameX + 44;
   let cursorY = frameY + 42;
 
-  ctx.font = '700 15px "JetBrains Mono", ui-monospace, monospace';
+  ctx.font = '700 15px "Atkinson Hyperlegible Next Variable", ui-monospace, monospace';
   const yearTextW = ctx.measureText(cleanYear).width;
   const badgeTextW = ctx.measureText(meta.badge).width;
 
@@ -419,7 +419,7 @@ export async function exportStagePostcard({
   cursorY += 72;
   ctx.textBaseline = 'top';
   ctx.fillStyle = PALETTE.paperBright;
-  ctx.font = '800 50px "Bricolage Grotesque", system-ui, -apple-system, sans-serif';
+  ctx.font = '800 50px "Overpass Variable", system-ui, -apple-system, sans-serif';
   const titleLines = wrapLines(ctx, cleanTitle, 640, 3);
   titleLines.forEach((line, idx) => {
     ctx.fillText(line, padL, cursorY + idx * 58);
@@ -428,7 +428,7 @@ export async function exportStagePostcard({
 
   if (cleanSubtitle) {
     ctx.fillStyle = 'rgba(246, 241, 231, 0.90)';
-    ctx.font = '500 22px "Albert Sans", system-ui, -apple-system, sans-serif';
+    ctx.font = '500 22px "Atkinson Hyperlegible Next Variable", system-ui, -apple-system, sans-serif';
     const subLines = wrapLines(ctx, cleanSubtitle, 610, 3);
     subLines.forEach((line, idx) => {
       ctx.fillText(line, padL, cursorY + idx * 31);
@@ -437,7 +437,7 @@ export async function exportStagePostcard({
 
   // 5. Stat callout card (bottom-left inside frame)
   if (cleanStat) {
-    ctx.font = '700 24px "Bricolage Grotesque", system-ui, sans-serif';
+    ctx.font = '700 24px "Overpass Variable", system-ui, sans-serif';
     const statW = Math.min(540, ctx.measureText(cleanStat).width + 58);
     const statY = frameY + frameH - 86;
     ctx.fillStyle = PALETTE.paperBright;
@@ -468,17 +468,17 @@ export async function exportStagePostcard({
 
   ctx.textBaseline = 'middle';
   ctx.fillStyle = PALETTE.ink;
-  ctx.font = '700 22px "Bricolage Grotesque", system-ui, sans-serif';
-  ctx.fillText('Jalan Kita', 66, footY + 20);
+  ctx.font = '700 22px "Overpass Variable", system-ui, sans-serif';
+  ctx.fillText('KakiLima', 66, footY + 20);
 
   ctx.fillStyle = PALETTE.muted;
-  ctx.font = '500 18px "Albert Sans", system-ui, sans-serif';
-  ctx.fillText('·  Selamat, bukan nasib', 180, footY + 20.5);
+  ctx.font = '500 18px "Atkinson Hyperlegible Next Variable", system-ui, sans-serif';
+  ctx.fillText('·  Lintas dengan selamat dan tak harapkan nasib', 180, footY + 20.5);
 
   ctx.textAlign = 'right';
   ctx.fillStyle = PALETTE.cobalt;
-  ctx.font = '600 17px "JetBrains Mono", ui-monospace, monospace';
-  ctx.fillText('jalankita-my.vercel.app', CARD_W - 28, footY + 20.5);
+  ctx.font = '600 17px "Atkinson Hyperlegible Next Variable", ui-monospace, monospace';
+  ctx.fillText('kakilima-my.vercel.app', CARD_W - 28, footY + 20.5);
   ctx.textAlign = 'left';
 
   const { blob, mimeType, dataUrl } = await canvasToOptimizedBlob(out, true);
@@ -488,8 +488,8 @@ export async function exportStagePostcard({
     blob,
     filename: targetFilename,
     mimeType,
-    shareTitle: `${cleanTitle} · Jalan Kita`,
-    shareText: `${cleanTitle} — Jalan Kita · Selamat, bukan nasib (https://jalankita-my.vercel.app)`,
+    shareTitle: `${cleanTitle} · KakiLima`,
+    shareText: `${cleanTitle} · KakiLima · Lintas dengan selamat dan tak harapkan nasib (https://kakilima-my.vercel.app)`,
     autoDownload,
     preferShare,
   });
@@ -572,20 +572,20 @@ export async function exportCommuterPass({
   // Header text
   ctx.textBaseline = 'top';
   ctx.fillStyle = PALETTE.amber;
-  ctx.font = '700 14px "JetBrains Mono", ui-monospace, monospace';
+  ctx.font = '700 14px "Atkinson Hyperlegible Next Variable", ui-monospace, monospace';
   ctx.fillText('KLANG VALLEY · 2036 PUBLIC TRANSIT CHARTER', cardX + 42, cardY + 26);
 
   ctx.fillStyle = PALETTE.paperBright;
-  ctx.font = '800 36px "Bricolage Grotesque", system-ui, sans-serif';
-  ctx.fillText('Jalan Kita · 2036 Commuter Pass', cardX + 42, cardY + 52);
+  ctx.font = '800 36px "Overpass Variable", system-ui, sans-serif';
+  ctx.fillText('KakiLima · 2036 Commuter Pass', cardX + 42, cardY + 52);
 
   // Right stub header code
   ctx.textAlign = 'right';
   ctx.fillStyle = 'rgba(252, 249, 243, 0.88)';
-  ctx.font = '700 14px "JetBrains Mono", ui-monospace, monospace';
+  ctx.font = '700 14px "Atkinson Hyperlegible Next Variable", ui-monospace, monospace';
   ctx.fillText('ZONE: KL / SELANGOR', cardX + cardW - 36, cardY + 30);
   ctx.fillStyle = PALETTE.amber;
-  ctx.font = '700 22px "JetBrains Mono", ui-monospace, monospace';
+  ctx.font = '700 22px "Atkinson Hyperlegible Next Variable", ui-monospace, monospace';
   ctx.fillText('2026 → 2036', cardX + cardW - 36, cardY + 58);
   ctx.textAlign = 'left';
 
@@ -594,12 +594,12 @@ export async function exportCommuterPass({
   let bodyY = cardY + 150;
 
   ctx.fillStyle = PALETTE.muted;
-  ctx.font = '700 13px "JetBrains Mono", ui-monospace, monospace';
+  ctx.font = '700 13px "Atkinson Hyperlegible Next Variable", ui-monospace, monospace';
   ctx.fillText('MY #1 STREET PRIORITY', bodyX, bodyY);
 
   bodyY += 24;
   ctx.fillStyle = PALETTE.ink;
-  ctx.font = '800 34px "Bricolage Grotesque", system-ui, sans-serif';
+  ctx.font = '800 34px "Overpass Variable", system-ui, sans-serif';
   const prioLines = wrapLines(ctx, cleanPriority, stubX - bodyX - 42, 2);
   prioLines.forEach((line, idx) => {
     ctx.fillText(line, bodyX, bodyY + idx * 42);
@@ -619,13 +619,13 @@ export async function exportCommuterPass({
   ctx.stroke();
 
   ctx.fillStyle = PALETTE.cobalt;
-  ctx.font = '700 12px "JetBrains Mono", ui-monospace, monospace';
+  ctx.font = '700 12px "Atkinson Hyperlegible Next Variable", ui-monospace, monospace';
   ctx.fillText('ONE-WAY EXPRESS GOAL', bodyX + 20, metricY + 18);
   ctx.fillStyle = PALETTE.ink;
-  ctx.font = '800 30px "Bricolage Grotesque", system-ui, sans-serif';
+  ctx.font = '800 30px "Overpass Variable", system-ui, sans-serif';
   ctx.fillText(minDisplay, bodyX + 20, metricY + 44);
   ctx.fillStyle = PALETTE.muted;
-  ctx.font = '500 13px "Albert Sans", system-ui, sans-serif';
+  ctx.font = '500 13px "Atkinson Hyperlegible Next Variable", system-ui, sans-serif';
   ctx.fillText('Illustrative dedicated-lane saving', bodyX + 20, metricY + 80);
 
   // Box 2: Hours per year
@@ -636,19 +636,19 @@ export async function exportCommuterPass({
   ctx.stroke();
 
   ctx.fillStyle = PALETTE.emerald;
-  ctx.font = '700 12px "JetBrains Mono", ui-monospace, monospace';
+  ctx.font = '700 12px "Atkinson Hyperlegible Next Variable", ui-monospace, monospace';
   ctx.fillText('TIME RECOVERED PER YEAR', box2X + 20, metricY + 18);
   ctx.fillStyle = PALETTE.ink;
-  ctx.font = '800 30px "Bricolage Grotesque", system-ui, sans-serif';
+  ctx.font = '800 30px "Overpass Variable", system-ui, sans-serif';
   ctx.fillText(hrsDisplay, box2X + 20, metricY + 44);
   ctx.fillStyle = PALETTE.muted;
-  ctx.font = '500 13px "Albert Sans", system-ui, sans-serif';
+  ctx.font = '500 13px "Atkinson Hyperlegible Next Variable", system-ui, sans-serif';
   ctx.fillText(daysDisplay, box2X + 20, metricY + 80);
 
   // Three Signature Goals footer checklist (vector dots, zero emojis)
   const goalsY = cardY + 426;
   ctx.fillStyle = PALETTE.muted;
-  ctx.font = '700 12px "JetBrains Mono", ui-monospace, monospace';
+  ctx.font = '700 12px "Atkinson Hyperlegible Next Variable", ui-monospace, monospace';
   ctx.fillText('THREE SIGNATURE GOALS', bodyX, goalsY);
 
   const goals = [
@@ -664,7 +664,7 @@ export async function exportCommuterPass({
     ctx.fill();
 
     ctx.fillStyle = PALETTE.inkSoft;
-    ctx.font = '600 17px "Albert Sans", system-ui, sans-serif';
+    ctx.font = '600 17px "Atkinson Hyperlegible Next Variable", system-ui, sans-serif';
     ctx.fillText(g.text, bodyX + 22, gy);
   });
 
@@ -704,13 +704,13 @@ export async function exportCommuterPass({
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   ctx.fillStyle = PALETTE.emerald;
-  ctx.font = '700 13px "JetBrains Mono", ui-monospace, monospace';
+  ctx.font = '700 13px "Atkinson Hyperlegible Next Variable", ui-monospace, monospace';
   ctx.fillText('LOCAL WITNESS', 0, -28);
 
-  ctx.font = '800 22px "Bricolage Grotesque", system-ui, sans-serif';
+  ctx.font = '800 22px "Overpass Variable", system-ui, sans-serif';
   ctx.fillText('WITNESSED', 0, 0);
 
-  ctx.font = '700 13px "JetBrains Mono", ui-monospace, monospace';
+  ctx.font = '700 13px "Atkinson Hyperlegible Next Variable", ui-monospace, monospace';
   ctx.fillText(stampDate, 0, 28);
   ctx.restore();
 
@@ -718,20 +718,21 @@ export async function exportCommuterPass({
   ctx.textAlign = 'center';
   ctx.textBaseline = 'top';
   ctx.fillStyle = PALETTE.muted;
-  ctx.font = '600 12px "JetBrains Mono", ui-monospace, monospace';
+  ctx.font = '600 12px "Atkinson Hyperlegible Next Variable", ui-monospace, monospace';
   ctx.fillText('HONEST LOCAL STAMP', stubCenterX, cardY + 358);
-  ctx.font = '500 12.5px "Albert Sans", system-ui, sans-serif';
+  ctx.font = '500 12.5px "Atkinson Hyperlegible Next Variable", system-ui, sans-serif';
   ctx.fillText('No account · Zero personal data stored', stubCenterX, cardY + 378);
 
   drawZebraGlyph(ctx, stubCenterX - 18, cardY + 422, 36, 30);
 
   ctx.fillStyle = PALETTE.ink;
-  ctx.font = '700 18px "Bricolage Grotesque", system-ui, sans-serif';
-  ctx.fillText('Selamat, bukan nasib', stubCenterX, cardY + 464);
+  ctx.font = '700 18px "Overpass Variable", system-ui, sans-serif';
+  ctx.fillText('Lintas dengan selamat', stubCenterX, cardY + 460);
+  ctx.fillText('dan tak harapkan nasib', stubCenterX, cardY + 481);
 
   ctx.fillStyle = PALETTE.cobalt;
-  ctx.font = '600 14px "JetBrains Mono", ui-monospace, monospace';
-  ctx.fillText('jalankita-my.vercel.app', stubCenterX, cardY + 498);
+  ctx.font = '600 14px "Atkinson Hyperlegible Next Variable", ui-monospace, monospace';
+  ctx.fillText('kakilima-my.vercel.app', stubCenterX, cardY + 505);
   ctx.textAlign = 'left';
 
   ctx.restore();
@@ -756,8 +757,8 @@ export async function exportCommuterPass({
     blob,
     filename,
     mimeType,
-    shareTitle: 'My Jalan Kita 2036 Commuter Pass',
-    shareText: `My #1 street priority for Klang Valley 2036: ${cleanPriority}. Jalan Kita · Selamat, bukan nasib (https://jalankita-my.vercel.app)`,
+    shareTitle: 'My KakiLima 2036 Commuter Pass',
+    shareText: `My #1 street priority for Klang Valley 2036: ${cleanPriority}. KakiLima · Lintas dengan selamat dan tak harapkan nasib (https://kakilima-my.vercel.app)`,
     autoDownload,
     preferShare,
   });

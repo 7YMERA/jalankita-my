@@ -25,14 +25,14 @@ export const STATIONS = {
   klcc: { name: 'KLCC',          sub: 'Kuala Lumpur City Centre', km: 18.5 },
 };
 export const NET_LINES = [
-  { id: '750', stops: ['s13', 'std', 'sj', 'pj', 'mv', 'kls'], headway: 8, trains: 3, speed: 70 },
+  { id: 'BUS', stops: ['s13', 'std', 'sj', 'pj', 'mv', 'kls'], headway: 8, trains: 3, speed: 70 },
   { id: 'BRT', stops: ['s13', 'sj', 'mv', 'kls'], headway: 6, trains: 3, speed: 95 },
   { id: 'KTM', stops: ['s13', 'sj', 'kls'], headway: 20, trains: 2, speed: 120 },
   { id: 'LRT', stops: ['pj', 'mv', 'bsr', 'kls', 'mj', 'klcc'], headway: 5, trains: 3, speed: 100 },
   { id: 'MRT', stops: ['sj', 'mv', 'kls', 'klcc'], headway: 4, trains: 3, speed: 130 },
 ];
 export const DISTRICT_OF = { s13: 'section-13', std: 'section-13', sj: 'subang-pj', pj: 'subang-pj', mv: 'midvalley-okr', bsr: 'midvalley-okr', kls: 'kl-sentral', mj: 'kl-sentral', klcc: 'klcc-skyline' };
-const KMH = { '750': 22, BRT: 32, KTM: 45, LRT: 35, MRT: 50 };
+const KMH = { 'BUS': 22, BRT: 32, KTM: 45, LRT: 35, MRT: 50 };
 const ICONS = { walk: iconPaths('walk'), bike: iconPaths('bike'), feeder: iconPaths('bus') };
 const LANE_Y = (i) => 150 + i * 66;
 /** Cheapest route by minutes: ride time + dwell, 3 min walk plus half a headway per change, half a headway to board. */
@@ -64,8 +64,8 @@ export function planRoute(from, to, { stepFree = false } = {}) {
 }
 
 /** Illustrative per-leg money and carbon. Fares are capped per trip; 2036 fleet is electric. */
-const FARE = { '750': (km) => 1.0, BRT: (km) => 1.5, KTM: (km) => 1.2 + 0.25 * km, LRT: (km) => 1.2 + 0.3 * km, MRT: (km) => 1.2 + 0.3 * km };
-const CO2 = { '750': 0.045, BRT: 0.04, KTM: 0.03, LRT: 0.02, MRT: 0.02 };
+const FARE = { 'BUS': (km) => 1.0, BRT: (km) => 1.5, KTM: (km) => 1.2 + 0.25 * km, LRT: (km) => 1.2 + 0.3 * km, MRT: (km) => 1.2 + 0.3 * km };
+const CO2 = { 'BUS': 0.045, BRT: 0.04, KTM: 0.03, LRT: 0.02, MRT: 0.02 };
 export const ACCESS = {
   walk: { label: 'Walk', icon: 'walk', min: (id) => 5 + (id.charCodeAt(0) % 6), fare: 0, co2: 0 },
   bike: { label: 'Bike', icon: 'bike', min: (id) => 2 + (id.charCodeAt(0) % 3), fare: 0, co2: 0 },
@@ -181,7 +181,7 @@ export function mountNetwork(root, { onOpenMap, onTour } = {}) {
     const routes = [];
     ls.forEach((lid, n) => { const L = NET_LINES.find((x) => x.id === lid), a = STATIONS[L.stops[0]].name, b = STATIONS[L.stops[L.stops.length - 1]].name;
       if (L.stops[L.stops.length - 1] !== id) routes.push({ line: lid, to: b, headway: L.headway, offset: n });
-      if (L.stops[0] !== id) routes.push({ line: lid, to: a, headway: L.headway, offset: n + 1.5, delayEvery: lid === '750' ? 7 : 0, delayMin: 3 }); });
+      if (L.stops[0] !== id) routes.push({ line: lid, to: a, headway: L.headway, offset: n + 1.5, delayEvery: lid === 'BUS' ? 7 : 0, delayMin: 3 }); });
     card.hidden = false; root.classList.add('has-card');
     const walk = ls.length > 1 ? `<div class="tkn-conn">${icon('transfer', { size: 18 })}<span>Change here: ${ls.map((l) => lineBadge(l, { size: 'sm' })).join(' ')}</span></div>` : '';
     card.innerHTML = `<button class="tkn-x" type="button" aria-label="Close station card">&times;</button>${stationSign({ name: s.name, sub: s.sub, lines: ls, interchange: ls.length > 1 })}${walk}

@@ -1,0 +1,121 @@
+import { ArrowRight } from "lucide-react";
+import Image from "next/image";
+import Link from "next/link";
+import CarPark from "@/components/CarPark";
+import Departures from "@/components/Departures";
+import Ride from "@/components/Ride";
+import { buttonVariants } from "@/components/ui/button";
+import { ways } from "@/content/ways";
+import { groups } from "@/data/advocates";
+
+export default function Home() {
+  return (
+    <>
+      <Ride />
+
+      <div id="after-ride" />
+      <section id="habits" aria-labelledby="habits-title" className="bg-asphalt text-paint">
+        <div className="shell py-20 sm:py-28">
+          <h2 id="habits-title" className="text-hero leading-[0.92] font-black tracking-[-0.035em]">
+            Three things <br className="max-sm:hidden" />
+            that work anywhere
+          </h2>
+          <div className="mt-14 grid gap-6 lg:grid-cols-3">
+            {ways.map((w) => (
+              <article key={w.id} id={w.id} className={`habit ${w.look}`}>
+                <Image src={w.img} alt={w.alt} width={1400} height={1000} sizes="(min-width: 1024px) 400px, 100vw" />
+                <div>
+                  <h3 className="text-h2">{w.title}</h3>
+                  <p className="mt-3">{w.body}</p>
+                  <p className="mt-4 font-bold">{w.fact}</p>
+                  <a href={w.source.href} target="_blank" rel="noopener noreferrer" className="mt-auto inline-flex min-h-11 items-center text-small text-current underline underline-offset-4">
+                    {w.source.name}
+                    <span className="sr-only"> (opens in a new tab)</span>
+                  </a>
+                </div>
+              </article>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section id="carpark" aria-labelledby="carpark-title" className="carpark-section">
+        <div className="shell pt-20 pb-6 sm:pt-28">
+          <h2 id="carpark-title" className="max-w-4xl text-h1">
+            From musty car park to where everyone hangs out
+          </h2>
+          <p className="mt-5 max-w-2xl text-lead">
+            Near my home there’s a hypermarket with a car park the size of a neighbourhood. I’d leave the shop alone and change the car park. Keep scrolling.
+          </p>
+        </div>
+        <CarPark />
+      </section>
+      <div className="bg-[#10263f] text-paint">
+        <div className="shell flex flex-wrap items-center gap-x-8 gap-y-4 py-10">
+          <p className="max-w-2xl text-lead">Same hypermarket, new front yard. The difference is that you’d want to stay.</p>
+          <Link href="/jalan-kita#goal-3" className={buttonVariants({ className: "border-paint bg-paint text-[#14191f] hover:bg-white hover:text-[#14191f]" })}>
+            How it would happen
+          </Link>
+        </div>
+      </div>
+
+      <section aria-labelledby="doors">
+        <h2 id="doors" className="sr-only">
+          Two questions everyone asks
+        </h2>
+        <div className="doors">
+          <Link href="/worth-it" className="door bg-lane-moto text-[#14191f]">
+            <Image src="/img/trains-here.webp" alt="" width={1600} height={900} sizes="(min-width: 1024px) 50vw, 100vw" />
+            <span className="door-text">
+              <strong>“Who’s going to pay for this?”</strong>
+              <span>
+                Is it worth the money <ArrowRight className="size-6 shrink-0" aria-hidden="true" />
+              </span>
+            </span>
+          </Link>
+          <Link href="/nuclear-101" className="door bg-[#cfe6f5] text-[#14191f]">
+            <Image src="/img/reactor.webp" alt="" width={1600} height={800} sizes="(min-width: 1024px) 50vw, 100vw" />
+            <span className="door-text">
+              <strong>“Nuclear? Isn’t that dangerous?”</strong>
+              <span>
+                Take the crash course <ArrowRight className="size-6 shrink-0" aria-hidden="true" />
+              </span>
+            </span>
+          </Link>
+        </div>
+      </section>
+
+      <section aria-labelledby="people" className="bg-lane-bus text-paint">
+        <div className="shell grid gap-x-16 gap-y-10 py-20 lg:grid-cols-[1fr_1.45fr]">
+          <div>
+            <h2 id="people" className="text-h1">
+              I didn’t start this. They did.
+            </h2>
+            <p className="mt-5 text-lead">People across Malaysia were filming, measuring and asking for this before I wrote a word of it.</p>
+            <Link href="/people" className="mt-5 inline-flex min-h-11 items-center gap-2 font-bold text-paint underline decoration-2 underline-offset-4">
+              Meet them and follow them <ArrowRight className="size-5 shrink-0" aria-hidden="true" />
+            </Link>
+          </div>
+          <ul className="font-display text-h2 leading-tight font-extrabold">
+            {groups
+              .filter((g) => g.id !== "public")
+              .flatMap((g) => g.people)
+              .map((p) => (
+                <li key={p.name}>{p.name}</li>
+              ))}
+          </ul>
+        </div>
+      </section>
+
+      <section aria-labelledby="departures" className="bg-asphalt text-paint">
+        <div className="shell py-20 sm:py-28">
+          <h2 id="departures" className="text-h1">
+            Change here for
+          </h2>
+          <p className="mt-4 mb-12 max-w-2xl text-lead">This is the last stop on KakiLima. These sites keep going.</p>
+          <Departures />
+        </div>
+      </section>
+    </>
+  );
+}

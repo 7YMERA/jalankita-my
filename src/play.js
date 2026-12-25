@@ -543,7 +543,7 @@ if (el.exportBtn) {
     g.fillStyle = '#ffb259';
     g.fillRect(28, 22, 6, 44);
     g.fillStyle = '#fefbf5';
-    g.font = '700 18px "JetBrains Mono", monospace';
+    g.font = '700 18px "Atkinson Hyperlegible Next Variable", monospace';
     g.fillText(`JALAN KITA · 36.0 M STREET BLUEPRINT · SCORE ${scoreStreet(ev)}`, 48, 50);
 
     // Bottom Warm Sandstone Editorial Bar (190 px)
@@ -585,22 +585,22 @@ if (el.exportBtn) {
     stats.forEach(([lbl, val, col], idx) => {
       const x = 36 + idx * 228;
       g.fillStyle = '#526275';
-      g.font = '700 13px "JetBrains Mono", monospace';
+      g.font = '700 13px "Atkinson Hyperlegible Next Variable", monospace';
       g.fillText(lbl, x, sceneH + 68);
       g.fillStyle = col;
-      g.font = '800 32px "Bricolage Grotesque", Arial, sans-serif';
+      g.font = '800 32px "Overpass Variable", Arial, sans-serif';
       g.fillText(val, x, sceneH + 106);
     });
 
     // Footer brand line
     g.fillStyle = '#101926';
-    g.font = '700 18px "Albert Sans", Arial, sans-serif';
+    g.font = '700 18px "Atkinson Hyperlegible Next Variable", Arial, sans-serif';
     const summary = `${state.cars}+${state.cars} cars · ${state.bus ? 'Cobalt Bus Lane' : 'No Bus Lane'} · ${state.moto ? 'Moto Lane' : 'Mixed Moto'} · ${state.bike ? 'Bike Track' : 'No Bike Track'} · ${state.walk.toFixed(1)}m Kaki Lima${state.rain ? ' · 4:30 p.m. Hujan' : ''}`;
     g.fillText(summary, 36, sceneH + 144);
 
     g.fillStyle = '#526275';
-    g.font = '600 14px "JetBrains Mono", monospace';
-    g.fillText('Selamat, bukan nasib · jalankita-my.vercel.app/play.html · Illustrative corridor model', 36, sceneH + 170);
+    g.font = '600 14px "Atkinson Hyperlegible Next Variable", monospace';
+    g.fillText('Lintas dengan selamat dan tak harapkan nasib · kakilima-my.vercel.app/3d/play · Illustrative corridor model', 36, sceneH + 170);
 
     // Prefer crisp PNG when <390 KB, else compact JPEG 0.88 so share cards stay <400 KB
     let dataUrl = out.toDataURL('image/png');

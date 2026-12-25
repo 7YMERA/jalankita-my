@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Home to KL, 2026 and 2036 · KakiLima</title>
+  <meta name="description" content="Six stops from a home street to Kuala Lumpur. Switch the year and watch each one change.">
+  <meta name="theme-color" content="#f5b518">
+  <meta property="og:title" content="Home to KL, 2026 and 2036">
+  <meta property="og:description" content="Six stops from a home street to Kuala Lumpur. Switch the year and watch each one change.">
+  <meta property="og:image" content="https://kakilima-my.vercel.app/img/map.webp">
+  <meta property="og:url" content="https://kakilima-my.vercel.app/3d/map">
+  <link rel="canonical" href="https://kakilima-my.vercel.app/3d/map">
+  <link rel="icon" href="/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./src/theme.css">
+  <link rel="stylesheet" href="./src/journey/journey.css">
+</head>
+<body>
+  <canvas id="cv" role="img" aria-label="3D model of a route from a home street to Kuala Lumpur. Drag to look around."></canvas>
+  <div id="pins" aria-hidden="true"></div>
+  <header class="top">
+    <a class="brand" href="/" aria-label="Back to KakiLima"><svg viewBox="0 0 32 32" width="32" height="32" aria-hidden="true"><rect width="32" height="32" rx="5" fill="#2b3138"/><path d="M5 27 13 5" stroke="#f7f8f8" stroke-width="2.4" stroke-dasharray="5 3.4"/><path d="M10.5 27 16 5h4l-2.5 22z" fill="#2f7bf0"/><path d="M18.7 27 21 5h3v22z" fill="#f5b518"/><path d="M25.2 27V5h2.3v22z" fill="#1fa877"/></svg><span class="brand-name">KakiLima</span></a>
+    <div class="year" role="group" aria-label="Year">
+      <button type="button" data-year="2026" aria-pressed="true">2026</button><button type="button" data-year="2036" aria-pressed="false">2036</button>
+    </div>
+  </header>
+  <main>
+    <section class="card" id="card" aria-live="polite">
+      <h1 id="title">From home to KL</h1>
+      <p id="text"></p>
+      <div class="do">
+        <button type="button" id="flip">See it in 2036</button>
+        <a id="more" href="/jalan-kita">Read the plan</a>
+      </div>
+    </section>
+  </main>
+  <nav class="line" aria-label="Stops">
+    <ol id="stops"></ol>
+  </nav>
+  <noscript>This map needs JavaScript. The same ideas are in the plan at /jalan-kita.</noscript>
+  <script type="module" src="./src/journey/main.js"></script>
+</body>
+</html>

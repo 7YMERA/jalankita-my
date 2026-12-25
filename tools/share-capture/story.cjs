@@ -20,7 +20,7 @@ const N=process.env.END?+process.env.END:Math.round((CLIPS.length*CL+OUT)*FPS);
  #tl .end{background:rgba(6,22,60,.82)}`});
  await p.evaluate(()=>{const d=document.createElement('div');d.id='tl';d.innerHTML=`<div class="bar"><i style="background:#0047AB"></i><i style="background:#0E7C59"></i><i style="background:#FFB259"></i><i style="background:#D92332"></i></div>
  <div class="card" id="c0"><h1>Same street. Two futures.</h1><p>Follow <b>Aina</b>, 9, and <b>Pak Hassan</b>.<br>Today, then with KakiLima ideas.</p></div>
- <div class="card end" id="c1"><h1>Jalan Kita</h1><p><b>Selamat, bukan nasib</b> · Safe, not lucky</p><div class="u">Follow them in Kota Kita · jalankita-my.vercel.app</div></div>
+ <div class="card end" id="c1"><h1>Jalan Kita</h1><p><b>Lintas dengan selamat dan tak harapkan nasib</b></p><div class="u">Follow them in Kota Kita · kakilima-my.vercel.app</div></div>
  <div class="fade" id="fd"></div>`;document.body.appendChild(d);});
  const ramp=(t,a,b,f=0.6)=>Math.max(0,Math.min(1,Math.min((t-a)/f,(b-t)/f)));
  let cur=-1;

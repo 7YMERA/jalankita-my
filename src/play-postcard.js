@@ -35,15 +35,15 @@ export function createPostcard({ getCanvas, getState, getEval, scoreOf, tierOf, 
     const score = scoreOf(ev);
     g.fillStyle = '#0d1b34'; g.beginPath(); g.arc(W - m - 96, m + 96, 74, 0, Math.PI * 2); g.fill();
     g.strokeStyle = '#faf7f0'; g.lineWidth = 5; g.stroke();
-    g.fillStyle = '#FFB259'; g.font = '800 64px "JetBrains Mono", monospace'; g.textAlign = 'center';
+    g.fillStyle = '#FFB259'; g.font = '800 64px "Atkinson Hyperlegible Next Variable", monospace'; g.textAlign = 'center';
     g.fillText(String(score), W - m - 96, m + 90);
-    g.fillStyle = '#fff'; g.font = '700 16px "JetBrains Mono", monospace'; g.fillText('SCORE', W - m - 96, m + 132);
+    g.fillStyle = '#fff'; g.font = '700 16px "Atkinson Hyperlegible Next Variable", monospace'; g.fillText('SCORE', W - m - 96, m + 132);
     g.textAlign = 'left';
     // caption
     g.fillStyle = '#0d1b34'; g.font = 'italic 700 64px Georgia, serif'; g.textBaseline = 'alphabetic';
     g.fillText('A postcard from', m + 4, PH + 90);
     g.fillStyle = '#0047AB'; g.fillText('my Malaysian street', m + 4, PH + 164);
-    g.fillStyle = '#0d1b34'; g.font = '700 30px "JetBrains Mono", monospace';
+    g.fillStyle = '#0d1b34'; g.font = '700 30px "Atkinson Hyperlegible Next Variable", monospace';
     g.fillText(tierOf(score).toUpperCase(), m + 4, PH + 222);
     const facts = [];
     facts.push(`${st.cars}+${st.cars} car lanes`);
@@ -57,7 +57,7 @@ export function createPostcard({ getCanvas, getState, getEval, scoreOf, tierOf, 
       if (g.measureText(t).width > W - m * 2 - 8) { g.fillText(line, m + 4, y); y += 40; line = f; } else line = t;
     }
     if (line) g.fillText(line, m + 4, y);
-    g.fillStyle = '#0047AB'; g.font = '700 24px "JetBrains Mono", monospace';
+    g.fillStyle = '#0047AB'; g.font = '700 24px "Atkinson Hyperlegible Next Variable", monospace';
     g.fillText('JALAN KITA · 36.0 M STREET STUDIO · illustrative model', m + 4, H - 40);
     c.toBlob(async (blob) => {
       const file = blob && new File([blob], 'jalan-kita-postcard.jpg', { type: 'image/jpeg' });

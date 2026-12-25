@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { lineBadge } from './index.js';
 import { buildCity } from './city.js';
 
-document.getElementById('b').innerHTML = ['750', 'BRT', 'LRT', 'MRT'].map((k) => lineBadge(k)).join(' ');
+document.getElementById('b').innerHTML = ['BUS', 'BRT', 'LRT', 'MRT'].map((k) => lineBadge(k)).join(' ');
 const canvas = document.getElementById('c');
 const r = new THREE.WebGLRenderer({ canvas, antialias: true });
 r.setPixelRatio(Math.min(devicePixelRatio, 1.5));
