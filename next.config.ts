@@ -35,7 +35,7 @@ const nextConfig: NextConfig = {
       permanent: false,
     });
     return [
-      oldHome("tab", "/plan", "plan"),
+      oldHome("tab", "/jalan-kita", "plan"),
       oldHome("tab", "/3d/play", "studio"),
       ...["tab", "district", "year", "mode", "stage", "xray"].map((k) => oldHome(k, "/3d/map")),
 
@@ -54,6 +54,9 @@ const nextConfig: NextConfig = {
 
       // KakiLima ran in four languages with the locale in the path.
       to("/directory", "/people"),
+      to("/plan", "/jalan-kita"),
+      to("/access", "/oku-safety"),
+      to("/nuclear", "/clean-energy"),
       // The report guide, the community wall and its login were retired in the merge.
       ...["/report", "/wall", "/wall/:path*", "/admin"].map((p) => to(p, "/people")),
       to("/:lang(en|ms|zh|ta)/directory", "/people"),

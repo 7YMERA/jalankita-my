@@ -4,14 +4,14 @@ import "@fontsource-variable/atkinson-hyperlegible-next";
 import "@fontsource-variable/overpass";
 import Header from "@/components/Header";
 import { Mark } from "@/components/Mark";
-import { displayInitScript, navLinks } from "@/lib/site";
+import { displayInitScript, footerLinks, navLinks } from "@/lib/site";
 import "./globals.css";
 
 const description =
-  "Alif Najmi’s plan for safer Malaysian streets by 2036: own lanes for buses and motorbikes, a city around every station, and car parks turned into places for people. Plus a place to report the broken street outside your door.";
+  "Alif Najmi’s plan for safer Malaysian streets by 2036: own lanes for buses and motorbikes, a city around every station, and car parks turned into places for people. Plus step-free trips for OKU, and clean power for the trains.";
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://jalankita-my.vercel.app"),
+  metadataBase: new URL("https://kakilima-my.vercel.app"),
   title: { default: "KakiLima · Selamat, bukan nasib", template: "%s · KakiLima" },
   description,
   openGraph: { siteName: "KakiLima", locale: "en_MY", type: "website", description, images: [{ url: "/img/share.jpg", width: 1200, height: 630, alt: "KakiLima. Selamat, bukan nasib: safe, not lucky. A street with its own bus, motorbike and bike lanes." }] },
@@ -49,7 +49,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                 A personal project by Alif Najmi. Independent, and not affiliated with any party, agency or transport operator.
               </p>
             </div>
-            <FooterList title="On this site" links={[...navLinks, { href: "/about", text: "About" }]} />
+            <FooterList title="On this site" links={[...navLinks, ...footerLinks]} />
             <FooterList
               title="Straight into 3D"
               links={[

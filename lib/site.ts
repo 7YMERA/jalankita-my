@@ -1,10 +1,15 @@
 // Shared by server and client components, so it stays out of any "use client" file.
 export const navLinks = [
-  { href: "/plan", text: "The plan" },
-  { href: "/ideas", text: "Ideas" },
-  { href: "/access", text: "Access" },
-  { href: "/explore", text: "Explore in 3D" },
+  { href: "/jalan-kita", text: "Jalan Kita" },
+  { href: "/oku-safety", text: "OKU safety" },
+  { href: "/clean-energy", text: "Clean energy" },
+];
+
+export const footerLinks = [
+  { href: "/ideas", text: "Map of ideas" },
   { href: "/people", text: "People" },
+  { href: "/explore", text: "Explore in 3D" },
+  { href: "/about", text: "About" },
 ];
 
 export const DISPLAY_KEY = "kakilima-display";

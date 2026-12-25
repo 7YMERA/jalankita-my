@@ -86,7 +86,7 @@ export default function PlanPage() {
               </a>
               {ideas.filter((i) => i.links.goal === g.id).map((i) => (
                 <p key={i.id} className="mt-4">
-                  Going further: <Link href={`/ideas#${i.id}`} className="link">{i.title}</Link>
+                  Going further: <Link href={i.id === "power" ? "/clean-energy" : `/ideas#${i.id}`} className="link">{i.title}</Link>
                 </p>
               ))}
             </section>

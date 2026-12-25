@@ -4,8 +4,8 @@
 
 <p align="center">
   <b>Own lanes for buses and motorbikes · A city around every station · Car parks turned into places for people</b><br>
-  <a href="https://jalankita-my.vercel.app/">Open the site</a> ·
-  <a href="https://jalankita-my.vercel.app/3d/city3d">Walk Kota Kita in 3D</a> ·
+  <a href="https://kakilima-my.vercel.app/">Open the site</a> ·
+  <a href="https://kakilima-my.vercel.app/3d/city3d">Walk Kota Kita in 3D</a> ·
   <a href="assets/share/trailer.mp4">Trailer (40 s)</a> ·
   <a href="assets/share/story-trailer.mp4">Story trailer: Aina and Pak Hassan (33 s)</a> ·
   <a href="assets/share/trailer-vertical.mp4">Phone cut (15 s)</a> ·
@@ -25,16 +25,17 @@
 
 # KakiLima
 
-> *Selamat, bukan nasib*: safe, not lucky. Alif Najmi's site for better Malaysian streets. Repo `7YMERA/jalankita-my`, live at `jalankita-my.vercel.app` until the owner moves the address.
+> *Selamat, bukan nasib*: safe, not lucky. Alif Najmi's site for better Malaysian streets. Repo `7YMERA/jalankita-my`, live at `kakilima-my.vercel.app`. `jalankita-my.vercel.app` is the old address.
 
 One site, merged on 2026-12-25 from two: **Jalan Kita** (the 2026 to 2036 plan and its 3D pages) and the old **KakiLima** (the people behind safer streets). It is the owner's portfolio of ideas and manifesto. KakiLima is the site's name. Jalan Kita is the name of the plan inside it. No accounts, posting or database: the owner retired them on purpose.
 
 | Path | What it is | Where |
 |---|---|---|
 | `/` | The slogan, a street drawn to scale (2026 and 2036), the three goals | `app/page.tsx`, `components/Street.tsx` |
-| `/plan` | The plan, trade-offs, year by year, sources | `content/plan.ts`, `src/evidence.js`, `src/v2/data.js` |
-| `/ideas` | Every idea as a transit map, then buses, rail and power with each claim checked | `components/IdeasMap.tsx`, `content/ideas.ts` |
-| `/access` | One step-free trip from front door to train seat, and what to copy from Singapore | `content/access.ts` |
+| `/jalan-kita` | The plan, trade-offs, year by year, sources | `content/plan.ts`, `src/evidence.js`, `src/v2/data.js` |
+| `/clean-energy` | The case for nuclear, with each claim checked | `content/ideas.ts` |
+| `/ideas` | Every idea as a transit map, then buses and rail, fact checked | `components/IdeasMap.tsx`, `content/ideas.ts` |
+| `/oku-safety` | One step-free trip from front door to train seat, and what to copy from Singapore | `content/access.ts` |
 | `/people` | Credits: who was already doing the work | `data/advocates.ts` |
 | `/explore` | The way into the 3D pages | `app/explore/page.tsx` |
 | `/3d/map`, `/3d/play`, `/3d/city3d`, `/3d/buses` | Vite and Three.js pages | `map.html`, `play.html`, `city3d.html`, `buses.html`, `src/` |
@@ -215,7 +216,7 @@ npm run build      # outputs dist/
 npm run preview    # serves dist/ on :4173
 ```
 
-**Deploy on Vercel**: Import `7YMERA/jalankita-my` → Framework Preset: **Vite** (settings come from `vercel.json`: `npm run build`, output `dist`).
+**Deploy on Vercel**: settings come from `vercel.json` (Next.js, `npm run build`).
 
 **Before pushing**: `npm run check` (city and camera oracle), `node --check src/*.js`, `npm run build` with zero errors, and look at a real frame at 1300 px and 390 px (light theme).
 

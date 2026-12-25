@@ -116,7 +116,7 @@ export const ideas: Idea[] = [
       {
         claim: "Coal is far deadlier than nuclear",
         finding:
-          "True. For the same electricity, nuclear causes 99.8% fewer deaths than coal and 97.6% fewer than gas, with Chernobyl and Fukushima counted. Wind and solar are about as safe as nuclear.",
+          "True. For the same electricity, nuclear causes over 99% fewer deaths than coal and about 99% fewer than gas, with Chernobyl and Fukushima counted. Wind and solar are about as safe as nuclear.",
         sources: [{ name: "Our World in Data", href: "https://ourworldindata.org/safest-sources-of-energy" }],
       },
       {

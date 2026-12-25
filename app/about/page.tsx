@@ -17,12 +17,12 @@ export default function AboutPage() {
           broken, blocked or missing. That’s where the name comes from.
         </p>
         <p>
-          <strong>Jalan Kita</strong> (“our street”) is <Link href="/plan" className="link">the plan</Link>: what I’d change by 2036, what it costs, and the
+          <strong>Jalan Kita</strong> (“our street”) is <Link href="/jalan-kita" className="link">the plan</Link>: what I’d change by 2036, what it costs, and the
           sources behind it. Around it are <Link href="/ideas" className="link">the ideas</Link> it connects to,{" "}
-          <Link href="/access" className="link">one trip without a single step</Link>, and <Link href="/people" className="link">the people</Link> who were
+          <Link href="/oku-safety" className="link">one trip without a single step</Link>, and <Link href="/people" className="link">the people</Link> who were
           already pushing for this.
         </p>
-        <p>I’m not a politician yet. The <Link href="/plan#me" className="link">plan ends with what I’ll do</Link>, year by year, so you can hold me to it.</p>
+        <p>I’m not a politician yet. The <Link href="/jalan-kita#me" className="link">plan ends with what I’ll do</Link>, year by year, so you can hold me to it.</p>
       </div>
       <blockquote className="mt-14 max-w-3xl font-display text-h2 leading-tight font-bold">
         “In the end, when you die, you don’t bring your wealth with you. People remember you for the good you built for others.”

@@ -9,40 +9,40 @@ const lines: Line[] = [
   {
     id: "walk", name: "On foot and on wheels", bg: "bg-lane-bike", stroke: "var(--lane-bike)", path: "M70 330H600",
     stops: [
-      { text: "Real sidewalks", href: "/access#sidewalk", x: 110, y: 330, at: "above" },
-      { text: "Raised crossings", href: "/access#crossing", x: 235, y: 330, at: "below" },
-      { text: "Covered walks", href: "/access#singapore", x: 360, y: 330, at: "above" },
-      { text: "No-step entrance", href: "/access#door", x: 480, y: 330, at: "below" },
+      { text: "Real sidewalks", href: "/oku-safety#sidewalk", x: 110, y: 330, at: "above" },
+      { text: "Raised crossings", href: "/oku-safety#crossing", x: 235, y: 330, at: "below" },
+      { text: "Covered walks", href: "/oku-safety#singapore", x: 360, y: 330, at: "above" },
+      { text: "No-step entrance", href: "/oku-safety#door", x: 480, y: 330, at: "below" },
     ],
   },
   {
     id: "bus", name: "Bus and motorbike", bg: "bg-lane-bus", stroke: "var(--lane-bus)", path: "M140 110H500L600 210V330",
     stops: [
-      { text: "Own lanes", href: "/plan#goal-1", x: 180, y: 110, at: "above" },
+      { text: "Own lanes", href: "/jalan-kita#goal-1", x: 180, y: 110, at: "above" },
       { text: "More buses", href: "/ideas#buses", x: 325, y: 110, at: "above" },
-      { text: "Stops with a roof", href: "/plan#fixes", x: 480, y: 110, at: "above" },
+      { text: "Stops with a roof", href: "/jalan-kita#fixes", x: 480, y: 110, at: "above" },
     ],
   },
   {
     id: "rail", name: "Rail", bg: "bg-signal", stroke: "var(--signal)", path: "M600 330H1130",
     stops: [
-      { text: "Level boarding", href: "/access#platform", x: 760, y: 330, at: "above" },
+      { text: "Level boarding", href: "/oku-safety#platform", x: 760, y: 330, at: "above" },
       { text: "Trains between states", href: "/ideas#rail", x: 920, y: 330, at: "below" },
-      { text: "Run on nuclear", href: "/ideas#power", x: 1080, y: 330, at: "above" },
+      { text: "Run on nuclear", href: "/clean-energy", x: 1080, y: 330, at: "above" },
     ],
   },
   {
     id: "places", name: "Places", bg: "bg-lane-moto", stroke: "var(--lane-moto)", path: "M140 550H380L600 330",
     stops: [
-      { text: "Car parks into parks", href: "/plan#goal-3", x: 200, y: 550, at: "below" },
-      { text: "Homes by the station", href: "/plan#goal-2", x: 380, y: 550, at: "below" },
+      { text: "Car parks into parks", href: "/jalan-kita#goal-3", x: 200, y: 550, at: "below" },
+      { text: "Homes by the station", href: "/jalan-kita#goal-2", x: 380, y: 550, at: "below" },
     ],
   },
   {
     id: "habits", name: "Calmer streets", bg: "bg-muted", stroke: "var(--muted)", path: "M600 330L820 550H1090",
     stops: [
-      { text: "Quieter roads", href: "/plan#fixes", x: 850, y: 550, at: "below" },
-      { text: "Better drivers", href: "/plan#fixes", x: 1010, y: 550, at: "below" },
+      { text: "Quieter roads", href: "/jalan-kita#fixes", x: 850, y: 550, at: "below" },
+      { text: "Better drivers", href: "/jalan-kita#fixes", x: 1010, y: 550, at: "below" },
     ],
   },
 ];
@@ -69,7 +69,7 @@ export default function IdeasMap() {
               ))}
             </g>
           ))}
-          <Link href="/plan#goal-2" className="map-stop map-hub" aria-label="One station">
+          <Link href="/jalan-kita#goal-2" className="map-stop map-hub" aria-label="One station">
             <circle cx="600" cy="330" r="21" fill="var(--bg)" stroke="var(--text)" strokeWidth="6" />
             <text x="600" y="432" textAnchor="middle">One station</text>
           </Link>

@@ -27,7 +27,7 @@ const SEG=[
  #tl .end .u{margin-top:24px;font-size:28px;font-weight:700;background:#0E7C59;padding:12px 30px;border-radius:999px}`});
  await p.evaluate((SEG)=>{const d=document.createElement('div');d.id='tl';d.innerHTML=`<div class="grad"></div><div class="bar"><i style="background:#0047AB"></i><i style="background:#0E7C59"></i><i style="background:#FFB259"></i><i style="background:#D92332"></i></div>
  <div class="low" id="lo"><small id="lt"></small><h2 id="lh"></h2></div>
- <div class="end" id="en"><h1>Kota Kita</h1><p>Weekends, festivals and rain: a city made for people</p><div class="u">Explore it in 3D · jalankita-my.vercel.app</div></div><div class="fade" id="fd"></div>`;document.body.appendChild(d);CITY.setMode('fly');},SEG);
+ <div class="end" id="en"><h1>Kota Kita</h1><p>Weekends, festivals and rain: a city made for people</p><div class="u">Explore it in 3D · kakilima-my.vercel.app</div></div><div class="fade" id="fd"></div>`;document.body.appendChild(d);CITY.setMode('fly');},SEG);
  const ease=u=>u*u*(3-2*u);
  let seg=-1, wk=false;
  for(let i=START;i<N;i++){

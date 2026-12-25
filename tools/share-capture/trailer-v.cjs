@@ -30,7 +30,7 @@ const KEYS=[1,2,3,4,5,13];  // indices into the city's tour list
   <div class="low" id="t2"><small>Goal 2</small><h2>A city around every station</h2></div>
   <div class="low" id="t3"><small>Goal 3</small><h2>Car parks turned into places for people</h2></div>
   <div class="low" id="t4"><small>2036</small><h2>Door to door. No car needed.</h2></div>
-  <div class="end" id="t5"><h1>Jalan Kita</h1><p>Selamat, bukan nasib</p><div class="u">Explore it in 3D</div><p style="font-size:24px;opacity:.85">jalankita-my.vercel.app</p></div>`;
+  <div class="end" id="t5"><h1>Jalan Kita</h1><p>Selamat, bukan nasib</p><div class="u">Explore it in 3D</div><p style="font-size:24px;opacity:.85">kakilima-my.vercel.app</p></div>`;
   document.body.appendChild(d); CITY.setMode('fly');
  });
  // pull the keyframes out of the page copy of TOUR: rebuilt here from main.js constants

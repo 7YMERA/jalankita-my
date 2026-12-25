@@ -256,7 +256,7 @@ export default function Street() {
               Widths, vehicles and speeds are drawn to scale.
               <br />
               *From an illustrative model.{" "}
-              <Link href="/plan#sources" className="font-bold underline underline-offset-4 hover:text-lane-moto">
+              <Link href="/jalan-kita#sources" className="font-bold underline underline-offset-4 hover:text-lane-moto">
                 See the working
               </Link>
             </dd>

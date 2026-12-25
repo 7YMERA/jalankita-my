@@ -458,7 +458,7 @@ function initV2App() {
   }
   function setMainTab(tabId) {
     // The plan and the street builder have their own pages now.
-    if (tabId === 'plan') { window.location.href = '/plan'; return; }
+    if (tabId === 'plan') { window.location.href = '/jalan-kita'; return; }
     if (tabId === 'studio') { window.location.href = './play'; return; }
     if (tabId !== 'map') clearTimeout(tourTimer);
     const valid = ['map', 'network', 'plan', 'studio', 'action'].includes(tabId) ? tabId : 'map';

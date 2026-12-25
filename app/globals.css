@@ -329,3 +329,12 @@ main:focus-visible {
 .map-stop:focus-visible rect, .map-stop.map-hub:focus-visible circle { stroke: var(--focus); stroke-width: 4; }
 .map-stop:focus-visible circle { fill: var(--focus-inner); }
 .map-line { font: 600 14px var(--font-sans); fill: var(--muted); }
+
+/* Split-flap letters on the departure board. They scale with the board, so a row never wraps. */
+.flaps { display: grid; grid-template-columns: repeat(21, 1fr); gap: 2px; container-type: inline-size; }
+.flaps > span {
+  display: grid; place-items: center; aspect-ratio: 5 / 8; border-radius: 2px;
+  background: linear-gradient(#0b0e11 0 48.5%, #000 48.5% 51.5%, #15191e 51.5%);
+  color: #ffc93c; font: 800 3.9cqw/1 var(--font-display); padding-top: 0.12em;
+}
+.group:hover .flaps > span { color: #fff; }

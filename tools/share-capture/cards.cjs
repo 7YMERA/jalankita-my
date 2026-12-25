@@ -15,7 +15,7 @@ li{margin:11px 0;padding-left:26px;position:relative}li:before{content:"";positi
 </style><div class=bar><i style=background:#0047AB></i><i style=background:#0E7C59></i><i style=background:#FFB259></i><i style=background:#D92332></i></div>
 <div class=pill>${c.pill}</div><h1>${c.title}</h1><div class=sub>${c.sub}</div>
 <ul>${c.bul.map((b,i)=>`<li style="--c:${['#0047AB','#D92332','#0E7C59'][i%3]}">${b}</li>`).join('')}</ul>
-<div class=foot><span>jalankita-my.vercel.app${c.path||''}</span><b>${c.foot}</b></div>
+<div class=foot><span>kakilima-my.vercel.app${c.path||''}</span><b>${c.foot}</b></div>
 <div class=img><div class=chip><div><small>${c.chipSmall}</small>${c.chip}</div><em>${c.chipBadge}</em></div></div>`;
 const CARDS=[
  {f:'og-card',img:'still-aerial.jpg',pill:'● Klang Valley · 2026 → 2036',title:'Jalan Kita',sub:'Selamat, bukan nasib <span>· Safe, not lucky</span>',bul:['<b>Own lanes</b> for buses &amp; motorbikes','<b>A city</b> around every station','<b>Car parks</b> turned into places for people'],foot:'EXPLORE IN 3D',chipSmall:'MY BUS TODAY: 40 MIN FOR 18 KM',chip:'With its own lane: about 22 min (a projection)',chipBadge:'Projection'},

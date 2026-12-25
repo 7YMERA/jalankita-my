@@ -553,7 +553,7 @@ export function initMapMode({
             </div>
           </form>
           <div class="map-pin-list" id="map-pin-list"></div>
-          <a class="map-kakilima-link" href="https://kakilima-iota.vercel.app" target="_blank" rel="noopener">
+          <a class="map-kakilima-link" href="/">
             ${ICONS.pin}<span>Report permanently on KakiLima &rarr;</span>
           </a>
         </section>

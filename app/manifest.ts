@@ -4,7 +4,7 @@ export default function manifest(): MetadataRoute.Manifest {
   return {
     name: "KakiLima",
     short_name: "KakiLima",
-    description: "A plan for safer Malaysian streets, and a place to report broken ones.",
+    description: "Ideas for safer Malaysian streets, OKU access and clean energy.",
     start_url: "/",
     scope: "/",
     display: "standalone",

@@ -478,7 +478,7 @@ export async function exportStagePostcard({
   ctx.textAlign = 'right';
   ctx.fillStyle = PALETTE.cobalt;
   ctx.font = '600 17px "Atkinson Hyperlegible Next Variable", ui-monospace, monospace';
-  ctx.fillText('jalankita-my.vercel.app', CARD_W - 28, footY + 20.5);
+  ctx.fillText('kakilima-my.vercel.app', CARD_W - 28, footY + 20.5);
   ctx.textAlign = 'left';
 
   const { blob, mimeType, dataUrl } = await canvasToOptimizedBlob(out, true);
@@ -489,7 +489,7 @@ export async function exportStagePostcard({
     filename: targetFilename,
     mimeType,
     shareTitle: `${cleanTitle} · KakiLima`,
-    shareText: `${cleanTitle} · KakiLima · Selamat, bukan nasib (https://jalankita-my.vercel.app)`,
+    shareText: `${cleanTitle} · KakiLima · Selamat, bukan nasib (https://kakilima-my.vercel.app)`,
     autoDownload,
     preferShare,
   });
@@ -731,7 +731,7 @@ export async function exportCommuterPass({
 
   ctx.fillStyle = PALETTE.cobalt;
   ctx.font = '600 14px "Atkinson Hyperlegible Next Variable", ui-monospace, monospace';
-  ctx.fillText('jalankita-my.vercel.app', stubCenterX, cardY + 498);
+  ctx.fillText('kakilima-my.vercel.app', stubCenterX, cardY + 498);
   ctx.textAlign = 'left';
 
   ctx.restore();
@@ -757,7 +757,7 @@ export async function exportCommuterPass({
     filename,
     mimeType,
     shareTitle: 'My KakiLima 2036 Commuter Pass',
-    shareText: `My #1 street priority for Klang Valley 2036: ${cleanPriority}. KakiLima · Selamat, bukan nasib (https://jalankita-my.vercel.app)`,
+    shareText: `My #1 street priority for Klang Valley 2036: ${cleanPriority}. KakiLima · Selamat, bukan nasib (https://kakilima-my.vercel.app)`,
     autoDownload,
     preferShare,
   });

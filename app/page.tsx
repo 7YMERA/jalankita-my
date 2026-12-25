@@ -4,6 +4,7 @@ import Link from "next/link";
 import Commute from "@/components/Commute";
 import Compare from "@/components/Compare";
 import { RouteShield } from "@/components/Mark";
+import Departures from "@/components/Departures";
 import IdeasMap from "@/components/IdeasMap";
 import Street from "@/components/Street";
 import { buttonVariants } from "@/components/ui/button";
@@ -24,8 +25,8 @@ export default function Home() {
             2036.
           </p>
           <div className="mt-5 flex flex-wrap gap-3">
-            <Link href="/plan" className={buttonVariants({ variant: "primary" })}>
-              Read the plan
+            <Link href="/jalan-kita" className={buttonVariants({ variant: "primary" })}>
+              Read Jalan Kita
             </Link>
             <Link href="/ideas" className={buttonVariants()}>
               See the map of ideas
@@ -48,7 +49,7 @@ export default function Home() {
                 <RouteShield n={g.n} />
                 <h3 className="mt-4 text-h2">{g.title}</h3>
                 <p className="mt-4 text-lead">{g.short}</p>
-                <Link href={`/plan#${g.id}`} className="link mt-4 inline-flex min-h-11 items-center gap-2">
+                <Link href={`/jalan-kita#${g.id}`} className="link mt-4 inline-flex min-h-11 items-center gap-2">
                   What it takes, and who gives something up <ArrowRight className="size-5 shrink-0" aria-hidden="true" />
                 </Link>
               </div>
@@ -86,9 +87,23 @@ export default function Home() {
           sizes="(min-width: 1248px) 1168px, 100vw"
           className="mt-10 rounded-md"
         />
-        <Link href="/access" className="link mt-4 inline-flex min-h-11 items-center gap-2">
+        <Link href="/oku-safety" className="link mt-4 inline-flex min-h-11 items-center gap-2">
           Follow the trip, step by step <ArrowRight className="size-5 shrink-0" aria-hidden="true" />
         </Link>
+      </section>
+
+      <section aria-labelledby="energy" className="bg-lane-moto text-asphalt">
+        <div className="shell py-20 sm:py-24">
+          <h2 id="energy" className="max-w-4xl text-h1">
+            Electric trains need clean power. I’d go nuclear.
+          </h2>
+          <p className="mt-5 max-w-2xl text-lead">
+            For the same electricity, nuclear causes over 99% fewer deaths than coal. It’s also slow and expensive to build, and I don’t hide that.
+          </p>
+          <Link href="/clean-energy" className="mt-5 inline-flex min-h-11 items-center gap-2 font-bold text-asphalt underline decoration-2 underline-offset-4">
+            The case, and the fact check <ArrowRight className="size-5 shrink-0" aria-hidden="true" />
+          </Link>
+        </div>
       </section>
 
       <section aria-labelledby="ideas" className="shell py-20 sm:py-28">
@@ -142,6 +157,16 @@ export default function Home() {
             sizes="(min-width: 1024px) 720px, 100vw"
             className="rounded-md"
           />
+        </div>
+      </section>
+
+      <section aria-labelledby="departures" className="bg-asphalt text-paint">
+        <div className="shell py-20 sm:py-28">
+          <h2 id="departures" className="text-h1">
+            Change here for
+          </h2>
+          <p className="mt-4 mb-12 max-w-2xl text-lead">This is the last stop on KakiLima. These sites keep going.</p>
+          <Departures />
         </div>
       </section>
     </>

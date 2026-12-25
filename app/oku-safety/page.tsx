@@ -5,7 +5,7 @@ import { home, singapore, steps } from "@/content/access";
 import type { Source } from "@/content/ideas";
 
 export const metadata: Metadata = {
-  title: "Access for everyone",
+  title: "OKU safety",
   description: "One trip from your front door to your train seat, with no step, gap or detour. What it takes, and what Malaysia can copy from Singapore.",
 };
 
