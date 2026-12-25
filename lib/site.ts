@@ -11,6 +11,7 @@ export const footerLinks = [
   { href: "/nuclear-101", text: "Nuclear crash course" },
   { href: "/people", text: "People" },
   { href: "/explore", text: "Explore in 3D" },
+  { href: "/early-days", text: "Early days" },
   { href: "/about", text: "About" },
 ];
 

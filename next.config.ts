@@ -8,7 +8,7 @@ const securityHeaders = [
 ];
 
 // The Vite pages (map, street builder, 3D city) live in public/3d after `npm run build:3d`.
-const lab = ["map", "drive", "klang-valley", "play", "city3d", "city", "buses", "offline"];
+const lab = ["map", "drive", "klang-valley", "play", "city", "buses", "offline"];
 
 const nextConfig: NextConfig = {
   async headers() {
@@ -41,11 +41,13 @@ const nextConfig: NextConfig = {
       ...["district", "year"].map((k) => oldHome(k, "/3d/map")),
 
       to("/index.html", "/"),
-      ...["drive", "play", "city3d", "city", "buses"].flatMap((p) => [
+      ...["drive", "play", "city", "buses"].flatMap((p) => [
         to(`/${p}`, `/3d/${p}`),
         to(`/${p}.html`, `/3d/${p}`),
       ]),
       to("/map", "/3d/map"),
+      // Kota Kita was retired on 2026-12-25. Its picture is on the history page.
+      ...["/city3d", "/city3d.html", "/3d/city3d", "/3d/city3d.html"].map((p) => to(p, "/early-days#kota-kita")),
       // The transit parts sheet is a development page now (npm run dev:3d).
       to("/transit", "/3d/klang-valley"),
       to("/transit.html", "/3d/klang-valley"),
