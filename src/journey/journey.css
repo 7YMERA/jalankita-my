@@ -1,0 +1,54 @@
+/* The home to KL map (map.html). Same yellow, blue signs and type as the main page. */
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; overflow: hidden; background: #f5b518; color: #14191f; font: 400 1.0625rem/1.5 "Atkinson Hyperlegible Next Variable", system-ui, sans-serif; }
+button { font: inherit; color: inherit; cursor: pointer; }
+:focus-visible { outline: 4px solid #14191f; outline-offset: 3px; }
+#cv { position: fixed; left: 0; top: 0; width: 100%; height: calc(100% - var(--bar, 0px)); display: block; touch-action: none; cursor: grab; }
+#cv:active { cursor: grabbing; }
+.top { position: fixed; inset: 0 0 auto; display: flex; justify-content: space-between; align-items: center; padding: 14px clamp(14px, 3vw, 36px); pointer-events: none; }
+.top > * { pointer-events: auto; }
+.brand { display: inline-flex; align-items: center; gap: 10px; min-height: 48px; padding: 0 16px 0 9px; border-radius: 12px; background: #fff; color: #14191f; font-size: 1.05rem; }
+.year { display: flex; padding: 5px; border-radius: 12px; background: #14191f; }
+.year button { min-height: 48px; padding: 4px 22px 0; border: 0; border-radius: 8px; background: none; color: #fff; font: 800 1.35rem/1 "Overpass Variable", sans-serif; font-variant-numeric: tabular-nums; }
+.year button[aria-pressed="true"] { background: #fff; color: #14191f; }
+.year button:focus-visible { outline-color: #fff; outline-offset: -5px; }
+.year button[aria-pressed="true"]:focus-visible { outline-color: #0b55c4; }
+
+.card { position: fixed; left: clamp(14px, 3vw, 36px); top: 96px; width: min(27rem, 36vw); padding: 22px 24px 20px; border: 5px solid #fff; outline: 4px solid #0b55c4; border-radius: 14px; background: #0b55c4; color: #fff; }
+.card h1 { margin: 0; font: 800 clamp(1.7rem, 2.7vw, 2.5rem)/1.05 "Overpass Variable", sans-serif; letter-spacing: -.025em; text-wrap: balance; }
+.card p { margin: 12px 0 0; font-size: 1.1rem; }
+.do { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px; margin-top: 16px; }
+.do button { min-height: 48px; padding: 2px 20px 0; border: 0; border-radius: 8px; background: #f5b518; color: #14191f; font-weight: 700; }
+.do button:hover { background: #ffc93e; }
+.do a { display: inline-flex; align-items: center; min-height: 48px; color: #fff; font-weight: 700; text-underline-offset: 4px; }
+.card :focus-visible { outline-color: #fff; }
+
+.line { position: fixed; inset: auto 0 0; padding: 14px clamp(14px, 3vw, 36px) max(14px, env(safe-area-inset-bottom)); background: #14191f; color: #fff; }
+.line ol { position: relative; display: grid; grid-template-columns: repeat(7, 1fr); margin: 0 auto; padding: 0; max-width: 76rem; list-style: none; }
+.line ol::before { content: ""; position: absolute; left: calc(100% / 14); right: calc(100% / 14); top: 15px; height: 10px; border-radius: 5px; background: #f5b518; }
+.line button { position: relative; width: 100%; min-height: 64px; padding: 0 2px; border: 0; background: none; font-weight: 700; line-height: 1.2; }
+.line button::before { content: ""; display: block; width: 26px; height: 26px; margin: 7px auto 8px; border: 5px solid #14191f; outline: 3px solid #fff; border-radius: 50%; background: #fff; }
+.line button:hover::before { background: #f5b518; }
+.line button[aria-current="true"]::before { background: #d92332; }
+.line button[aria-current="true"] { color: #f5b518; }
+.line button:focus-visible { outline-color: #fff; outline-offset: 0; }
+
+#pins { position: fixed; inset: 0; overflow: hidden; pointer-events: none; }
+.pin { position: absolute; left: 0; top: 0; padding: 7px 12px 5px; border: 3px solid #fff; border-radius: 8px; background: #0b55c4; color: #fff; font: 800 1rem/1.1 "Overpass Variable", sans-serif; white-space: nowrap; pointer-events: auto; cursor: pointer; transition: opacity .2s; }
+.pin::after { content: ""; position: absolute; left: 50%; top: 100%; width: 4px; height: 22px; margin-left: -2px; background: #fff; }
+.pin:hover { background: #14191f; }
+.pin[hidden] { display: block; opacity: 0; visibility: hidden; }
+
+@media (max-width: 760px), (orientation: portrait) {
+  .year button { padding-inline: 15px; }
+  .card { top: auto; bottom: calc(var(--bar, 96px) + 14px); left: 14px; right: 14px; width: auto; max-width: 34rem; padding: 14px 18px 10px; }
+  .card h1 { font-size: 1.6rem; } .card p { margin-top: 6px; font-size: 1.0625rem; line-height: 1.4; } .do { margin-top: 10px; gap: 4px 14px; } .do button { padding-inline: 14px; }
+  .line { padding-inline: 4px; }
+  .line button { font-size: .875rem; }
+  .pin { font-size: .875rem; padding: 5px 8px 3px; }
+}
+@media (orientation: landscape) and (max-height: 560px) {
+  .card { top: 72px; width: min(24rem, 44vw); padding: 10px 16px; } .card h1 { font-size: 1.35rem; } .card p { margin-top: 4px; font-size: 1rem; line-height: 1.35; } .do { margin-top: 6px; }
+  .line { padding-block: 4px; } .line button { min-height: 52px; } .line button::before { margin: 4px auto; }
+}
+@media (forced-colors: active) { .line button[aria-current="true"]::before { background: Highlight; } }

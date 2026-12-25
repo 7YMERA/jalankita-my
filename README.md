@@ -38,7 +38,9 @@ One site, merged on 2026-12-25 from two: **Jalan Kita** (the 2026 to 2036 plan a
 | `/oku-safety` | One step-free trip from front door to train seat, and what to copy from Singapore | `content/access.ts` |
 | `/people` | Credits: who was already doing the work | `data/advocates.ts` |
 | `/explore` | The way into the 3D pages | `app/explore/page.tsx` |
-| `/3d/map`, `/3d/play`, `/3d/city3d`, `/3d/buses` | Vite and Three.js pages | `map.html`, `play.html`, `city3d.html`, `buses.html`, `src/` |
+| `/3d/map` | Home to KL: six stops, 2026 and 2036 | `map.html`, `src/journey/` (words in `stops.js`, scene in `world.js`) |
+| `/3d/klang-valley` | The older, detailed Klang Valley map | `klang-valley.html`, `src/mapMode.js`, `src/v2/` |
+| `/3d/play`, `/3d/city3d`, `/3d/buses` | Vite and Three.js pages | `play.html`, `city3d.html`, `buses.html`, `src/` |
 
 ## Run it
 
@@ -62,7 +64,7 @@ There are no environment variables.
 
 # The 3D pages (older notes)
 
-Written before the merge. Where they say `index.html`, read `map.html`; where they say `dist/`, read `public/3d/`.
+Written before the merge. Where they say `index.html`, read `klang-valley.html`; where they say `dist/`, read `public/3d/`.
 
 ## Release candidate notes (`claude/release-candidate`)
 

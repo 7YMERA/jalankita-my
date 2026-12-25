@@ -2,6 +2,7 @@
 
 ## 2026-12-25 One site: KakiLima and Jalan Kita merged, site rebuilt
 - Owner decision, same day: no logins, posting, wall or database. The site is a portfolio of ideas and a manifesto that credits the people already doing the work. `/report`, `/wall*` and `/admin` redirect to `/people`. The old code is still in the KakiLima repo.
+- `/3d/map` rebuilt (2026-12-25, owner's request) as "Home to KL": six stops, one 2026/2036 switch, `src/journey/`. The older detailed map moved to `/3d/klang-valley` (`klang-valley.html`). Old `?district=` links open the matching stop.
 - Slogan is now "Lintas dengan selamat dan tak harapkan nasib" (owner's words). Never bring back "Selamat, bukan nasib"; the owner finds it cringy.
 - Images and clips with the old slogan baked in: `docs/hero/*` and any share trailers. Not remade; the capture scripts now use the new line but the longer text is unchecked there.
 - Main page opens with a street you cross by scrolling (`components/Crossing.tsx`), then three points: teach drivers to let people pass, sidewalks that cars climb over, streets that force low speed (`content/ways.ts`). Frames and stills come from `blender/scripts/integration/crossing.py`.
@@ -11,7 +12,7 @@
 - Address: `kakilima-my.vercel.app` becomes the main one after the merge and `jalankita-my.vercel.app` redirects to it (owner's decision). Links in the code already use the new address.
 - Unconfirmed: the `kakijalankaki.jb` link (Instagram refused the check) and who "urbandesignkl" is (not listed; Urbanist Kuala Lumpur is).
 - Owner asked for the merge, which replaces the 2026-12-01 "do not merge" decision. Site name is KakiLima (owner's pick, 2026-12-25); Jalan Kita is the plan inside it. The owner is renaming the repo.
-- Next.js 16 now serves everything. The Vite pages build into `public/3d` and live at `/3d/*`; old addresses redirect (`next.config.ts`). `index.html` became `map.html`; its Plan and Build tabs open `/plan` and `/3d/play`.
+- Next.js 16 now serves everything. The Vite pages build into `public/3d` and live at `/3d/*`; old addresses redirect (`next.config.ts`). `index.html` became `klang-valley.html`; its Plan and Build tabs open `/plan` and `/3d/play`.
 - New `/ideas`: more buses, trains between states, nuclear to power them, each with a visible fact check. `/3d/buses` came from `suggestion/more-buses`.
 - Dropped: Malay, Chinese and Tamil text (still in the old KakiLima repo), first-visit and "What's new" popups, the transit parts sheet from the public build, the "750" label in the UI (now "BUS").
 - Fixed: builder vehicles sat in the wrong lanes (`centreX` in `src/builder/cuteKit.js`).

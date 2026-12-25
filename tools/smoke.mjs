@@ -60,7 +60,7 @@ async function open(url, { w = 1440, h = 900, reduce = true, wait = 5000 } = {})
 }
 
 // ── suites ─────────────────────────────────────────────────────────────────
-const PAGES = arg('pages') ? arg('pages').split(',') : ['', 'jalan-kita', 'oku-safety', 'clean-energy', 'ideas', 'explore', 'people', 'about', '3d/map', '3d/city3d', '3d/play', '3d/city.html', '3d/buses'];
+const PAGES = arg('pages') ? arg('pages').split(',') : ['', 'jalan-kita', 'oku-safety', 'clean-energy', 'ideas', 'explore', 'people', 'about', '3d/map', '3d/klang-valley', '3d/city3d', '3d/play', '3d/city.html', '3d/buses'];
 
 async function suitePages() {
   for (const url of PAGES) for (const [w, h] of [[1440, 900], [390, 844]]) {
@@ -122,7 +122,7 @@ async function suiteKeyboard() {
 
 // Popovers, dialogs: open, Escape closes, focus returns to the opener.
 async function suiteDialogs() {
-  const p = await open('3d/map', { wait: 4000 });
+  const p = await open('3d/klang-valley', { wait: 4000 });
   console.log('dialogs  landing');
   for (const [btn, pop, label] of [['#v2-music-menu-btn', '#v2-music-popover', 'music popover'], ['#v2-dock-share', '#v2-share-popover', 'share popover']]) {
     if (!(await p.$(btn))) { ok(`${label} trigger exists`, false, btn); continue; }
@@ -147,6 +147,17 @@ async function suiteDialogs() {
     ok('focus returns to Sources button', await p.evaluate(() => document.activeElement && document.activeElement.id === 'v2-sources-btn'));
   }
   await p.close2();
+
+  console.log('dialogs  home to KL map');
+  const m = await open('3d/map', { wait: 3000, reduce: true });
+  await m.click('#stops button:nth-child(1) >> nth=3'); await m.waitForTimeout(300);
+  ok('a stop changes the card', (await m.textContent('#title')) === 'The main road', await m.textContent('#title'));
+  const before = await m.textContent('#text');
+  await m.focus('#flip'); await m.keyboard.press('Enter'); await m.waitForTimeout(300);
+  ok('the year switch changes the words', (await m.textContent('#text')) !== before);
+  ok('the year switch says 2036', (await m.getAttribute('[data-year="2036"]', 'aria-pressed')) === 'true');
+  ok('the link keeps the stop and year', m.url().endsWith('?stop=road&year=2036'), m.url());
+  await m.close2();
 
   console.log('dialogs  builder coach');
   const b = await open('3d/play', { wait: 4000, reduce: true });

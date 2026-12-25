@@ -67,7 +67,7 @@ export const goals: Goal[] = [
     after: "/img/station-2036.webp",
     beforeAlt: "3D model of an elevated station standing alone on bare paving beside a road",
     afterAlt: "The same station surrounded by mid-rise homes and shops, trees and a planted river edge",
-    see: { href: "/3d/map?district=kl-sentral&year=2036", label: "See it on the 3D map" },
+    see: { href: "/3d/map?stop=station&year=2036", label: "See it on the 3D map" },
   },
   {
     n: 3,
@@ -93,7 +93,7 @@ export const goals: Goal[] = [
     after: "/img/parks-2036.webp",
     beforeAlt: "3D model of a large tarmac car park beside a row of shophouses",
     afterAlt: "The same land as a green park with a futsal pitch, stalls and large trees",
-    see: { href: "/3d/map?district=section-13&year=2036", label: "See it on the 3D map" },
+    see: { href: "/3d/map?stop=carpark&year=2036", label: "See it on the 3D map" },
   },
 ];
 

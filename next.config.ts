@@ -8,7 +8,7 @@ const securityHeaders = [
 ];
 
 // The Vite pages (map, street builder, 3D city) live in public/3d after `npm run build:3d`.
-const lab = ["map", "play", "city3d", "city", "buses", "offline"];
+const lab = ["map", "klang-valley", "play", "city3d", "city", "buses", "offline"];
 
 const nextConfig: NextConfig = {
   async headers() {
@@ -37,7 +37,8 @@ const nextConfig: NextConfig = {
     return [
       oldHome("tab", "/jalan-kita", "plan"),
       oldHome("tab", "/3d/play", "studio"),
-      ...["tab", "district", "year", "mode", "stage", "xray"].map((k) => oldHome(k, "/3d/map")),
+      ...["tab", "mode", "stage", "xray"].map((k) => oldHome(k, "/3d/klang-valley")),
+      ...["district", "year"].map((k) => oldHome(k, "/3d/map")),
 
       to("/index.html", "/"),
       ...["play", "city3d", "city", "buses"].flatMap((p) => [
@@ -46,8 +47,8 @@ const nextConfig: NextConfig = {
       ]),
       to("/map", "/3d/map"),
       // The transit parts sheet is a development page now (npm run dev:3d).
-      to("/transit", "/3d/map"),
-      to("/transit.html", "/3d/map"),
+      to("/transit", "/3d/klang-valley"),
+      to("/transit.html", "/3d/klang-valley"),
       to("/3d", "/explore"),
       // Share images and trailers that were already posted elsewhere.
       to("/assets/share/:file", "/3d/assets/share/:file"),

@@ -28,12 +28,12 @@ const places = [
   },
   {
     href: "/3d/map",
-    title: "Klang Valley map",
-    body: "Five districts from Shah Alam to KLCC. Switch between 2026 and 2036, turn each proposal on and off, or race today’s bus against tomorrow’s.",
+    title: "Home to KL",
+    body: "Six stops from a home street to KL. Switch between 2026 and 2036 and watch each one change.",
     action: "Open the map",
     size: "Works on phones.",
     img: "/img/map.webp",
-    alt: "The 3D map near Mid Valley in 2036, with green footbridges and a blue bus lane",
+    alt: "A 3D model of the whole route in 2036, from terraced houses to the KL skyline, along a road with bus, motorbike and bike lanes",
   },
 ];
 
