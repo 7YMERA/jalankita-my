@@ -76,8 +76,8 @@ async function suitePages() {
         h1: q('h1').length, main: q('main').length, lang: document.documentElement.lang,
         noAlt: q('img:not([alt])').length,
         title: document.title.length > 3,
-        // visible controls only: collapsed drawers legitimately hide their text
-        unnamed: q('button,a[href]').filter((e) => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0 && getComputedStyle(e).visibility !== 'hidden' && !name(e) && !e.querySelector('img[alt]:not([alt=""])'); }).map((e) => e.outerHTML.slice(0, 80)),
+        // visible controls only: collapsed drawers legitimately hide their text. Links in a closed <details> have no innerText, so read textContent
+        unnamed: q('button,a[href]').filter((e) => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0 && getComputedStyle(e).visibility !== 'hidden' && !name(e) && !(e.closest('details:not([open])') && e.textContent.trim()) && !e.querySelector('img[alt]:not([alt=""])'); }).map((e) => e.outerHTML.slice(0, 80)),
         dups: (() => { const c = {}; q('[id]').forEach((e) => (c[e.id] = (c[e.id] || 0) + 1)); return Object.keys(c).filter((k) => c[k] > 1); })(),
       };
     });
