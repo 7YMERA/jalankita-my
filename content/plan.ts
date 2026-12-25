@@ -232,3 +232,10 @@ export const path = [
   { when: "2030 to 2031", what: "Go public", how: "Publish what car-first budgets cost Klang Valley families, then step into governance or civic organising." },
   { when: "2036", what: "Judge me on your street", how: "Open project tracking, no tolerance for stolen public money, and one measure: did your morning get better?" },
 ];
+
+export const years = [
+  { when: "2026 to 2027", what: "Paint, kerbs and enforcement", how: "Crews work at night. Buses get their lane, motorbikes get theirs at 50 km/h, and home streets get raised crossings at 30. No highway closes, and the car lanes stay open." },
+  { when: "2028 to 2029", what: "Dry stops, quiet walls and lifts", how: "A pole in the sun becomes a proper stop with a roof. Low planted walls keep the traffic noise down. Footbridges get lifts, and the walk to the LRT gets covered." },
+  { when: "2030 to 2032", what: "Homes and shops around stations", how: "Station car parks turn into homes and shops, with the parking stacked. The banks of the Klang River become places to sit, and the new rail line starts building." },
+  { when: "2033 to 2036", what: "Shade, pasar malam and the new line", how: "The cranes leave and the rain trees have grown in. Pasar malam and mamak corners fill the space at night, and trains run from one end of the valley to the other." },
+];

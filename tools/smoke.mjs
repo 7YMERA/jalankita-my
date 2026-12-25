@@ -234,7 +234,31 @@ async function suiteContrastOver3D() {
   }
 }
 
-const SUITES = { pages: suitePages, keyboard: suiteKeyboard, dialogs: suiteDialogs, contrast: suiteContrastOver3D };
+// Every page must link to every other page, and every link inside the site must land somewhere real.
+async function suiteLinks() {
+  console.log('links');
+  const browser = await chromium.launch(LAUNCH); const p = await (await browser.newContext()).newPage();
+  const info = new Map(), queue = ['/'];
+  while (queue.length) {
+    const url = queue.shift(); if (info.has(url)) continue;
+    const r = await p.goto(base.slice(0, -1) + url, { waitUntil: 'domcontentloaded' });
+    if (url.startsWith('/3d/')) await p.waitForSelector('.sm-btn', { state: 'attached', timeout: 15000 }).catch(() => {});
+    const d = await p.evaluate(() => ({ ids: [...document.querySelectorAll('[id]')].map((e) => e.id), links: [...document.querySelectorAll('a[href]')].filter((a) => a.origin === location.origin).map((a) => [a.pathname, decodeURIComponent(a.hash.slice(1))]), bare: [...document.querySelectorAll('a[target=_blank]')].filter((a) => !/noopener/.test(a.rel)).length }));
+    info.set(url, { status: r.status(), end: new URL(p.url()).pathname, ...d });
+    for (const [to] of d.links) if (!info.has(to) && !queue.includes(to)) queue.push(to);
+  }
+  await browser.close();
+  const all = [...info.keys()];
+  for (const [url, d] of info) {
+    const to = new Set(d.links.map((l) => l[0])), miss = all.filter((u) => u !== url && !to.has(u));
+    ok(`${url} opens`, d.status === 200 && d.end === url, `${d.status} ${d.end}`);
+    ok(`${url} reaches all ${all.length - 1} other pages`, miss.length === 0, miss.join(' '));
+    const lost = [...new Set(d.links.filter(([u, h]) => h && !(info.get(u)?.ids.includes(h))).map((l) => l.join('#')))];
+    ok(`${url} has no links to missing sections`, lost.length === 0, lost.join(' '));
+  }
+}
+
+const SUITES = { links: suiteLinks, pages: suitePages, keyboard: suiteKeyboard, dialogs: suiteDialogs, contrast: suiteContrastOver3D };
 for (const [name, fn] of Object.entries(SUITES)) {
   if (only.length && !only.includes(name)) continue;
   try { await fn(); } catch (e) { failed++; console.log(`  FAIL suite ${name} crashed: ${e.message.split('\n')[0]}`); }

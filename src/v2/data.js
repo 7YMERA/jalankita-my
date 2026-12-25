@@ -553,9 +553,9 @@ export const PERSONAS = [
       shade: 'Wide monsoon roof, seating & live arrival board',
       summary: 'Glides past stalled car lanes reliably, recovering ~138–140 hours a year*.'
     },
-    gain: 'Predictable commute, dry sheltered stops, and ~140 hours/year back* without buying a car.',
+    gain: 'You know when you’ll arrive, your stop has a roof, and you get about 140 hours a year back* without buying a car.',
     tradeoff:
-      'Honest trade-off: walks or cycles 3–6 minutes to a consolidated island stop rather than informal hail-and-ride kerb drop-offs.'
+      'Honest trade-off: you walk or cycle 3 to 6 minutes to a proper stop. The bus won’t pull over just anywhere.'
   },
   {
     id: 'moto-rider',
@@ -577,9 +577,9 @@ export const PERSONAS = [
       shade: 'Dry lit underpass + fast bus backup during monsoon rain',
       summary: 'Separated from both cars and bicycles, with a genuinely fast bus option on stormy days.'
     },
-    gain: 'Dramatically lower crash exposure, wide lit dry tunnels, and freedom from riding in downpours.',
+    gain: 'Far less chance of being hit, a wide, lit lane, and somewhere dry to ride when it pours.',
     tradeoff:
-      'Honest trade-off: 50 km/h speed cap on the highway moto lane, 30 km/h chicanes yielding at island-stop zebras, and no motorbike lane on 30 km/h residential streets.'
+      'Honest trade-off: your lane is capped at 50 km/h, it slows to 30 at bus stops, and home streets don’t get a motorbike lane.'
   },
   {
     id: 'car-driver',
@@ -601,9 +601,9 @@ export const PERSONAS = [
       shade: 'Cool multi-storey/underground parking buildings',
       summary: 'Existing highways stay open and maintained; fewer forced solo commuters clog the road.'
     },
-    gain: 'Existing highways are never demolished, blind-spot weaving drops sharply, parking is shaded, and a real 22–26 min transit backup exists.',
+    gain: 'Every highway stays. Motorbikes stop weaving past your mirrors, your parking is in the shade, and on a bad day there’s a bus that takes 22 to 26 minutes.',
     tradeoff:
-      'Honest trade-off: general cars give up 1 outer lane to buses/motorbikes, slow to 30 km/h on residential streets, and must yield at every zebra crossing.'
+      'Honest trade-off: you lose one outer lane to buses and motorbikes, drive at 30 on home streets, and stop at every zebra crossing.'
   },
   {
     id: 'cyclist',
@@ -625,9 +625,9 @@ export const PERSONAS = [
       shade: 'Shaded promenade, under-line track & river park',
       summary: 'Bicycles never mix with highway motorbikes; lock up at Bike & Ride hubs and board bus or rail.'
     },
-    gain: 'Continuous, physically protected network from home street to riverside park, station plaza, and Bike & Ride lockers.',
+    gain: 'One protected route all the way from your street to the river park and the station, with lockers at the end.',
     tradeoff:
-      'Honest trade-off: cyclists yield to pedestrians at bus-island zebras and use lift-equipped bridges rather than crossing highway car lanes at grade.'
+      'Honest trade-off: you give way to people walking at bus stops, and cross highways by the bridge with a lift.'
   },
   {
     id: 'grandmother',
@@ -649,9 +649,9 @@ export const PERSONAS = [
       shade: 'Continuous tree canopy and covered arcades',
       summary: 'Walks to the clinic, surau, or pasar independently — safe, not lucky.'
     },
-    gain: 'Step-free crossings, low footbridges with maintained lifts, benches every block, and drivers trained to yield.',
+    gain: 'Crossings with no steps, footbridges with lifts that work, a bench on every block, and drivers who’ve been taught to wait.',
     tradeoff:
-      'Honest trade-off: depends on sustained council budgets for lift maintenance and strict enforcement against cars parked on the kaki lima.'
+      'Honest trade-off: it only works if the council keeps paying to fix the lifts, and keeps cars off the kaki lima.'
   },
   {
     id: 'parent-stroller',
@@ -673,9 +673,9 @@ export const PERSONAS = [
       shade: 'Covered walkways, Pokok Hujan-Hujan & wakaf seating',
       summary: 'Rolls smoothly onto step-free buses, lift bridges, and the community park where dead asphalt used to sit.'
     },
-    gain: 'Continuous curb-cut walkways, step-free transit, and safe car-free play space five minutes from home.',
+    gain: 'Sidewalks with no kerbs to climb, trains and buses you can roll into, and a car-free place to play five minutes away.',
     tradeoff:
-      'Honest trade-off: shared promenade requires keeping clear of the tactile strip separating walkers from the 3.0 m bike track.'
+      'Honest trade-off: you share the promenade with bikes, so you keep to your side of the bumpy strip.'
   },
   {
     id: 'wheelchair-user',
@@ -697,9 +697,9 @@ export const PERSONAS = [
       shade: '100% covered under-line walk from lift to feeder bus',
       summary: 'Every station, bridge, island stop, and under-line link is engineered step-free from day one.'
     },
-    gain: 'True end-to-end step-free autonomy across buses, bridges, stations, and parks with zero stair bottlenecks.',
+    gain: 'You can do the whole trip on your own: buses, bridges, stations and parks, with no stairs anywhere.',
     tradeoff:
-      'Honest trade-off: requires open public maintenance tracking (“Judged on your street”) so broken lifts are fixed in hours, not months.'
+      'Honest trade-off: you’re relying on the lifts. Repairs need to be tracked in public, and done in hours instead of months.'
   },
   {
     id: 'schoolchild',
@@ -721,9 +721,9 @@ export const PERSONAS = [
       shade: 'Tree-lined kaki lima & covered station plazas',
       summary: 'Walks or cycles safely to school and takes reliable weekend transit to futsal or KLCC with friends.'
     },
-    gain: 'Safe school crossings, protected cycling, and real independence to jalan-jalan without waiting for a lift.',
+    gain: 'Safe crossings outside school, protected bike lanes, and going to jalan-jalan without waiting for a ride.',
     tradeoff:
-      'Honest trade-off: parents dropping off by car face calmer 30 km/h school streets and kiss-and-ride bays a short walk from the gate.'
+      'Honest trade-off: parents who drive you will go at 30 km/h and drop you a short walk from the gate.'
   },
   {
     id: 'shopkeeper',
@@ -745,9 +745,9 @@ export const PERSONAS = [
       shade: 'Dry covered kaki lima & shaded outdoor tables',
       summary: 'No shophouses demolished for road widening; evening buses and pasar malam extend trading hours into the night.'
     },
-    gain: 'Protected from road-widening demolition, stronger walk-in trade from bus/station footfall, and lively evening streets.',
+    gain: 'Nobody knocks your shop down to widen a road. More people walk past, and the street stays busy at night.',
     tradeoff:
-      'Honest trade-off: fewer informal car bays directly outside the front shutter; customers use nearby stacked parking and timed loading bays.'
+      'Honest trade-off: there’s less parking right outside your door. Customers use the stacked parking nearby, and deliveries get set times.'
   },
   {
     id: 'highway-resident',
@@ -769,9 +769,9 @@ export const PERSONAS = [
       shade: 'Terraced Klang River park & flood-holding wetlands',
       summary: 'Dead gravel beneath the highway becomes the neighbourhood’s coolest park and flood sponge.'
     },
-    gain: 'Greened piers, cooler microclimate, flood-holding riverbanks, futsal courts, and quieter evenings.',
+    gain: 'Trees around the pillars, cooler air, riverbanks that hold floodwater, futsal courts and quieter evenings.',
     tradeoff:
-      'Honest trade-off: the existing elevated highway stays standing and open overhead (never demolished); evening court lights observe a sensible curfew.'
+      'Honest trade-off: the highway above you stays, and the court lights go off at a decent hour.'
   }
 ];
 

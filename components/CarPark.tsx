@@ -12,7 +12,7 @@ const steps: FilmSteps = [
   { from: 0.82, to: 2, title: "They stay after dark", body: "A film on the big screen, lights over the garden, and kopi until late." },
 ];
 
-const film = makeFilm("carpark", { wide: 143, tall: 107 }, steps, 0.8);
+const film = makeFilm("carpark", { wide: 72, tall: 107 }, steps, 0.8);
 
 export default function CarPark() {
   return (

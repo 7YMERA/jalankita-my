@@ -81,30 +81,30 @@ export const EVIDENCE_ITEMS = [
     shortLabel: '18 km audit',
     badge: 'Measured · Primary',
     tone: 'blue',
-    title: 'The 18 km / 40 min morning bus audit',
+    title: 'My morning bus: 18 km in 40 minutes',
     summary:
-      'First-person morning peak timing by the author on a RapidKL bus from Section 13, Shah Alam to Mid Valley, Kuala Lumpur: 18 km in 40 minutes (2.22 min/km, 27.0 km/h average).',
+      'I timed my own bus in the morning peak, from Section 13, Shah Alam to Mid Valley. It covered 18 km in 40 minutes, which is an average of 27 km/h.',
     details: [
-      'Arithmetic check: 40 min / 18 km = 2.22 min/km; 18 km / (40 / 60 hr) = 27.0 km/h.',
-      'Why no route number is named on the site: every Klang Valley bus corridor shares the same mixed-lane jam, so the manifesto keeps the bus general for every daily rider.',
-      'This is the only directly measured commute figure on the site; every other time or capacity figure below is explicitly labelled as a projection, public statistic, or illustrative model.'
+      'The sum: 18 km in 40 minutes is 2.22 minutes per km, or 27 km/h.',
+      'I don’t name the route, because buses all over the Klang Valley sit in the same jam.',
+      'It’s the only trip time on this site that was measured. Every other time is a projection or an example, and says so.'
     ],
-    source: 'Author primary morning commute timing (Section 13, Shah Alam to Mid Valley corridor).'
+    source: 'My own timing, Section 13 to Mid Valley.'
   },
   {
     id: 'projection',
     shortLabel: '22–26 min math',
     badge: 'Projection · Assumptions shown',
     tone: 'amber',
-    title: 'The 22–26 min & ~140 hours/year projection',
+    title: 'With its own lane: 22 to 26 minutes, and about 140 hours a year back',
     summary:
-      'Projected travel time in a physically defended, signal-prioritised express bus lane: 22 minutes at a 49 km/h express average (~138–140 hours/year saved), or ~26 minutes at a conservative 42 km/h average.',
+      'This is my estimate for an express bus in a protected lane that gets green lights first: 22 minutes at an average of 49 km/h, or about 26 at a more careful 42 km/h.',
     details: [
-      'The arithmetic: 18 km at 49 km/h = 22.0 min (1.22 min/km). Saving 18 min x 2 trips/day x 230 commuting days/year = 8,280 min = 138 hours/year (rounded to ~140 hrs).',
-      'Planner caveat: a 49 km/h average only holds on an express highway corridor with limited stops and bus-priority junctions (such as Shah Alam to Mid Valley along the Federal Highway).',
-      'Standard urban stopping BRT with frequent local stops typically averages 25–35 km/h. The personal calculator applies the same illustrative ~45% express-lane ratio and flags that real savings depend on stop spacing and feeder links.'
+      'The sum: 18 minutes saved, twice a day, 230 working days a year, is 138 hours. I round it to 140.',
+      '49 km/h only works for an express bus on a highway, with few stops and priority at junctions.',
+      'A bus that stops often usually averages 25 to 35 km/h, even with its own lane. The calculator at the top uses the same 45% saving as my trip, so treat your number as a rough guide.'
     ],
-    source: 'Corridor projection derived from the 18 km / 40 min baseline; ITDP / NACTO BRT speed benchmarks.'
+    source: 'My own sums from the 40-minute trip, with bus speed benchmarks from ITDP and NACTO.'
   },
   {
     id: 'safety',
@@ -113,11 +113,11 @@ export const EVIDENCE_ITEMS = [
     tone: 'green',
     title: 'Motorcyclists are over 60% of Malaysia’s road deaths',
     summary:
-      'Official national crash statistics consistently record motorcyclists and pillion riders as more than 60% of all road fatalities in Malaysia every year.',
+      'Year after year, riders and their passengers are more than 60% of the people killed on our roads.',
     details: [
-      'Across annual Royal Malaysia Police (PDRM) and MIROS road fatality reports, motorcyclist deaths routinely exceed 4,000 out of ~6,000+ total fatalities each year.',
-      'Jalan Kita pairs two responses: a bus fast enough that nobody feels forced onto a motorbike to beat traffic, and a wide, lit, dry separated lane (50 km/h cap, 30 km/h at island stops) for everyone who still chooses to ride.',
-      'Bicycles never share the highway motorbike lane; cyclists ride a separated two-way track inside the shaded promenade, and home streets remove motorbike lanes altogether.'
+      'In police (PDRM) and MIROS reports, that’s often more than 4,000 of about 6,000 deaths a year.',
+      'The plan does two things: a bus fast enough that nobody needs a motorbike to beat the jam, and a wide, lit, dry lane for everyone who still rides. It’s 50 km/h, and 30 at bus stops.',
+      'Bicycles never share the motorbike lane. They get their own shaded two-way track.'
     ],
     source: 'PDRM (Polis Diraja Malaysia) & MIROS (Malaysian Institute of Road Safety Research) annual road crash statistics.'
   },
@@ -128,11 +128,11 @@ export const EVIDENCE_ITEMS = [
     tone: 'green',
     title: 'Why adding another lane will not fix congestion',
     summary:
-      'Empirical transport research shows urban driving expands roughly one-for-one with new highway lane capacity, refilling widened roads within a few years.',
+      'When a city adds highway lanes, driving grows by almost the same amount. The new lane fills up.',
     details: [
-      'Duranton & Turner (2011) measured metropolitan highway expansion and found the "fundamental law of road congestion": new road lane-kilometres generate an almost matching increase in vehicle-kilometres travelled.',
-      'Therefore Jalan Kita keeps existing highways in use and greens them, rather than demolishing them or stacking new urban bypasses over living shophouses.',
-      'Congestion game: the 1,800 -> 12,800 people/hr, noise, and open-shop readouts are explicitly an illustrative model, reflecting standard lane-capacity ratios (NACTO / ITDP: ~1,500–2,000 people/hr per mixed car lane vs 10,000–25,000+ people/hr on grade-separated mass rail).'
+      'Duranton and Turner measured this in US cities in 2011, and called it the “fundamental law of road congestion”.',
+      'So the plan keeps the highways we have and puts the money into other ways to move, instead of building more on top.',
+      'The people-per-hour numbers in the 3D models are examples. They use standard guides: about 1,500 to 2,000 people an hour in a car lane, and 10,000 to 25,000 or more on a rail line.'
     ],
     source: 'G. Duranton & M. A. Turner (2011), "The Fundamental Law of Road Congestion", American Economic Review, 101(6): 2616–2652; NACTO Transit Street Design Guide.'
   },
@@ -141,13 +141,13 @@ export const EVIDENCE_ITEMS = [
     shortLabel: '30 km/h streets',
     badge: 'Public data · WHO',
     tone: 'green',
-    title: '30 km/h residential streets & raised crossings',
+    title: 'Why 30 km/h on home streets',
     summary:
-      'Lower neighbourhood speeds dramatically improve pedestrian survival and shorten stopping distances where families, students, and older residents cross.',
+      'At lower speeds, drivers stop sooner, and people who get hit are far more likely to live.',
     details: [
-      'World Health Organization (WHO) speed-management evidence shows pedestrians struck at 30 km/h have a very high probability of survival, whereas fatality risk rises steeply between 40 and 50 km/h.',
-      'Physical design (raised zebra tables, kerb build-outs, 3.0 m lanes) reinforces the 30 km/h limit naturally, paired with a driving-school pedestrian-priority module.',
-      'On fast multi-lane highways, Jalan Kita never puts an at-grade zebra across car lanes: people cross on low, clean footbridges with lifts connected straight to the kaki lima.'
+      'The World Health Organization says most people hit at 30 km/h survive. The risk of dying climbs steeply between 40 and 50.',
+      'The street does the slowing: raised crossings, wider corners and 3 m lanes. Driving schools teach the rest.',
+      'On a fast highway there’s never a zebra across the lanes. You cross on a low footbridge with lifts.'
     ],
     source: 'World Health Organization (WHO), Managing Speed & Global Status Report on Road Safety.'
   },
@@ -156,34 +156,34 @@ export const EVIDENCE_ITEMS = [
     shortLabel: 'Noise hierarchy',
     badge: 'Engineering · Illustrative dB',
     tone: 'neutral',
-    title: '6-step urban noise hierarchy & street dB gauge',
+    title: 'How to make a loud road quieter',
     summary:
-      'Street roar is a safety and dignity barrier for anyone waiting at a roadside stop. Real noise reduction stacks six interventions in order of acoustic impact.',
+      'Nobody wants to wait for a bus next to a roaring road. These six fixes stack up, strongest first.',
     details: [
-      '1. Cut noise at the source: lower speeds, electric buses, and noise cameras for illegal modified exhausts.',
-      '2. Quiet (porous) asphalt to reduce tyre-road roar.',
-      '3. Solid physical barrier beside traffic: a ~1.2 m planted green noise wall along the car-lane kerb.',
-      '4. Earth berms and setback distance (such as the riverside park beneath the elevated deck).',
-      '5. Absorptive ribbed panels mounted under elevated highway decks to damp overhead reflections.',
-      '6. Trees, hedges, and water for shade and calm — with an honest caveat: vegetation alone attenuates only ~1–2 dB, which is why Jalan Kita always pairs greenery with a solid barrier and source control.',
-      'Live dB gauge note: numbers such as ~84 dB (exposed highway kerb) vs ~61 dB (behind noise wall) are illustrative acoustic benchmarks, not live microphone measurements.'
+      'First, make less noise: lower speeds, electric buses, and noise cameras for illegal exhausts.',
+      'Second, quieter asphalt, so tyres don’t roar.',
+      'Third, a solid planted wall beside the car lane, about 1.2 m high.',
+      'Fourth, distance and banks of earth, like a park between you and the road.',
+      'Fifth, panels under elevated highways that soak up the echo.',
+      'Last, trees, hedges and water. They’re lovely, but on their own they only take off 1 or 2 dB, so they always come with a wall.',
+      'The noise levels in the 3D models, like 84 dB beside the road and 61 dB behind the wall, are examples. Nobody measured them with a microphone.'
     ],
-    source: 'Standard highway acoustic engineering hierarchy (FHWA / WHO Environmental Noise Guidelines).'
+    source: 'Highway noise guidance from the US FHWA and the WHO.'
   },
   {
     id: 'door-to-door',
     shortLabel: '26 min trip',
     badge: 'Illustrative · Network',
     tone: 'neutral',
-    title: 'Door-to-door 26-minute trip & 10-minute station city',
+    title: 'Door to door in 26 minutes',
     summary:
-      'End-to-end connectivity joins walking, protected cycling, and dedicated-lane buses so daily trips work without a car even where rail does not reach.',
+      'An example trip that joins walking, cycling and a bus with its own lane, for places the train doesn’t reach.',
     details: [
-      'Moving time: 4 min walk + 6 min protected cycle + 12 min dedicated-lane bus + 4 min walk over the footbridge = 26 minutes total moving time.',
-      'Illustrative scope: excludes Bike & Ride lock-up and bus wait time (typically 2–5 minutes with frequent dedicated-lane headways).',
-      'The "10-minute walk" station-city catchment corresponds to a ~800 m radius along continuous, tree-shaded kaki lima with step-free interchanges.'
+      'The sum: 4 minutes walking, 6 cycling, 12 on the bus and 4 walking over the footbridge.',
+      'It leaves out locking your bike and waiting for the bus, which adds about 2 to 5 minutes if buses come often.',
+      '“A 10-minute walk from the station” means about 800 m, in the shade, with no steps.'
     ],
-    source: 'Illustrative corridor trip; standard 800 m / 10-minute TOD catchment.'
+    source: 'My own example. 800 m is the usual planning distance for a 10-minute walk.'
   }
 ];
 

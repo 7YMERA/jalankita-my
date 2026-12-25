@@ -14,7 +14,7 @@ const steps: FilmSteps = [
   { from: 0.86, to: 2, title: "Dinner’s ready. Call them in.", body: "You can see them from the kitchen. So can everyone else’s mum." },
 ];
 
-const film = makeFilm("courtyard", { wide: 131, tall: 95 }, steps, 0.86);
+const film = makeFilm("courtyard", { wide: 66, tall: 95 }, steps, 0.86);
 
 export default function Courtyard() {
   return (

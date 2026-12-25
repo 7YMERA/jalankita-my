@@ -39,6 +39,12 @@ Raise the crossing, slow the cars, and a wheelchair user gets across as easily a
 
 <a href="https://kakilima-my.vercel.app/oku-safety"><img src="docs/gifs/crossing.gif" alt="A family, a student and a wheelchair user crossing a busy road as it turns into a raised, protected crossing" width="100%"></a>
 
+### Give every kitchen a garden to look onto
+
+Stack the cars, bring the playground home, and wrap the flats around it.
+
+<a href="https://kakilima-my.vercel.app/courtyard-flats"><img src="docs/gifs/courtyard.gif" alt="Parked cars beside a slab of flats are stacked away, a playground and garden move in, and lower blocks go up around it until lights come on in the evening" width="100%"></a>
+
 ### Use the shade we already built
 
 <table>
@@ -64,7 +70,27 @@ There’s more on the [map of ideas](https://kakilima-my.vercel.app/ideas).
 | [Clean energy](https://kakilima-my.vercel.app/clean-energy) | Why I’d run the trains on nuclear, fact checked |
 | [Nuclear crash course](https://kakilima-my.vercel.app/nuclear-101) | How a reactor works, with a quiz |
 | [Is it worth the money?](https://kakilima-my.vercel.app/worth-it) | What the jams and crashes already cost us |
+| [Explore in 3D](https://kakilima-my.vercel.app/explore) | A bus to drive, a street to build and three more |
+| [Early days](https://kakilima-my.vercel.app/early-days) | How both sites looked before they became one |
 | [People](https://kakilima-my.vercel.app/people) | The Malaysians who were doing this before me |
+
+## Use the GIFs
+
+They all live in [`docs/gifs`](docs/gifs), and the names won’t change. To show one somewhere else, link to it like this:
+
+```
+https://raw.githubusercontent.com/7YMERA/kakilima-my/main/docs/gifs/ride.gif
+```
+
+| File | What it shows |
+|---|---|
+| `ride.gif` | The opening ride from home to KL |
+| `drive.gif` | The bus getting its own lane |
+| `car-park.gif` | The hypermarket car park turning into a hangout |
+| `courtyard.gif` | Flats built around a garden |
+| `crossing.gif` | A raised crossing |
+| `beams.gif` | The walkway and bike lane under the LRT |
+| `flats.gif` | Stacked parking at a PPR |
 
 ## Run it yourself
 

@@ -12,7 +12,7 @@ Next.js for the pages, Vite and Three.js for the 3D ones, Blender for the pictur
 | `npm run lint` | Type check |
 | `npm run check` | Checks the 3D city's roads and camera path |
 | `npm run build` | Production build |
-| `npm run smoke` | Opens every page and checks errors, overflow, keyboard use and contrast. Add `-- --only pages --pages jalan-kita,3d/map` to run a part |
+| `npm run smoke` | Opens every page and checks errors, overflow, keyboard use, contrast, and that every page links to every other page. Add `-- --only pages --pages jalan-kita,3d/map` to run a part |
 
 Run lint, check, build and smoke before pushing.
 

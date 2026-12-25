@@ -31,6 +31,17 @@ These are first-hand experiences from the owner. Every design choice on the site
 
 ---
 
+## His phone test (2026-12-25)
+*Drives: the menu, the sound, the people links and the README GIFs.*
+
+- "It's too choppy." The car park and courtyard scenes stuttered and the ride was heavy on his phone. Keep scroll scenes above 50 fps with the CPU slowed four times.
+- The contrast and text size buttons are gone. Don't bring them back. Dark mode still follows the device.
+- He wants music that fits the theme. Ours is made by `tools/make-audio.py`, off until tapped, and the band grows from 2026 to 2036.
+- Links must look like links. People are shown as @handles, closed up like their accounts, and go to the whole Instagram page.
+- Every page has to reach every other page. `lib/site.ts` is the one list, and `npm run smoke -- --only links` checks it.
+- He has three main sites: this one, his portfolio and Mind the Train. Only link the other two at the bottom.
+- His main repo will use the GIFs in `docs/gifs`, so don't rename them.
+
 ## Courtyard flats (2026-12-25)
 *Drives: `/courtyard-flats`.*
 
