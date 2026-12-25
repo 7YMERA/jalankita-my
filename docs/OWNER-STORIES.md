@@ -12,7 +12,7 @@ These are first-hand experiences from the owner. Every design choice on the site
 | Land under highways as shared space | `/jalan-kita#under` | Live |
 | Walkway and bike lane under the LRT | `/jalan-kita#beams` | Live |
 | Stacked parking at PPRs and condos, and you have to use it | `/jalan-kita#flats` | Live |
-| Courtyard flats | `/courtyard-flats` | Built 2026-12-25 |
+| Courtyard flats | `/courtyard-flats` | Live |
 | More buses, no surge pricing | `/ideas#buses`, `/3d/buses` | Live |
 | No new highway without rail or a bus lane | `/ideas#highways` | Live |
 | Trains between states | `/ideas#rail`, Mind the Train | Live |
@@ -25,7 +25,7 @@ These are first-hand experiences from the owner. Every design choice on the site
 | OKU access, lessons from Singapore | `/oku-safety` | Live |
 | Is it worth the money? | `/worth-it` | Live |
 | Credit the people already doing the work | `/people` | Live |
-| Early versions of both sites | `/early-days` | Built 2026-12-25 |
+| Early versions of both sites | `/early-days` | Live |
 | One strong transport commission | Not on the site | Parked: needs who appoints the board, camera data rules and pilot costs |
 | Social posting, logins, community wall | Removed | Dropped by the owner |
 
