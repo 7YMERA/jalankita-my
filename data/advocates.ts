@@ -1,6 +1,6 @@
 // The people and groups already working on this. Only public accounts, and only what they say or do in public.
 
-export type Advocate = { name: string; what: string; links: { text: string; href: string }[] };
+export type Advocate = { name: string; what: string; /** Their name on Instagram, without the @ */ ig?: string; links: { text: string; href: string }[] };
 
 export const groups: { id: string; title: string; note?: string; people: Advocate[] }[] = [
   {
@@ -10,20 +10,22 @@ export const groups: { id: string; title: string; note?: string; people: Advocat
       {
         name: "Kaki Jalan Kaki",
         what: "Films what it’s really like to walk to the station, from the edge of the road. Their videos around Asia Jaya LRT made the news.",
+        ig: "kakijalankaki",
         links: [
-          { text: "Instagram", href: "https://www.instagram.com/kakijalankaki/" },
           { text: "In the news", href: "https://www.therakyatpost.com/news/2026/05/07/closing-the-gap-the-push-for-better-pedestrian-infrastructure-in-petaling-jaya-everywhere-else/" },
         ],
       },
       {
         name: "Kaki Jalan Kaki JB",
         what: "Walking in Johor Bahru.",
-        links: [{ text: "Instagram", href: "https://www.instagram.com/kakijalankaki.jb/" }],
+        ig: "kakijalankaki.jb",
+        links: [],
       },
       {
         name: "Kerja Jalan",
         what: "Group walks that read a neighbourhood on foot, for access and for heritage. They also help residents raise problems with their council.",
-        links: [{ text: "Instagram", href: "https://www.instagram.com/kerjajalan/" }],
+        ig: "kerjajalan",
+        links: [],
       },
     ],
   },
@@ -53,24 +55,24 @@ export const groups: { id: string; title: string; note?: string; people: Advocat
       {
         name: "Commute Initiatives",
         what: "Safer streets for children: slow school zones, walking audits, and a protected bike lane project in Subang Jaya.",
+        ig: "commute.ci",
         links: [
-          { text: "Instagram", href: "https://www.instagram.com/commute.ci/" },
           { text: "Website", href: "https://www.commute.works/" },
         ],
       },
       {
         name: "Bike Commute Malaysia",
         what: "Everyday cyclists running bike kitchens, workshops, group rides and maps, and asking councils for safer streets.",
+        ig: "bikecommute.my",
         links: [
-          { text: "Instagram", href: "https://www.instagram.com/bikecommute.my/" },
           { text: "Website", href: "https://bikecommute.my/" },
         ],
       },
       {
         name: "driving4dummies",
         what: "Friendly videos on everyday driving mistakes: merging, roundabouts, stopping for people on foot.",
+        ig: "driving4dummies",
         links: [
-          { text: "Instagram", href: "https://www.instagram.com/driving4dummies/" },
           { text: "TikTok", href: "https://www.tiktok.com/@driving4dummies" },
         ],
       },
@@ -91,8 +93,8 @@ export const groups: { id: string; title: string; note?: string; people: Advocat
       {
         name: "Urbanist Kuala Lumpur",
         what: "An anonymous account on how KL is planned, with a case for car-free streets in the centre.",
+        ig: "urbanist.kuala.lumpur",
         links: [
-          { text: "Instagram", href: "https://www.instagram.com/urbanist.kuala.lumpur/" },
           { text: "Profile in Grazia", href: "https://www.grazia.my/culture/can-kl-be-a-walkable-city/" },
         ],
       },

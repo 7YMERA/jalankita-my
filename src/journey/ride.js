@@ -47,8 +47,8 @@ const DAY = [
 
 export async function startRide({ canvas, section, onTick }) {
   const R = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
-  const small = Math.min(innerWidth, innerHeight) < 600;
-  R.outputEncoding = THREE.sRGBEncoding; R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap; R.setPixelRatio(Math.min(devicePixelRatio, small ? 1.5 : 1.75));
+  const small = Math.min(innerWidth, innerHeight) < 600 || matchMedia('(pointer: coarse)').matches;
+  R.outputEncoding = THREE.sRGBEncoding; R.shadowMap.enabled = true; R.shadowMap.autoUpdate = false; R.shadowMap.type = THREE.PCFSoftShadowMap; R.setPixelRatio(Math.min(devicePixelRatio, small ? 1.5 : 1.75));
   const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(30, 1, 4, 1400), amb = new THREE.HemisphereLight(0xffffff, 0xc9b48c, .6), sun = new THREE.DirectionalLight(0xffffff, .7);
   sun.castShadow = true; sun.shadow.mapSize.set(small ? 1024 : 2048, small ? 1024 : 2048); sun.shadow.bias = -.0006; sun.shadow.normalBias = .12; scene.add(amb, sun, sun.target);
   R.localClippingEnabled = true;
@@ -78,18 +78,20 @@ export async function startRide({ canvas, section, onTick }) {
   let w = 1, h = 1, open = 0, shift = -1, p = 0, want = 0, front = 1e9, live = false, dead = false, raf = 0, last = 0, clock = 0, yaw = 0, yawTo = 0, tilt = 0, drag = null, leg = -1, sum = 0, n = 0, slow = 0, prev = 0;
   const size = () => {
     w = canvas.clientWidth; h = canvas.clientHeight; if (!w || !h) return; R.setSize(w, h, false); cam.aspect = w / h;
-    street.layout(tall()); aim(Math.max(0, shift)); if (front !== 1e9) R.render(scene, cam);
+    street.layout(tall()); aim(Math.max(0, shift)); if (front !== 1e9) { world.cull(cam); R.render(scene, cam); }
   };
   // the letters sit in the middle of the screen, the stops sit beside their road sign
   const aim = (k) => { shift = k; if (tall()) cam.setViewOffset(w, h, 0, h * .07 * k, w, h); else cam.setViewOffset(w, h, -w * .13 * k, -h * .02 * k, w, h); cam.updateProjectionMatrix(); };
   // measured against the stage, not the window: phone toolbars come and go
   const read = () => { const r = section.getBoundingClientRect(); want = clamp(-r.top / (r.height - canvas.clientHeight)); };
   const A = new THREE.Color(), B = new THREE.Color(), hex = (a, b, k) => A.set(a).lerp(B.set(b), k);
-  const v3 = new THREE.Vector3();
+  const v3 = new THREE.Vector3(); let sky = '', tick = 0;
   function light(tgt, dist) {
     let i = 0; while (i < DAY.length - 2 && p > DAY[i + 1].at) i++;
     const a = DAY[i], b = DAY[i + 1], k = ease(clamp((p - a.at) / (b.at - a.at)));
-    section.style.setProperty('--sky-top', `#${hex(a.top, b.top, k).getHexString()}`); section.style.setProperty('--sky-low', `#${hex(a.low, b.low, k).getHexString()}`);
+    // only touch the page when the colour really moved: every change repaints the sky
+    const top = hex(a.top, b.top, k).getHexString(), low = hex(a.low, b.low, k).getHexString();
+    if (top + low !== sky) { sky = top + low; section.style.setProperty('--sky-top', `#${top}`); section.style.setProperty('--sky-low', `#${low}`); }
     sun.color.copy(hex(a.sun, b.sun, k)).convertSRGBToLinear(); amb.color.copy(hex(a.amb, b.amb, k)).convertSRGBToLinear(); sun.intensity = mix(a.s, b.s, k); amb.intensity = mix(a.a, b.a, k);
     const on = clamp((p - .74) / .1); poolMat.uniforms.on.value = on; lampMat.color.set(on > .4 ? 0xffe09a : 0xf4f5f5);
     sun.target.position.copy(tgt); sun.position.copy(tgt).add(v3.set(-.55, mix(a.h, b.h, k), .62).multiplyScalar(190));
@@ -100,8 +102,8 @@ export async function startRide({ canvas, section, onTick }) {
     raf = 0; if (dead || !live) return; raf = requestAnimationFrame(frame);
     const dt = Math.min(.05, (now - last) / 1000 || .016); last = now; clock += dt;
     p += (want - p) * (1 - Math.exp(-dt * 7)); if (Math.abs(want - p) < 1e-5) p = want;
-    // slow machine: fewer pixels first, then no moving shadows (before drawing, because a resize clears the canvas)
-    if (slow < 2 && prev) { sum += now - prev; if (++n === 60) { if (sum / n > 32) { slow++; if (slow === 1) R.setPixelRatio(1); else { sun.castShadow = false; } size(); } sum = n = 0; } } prev = now;
+    // slow machine: fewer pixels first, then no shadows (before drawing, because a resize clears the canvas)
+    if (slow < 2 && prev) { sum += now - prev; if (++n === 40) { if (sum / n > 24) { slow++; if (slow === 1) R.setPixelRatio(1); else { sun.castShadow = false; } size(); } sum = n = 0; } } prev = now;
     const s = at(p), l = LEGS[s.i], to = view(l.view), from = view(s.i ? LEGS[s.i - 1].view : l.from), k = s.fly;
     const mid = s.i ? 1 : k; if (Math.abs(mid - shift) > .001) aim(mid);
     if (!drag) yawTo *= Math.exp(-dt * (s.i === LEGS.length - 1 ? .25 : 1.2)); yaw += (yawTo - yaw) * (1 - Math.exp(-dt * 9));
@@ -115,7 +117,9 @@ export async function startRide({ canvas, section, onTick }) {
     if (open < 1) { open = s.i ? 1 : Math.min(1, open + dt / 2.6); f = Math.min(f, mix(STREET.x0, f, 1 - (1 - open) ** 3)); }
     if (f !== front) { front = f; world.setFront(f); street.setFront(f); }
     const wide = clamp((f - EDGE.x0) / 3 + 1); gate.position.set(f, .7, mix(-6, (EDGE.z0 + EDGE.z1) / 2, wide)); veil.material.uniforms.a.value = mix(.1, .34, wide); gate.scale.z = mix(69 / (EDGE.z1 - EDGE.z0 + 5), 1, wide); gate.visible = f > STREET.x0 + 1 && f < EDGE.x1 + 2;
-    world.move(clock); light(tgt, d); R.render(scene, cam);
+    world.move(clock); light(tgt, d); world.cull(cam);
+    R.shadowMap.needsUpdate = !small || slow > 0 && tick % 3 === 0 || !slow && tick % 2 === 0; tick++; // phones redraw the shadows every other frame
+    R.render(scene, cam);
     v3.set(f, 1, s.i ? tgt.z + (tall() ? -8 : 14) : 5).project(cam);
     onTick({ i: s.i, done: s.done, away: s.i > 0 || s.fly > .12, p, line: gate.visible && v3.z < 1 && (s.i || !tall()) ? [(v3.x + 1) / 2 * w, (1 - v3.y) / 2 * h] : null, changed: s.i !== leg }); leg = s.i;
   }

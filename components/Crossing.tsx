@@ -2,13 +2,14 @@
 
 import { useRef } from "react";
 import { cn } from "@/lib/cn";
-import { frameSrc, useFrames } from "./useFrames";
+import { frameSrc, useFrames, type FilmOptions } from "./useFrames";
 
 // Frames come from blender/scripts/integration/crossing.py. The street fixes itself as you scroll across it.
-const film: Parameters<typeof useFrames>[2] = {
+const film: FilmOptions = {
   dir: "crossing",
   counts: { wide: 84, tall: 60 },
   lazy: true,
+  marks: [0.06, 0.09, 0.25, 0.27, 0.47, 0.52, 0.83, 0.9],
   place: (im, cv) => {
     const k = Math.max(cv.width / im.width, cv.height / im.height);
     return { k, x: 0, y: (cv.height - im.height * k) / 2 };
@@ -26,7 +27,7 @@ export default function Crossing() {
   const root = useRef<HTMLElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const at = useFrames(root, canvas, film);
-  const away = at > 0.06;
+  const away = at >= 0.06;
   return (
     <section ref={root} id="cross-scene" aria-labelledby="cross" className="crossing bg-lane-moto text-[#14191f]">
       <div className="crossing-stage">

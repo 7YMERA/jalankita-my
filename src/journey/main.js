@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { STOPS, OLD } from './stops.js';
 import { createWorld, EDGE } from './world.js';
+import { mountSoundButton, sound } from '../sound.js';
 
 const $ = (id) => document.getElementById(id), calm = matchMedia('(prefers-reduced-motion: reduce)');
 const q = new URLSearchParams(location.search);
@@ -16,6 +17,7 @@ function words() {
   $('more').href = stop.link[0]; $('more').textContent = stop.link[1];
   STOPS.forEach((s, i) => nav[i].setAttribute('aria-current', String(s === stop)));
   document.querySelectorAll('[data-year]').forEach((b) => b.setAttribute('aria-pressed', String(+b.dataset.year === year)));
+  sound.mood(year === 2026 ? { band: 0, jam: .8, day: 0, night: 0 } : { band: 1, jam: 0, day: 1, night: 0 });
   history.replaceState(null, '', `?stop=${stop.id}&year=${year}`);
 }
 let onGo = () => {}, onYear = () => {};
@@ -24,6 +26,7 @@ function setYear(y) { if (y === year) return; year = y; words(); onYear(); }
 $('flip').onclick = () => setYear(year === 2026 ? 2036 : 2026);
 document.querySelectorAll('[data-year]').forEach((b) => { b.onclick = () => setYear(+b.dataset.year); });
 addEventListener('keydown', (e) => { const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (!d || e.altKey || e.metaKey || e.ctrlKey) return; go(STOPS[(STOPS.indexOf(stop) + d + STOPS.length) % STOPS.length]); if (document.activeElement?.closest('#stops')) nav[STOPS.indexOf(stop)].focus(); });
+mountSoundButton(document.querySelector('.year'));
 words();
 
 /* ── scene ── */
@@ -89,7 +92,7 @@ async function start() {
     ctl.update();
     // slow machine: fewer pixels first, then no shadows
     if (slow < 3 && document.body.dataset.ready !== undefined && !fly) { sum += now - prev; if (++n === 50) { if (sum / n > 30) { slow++; if (slow === 1) R.setPixelRatio(1); else { R.shadowMap.autoUpdate = false; sun.castShadow = false; } size(); } sum = n = 0; } } prev = now;
-    if (dirty) { dirty = false; light(); R.render(scene, cam); placePins(); }
+    if (dirty) { dirty = false; light(); world.cull(cam); R.render(scene, cam); placePins(); }
   }
   world.move(0); world.setYear(y, stop.x); size(); snap(); addEventListener('resize', () => { size(); snap(); });
   world.ready.then(() => { world.setYear(y, stop.x); dirty = true; document.body.dataset.ready = ''; });

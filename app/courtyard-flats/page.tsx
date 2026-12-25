@@ -85,7 +85,7 @@ export default function CourtyardFlatsPage() {
           <dl className="mt-6">
             {checks.map((c) => (
               <div key={c.claim} className="edge grid gap-x-10 gap-y-2 border-x-0 border-b-0 border-border py-6 md:grid-cols-[17rem_1fr]">
-                <dt className="text-h3">{c.claim}</dt>
+                <dt className="font-display text-h3 leading-snug font-extrabold">{c.claim}</dt>
                 <dd>
                   {c.finding}{" "}
                   <Out href={c.source.href}>{c.source.name}</Out>

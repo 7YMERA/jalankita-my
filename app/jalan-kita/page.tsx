@@ -52,10 +52,11 @@ export default function PlanPage() {
 
       <div className="mt-12 grid gap-x-16 gap-y-10 lg:grid-cols-[15rem_minmax(0,1fr)]">
         <nav aria-label="On this page" className="lg:sticky lg:top-24 lg:self-start">
-          <ul className="edge border-y-0 border-r-0 border-border pl-4">
+          <p className="font-display text-h3 font-extrabold">On this page</p>
+          <ul className="mt-2 max-lg:grid max-lg:grid-cols-2 max-lg:gap-x-5">
             {contents.map((c) => (
               <li key={c.id}>
-                <a href={`#${c.id}`} className="flex min-h-11 items-center py-1 leading-snug text-text no-underline hover:text-brand hover:underline">
+                <a href={`#${c.id}`} className="flex min-h-11 items-center py-1 leading-snug font-bold text-brand underline decoration-1 underline-offset-4 hover:decoration-[3px]">
                   {c.text}
                 </a>
               </li>

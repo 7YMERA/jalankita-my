@@ -1,4 +1,4 @@
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, ArrowUpRight } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import CarPark from "@/components/CarPark";
@@ -92,16 +92,25 @@ export default function Home() {
               I didn’t start this. They did.
             </h2>
             <p className="mt-5 text-lead">People across Malaysia were filming, measuring and asking for this before I wrote a word of it.</p>
-            <Link href="/people" className="mt-5 inline-flex min-h-11 items-center gap-2 font-bold text-paint underline decoration-2 underline-offset-4">
-              Meet them and follow them <ArrowRight className="size-5 shrink-0" aria-hidden="true" />
+            <Link href="/people" className={buttonVariants({ className: "mt-6 gap-2 border-paint bg-paint text-[#14191f] hover:bg-white hover:text-[#14191f]" })}>
+              What each of them does <ArrowRight className="size-5 shrink-0" aria-hidden="true" />
             </Link>
           </div>
-          <ul className="font-display text-h2 leading-tight font-extrabold">
+          <ul className="grid content-start gap-3 sm:grid-cols-2">
             {groups
               .filter((g) => g.id !== "public")
               .flatMap((g) => g.people)
               .map((p) => (
-                <li key={p.name}>{p.name}</li>
+                <li key={p.name}>
+                  <a href={p.ig ? `https://www.instagram.com/${p.ig}/` : p.links[0].href} target="_blank" rel="noopener noreferrer" className="tag">
+                    <span>
+                      <strong>{p.ig ? `@${p.ig}` : p.name}</strong>
+                      <small>{p.ig ? "Instagram" : p.links[0].text}</small>
+                    </span>
+                    <ArrowUpRight className="size-6 shrink-0" aria-hidden="true" />
+                    <span className="sr-only"> (opens in a new tab)</span>
+                  </a>
+                </li>
               ))}
           </ul>
         </div>
@@ -112,7 +121,7 @@ export default function Home() {
           <h2 id="departures" className="text-h1">
             Change here for
           </h2>
-          <p className="mt-4 mb-12 max-w-2xl text-lead">This is the last stop on KakiLima. These sites keep going.</p>
+          <p className="mt-4 mb-12 max-w-2xl text-lead">That’s the end of this line. I have two more.</p>
           <Departures />
         </div>
       </section>

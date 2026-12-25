@@ -96,7 +96,7 @@ export default function IdeasMap() {
               <span aria-hidden="true" className={cn("absolute top-5 bottom-5 left-2 w-2 rounded-full", l.bg)} />
               {l.stops.map((s) => (
                 <li key={s.text}>
-                  <Link href={s.href} className="relative flex min-h-11 items-center gap-4 font-bold text-text no-underline hover:text-brand">
+                  <Link href={s.href} className="relative flex min-h-11 items-center gap-4 font-bold text-brand underline decoration-1 underline-offset-4 hover:decoration-[3px]">
                     <span aria-hidden="true" className="size-6 shrink-0 rounded-full border-4 border-solid border-text bg-bg" />
                     {s.text}
                   </Link>
