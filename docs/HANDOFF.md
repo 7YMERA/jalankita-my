@@ -1,6 +1,6 @@
 # Handoff: Jalan Kita + KakiLima (written 2026-12-01)
 
-> **Updated 2026-12-25:** the two sites are now one, named KakiLima, in this repo. Start with the README and the top entry in `docs/CLAUDE-LOG.md`. Section 1 and any "keep them separate" advice below are history; the owner rules in section 2 still apply.
+> **Updated 2026-12-25:** the two sites are now one, named KakiLima, in this repo. Start with `docs/DEVELOPING.md` and the top entry in `docs/CLAUDE-LOG.md`. Section 1 and any "keep them separate" advice below are history; the owner rules in section 2 still apply.
 
 This is for a Claude project that works on two repos in parallel. Read this file first, then each repo's own log:
 - **Jalan Kita:** `docs/CLAUDE-LOG.md`, plus the skill at `7YMERA/skills` → `project-skills/jalankita-my/SKILL.md`.

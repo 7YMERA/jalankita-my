@@ -1,6 +1,7 @@
 # Jalan Kita (jalankita-my, formerly ruangkita-my / alif-manifesto) handoff & agent log
 
 ## 2026-12-25 Car park scroll, under the highway, two new ideas
+- README cut to a short page with GIFs (`docs/gifs`). How to work on the site is now in `docs/DEVELOPING.md`, the first version's notes in `docs/OLD-3D-NOTES.md`. The repo was renamed to `7YMERA/kakilima-my`.
 - Main page is now a ride: `components/Ride.tsx` and `src/journey/ride.js` fly through the `/3d/map` world on scroll, with a 2026/2036 line (`world.setFront`), day to night light and a stop bar. With reduced motion or no WebGL it becomes a still map and a list. The crossing scene moved to `/oku-safety`. `public/img/ride-*.webp` are screenshots of the first view: retake them if that view changes.
 - Main page has a second scroll scene, `components/CarPark.tsx`: the hypermarket car park becomes a café crescent, then evening. Frames from `blender/scripts/integration/gather.py`. Both scroll scenes share `components/useFrames.ts`.
 - `/jalan-kita#under` (land under the DASH), `/ideas#highways` and `/ideas#trains` added, with renders from `blender/scripts/integration/visions.py`.
@@ -912,7 +913,7 @@ Owner feedback: "the lag is crazy", "the ground is like a stretched ground.png",
 
 ## 2026-12-01 · Renamed again: Jalan Kita
 
-- The owner renamed the brand to **Jalan Kita** ("Our Street"; it also echoes *jalan-jalan*) because "Ruang Kita" was hard to remember. The slogan stays **"Selamat, bukan nasib"**. Repo `7YMERA/jalankita-my` (GitHub redirects the old names). Live at `jalankita-my.vercel.app` (`ruangkita-my.vercel.app` now 404s). All site copy, the package name, README and HANDOFF were updated; older log entries below keep the names used at the time.
+- The owner renamed the brand to **Jalan Kita** ("Our Street"; it also echoes *jalan-jalan*) because "Ruang Kita" was hard to remember. The slogan stays **"Selamat, bukan nasib"**. Repo `7YMERA/kakilima-my` (GitHub redirects the old names). Live at `jalankita-my.vercel.app` (`ruangkita-my.vercel.app` now 404s). All site copy, the package name, README and HANDOFF were updated; older log entries below keep the names used at the time.
 
 ## 2026-12-01 · Cross-project handoff
 
