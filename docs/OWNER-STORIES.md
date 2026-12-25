@@ -23,6 +23,8 @@ These are first-hand experiences from the owner. Every design choice on the site
 ## Driving on the DASH (2026-12-25)
 *Drives: `/ideas#highways` and `/jalan-kita#under`.*
 
+- PPRs and condos: stack the parking instead of flat gravel, and use the land for places to explore. Residents have to use it: the bay is part of the rent and the ground closes to cars.
+- Covered walkways hung under elevated LRT and highway beams. Shaded, Hong Kong feel. Bike lanes there too, like Xiamen and parts of Penang.
 - Force highway developers to include a railway or a bus lane if they want approval.
 
 ## Build our own trains (2026-12-25)

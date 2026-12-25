@@ -4,10 +4,10 @@ import { MoveHorizontal } from "lucide-react";
 import Image from "next/image";
 import { useState, type CSSProperties } from "react";
 
-type Props = { before: string; after: string; beforeAlt: string; afterAlt: string; label: string };
+type Props = { before: string; after: string; beforeAlt: string; afterAlt: string; label: string; start?: number };
 
-export default function Compare({ before, after, beforeAlt, afterAlt, label }: Props) {
-  const [cut, setCut] = useState(50);
+export default function Compare({ before, after, beforeAlt, afterAlt, label, start = 50 }: Props) {
+  const [cut, setCut] = useState(start);
   return (
     <figure>
       <div className="compare aspect-video" style={{ "--cut": `${cut}%` } as CSSProperties}>

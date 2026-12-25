@@ -10,9 +10,10 @@ const lines: Line[] = [
     id: "walk", name: "On foot and on wheels", bg: "bg-lane-bike", stroke: "var(--lane-bike)", path: "M70 330H600",
     stops: [
       { text: "Real sidewalks", href: "/oku-safety#sidewalk", x: 110, y: 330, at: "above" },
-      { text: "Raised crossings", href: "/oku-safety#crossing", x: 235, y: 330, at: "below" },
-      { text: "Covered walks", href: "/oku-safety#singapore", x: 360, y: 330, at: "above" },
-      { text: "No-step entrance", href: "/oku-safety#door", x: 480, y: 330, at: "below" },
+      { text: "Raised crossings", href: "/oku-safety#crossing", x: 195, y: 330, at: "below" },
+      { text: "Covered walks", href: "/oku-safety#singapore", x: 280, y: 330, at: "above" },
+      { text: "Under the LRT", href: "/jalan-kita#beams", x: 365, y: 330, at: "below" },
+      { text: "No-step entrance", href: "/oku-safety#door", x: 455, y: 330, at: "above" },
     ],
   },
   {
@@ -39,6 +40,7 @@ const lines: Line[] = [
       { text: "Café street", href: "/#carpark", x: 105, y: 550, at: "below" },
       { text: "Recycling points", href: "/ideas#recycling", x: 190, y: 550, at: "above" },
       { text: "Under highways", href: "/jalan-kita#under", x: 225, y: 550, at: "below" },
+      { text: "Stacked parking", href: "/jalan-kita#flats", x: 325, y: 550, at: "above" },
       { text: "Homes by the station", href: "/jalan-kita#goal-2", x: 395, y: 550, at: "below" },
     ],
   },

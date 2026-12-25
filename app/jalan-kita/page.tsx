@@ -5,7 +5,7 @@ import Compare from "@/components/Compare";
 import { RouteShield } from "@/components/Mark";
 import { buttonVariants } from "@/components/ui/button";
 import { ideas } from "@/content/ideas";
-import { fixes, goals, path, under } from "@/content/plan";
+import { fixes, goals, land, path } from "@/content/plan";
 import { EVIDENCE_ITEMS } from "@/src/evidence.js";
 import { PERSONAS, TIMELAPSE_PHASES } from "@/src/v2/data.js";
 
@@ -16,7 +16,7 @@ export const metadata: Metadata = {
 
 const contents = [
   ...goals.map((g) => ({ id: g.id, text: g.title })),
-  { id: "under", text: "Under the highway" },
+  ...land.map((u) => ({ id: u.id, text: u.menu })),
   { id: "fixes", text: "Smaller fixes" },
   { id: "decade", text: "Year by year" },
   { id: "tradeoffs", text: "Who gives something up" },
@@ -108,44 +108,61 @@ export default function PlanPage() {
             </section>
           ))}
 
-          <section id="under" aria-labelledby="under-title">
-            <h2 id="under-title" className={h2}>
-              {under.title}
+          {land.map((u) => (
+          <section key={u.id} id={u.id} aria-labelledby={`${u.id}-title`}>
+            <h2 id={`${u.id}-title`} className={h2}>
+              {u.title}
             </h2>
-            {under.body.map((p) => (
+            {u.body.map((p) => (
               <p key={p} className="mt-5 text-lead">
                 {p}
               </p>
             ))}
             <div className="mt-8">
-              <Compare before={under.before} after={under.after} beforeAlt={under.beforeAlt} afterAlt={under.afterAlt} label={under.title} />
+              <Compare before={u.before} after={u.after} beforeAlt={u.beforeAlt} afterAlt={u.afterAlt} label={u.title} start={u.id === "flats" ? 22 : 50} />
             </div>
             <div className="mt-8 grid gap-8 sm:grid-cols-2">
               <div>
                 <h3 className="text-h3">What gets built</h3>
                 <ul className="mt-2 list-disc space-y-2 pl-5 marker:text-brand">
-                  {under.does.map((d) => (
+                  {u.does.map((d) => (
                     <li key={d}>{d}</li>
                   ))}
                 </ul>
               </div>
               <div>
                 <h3 className="text-h3">What it costs you</h3>
-                <p className="mt-2">{under.cost}</p>
+                <p className="mt-2">{u.cost}</p>
               </div>
             </div>
+            {u.rule && (
+              <div className="mt-8 rounded-md bg-asphalt p-6 text-paint sm:p-8">
+                <h3 className="text-h3">{u.rule.title}</h3>
+                <p className="mt-3">{u.rule.intro}</p>
+                <ol className="mt-4 list-decimal space-y-2 pl-6 marker:font-bold marker:text-lane-moto">
+                  {u.rule.items.map((r) => (
+                    <li key={r}>{r}</li>
+                  ))}
+                </ol>
+              </div>
+            )}
+            {u.quote && (
             <blockquote className="mt-10 font-display text-h3 leading-snug font-semibold">
-              “{under.quote.text}”
-              <footer className="mt-2 font-sans text-small font-normal text-muted">{under.quote.place}</footer>
+              “{u.quote.text}”
+              <footer className="mt-2 font-sans text-small font-normal text-muted">{u.quote.place}</footer>
             </blockquote>
-            <p className="mt-6">
-              {under.proof.text}{" "}
-              <a href={under.proof.source.href} target="_blank" rel="noopener noreferrer" className="link">
-                {under.proof.source.name}
+            )}
+            {u.proofs.map((x) => (
+            <p key={x.text} className="mt-6">
+              {x.text}{" "}
+              <a href={x.source.href} target="_blank" rel="noopener noreferrer" className="link">
+                {x.source.name}
                 <span className="sr-only"> (opens in a new tab)</span>
               </a>
             </p>
+            ))}
           </section>
+          ))}
 
           <section id="fixes" aria-labelledby="fixes-title">
             <h2 id="fixes-title" className={h2}>

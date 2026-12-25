@@ -99,7 +99,10 @@ export const goals: Goal[] = [
   },
 ];
 
-export const under = {
+// Land we already have and waste on parked cars. Each one is a section on /jalan-kita.
+const under = {
+  id: "under",
+  menu: "Under the highway",
   title: "Give back the land under the highway",
   body: [
     "The highway already took the land once. What’s left underneath is shaded, it’s dry when it rains, and we use it to park cars on gravel.",
@@ -112,11 +115,89 @@ export const under = {
   after: "/img/under-2036.webp",
   beforeAlt: "3D model of a jammed elevated highway with cars parked on bare gravel underneath, beside a bare river bank",
   afterAlt: "The same highway with a bus lane on top, and futsal courts, a playground, a bike lane and a tree-lined river path underneath",
-  proof: {
+  proofs: [{
     text: "It’s been done. Toronto turned vacant land and parking under its Gardiner Expressway into a public trail called The Bentway.",
     source: { name: "Wikipedia, The Bentway", href: "https://en.wikipedia.org/wiki/The_Bentway" },
-  },
+  }],
 };
+
+const beams = {
+  id: "beams",
+  menu: "Walk and bike under the LRT",
+  title: "Hang a walkway and a bike lane under the LRT",
+  body: [
+    "The beam is already up there, and it’s already making shade. Under it we mostly get bare concrete and parked cars.",
+    "Hang a covered deck below the track. One side is for walking, straight into the stations, malls and offices, with that Hong Kong feel. The other side is for bikes. It works under elevated highways too.",
+    "You’d get from the train to your desk, or ride across town, without the sun, the rain or a single red light.",
+  ],
+  does: [
+    "A covered, lit walk under the beam, linked to stations and buildings",
+    "A separate bike lane next to it, with planters between, so nobody dodges anybody",
+    "Spiral ramps for bikes, and lifts big enough for wheelchairs and strollers",
+    "Bike parking at every station, so the train does the long part",
+  ],
+  cost: "An old beam may not carry the extra weight, so an engineer checks each one, and some walks will need their own columns. Lifts have to be maintained. And the crossings on the ground stay: nobody should have to climb just to cross the road.",
+  before: "/img/beams-2026.webp",
+  after: "/img/beams-2036.webp",
+  beforeAlt: "3D model of an elevated LRT line over a jammed road, with cars parked on bare ground between the pillars",
+  afterAlt: "The same line with a deck hanging under the track: a green bike lane beside a walkway, bridges into the buildings, lifts down to the bus stops and a spiral ramp for bikes",
+  proofs: [
+    {
+      text: "Xiamen in China did it with bikes: a 7.6 km cycle path, five metres up, built beneath its elevated bus line.",
+      source: { name: "World Economic Forum", href: "https://www.weforum.org/stories/2017/07/china-has-just-built-the-world-s-longest-elevated-cycle-path" },
+    },
+    {
+      text: "Penang is the place to try it here. It already has a coastal bike route and a spiral bridge for bikes at Queensbay. Now part of a cycling path in Jelutong is closed until October 2029 for the new LRT’s pillars. When it reopens, put it under the track.",
+      source: { name: "Bernama", href: "https://bernama.com/en/news.php?id=2613633" },
+    },
+    {
+      text: "KL already has a taste of it: the covered walk from KLCC to Bukit Bintang is 1.17 km.",
+      source: { name: "Discover ASR", href: "https://www.discoverasr.com/en/destinations/malaysia/kuala-lumpur/how-to-use-the-klcc-to-pavilion-pedestrian-walkway" },
+    },
+    {
+      text: "And Miami is turning the ground under its Metrorail into a 10-mile park and trail.",
+      source: { name: "designboom, The Underline", href: "https://www.designboom.com/architecture/the-underline-miami-linear-park-urban-trail-opens-02-26-2021/" },
+    },
+  ],
+};
+
+const flats = {
+  id: "flats",
+  menu: "Parking at flats",
+  title: "Stack the parking at PPRs and condos",
+  body: [
+    "Look down from a PPR or a condo and what you see is parked cars, on gravel or tar, right where the kids should be playing.",
+    "Put those cars in one building with a garden on the roof. Same homes, same cars, and the ground becomes somewhere to explore.",
+  ],
+  does: ["One stacked car park with a lift and a rooftop garden", "Courts, a playground, wakafs and stalls where the gravel was", "Shaded paths from every block to the bus stop"],
+  rule: {
+    title: "And then you have to use it",
+    intro: "KL already built stacked parking at some PPRs. Some have empty bays while cars double-park outside. So make it a rule, and make it fair first.",
+    items: [
+      "One bay comes with every home that has a car. It’s part of the rent, so there’s nothing to skip.",
+      "No forms. Your plate is linked to your unit and the barrier opens.",
+      "Behind on rent? You still get your bay, and pay back in small amounts.",
+      "The day it opens, the ground closes. Trees, kerbs and bollards go where the cars were, with a clear lane for the bomba, ambulances, deliveries and OKU drop-off.",
+      "Double-park and you get a warning, then a clamp. Abandoned cars go first.",
+      "A second car pays the full price, and a third pays more.",
+    ],
+  },
+  cost: "It isn’t cheap: City Hall’s cost about RM30 million each. The old plan was one bay for every four homes, so count the cars before you build, and put it close enough for every block. If there aren’t enough bays, forcing people into it just moves the mess to the next street.",
+  before: "/img/flats-2026.webp",
+  after: "/img/flats-2036.webp",
+  beforeAlt: "3D model of two blocks of flats facing a wide gravel lot full of parked cars",
+  afterAlt: "The same flats with the cars stacked in one building with a roof garden, and a futsal court, playground, wakafs, stalls and trees on the ground",
+  proofs: [
+    {
+      text: "Why people skip it: the first bay is RM60 a month, applications restart if a document is missing, and anyone behind on rent can’t get one. At one PPR the price dropped to RM45 and demand went up enough to open another floor.",
+      source: { name: "The Star, May 2026", href: "https://www.thestar.com.my/metro/metro-news/2026/05/26/parking-squeeze-persists-at-kl-public-housing" },
+    },
+    { text: "PPR rent starts at RM124 a month, so RM60 is like paying half your rent again.", source: { name: "Housing ministry", href: "https://www.kpkt.gov.my/index.php/pages/view/256" } },
+    { text: "In Singapore, new public housing car parks have been designed with roof gardens since 2009.", source: { name: "Eco-Business", href: "https://www.eco-business.com/news/gardens-and-parks-rise-top/" } },
+  ],
+};
+
+export const land: (Omit<typeof under, "quote"> & { quote?: typeof under.quote; rule?: typeof flats.rule })[] = [under, beams, flats];
 
 export const fixes = [
   {
