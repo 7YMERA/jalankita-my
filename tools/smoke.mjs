@@ -196,6 +196,11 @@ async function suiteContrastOver3D() {
   for (const url of ['3d/city3d?mood=golden', '3d/city3d?mood=night', '3d/city.html']) {
     console.log(`contrast  ${url}`);
     const p = await open(url, { wait: 8000 });
+    // late buttons (Story mode) push the others along, so wait until nothing has moved for 2 seconds before measuring
+    for (let last = '', same = 0, i = 0; same < 4 && i < 40; i++) {
+      const now = await p.evaluate(() => [...document.querySelectorAll('button, a, h1, h2, p')].map((e) => { const r = e.getBoundingClientRect(); return `${Math.round(r.left)},${Math.round(r.top)}`; }).join(' '));
+      same = now === last ? same + 1 : 0; last = now; await p.waitForTimeout(500);
+    }
     const els = await p.evaluate(() => {
       const out = []; const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT); let n; const seen = new Set();
       while ((n = w.nextNode())) {

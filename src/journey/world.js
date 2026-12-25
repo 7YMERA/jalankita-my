@@ -9,7 +9,7 @@ import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.j
  */
 const BASE = '/3d/';
 export const EDGE = { x0: -134, x1: 214, z0: -92, z1: 26 };
-const lin = (c) => new THREE.Color(c).convertSRGBToLinear();
+export const lin = (c) => new THREE.Color(c).convertSRGBToLinear();
 const items = [], movers = [];
 
 /** add(shape, x, z, { y, s: size or [w, h, d], r: degrees, c: colour, year, grow: 'x' | 'y' }) */
@@ -44,23 +44,26 @@ function zebra(x, z, along, len, y, year, raised) {
 const planter = (x, z, r, year) => { box(x, z, r ? 6.4 : 1.7, .35, r ? 1.7 : 6.4, NEW, { year }); add('planter', x, z, { r, s: .72, year, y: .2 }); };
 const sign30 = (x, z, year) => { box(x, z, .14, 2.6, .14, '#8d969e', { year }); add('sign', x, z, { y: 2.9, year }); };
 
-function build() {
+/** west: how far the main road carries on past the home street, for the opening of the home page ride. */
+function build(west = 0) {
   items.length = movers.length = 0; seed = 11;
   const { x0, x1, z0, z1 } = EDGE, W = x1 - x0, cx = (x0 + x1) / 2, D = z1 - z0, cz = (z0 + z1) / 2;
   box(cx, cz, W, 7, D, '#6e5a45', { y: -7.3 }); flat(cx, cz, W, D, GRASS, 0);
 
   // main road: 28 m between sidewalks in both years
-  flat(cx, 0, W, 28, ROAD, .06);
+  const xa = x0 - west, RW = x1 - xa, rx = (xa + x1) / 2;
+  if (west) { box((xa + x0) / 2, -6, west, 7, 64, '#6e5a45', { y: -7.3 }); flat((xa + x0) / 2, -6, west, 64, GRASS, 0); }
+  flat(rx, 0, RW, 28, ROAD, .06);
   for (const s of [-1, 1]) {
-    flat(cx, s * 17, W, 6, PAVE, .16);
-    for (const l of [4, 7.4, 10.8]) for (let x = x0 + 4; x < x1; x += 9) flat(x, s * l, 3, .16, WHITE, .09, { year: 26 });
-    flat(cx, s * 9.8, W, 3.5, BUS, .1, { year: 36, grow: 'x' }); flat(cx, s * 12.75, W, 2.2, TACT, .1, { year: 36, grow: 'x' });
-    flat(cx, s * 17, W, 6, NEW, .2, { year: 36, grow: 'x' }); flat(cx, s * 15.4, W, 2, BIKE, .23, { year: 36, grow: 'x' });
-    for (let x = x0 + 9; x < x1 - 6; x += 14) box(x, s * 7.7, 11, .55, .5, DEEP, { year: 36 });
-    for (let x = x0 + 4; x < x1; x += 9) flat(x, s * 4.4, 3, .16, WHITE, .09, { year: 36 });
+    flat(rx, s * 17, RW, 6, PAVE, .16);
+    for (const l of [4, 7.4, 10.8]) for (let x = xa + 4; x < x1; x += 9) flat(x, s * l, 3, .16, WHITE, .09, { year: 26 });
+    flat(rx, s * 9.8, RW, 3.5, BUS, .1, { year: 36, grow: 'x' }); flat(rx, s * 12.75, RW, 2.2, TACT, .1, { year: 36, grow: 'x' });
+    flat(rx, s * 17, RW, 6, NEW, .2, { year: 36, grow: 'x' }); flat(rx, s * 15.4, RW, 2, BIKE, .23, { year: 36, grow: 'x' });
+    for (let x = xa + 9; x < x1 - 6; x += 14) box(x, s * 7.7, 11, .55, .5, DEEP, { year: 36 });
+    for (let x = xa + 4; x < x1; x += 9) flat(x, s * 4.4, 3, .16, WHITE, .09, { year: 36 });
   }
-  flat(cx, 0, W, .3, WHITE, .09, { year: 26 });
-  for (let x = x0 + 9; x < x1 - 6; x += 14) { box(x, 0, 11, .4, 1.5, NEW, { year: 36 }); box(x, 0, 10.6, .7, 1, DEEP, { year: 36 }); }
+  flat(rx, 0, RW, .3, WHITE, .09, { year: 26 });
+  for (let x = xa + 9; x < x1 - 6; x += 14) { box(x, 0, 11, .4, 1.5, NEW, { year: 36 }); box(x, 0, 10.6, .7, 1, DEEP, { year: 36 }); }
 
   // railway along the back
   flat(cx, -66, W, 11, '#8f897c', .1);
@@ -172,8 +175,8 @@ function build() {
   for (const [x, z] of [[-128, -30], [-128, -46], [-124, -56], [-100, -80], [-84, -78], [-66, -82], [-48, -78], [-30, -83], [-14, -78], [2, -84], [92, -80], [160, -80], [176, -78], [192, -82], [-22, -45], [-6, -48], [12, -46], [152, -50], [-80, -30]]) tree(x, z, .55);
 
   // traffic. Each lane is a queue that wraps around at the ends.
-  const L = W - 6, wrap = (v) => ((v % L) + L) % L + x0 + 3;
-  const drive = (shape, z, dir, at, speed, year, c, y = .1) => add(shape, 0, z, { r: dir * 90, c, y, year, move: (t, it) => { it.x = wrap(at + dir * speed * t); it.edge = Math.min(1, (it.x - x0 - 3) / 5, (x1 - 3 - it.x) / 5); } });
+  const L = RW - 6, wrap = (v) => ((v % L) + L) % L + xa + 3;
+  const drive = (shape, z, dir, at, speed, year, c, y = .1) => add(shape, 0, z, { r: dir * 90, c, y, year, move: (t, it) => { it.x = wrap(at + dir * speed * t); it.edge = Math.min(1, (it.x - xa - 3) / 5, (x1 - 3 - it.x) / 5); } });
   for (const s of [-1, 1]) {
     [2.2, 5.7, 9.1, 12.4].forEach((l, k) => { for (let i = 0, a = k * 3; a < L - 8; i++) { const bus = k === 2 && i % 13 === 6; drive(bus ? 'bus' : 'car', s * l, -s, -s * a, 1.5 + k * .12, 26, bus ? null : pick(CARS)); a += bus ? 13 : 7.6 + rnd() * 5; if (bus) continue; } });
     [2.7, 6].forEach((l, k) => { for (let a = k * 14; a < L - 10; a += 27 + rnd() * 18) drive('car', s * l, -s, -s * a, 8 + k, 36, pick(CARS)); });
@@ -183,7 +186,24 @@ function build() {
     for (let a = 5; a < L; a += 40 + rnd() * 9) drive('moto', s * 7.4, -s, -s * a, 5, 26);
   }
   for (const [z, d, a] of [[-63.6, 1, 20], [-68.4, -1, 190]]) drive('train', z, d, a, 15, 0, null, .4);
+  if (west) opening(xa, x0);
 }
+
+/** People and things on the letter street. The letters are in street.js. */
+function opening(xa, xb) {
+  const a = xa + 5, b = xb - 6;
+  // 2026: cars and crates on the covered walk, so people take the road
+  for (let x = a + 4; x < b; x += 11 + rnd() * 4) add('car', x, -15.4, { r: 90, c: pick(CARS), y: .16, year: 26 });
+  for (let i = 0; i < 9; i++) walker(PEOPLE[i % 6], [a + 6 + i * 9, -13.3], [a + 16 + i * 9, -13.3], 26, .9, undefined, .1);
+  // 2036: clear, level and shared
+  for (let i = 0; i < 14; i++) walker(PEOPLE[(i * 5) % 6], [a + i * 5.6, -18.9 - (i % 3) * .6], [a + 14 + i * 5.6, -18.9 - (i % 3) * .6], 36, .8 + rnd() * .5);
+  for (let i = 0; i < 6; i++) walker(PEOPLE[i], [a + 8 + i * 13, 17.8], [a + 20 + i * 13, 17.8], 36, 1.1);
+  for (let x = a + 3; x < b; x += 9) { tree(x, -30 - rnd() * 4, .5, x % 2 > 1 ? 0 : 36); tree(x + 4, 21.5, .2, 36); }
+  // your bus: the yellow line is always at its nose
+  hero = add('bus', 0, -9.8, { r: 90, y: .1, move: (t, it) => { it.x = lead - 6.6; it.edge = clamp01((it.x - xa - 4) / 5) * clamp01((EDGE.x1 - 7 - it.x) / 5); } });
+}
+const clamp01 = (v) => Math.max(0, Math.min(1, v));
+let hero = null, lead = -1e4;
 
 /* ── shapes ── */
 const MODELS = {
@@ -197,7 +217,7 @@ const loader = new GLTFLoader(); loader.setMeshoptDecoder(MeshoptDecoder);
 const files = {}; const load = (f) => (files[f] ??= loader.loadAsync(`${BASE}assets/models/${f}.glb`));
 
 /** One geometry with the material colours baked into vertices. `tint` parts stay white so an instance colour shows. */
-function bake(root) {
+export function bake(root) {
   const pos = [], nor = [], col = [], v = new THREE.Vector3(), a = new THREE.Vector3(), b = new THREE.Vector3(), c = new THREE.Vector3(), one = new THREE.Color(1, 1, 1);
   root.updateMatrixWorld(true); const inv = new THREE.Matrix4().makeTranslation(-root.position.x, -root.position.y, -root.position.z);
   root.traverse((o) => {
@@ -234,8 +254,8 @@ function shapes() {
 }
 
 /* ── instances ── */
-export async function createWorld(scene, shadows) {
-  build();
+export async function createWorld(scene, shadows, west) {
+  hero = null; build(west);
   const use = items, kinds = [...new Set(use.map((i) => i.shape))], geo = shapes(), sets = {};
   const mat = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.FrontSide }), white = new THREE.Color(1, 1, 1), M = new THREE.Matrix4(), Q = new THREE.Quaternion(), UP = new THREE.Vector3(0, 1, 0), pv = new THREE.Vector3(), sv = new THREE.Vector3();
   const make = (k) => {
@@ -268,8 +288,8 @@ export async function createWorld(scene, shadows) {
     /** y: 0 is 2026, 1 is 2036. The change spreads out from x. */
     setYear(y, x) { year = y; focus = x; for (const it of use) { const k = grow(it); if (k !== it.k || !it.set) { it.k = k; it.set = true; place(it); } } },
     /** 2036 on the home side of x, 2026 on the KL side. Moving things change as they cross it. */
-    setFront(x) { front = x; for (const it of use) if (it.year || !it.set) { const k = it.year ? side(it) : 1; if (k !== it.k || !it.set) { it.k = k; it.set = true; place(it); } } },
-    move(t) { for (const it of movers) { if (front === null && it.k < .004) continue; it.move(t, it); if (front !== null && it.year) it.k = side(it); place(it); } },
+    setFront(x) { front = lead = x; for (const it of use) if (it.year || !it.set) { const k = it.year ? side(it) : 1; if (k !== it.k || !it.set) { it.k = k; it.set = true; place(it); } } },
+    move(t) { for (const it of movers) { if (front === null && it.k < .004) continue; it.move(t, it); if (hero && it !== hero && it.z === -9.8 && Math.abs(it.x - hero.x) < 16) it.edge = 0; if (front !== null && it.year) it.k = side(it); place(it); } },
     items: use,
   };
   kinds.filter((k) => geo[k]).forEach(make);

@@ -18,6 +18,7 @@ export default function Ride() {
   const [state, setState] = useState<"wait" | "on" | "off">("wait");
   const [leg, setLeg] = useState(0);
   const [then, setThen] = useState(false);
+  const [away, setAway] = useState(false);
 
   useEffect(() => {
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) return setState("off");
@@ -32,12 +33,13 @@ export default function Ride() {
         stop = await startRide({
           canvas: canvas.current!,
           section: root.current!,
-          onTick: ({ i, done, line: at }: { i: number; done: number; line: [number, number] | null }) => {
+          onTick: ({ i, done, away, line: at }: { i: number; done: number; away: boolean; line: [number, number] | null }) => {
             setLeg(i);
             setThen(done > 0.5);
+            setAway(away);
             const tag = line.current;
             if (tag) {
-              tag.style.opacity = at && i > 0 && i < LAST ? "1" : "0";
+              tag.style.opacity = at && i < LAST ? "1" : "0";
               if (at) tag.style.translate = `calc(${at[0].toFixed(1)}px - 50%) ${at[1].toFixed(1)}px`;
             }
             const k = Math.max(0, Math.min(1, (i - 1 + (i < LAST ? done * 0.98 : 0)) / (LAST - 1)));
@@ -68,17 +70,35 @@ export default function Ride() {
           <span>2026</span>
         </div>
 
-        <div className={cn("ride-title", leg > 0 && "is-away")}>
+        <div className={cn("ride-title", away && "is-away")}>
           <h1 id="slogan" lang="ms">
             Lintas dengan selamat dan tak harapkan nasib.
           </h1>
-          <p>Cross safely, and don’t count on luck. I’m Alif. Ride with me from home to KL and watch the streets I want by 2036.</p>
-          <p className="ride-hint" aria-hidden="true">
-            Scroll to ride ↓
-          </p>
+          <p className="ride-ask">what if i were to have power to change my country in 10 years? what would i do?</p>
+          <p>I’m Alif. Catch my bus and I’ll show you, one street at a time.</p>
         </div>
+        <p className={cn("ride-hint", away && "is-away")} aria-hidden="true">
+          Scroll to ride ↓
+        </p>
+
+        <a href="#after-ride" className={cn("ride-skip", away && "is-away")}>
+          Skip the ride ↓
+        </a>
 
         <ol className="ride-signs">
+          <li className={cn(leg === 0 && away && "is-on")}>
+            <h2>This is a kaki lima</h2>
+            <p>The covered walk in front of old shophouses. The name means “five feet”, about how wide it was.</p>
+            <p className={cn("ride-now", then && "is-past")}>
+              <b>2026</b> Cars and boxes sit on it, so you walk on the road.
+            </p>
+            <div className={cn("ride-then", then && "is-here")}>
+              <p>
+                <b>2036</b> It’s clear and level, so everyone gets the shade.
+              </p>
+            </div>
+            <Link href="/oku-safety">Why level matters</Link>
+          </li>
           {stops.map((s, i) => (
             <li key={s.id} className={cn(leg === i + 1 && "is-on")}>
               <h2>{s.title}</h2>

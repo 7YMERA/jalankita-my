@@ -398,18 +398,22 @@ main:focus-visible {
 }
 
 /* The home page ride: one 3D map, scrolled from home to KL. The sky colours are set by src/journey/ride.js. */
-.ride { --sky-top: #8fcbee; --sky-low: #e9f4fa; height: 1150svh; margin-top: -3.8rem; background: var(--sky-top); color: #14191f; }
+.ride { --sky-top: #8fcbee; --sky-low: #e9f4fa; height: 1250svh; margin-top: -3.8rem; background: var(--sky-top); color: #14191f; }
 .ride-stage { position: sticky; top: 0; height: 100svh; overflow: hidden; background: linear-gradient(var(--sky-top), var(--sky-low)); }
 .ride-stage :is(img, canvas) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .ride-stage canvas { cursor: grab; touch-action: pan-y; opacity: 0; transition: opacity 0.6s; }
 .ride-stage canvas:active { cursor: grabbing; }
 .ride[data-state="on"] canvas { opacity: 1; }
 .ride[data-state="on"] picture { opacity: 0; transition: opacity 0.6s 0.3s; }
-.ride-title { position: absolute; left: max(1.25rem, 4vw); top: max(6rem, 13svh); width: min(38rem, 46vw); pointer-events: none; transition: opacity 0.3s, translate 0.5s, visibility 0.5s; }
+.ride-title { position: absolute; left: max(1.25rem, 4vw); top: max(5.4rem, 11svh); width: min(62rem, 88vw); pointer-events: none; transition: opacity 0.3s, translate 0.5s, visibility 0.5s; }
 .ride-title.is-away { opacity: 0; translate: 0 -3rem; visibility: hidden; }
-.ride-title h1 { font: 900 clamp(2.4rem, min(5.4vw, 11svh), 5.8rem)/0.92 var(--font-display); letter-spacing: -0.04em; text-wrap: balance; }
-.ride-title p { margin-top: 1.1rem; max-width: 27rem; font-size: 1.2rem; font-weight: 700; line-height: 1.4; }
-.ride-title .ride-hint { display: inline-block; padding: 0.6rem 1.1rem; border-radius: 8px; background: #14191f; color: #fff; font-size: 1.05rem; }
+.ride-title h1 { font: 900 clamp(2.2rem, min(4.6vw, 8.4svh), 5rem)/0.94 var(--font-display); letter-spacing: -0.04em; text-wrap: balance; }
+.ride-title p { margin-top: 0.8rem; max-width: 40rem; font-size: 1.2rem; font-weight: 700; line-height: 1.4; }
+.ride-title .ride-ask { font-size: 1.45rem; line-height: 1.25; }
+.ride-title .ride-ask { max-width: 58rem; }
+.ride-title .ride-ask + p { margin-top: 0.4rem; }
+@media (max-height: 640px) and (min-width: 760px) { .ride-title { top: 4.9rem; } .ride-title .ride-ask { margin-top: 0.5rem; font-size: 1.15rem; } .ride-title .ride-ask + p { margin-top: 0.15rem; font-size: 1.05rem; } }
+.ride-hint { position: absolute; left: max(1.25rem, 4vw); bottom: 6.4rem; display: inline-flex; min-height: 48px; align-items: center; transition: opacity 0.3s; font-weight: 700; padding: 0 1.1rem; border-radius: 8px; background: #14191f; color: #fff; font-size: 1.05rem; }
 
 /* Malaysian road sign: blue plate, white line inside the edge */
 .ride-signs li {
@@ -450,6 +454,8 @@ main:focus-visible {
   .ride-title { top: 5.4rem; width: auto; right: 1.25rem; }
   .ride-title h1 { font-size: clamp(2.3rem, 11vw, 5rem); }
   .ride-title p { font-size: 1.05rem; }
+  .ride-title .ride-ask { font-size: 1.2rem; }
+  .ride-skip.is-away { bottom: auto; top: 4.6rem; }
   .ride-signs li { left: 0.75rem; right: 0.75rem; bottom: 5.4rem; width: auto; padding: 1.15rem 1.25rem 0.8rem; }
   .ride-signs p { margin-top: 0.5rem; }
   .ride-line button { font-size: 0.72rem; }
@@ -479,6 +485,10 @@ main:focus-visible {
 .door:focus-visible { outline: 4px solid #14191f; outline-offset: -8px; }
 @media (min-width: 1024px) { .doors { grid-template-columns: 1fr 1fr; } .door { min-height: min(46rem, 88svh); } }
 @media (prefers-reduced-motion: reduce) { .door img { transition: none; } }
+.ride-hint.is-away { opacity: 0; }
+.ride-skip { position: absolute; right: max(1.25rem, 4vw); bottom: 6.4rem; display: inline-flex; min-height: 48px; align-items: center; padding-inline: 1.1rem; border-radius: 8px; background: #fff; color: #14191f; font-weight: 700; text-decoration: none; }
+.ride-skip:hover { background: #ffc02e; color: #14191f; }
+.ride[data-state="off"] .ride-skip { display: none; }
 .ride-pick, .ride[data-state="off"] .ride-drag { display: none; }
 .ride[data-state="off"] .ride-pick { display: inline; }
 .ride[data-state="off"] .ride-stage img { width: 100%; aspect-ratio: 16 / 9; object-position: 50% 100%; border-radius: 14px; margin-bottom: 2rem; }

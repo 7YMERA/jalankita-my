@@ -13,6 +13,7 @@ export default function Home() {
     <>
       <Ride />
 
+      <div id="after-ride" />
       <section id="habits" aria-labelledby="habits-title" className="bg-asphalt text-paint">
         <div className="shell py-20 sm:py-28">
           <h2 id="habits-title" className="text-hero leading-[0.92] font-black tracking-[-0.035em]">

@@ -6,7 +6,7 @@
 </p>
 
 <p align="center">
-  <a href="https://kakilima-my.vercel.app/"><img src="docs/gifs/ride.gif" alt="Flying over a 3D map from a home street to Kuala Lumpur. A yellow line passes and turns the streets of 2026 into the streets of 2036." width="100%"></a>
+  <a href="https://kakilima-my.vercel.app/"><img src="docs/gifs/ride.gif" alt="A row of grey shophouses spells KAKILIMA above a traffic jam. A bus pulls a yellow line past them, the letters turn bright, and the ride carries on over a 3D map to Kuala Lumpur." width="100%"></a>
 </p>
 
 <p align="center">
@@ -15,7 +15,9 @@
   <a href="https://kakilima-my.vercel.app/3d/map">Explore the 3D map</a>
 </p>
 
-I’m Alif. My bus takes 40 minutes to go 18 km, because it sits in the same jam as every car. This site is how I’d fix that by 2036: safer streets, better buses and trains, and nothing torn down.
+> what if i were to have power to change my country in 10 years? what would i do? welcome to my manifesto, in an interactive web page of course
+
+I’m Alif, and I’d start with the street outside your house. My bus takes 40 minutes to go 18 km, because it sits in the same jam as every car. So by 2036 I’d give buses their own lane, make every sidewalk level enough for a wheelchair, build homes around the stations, and run the trains on clean power. Nothing gets torn down.
 
 ## The ideas
 
