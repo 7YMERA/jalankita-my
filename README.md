@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/hero/banner.jpg" alt="Jalan Kita: Selamat, bukan nasib. Alif Najmi's plan for 2026 to 2036, shown as a 3D Malaysian boulevard with bus, motorbike and bike lanes." width="100%">
+  <img src="public/img/share.jpg" alt="KakiLima. Lintas dengan selamat dan tak harapkan nasib. A family and a wheelchair user waiting to cross a busy road." width="100%">
 </p>
 
 <p align="center">
@@ -25,13 +25,13 @@
 
 # KakiLima
 
-> *Selamat, bukan nasib*: safe, not lucky. Alif Najmi's site for better Malaysian streets. Repo `7YMERA/jalankita-my`, live at `kakilima-my.vercel.app`. `jalankita-my.vercel.app` is the old address.
+> *Lintas dengan selamat dan tak harapkan nasib*. Alif Najmi's site for better Malaysian streets. Repo `7YMERA/jalankita-my`, live at `kakilima-my.vercel.app`. `jalankita-my.vercel.app` is the old address.
 
 One site, merged on 2026-12-25 from two: **Jalan Kita** (the 2026 to 2036 plan and its 3D pages) and the old **KakiLima** (the people behind safer streets). It is the owner's portfolio of ideas and manifesto. KakiLima is the site's name. Jalan Kita is the name of the plan inside it. No accounts, posting or database: the owner retired them on purpose.
 
 | Path | What it is | Where |
 |---|---|---|
-| `/` | The slogan, a street drawn to scale (2026 and 2036), the three goals | `app/page.tsx`, `components/Street.tsx` |
+| `/` | A Blender street you cross by scrolling, three fixes, the street to scale, links out | `app/page.tsx`, `components/Crossing.tsx`, `content/ways.ts` |
 | `/jalan-kita` | The plan, trade-offs, year by year, sources | `content/plan.ts`, `src/evidence.js`, `src/v2/data.js` |
 | `/clean-energy` | The case for nuclear, with each claim checked | `content/ideas.ts` |
 | `/ideas` | Every idea as a transit map, then buses and rail, fact checked | `components/IdeasMap.tsx`, `content/ideas.ts` |
@@ -48,9 +48,9 @@ One site, merged on 2026-12-25 from two: **Jalan Kita** (the 2026 to 2036 plan a
 
 There are no environment variables.
 
-## Pictures of the station
+## Blender pictures
 
-`public/img/link-*.webp` are rendered by `blender/scripts/integration/station_link.py` from the models in `assets/models`. The header of the script says how to run it.
+`public/img/crossing/*.webp` (84 wide and 60 tall frames) and `public/img/still-*.webp` are rendered by `blender/scripts/integration/crossing.py`, then converted to WebP (quality 66 for frames, 82 for stills). `public/img/link-*.webp` are rendered by `blender/scripts/integration/station_link.py` from the models in `assets/models`. The header of the script says how to run it.
 
 ## Style
 

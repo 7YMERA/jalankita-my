@@ -39,10 +39,11 @@ const lines: Line[] = [
     ],
   },
   {
-    id: "habits", name: "Calmer streets", bg: "bg-muted", stroke: "var(--muted)", path: "M600 330L820 550H1090",
+    id: "habits", name: "Calmer streets", bg: "bg-muted", stroke: "var(--muted)", path: "M600 330L820 550H1110",
     stops: [
-      { text: "Quieter roads", href: "/jalan-kita#fixes", x: 850, y: 550, at: "below" },
-      { text: "Better drivers", href: "/jalan-kita#fixes", x: 1010, y: 550, at: "below" },
+      { text: "Slow streets", href: "/#slow", x: 840, y: 550, at: "below" },
+      { text: "Cars wait", href: "/#sidewalk", x: 975, y: 550, at: "below" },
+      { text: "Better drivers", href: "/#teach", x: 1100, y: 550, at: "below" },
     ],
   },
 ];
@@ -76,7 +77,7 @@ export default function IdeasMap() {
           <text x="140" y="146" className="map-line">Bus and motorbike</text>
           <text x="1130" y="368" textAnchor="end" className="map-line">Rail</text>
           <text x="140" y="526" className="map-line">Places</text>
-          <text x="1090" y="526" textAnchor="end" className="map-line">Calmer streets</text>
+          <text x="1110" y="526" textAnchor="end" className="map-line">Calmer streets</text>
           <text x="70" y="368" className="map-line">On foot</text>
         </svg>
       </div>

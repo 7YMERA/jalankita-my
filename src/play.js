@@ -600,7 +600,7 @@ if (el.exportBtn) {
 
     g.fillStyle = '#526275';
     g.font = '600 14px "Atkinson Hyperlegible Next Variable", monospace';
-    g.fillText('Selamat, bukan nasib · kakilima-my.vercel.app/3d/play · Illustrative corridor model', 36, sceneH + 170);
+    g.fillText('Lintas dengan selamat dan tak harapkan nasib · kakilima-my.vercel.app/3d/play · Illustrative corridor model', 36, sceneH + 170);
 
     // Prefer crisp PNG when <390 KB, else compact JPEG 0.88 so share cards stay <400 KB
     let dataUrl = out.toDataURL('image/png');

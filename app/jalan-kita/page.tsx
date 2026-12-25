@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import Commute from "@/components/Commute";
 import Compare from "@/components/Compare";
 import { RouteShield } from "@/components/Mark";
 import { buttonVariants } from "@/components/ui/button";
@@ -32,6 +33,20 @@ export default function PlanPage() {
         Every highway we’ve built stays open. What changes is who gets the space on the street, around the station and in the car park. Here’s each part, what it
         costs, and where the numbers come from.
       </p>
+
+      <section aria-labelledby="audit" className="mt-12 rounded-md bg-asphalt text-paint">
+        <div className="grid gap-x-16 gap-y-10 p-6 sm:p-12 lg:grid-cols-2 lg:items-center">
+          <div>
+            <h2 id="audit" className="text-h2">
+              18 km. 40 minutes. Every morning.
+            </h2>
+            <p className="mt-5 max-w-xl text-lead">
+              That’s my bus from Section 13 to Mid Valley, timed on a normal weekday. It isn’t a slow bus. It’s stuck in the same jam as every car around it.
+            </p>
+          </div>
+          <Commute />
+        </div>
+      </section>
 
       <div className="mt-12 grid gap-x-16 gap-y-10 lg:grid-cols-[15rem_minmax(0,1fr)]">
         <nav aria-label="On this page" className="lg:sticky lg:top-24 lg:self-start">

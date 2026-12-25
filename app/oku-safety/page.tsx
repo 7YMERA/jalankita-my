@@ -56,7 +56,7 @@ export default function AccessPage() {
                 ))}
               </ul>
             </div>
-            {s.img && <Image src={s.img} alt={s.alt!} width={1600} height={900} sizes="(min-width: 1024px) 700px, 100vw" className="rounded-md" />}
+            {s.img && <Image src={s.img} alt={s.alt!} width={1600} height={900} sizes="(min-width: 1024px) 700px, 100vw" className="rounded-md bg-lane-moto" />}
           </li>
         ))}
       </ol>

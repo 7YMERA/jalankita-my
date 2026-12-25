@@ -25,12 +25,12 @@ const KEYS=[1,2,3,4,5,13];  // indices into the city's tour list
  #tl .end p{margin:10px 30px;font-size:30px;font-weight:600}#tl .end .u{margin-top:26px;font-size:26px;font-weight:700;background:#0E7C59;padding:12px 30px;border-radius:999px}`});
  await p.evaluate(()=>{
   const d=document.createElement('div');d.id='tl';d.innerHTML=`<div class="vig"></div><div class="grad"></div><div class="bar"><i style="background:#0047AB"></i><i style="background:#0E7C59"></i><i style="background:#FFB259"></i><i style="background:#D92332"></i></div>
-  <div class="big" id="t0"><h1>Jalan Kita</h1><p><b>Selamat, bukan nasib</b> · Safe, not lucky</p></div>
+  <div class="big" id="t0"><h1>Jalan Kita</h1><p><b>Lintas dengan selamat dan tak harapkan nasib</b></p></div>
   <div class="low" id="t1"><small>Goal 1</small><h2>Own lanes for buses and motorbikes</h2></div>
   <div class="low" id="t2"><small>Goal 2</small><h2>A city around every station</h2></div>
   <div class="low" id="t3"><small>Goal 3</small><h2>Car parks turned into places for people</h2></div>
   <div class="low" id="t4"><small>2036</small><h2>Door to door. No car needed.</h2></div>
-  <div class="end" id="t5"><h1>Jalan Kita</h1><p>Selamat, bukan nasib</p><div class="u">Explore it in 3D</div><p style="font-size:24px;opacity:.85">kakilima-my.vercel.app</p></div>`;
+  <div class="end" id="t5"><h1>Jalan Kita</h1><p>Lintas dengan selamat dan tak harapkan nasib</p><div class="u">Explore it in 3D</div><p style="font-size:24px;opacity:.85">kakilima-my.vercel.app</p></div>`;
   document.body.appendChild(d); CITY.setMode('fly');
  });
  // pull the keyframes out of the page copy of TOUR: rebuilt here from main.js constants

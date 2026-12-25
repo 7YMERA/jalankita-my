@@ -6,7 +6,9 @@ export const steps: { id: string; title: string; body: string; needs: string[]; 
     id: "sidewalk",
     title: "A sidewalk that doesn’t give up",
     body: "It starts at your gate, not at the station. If the pavement stops at a drain, a lamp post or a parked car, the trip is over for anyone on wheels. Most of us just step onto the road and hope.",
-    needs: ["Wide enough for two wheelchairs to pass", "Drains covered, no poles in the middle", "Driveways that dip to meet the pavement, not the other way round", "Shade the whole way"],
+    needs: ["Wide enough for two wheelchairs to pass", "Drains covered, no poles in the middle", "Level across every driveway, so cars climb over it and wait", "Shade the whole way"],
+    img: "/img/still-sidewalk.webp",
+    alt: "3D render: a level sidewalk running over an office driveway, with a red car waiting for people to pass",
   },
   {
     id: "crossing",

@@ -2,6 +2,9 @@
 
 ## 2026-12-25 One site: KakiLima and Jalan Kita merged, site rebuilt
 - Owner decision, same day: no logins, posting, wall or database. The site is a portfolio of ideas and a manifesto that credits the people already doing the work. `/report`, `/wall*` and `/admin` redirect to `/people`. The old code is still in the KakiLima repo.
+- Slogan is now "Lintas dengan selamat dan tak harapkan nasib" (owner's words). Never bring back "Selamat, bukan nasib"; the owner finds it cringy.
+- Images and clips with the old slogan baked in: `docs/hero/*` and any share trailers. Not remade; the capture scripts now use the new line but the longer text is unchecked there.
+- Main page opens with a street you cross by scrolling (`components/Crossing.tsx`), then three points: teach drivers to let people pass, sidewalks that cars climb over, streets that force low speed (`content/ways.ts`). Frames and stills come from `blender/scripts/integration/crossing.py`.
 - Structure (owner's list): main page, then Jalan Kita, OKU safety and Clean energy in the menu, and links to other sites as a split-flap board at the bottom of the main page (`components/Departures.tsx`). Everything else is in the footer.
 - New: `/oku-safety` (step-free trip, Singapore lessons, Blender station renders), a transit-style map of ideas on `/` and `/ideas`, a larger `/people`.
 - Address: `kakilima-my.vercel.app` becomes the main one after the merge and `jalankita-my.vercel.app` redirects to it (owner's decision). Links in the code already use the new address.

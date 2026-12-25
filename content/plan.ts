@@ -107,6 +107,14 @@ export const fixes = [
     body: "30 km/h on home streets with raised zebras. Over fast roads, low footbridges with lifts that work.",
   },
   {
+    title: "Sidewalks that cars climb",
+    body: "The sidewalk stays level across office gates and driveways. Cars go up and over it, so they wait for people walking.",
+  },
+  {
+    title: "City streets that slow you down",
+    body: "In dense areas, planters bend the lane, trees narrow it and crossings are raised, so the road itself holds cars to 30 km/h.",
+  },
+  {
     title: "Something under the highway",
     body: "Highways stay open. The gravel underneath becomes courts, paths and terraces that hold floodwater.",
   },
@@ -116,7 +124,7 @@ export const fixes = [
   },
   {
     title: "A driving lesson that sticks",
-    body: "Every new driver, and everyone retaking the test, learns that people on foot go first, and what it costs to ignore that.",
+    body: "Let people pass, then move. Taught in every course, checked in the test, and repeated when you renew your licence.",
   },
 ];
 

@@ -473,7 +473,7 @@ export async function exportStagePostcard({
 
   ctx.fillStyle = PALETTE.muted;
   ctx.font = '500 18px "Atkinson Hyperlegible Next Variable", system-ui, sans-serif';
-  ctx.fillText('·  Selamat, bukan nasib', 180, footY + 20.5);
+  ctx.fillText('·  Lintas dengan selamat dan tak harapkan nasib', 180, footY + 20.5);
 
   ctx.textAlign = 'right';
   ctx.fillStyle = PALETTE.cobalt;
@@ -489,7 +489,7 @@ export async function exportStagePostcard({
     filename: targetFilename,
     mimeType,
     shareTitle: `${cleanTitle} · KakiLima`,
-    shareText: `${cleanTitle} · KakiLima · Selamat, bukan nasib (https://kakilima-my.vercel.app)`,
+    shareText: `${cleanTitle} · KakiLima · Lintas dengan selamat dan tak harapkan nasib (https://kakilima-my.vercel.app)`,
     autoDownload,
     preferShare,
   });
@@ -727,11 +727,12 @@ export async function exportCommuterPass({
 
   ctx.fillStyle = PALETTE.ink;
   ctx.font = '700 18px "Overpass Variable", system-ui, sans-serif';
-  ctx.fillText('Selamat, bukan nasib', stubCenterX, cardY + 464);
+  ctx.fillText('Lintas dengan selamat', stubCenterX, cardY + 460);
+  ctx.fillText('dan tak harapkan nasib', stubCenterX, cardY + 481);
 
   ctx.fillStyle = PALETTE.cobalt;
   ctx.font = '600 14px "Atkinson Hyperlegible Next Variable", ui-monospace, monospace';
-  ctx.fillText('kakilima-my.vercel.app', stubCenterX, cardY + 498);
+  ctx.fillText('kakilima-my.vercel.app', stubCenterX, cardY + 505);
   ctx.textAlign = 'left';
 
   ctx.restore();
@@ -757,7 +758,7 @@ export async function exportCommuterPass({
     filename,
     mimeType,
     shareTitle: 'My KakiLima 2036 Commuter Pass',
-    shareText: `My #1 street priority for Klang Valley 2036: ${cleanPriority}. KakiLima · Selamat, bukan nasib (https://kakilima-my.vercel.app)`,
+    shareText: `My #1 street priority for Klang Valley 2036: ${cleanPriority}. KakiLima · Lintas dengan selamat dan tak harapkan nasib (https://kakilima-my.vercel.app)`,
     autoDownload,
     preferShare,
   });

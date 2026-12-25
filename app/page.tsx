@@ -1,75 +1,60 @@
 import { ArrowRight } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
-import Commute from "@/components/Commute";
-import Compare from "@/components/Compare";
-import { RouteShield } from "@/components/Mark";
+import Crossing from "@/components/Crossing";
 import Departures from "@/components/Departures";
-import IdeasMap from "@/components/IdeasMap";
 import Street from "@/components/Street";
 import { buttonVariants } from "@/components/ui/button";
-import { goals } from "@/content/plan";
+import { ways } from "@/content/ways";
+import { cn } from "@/lib/cn";
 import { groups } from "@/data/advocates";
 
 export default function Home() {
   return (
     <>
-      <div className="shell grid gap-x-12 gap-y-5 pt-8 pb-7 lg:grid-cols-[1.35fr_1fr] lg:items-end">
-        <h1 className="text-hero leading-[0.92] font-black tracking-[-0.035em]">
-          Selamat, <br className="max-sm:hidden" />
-          bukan nasib.
-        </h1>
-        <div>
-          <p className="text-lead">
-            Safe, not lucky. That’s how crossing a Malaysian street should feel. I’m Alif, a bus commuter from Shah Alam, and this is my plan to get there by
-            2036.
-          </p>
-          <div className="mt-5 flex flex-wrap gap-3">
-            <Link href="/jalan-kita" className={buttonVariants({ variant: "primary" })}>
-              Read Jalan Kita
-            </Link>
-            <Link href="/ideas" className={buttonVariants()}>
-              See the map of ideas
-            </Link>
-          </div>
-        </div>
-      </div>
+      <Crossing />
 
-      <Street />
-
-      <section aria-labelledby="goals" className="shell py-20 sm:py-28">
-        <h2 id="goals" className="max-w-2xl text-h1">
-          Three things I’d change first
+      <section id="ways" aria-labelledby="ways-title">
+        <h2 id="ways-title" className="shell pt-20 pb-14 text-hero leading-[0.92] font-black tracking-[-0.035em] sm:pt-28 sm:pb-20">
+          Luck isn’t a plan. <br className="max-sm:hidden" />
+          These are.
         </h2>
-        <div className="mt-14 grid gap-20 sm:gap-28">
-          {goals.map((g) => (
-            <article key={g.id} className="grid gap-x-12 gap-y-6 lg:grid-cols-[1.45fr_1fr] lg:items-center">
-              <Compare before={g.before} after={g.after} beforeAlt={g.beforeAlt} afterAlt={g.afterAlt} label={g.title} />
+        {ways.map((w, i) => (
+          <article key={w.id} id={w.id} className={w.look}>
+            <div className="shell grid items-center gap-x-14 gap-y-6 py-14 lg:grid-cols-2 lg:py-20">
+              <Image src={w.img} alt={w.alt} width={1400} height={1000} sizes="(min-width: 1024px) 600px, 100vw" className={cn("rounded-md", i % 2 === 0 && "lg:order-2")} />
               <div>
-                <RouteShield n={g.n} />
-                <h3 className="mt-4 text-h2">{g.title}</h3>
-                <p className="mt-4 text-lead">{g.short}</p>
-                <Link href={`/jalan-kita#${g.id}`} className="link mt-4 inline-flex min-h-11 items-center gap-2">
-                  What it takes, and who gives something up <ArrowRight className="size-5 shrink-0" aria-hidden="true" />
-                </Link>
+                <h3 className="text-h1">{w.title}</h3>
+                <p className="mt-5 text-lead">{w.body}</p>
+                <p className="mt-6 font-bold">{w.fact}</p>
+                <a href={w.source.href} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center text-small text-current underline underline-offset-4">
+                  {w.source.name}
+                  <span className="sr-only"> (opens in a new tab)</span>
+                </a>
               </div>
-            </article>
-          ))}
-        </div>
+            </div>
+          </article>
+        ))}
       </section>
 
-      <section aria-labelledby="audit" className="bg-asphalt text-paint">
-        <div className="shell grid gap-x-16 gap-y-10 py-20 lg:grid-cols-2 lg:items-center">
+      <section aria-labelledby="jalan-kita" className="pt-20 sm:pt-28">
+        <div className="shell mb-10 grid gap-x-14 gap-y-5 lg:grid-cols-[1.35fr_1fr] lg:items-end">
+          <h2 id="jalan-kita" className="text-h1">
+            Jalan Kita is the whole plan
+          </h2>
           <div>
-            <h2 id="audit" className="text-h1">
-              18 km. 40 minutes. Every morning.
-            </h2>
-            <p className="mt-5 max-w-xl text-lead">
-              That’s my bus from Section 13 to Mid Valley, timed on a normal weekday. It isn’t a slow bus. It’s stuck in the same jam as every car around it.
-            </p>
+            <p className="text-lead">Own lanes for buses and motorbikes, a city around every station, and car parks turned into places for people. By 2036.</p>
+            <div className="mt-4 flex flex-wrap gap-3">
+              <Link href="/jalan-kita" className={buttonVariants({ variant: "primary" })}>
+                Read Jalan Kita
+              </Link>
+              <Link href="/ideas" className={buttonVariants()}>
+                See the map of ideas
+              </Link>
+            </div>
           </div>
-          <Commute />
         </div>
+        <Street />
       </section>
 
       <section aria-labelledby="access" className="shell pt-20 sm:pt-28">
@@ -104,16 +89,6 @@ export default function Home() {
             The case, and the fact check <ArrowRight className="size-5 shrink-0" aria-hidden="true" />
           </Link>
         </div>
-      </section>
-
-      <section aria-labelledby="ideas" className="shell py-20 sm:py-28">
-        <h2 id="ideas" className="max-w-3xl text-h1">
-          Every idea, on one map
-        </h2>
-        <p className="mt-5 max-w-2xl text-lead">They only work together, so they all meet at the station. Pick a stop.</p>
-        <nav aria-label="Map of the ideas" className="mt-10">
-          <IdeasMap />
-        </nav>
       </section>
 
       <section aria-labelledby="people" className="bg-lane-bus text-paint">

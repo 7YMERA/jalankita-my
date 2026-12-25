@@ -25,7 +25,7 @@ const KEYS=[1,2,3,4,5,6,9,10,11,13];  // indices into the city's tour list
  #tl .end p{margin:10px 0;font-size:32px;font-weight:600}#tl .end .u{margin-top:26px;font-size:30px;font-weight:700;background:#0E7C59;padding:12px 30px;border-radius:999px}`});
  await p.evaluate(()=>{
   const d=document.createElement('div');d.id='tl';d.innerHTML=`<div class="vig"></div><div class="grad"></div><div class="bar"><i style="background:#0047AB"></i><i style="background:#0E7C59"></i><i style="background:#FFB259"></i><i style="background:#D92332"></i></div>
-  <div class="big" id="t0"><h1>Jalan Kita</h1><p><b>Selamat, bukan nasib</b> · Safe, not lucky</p></div>
+  <div class="big" id="t0"><h1>Jalan Kita</h1><p><b>Lintas dengan selamat dan tak harapkan nasib</b></p></div>
   <div class="low" id="t1"><small>Goal 1</small><h2>Own lanes for buses and motorbikes</h2></div>
   <div class="low" id="t2"><small>Goal 2</small><h2>A city around every station</h2></div>
   <div class="low" id="t3"><small>Goal 3</small><h2>Car parks turned into places for people</h2></div>
