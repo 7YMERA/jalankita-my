@@ -10,6 +10,7 @@ export type Idea = {
   title: string;
   short: string;
   lane: string;
+  image?: { src: string; alt: string; bg: string };
   body: string[];
   asks: string[];
   catch: string;
@@ -60,6 +61,50 @@ export const ideas: Idea[] = [
     ],
   },
   {
+    id: "highways",
+    title: "No new highway without a bus lane or a railway",
+    short: "Want to build a highway? Fine. Carry people on it too, or don’t get approved.",
+    lane: "bg-lane-bus",
+    image: {
+      src: "/img/highway-rule.webp",
+      alt: "3D render: a highway with a blue bus lane on each side, a train running down the middle, and a covered bridge with lifts to a station between the carriageways",
+      bg: "bg-lane-moto",
+    },
+    body: [
+      "Every time a highway goes up, we get lanes for cars and a toll. Buses get whatever space is left in the jam, and nobody saves room for a train.",
+      "So make it a rule. If a developer wants the approval, the drawing has to have a bus lane in it, or a railway down the middle. No public transport, no highway.",
+    ],
+    asks: [
+      "A bus lane on every new or widened highway, protected and open on day one",
+      "Room for a railway kept in the design where the demand is high enough",
+      "Bus stops with lifts and covered walks, so people can actually reach them",
+      "The same test when an existing toll concession is extended",
+    ],
+    catch: "It makes each highway cost more, and that lands on tolls or taxes unless the deal says otherwise. An elevated road built for cars usually can’t just take a train later, so on the ones we already have I’d start with a bus lane.",
+    links: { goal: "goal-1", text: "Goal 1: own lanes for buses and motorbikes" },
+    checks: [
+      {
+        claim: "A train can run down the middle of a highway",
+        finding: "True. In Perth, Australia, the Mandurah line runs along the centre of the Kwinana Freeway, with stations in the middle of the road.",
+        sources: [{ name: "Wikipedia, Mandurah line", href: "https://en.wikipedia.org/wiki/Mandurah_line" }],
+      },
+      {
+        claim: "This matters right now",
+        finding:
+          "It does. In November 2026 the works minister was studying private proposals for new tolled highways along the Federal Highway. A Selangor exco member, Ng Sze Han, opposed them and wants bus rapid transit there instead.",
+        sources: [
+          { name: "Free Malaysia Today", href: "https://www.freemalaysiatoday.com/category/nation/2026/11/24/s-gor-exco-man-opposes-building-new-tolled-highways" },
+          { name: "CJ.my", href: "https://cj.my/162486/selangor-exco-opposes-tolled-highways-on-federal-highway-backs-brt" },
+        ],
+      },
+      {
+        claim: "The highways we have carry no bus lanes",
+        finding: "I haven’t checked every highway. I looked up the DASH, the one that made me write this, and found no mention of a bus lane or space kept for rail.",
+        sources: [{ name: "Wikipedia, DASH", href: "https://en.wikipedia.org/wiki/Damansara%E2%80%93Shah_Alam_Elevated_Expressway" }],
+      },
+    ],
+  },
+  {
     id: "rail",
     title: "Trains between states, not just inside the city",
     short: "Nearly 40,000 East Coast Rail Link tickets went in three hours. People want a way home that isn’t a highway jam.",
@@ -92,10 +137,70 @@ export const ideas: Idea[] = [
     ],
   },
   {
+    id: "trains",
+    title: "Let Proton and Perodua help build our trains",
+    short: "When trains break, we wait for parts. When we need more, we wait years. We build cars here, so why not trains?",
+    lane: "bg-signal",
+    image: {
+      src: "/img/trains-here.webp",
+      alt: "3D render: a Malaysian factory with trains being assembled on two tracks, a line of cars between them and shelves of spare parts",
+      bg: "bg-lane-bus",
+    },
+    body: [
+      "We always have the same problem: ordering trains, maintaining them and getting the parts. When there aren’t enough, everyone waits for a delivery from overseas.",
+      "Malaysia already knows how to run a factory and a chain of suppliers. Proton and Perodua do it every day. Point some of that at trains, starting with the parts that keep running out.",
+    ],
+    asks: [
+      "Start with spare parts, seats, doors and interiors, made here and kept in stock",
+      "Then assemble whole trains here, with a rail company leading and the carmakers supplying",
+      "One standard train design across lines where possible, so orders are big enough to be worth it",
+      "Every new train order comes with local parts and training written into the contract",
+    ],
+    catch: "A train isn’t a big car. It has to be certified for safety and last 30 years, and we order dozens, not hundreds of thousands. A carmaker can’t do it alone. Neither company has said it plans to, so this is my idea, not theirs.",
+    links: { goal: "goal-2", text: "Goal 2: a city around every station" },
+    checks: [
+      {
+        claim: "We wait too long for parts and trains",
+        finding:
+          "True for Rapid KL’s operator. In October 2026 Prasarana said cost wasn’t the issue, the wait was: some critical parts take 8 to 12 months. Its 26 new trains, ordered from China, start arriving in March 2029.",
+        sources: [{ name: "New Straits Times", href: "https://www.nst.com.my/amp/news/nation/2026/10/1554912/prasarana-ramps-efforts-improve-lrt-reliability" }],
+      },
+      {
+        claim: "Malaysia can’t build trains",
+        finding:
+          "It already does part of it. SMH Rail in Selangor has built a locomotive for Tanzania. In September 2026 Selangor launched a rail hub in Hulu Selangor for assembly, testing and parts, in an area the state says is close to Proton and Perodua’s main plants.",
+        sources: [
+          { name: "Railway Gazette", href: "https://www.railwaygazette.com/business/2021/08/24/malaysian-built-locomotive-for-the-african-freight-market-unveiled/" },
+          { name: "New Straits Times", href: "https://www.nst.com.my/amp/business/economy/2026/09/1544575/selangors-rail-hub-takes-shape" },
+          { name: "Bernama", href: "https://www.bernama.com/en/general/news.php?id=2490882" },
+        ],
+      },
+      {
+        claim: "A car group can build trains",
+        finding: "South Korea did it. Hyundai Rotem makes trains and belongs to Hyundai Motor Group. It began as a merger of three existing train makers, though, not a car factory that switched over.",
+        sources: [{ name: "Wikipedia, Hyundai Rotem", href: "https://en.wikipedia.org/wiki/Hyundai_Rotem" }],
+      },
+      {
+        claim: "The government will lease out KTMB",
+        finding:
+          "Not quite. KTMB would stay government owned. The plan is to lease passenger trains for it, with the supplier responsible for keeping them running. On 21 December 2026 the transport minister said it was still being negotiated, with a Cabinet paper possible in early 2027.",
+        sources: [
+          { name: "Bernama", href: "https://www.bernama.com/en/general/news.php?id=2650356" },
+          { name: "paultan.org", href: "https://paultan.org/2024/08/16/malaysia-to-lease-62-train-sets-from-china-for-rm10-7b-30-year-instalment-plan-maintenance-covered-loke/" },
+        ],
+      },
+    ],
+  },
+  {
     id: "recycling",
     title: "Recycle where you already shop",
     short: "I travelled across town to recycle my old clothes, and the place was busy. The demand is there. The drop-off points aren’t.",
     lane: "bg-lane-bike",
+    image: {
+      src: "/img/recycling.webp",
+      alt: "3D render: a covered recycling wall beside a mall entrance, with separate openings for paper, plastic, cans, glass and clothes, used by a wheelchair user, a grandmother and a child",
+      bg: "bg-lane-bike",
+    },
     body: [
       "I went all the way to IPC, in Mutiara Damansara, just to use its recycling centre. It was busy. People were scanning their phones, weighing bags and collecting points.",
       "So don’t tell me Malaysians won’t recycle. Most of us just don’t have anywhere close to do it. Put one at the mall or hypermarket I already go to, give me points or a bit of cash, and I’d do it every week. Serious.",
@@ -139,10 +244,12 @@ export const ideas: Idea[] = [
     body: [
       "Nuclear scares people. How they think it works: a glowing green disaster. How it really works: the water gets very hot, the steam turns a turbine. The cloud above a cooling tower is water vapour.",
       "Trains run all day, every day, on electricity. Steady power, for decades, is what a railway needs. It’s what factories, ports and data centres need too, and that’s why I think nuclear could change what this country is able to build.",
+      "If we’re serious about making things here, trains included, we need a lot more electricity, and it has to be there at 3 a.m. in the rain. That’s where nuclear is at its best.",
     ],
     asks: [
       "Finish the four national studies on time and publish them in full",
       "Give public transport its own long-term electricity price",
+      "Plan the power and the factories together, so new plants know the electricity will be there",
       "Keep building solar now, because a first reactor could easily be a decade away",
     ],
     catch: "It’s expensive and slow to build. The UAE’s first reactor took about nine years. If the building cost lands on your bill, power gets dearer before it gets cheaper. The growth is my argument, not a proven result.",
@@ -152,6 +259,21 @@ export const ideas: Idea[] = [
         claim: "Electricity decides what a train costs to run",
         finding: "A big part of it. In January 2025 the transport minister put power at 30 to 35% of running costs for our MRT, LRT and Prasarana operators, who pay the same rates as businesses.",
         sources: [{ name: "The Star", href: "https://www.thestar.com.my/news/nation/2025/01/07/mot-proposes-special-electricity-tariff-for-public-transport-operators" }],
+      },
+      {
+        claim: "More manufacturing needs a lot more power",
+        finding:
+          "Industry already uses about half of Malaysia’s electricity, by a 2024 estimate that cites the Energy Commission. The energy ministry projects Peninsular demand rising from 22.6 GW in 2027 to 49.8 GW in 2050. A good part of that is data centres, not only factories.",
+        sources: [
+          { name: "BMI commentary, October 2024 (PDF)", href: "https://www.tnb.com.my/assets/newsclip/11102024a.pdf" },
+          { name: "Asia Daily, on the ministry’s projection", href: "https://asiadaily.org/news/20782/" },
+        ],
+      },
+      {
+        claim: "Nuclear is what will power it",
+        finding:
+          "Not on current plans. The ministry’s first scenario has about 2 GW of nuclear, phased in by 2040. That’s a small slice, so I’m arguing for more than the plan does. Factories that open before then will run on gas, solar and hydro.",
+        sources: [{ name: "Asia Daily", href: "https://asiadaily.org/news/20782/" }],
       },
       {
         claim: "Coal is far deadlier than nuclear",

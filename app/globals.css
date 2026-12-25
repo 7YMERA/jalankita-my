@@ -341,26 +341,26 @@ main:focus-visible {
 
 /* The opening scene. Scrolling walks you across the street; with reduced motion it is a plain picture and a list. */
 .crossing { height: 640svh; }
-.crossing-stage { position: sticky; top: 0; height: 100svh; margin-top: -3.8rem; overflow: hidden; }
+.crossing-stage { position: sticky; top: 0; height: 100svh; overflow: hidden; }
 .crossing-stage :is(img, canvas) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: left; }
 .crossing-stage picture:has(+ canvas[data-ready]) { visibility: hidden; }
 .crossing-words { position: relative; height: 100%; }
 .crossing-title { position: absolute; top: max(6.5rem, 14svh); width: min(34%, 32rem); transition: opacity 0.25s, translate 0.35s, visibility 0.35s; }
 .crossing-title.is-away { opacity: 0; translate: 0 -2rem; visibility: hidden; }
-.crossing-title h1 { font: 900 clamp(2.2rem, min(4.7vw, 10svh), 5.2rem)/0.95 var(--font-display); letter-spacing: -0.035em; }
+.crossing-title h2 { font: 900 clamp(2.2rem, min(4.7vw, 10svh), 5.2rem)/0.95 var(--font-display); letter-spacing: -0.035em; }
 .crossing-signs li {
   position: absolute; bottom: clamp(1.25rem, 7svh, 4.5rem); max-width: 27rem; padding: 1.1rem 1.35rem 1.2rem; border: 5px solid #fff; outline: 4px solid #0b55c4;
   border-radius: 14px; background: #0b55c4; color: #fff; opacity: 0; translate: 0 1.5rem; transition: opacity 0.25s, translate 0.35s cubic-bezier(0.2, 0.9, 0.3, 1.2);
 }
 .crossing-signs li.is-on { opacity: 1; translate: 0 0; }
-.crossing-signs h2 { font: 800 clamp(1.45rem, 2.3vw, 2rem)/1.08 var(--font-display); }
+.crossing-signs h3 { font: 800 clamp(1.45rem, 2.3vw, 2rem)/1.08 var(--font-display); }
 .crossing-signs p { margin-top: 0.5rem; }
 .crossing-skip { position: absolute; right: 1.25rem; bottom: 1rem; display: inline-flex; min-height: 44px; align-items: center; padding-inline: 1rem; border-radius: 8px; background: #14191f; color: #fff; font-weight: 700; }
 @media (orientation: portrait) {
   .crossing-title { bottom: 1rem; }
   .crossing-hint { position: absolute; left: 0; bottom: 0; min-height: 44px; display: flex; align-items: center; margin: 0; }
   .crossing-title { top: 5.4rem; width: auto; left: 1.25rem; right: 1.25rem; }
-  .crossing-title h1 { font-size: clamp(2.3rem, 10.6vw, 5rem); }
+  .crossing-title h2 { font-size: clamp(2.3rem, 10.6vw, 5rem); }
   .crossing-signs li { top: 5.4rem; bottom: auto; left: 1.25rem; right: 1.25rem; margin-inline: auto; }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -371,3 +371,113 @@ main:focus-visible {
   .crossing-words { height: auto; padding-top: 1.5rem; }
   .crossing-signs { display: grid; gap: 1.5rem; margin-top: 2.5rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); }
 }
+
+/* The hypermarket car park. Same idea as the crossing: scrolling builds it, and the sky goes from day to evening. */
+.carpark-section { background: #a9d4ee; color: #14191f; }
+.carpark { height: 560svh; background: color-mix(in srgb, #10263f var(--night, 0%), #a9d4ee); }
+.carpark-stage { position: sticky; top: 0; height: 100svh; overflow: hidden; }
+.carpark-stage :is(img, canvas) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.carpark-stage picture:has(+ canvas[data-ready]) { visibility: hidden; }
+.carpark-steps li {
+  position: absolute; left: 50%; bottom: 1.5rem; width: min(100% - 2.5rem, 40rem); translate: -50% 1rem; padding: 1rem 1.5rem;
+  border-radius: 8px; background: #14191f; color: #fff; opacity: 0; transition: opacity 0.25s, translate 0.35s;
+}
+.carpark-steps li.is-on { opacity: 1; translate: -50% 0; }
+.carpark-steps h3 { font: 800 clamp(1.35rem, 2vw, 1.7rem)/1.1 var(--font-display); }
+.carpark-steps p { margin-top: 0.35rem; }
+@media (orientation: portrait) {
+  .carpark-stage img { object-fit: contain; object-position: 50% 35%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .carpark { height: auto; }
+  .carpark-stage { position: static; height: auto; padding-bottom: 3rem; }
+  .carpark-stage canvas { display: none; }
+  .carpark-stage img { position: static; height: auto; }
+  .carpark-steps { display: grid; gap: 1rem; margin-top: 1.5rem; padding-inline: 1.25rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); }
+  .carpark-steps li { position: static; width: auto; opacity: 1; translate: none; }
+}
+
+/* The home page ride: one 3D map, scrolled from home to KL. The sky colours are set by src/journey/ride.js. */
+.ride { --sky-top: #8fcbee; --sky-low: #e9f4fa; height: 1150svh; background: var(--sky-top); color: #14191f; }
+.ride-stage { position: sticky; top: 0; height: 100svh; margin-top: -3.8rem; overflow: hidden; background: linear-gradient(var(--sky-top), var(--sky-low)); }
+.ride-stage :is(img, canvas) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.ride-stage canvas { cursor: grab; touch-action: pan-y; opacity: 0; transition: opacity 0.6s; }
+.ride-stage canvas:active { cursor: grabbing; }
+.ride[data-state="on"] canvas { opacity: 1; }
+.ride[data-state="on"] picture { opacity: 0; transition: opacity 0.6s 0.3s; }
+.ride-title { position: absolute; left: max(1.25rem, 4vw); top: max(6rem, 13svh); width: min(38rem, 46vw); pointer-events: none; transition: opacity 0.3s, translate 0.5s, visibility 0.5s; }
+.ride-title.is-away { opacity: 0; translate: 0 -3rem; visibility: hidden; }
+.ride-title h1 { font: 900 clamp(2.4rem, min(5.4vw, 11svh), 5.8rem)/0.92 var(--font-display); letter-spacing: -0.04em; text-wrap: balance; }
+.ride-title p { margin-top: 1.1rem; max-width: 27rem; font-size: 1.2rem; font-weight: 700; line-height: 1.4; }
+.ride-title .ride-hint { display: inline-block; padding: 0.6rem 1.1rem; border-radius: 8px; background: #14191f; color: #fff; font-size: 1.05rem; }
+
+/* Malaysian road sign: blue plate, white line inside the edge */
+.ride-signs li {
+  position: absolute; left: max(1.25rem, 4vw); bottom: 8.4rem; width: min(27rem, 36vw); padding: 1.5rem 1.6rem 1.3rem; border-radius: 14px;
+  background: var(--lane-bus); color: #fff; box-shadow: inset 0 0 0 4px var(--lane-bus), inset 0 0 0 7px #fff; opacity: 0; visibility: hidden; translate: 0 2rem;
+  transition: opacity 0.25s, translate 0.45s cubic-bezier(0.2, 0.9, 0.3, 1.15), visibility 0.45s;
+}
+.ride-signs li.is-on { opacity: 1; visibility: visible; translate: 0 0; }
+.ride-signs h2 { font: 850 clamp(1.5rem, 2.3vw, 2.1rem)/1.06 var(--font-display); text-wrap: balance; }
+.ride-signs p { margin-top: 0.7rem; line-height: 1.42; }
+.ride-signs b { display: inline-block; margin-right: 0.35rem; padding: 0.05rem 0.5rem; border-radius: 5px; background: #fff; color: #14191f; font: 800 0.95rem/1.5 var(--font-display); }
+.ride-then b { background: var(--lane-moto); }
+.ride-then { display: grid; grid-template-rows: 1fr; transition: grid-template-rows 0.45s cubic-bezier(0.2, 0.9, 0.3, 1), opacity 0.35s; }
+.ride-then > p { min-height: 0; overflow: hidden; }
+.ride[data-state="on"] .ride-then:not(.is-here) { grid-template-rows: 0fr; opacity: 0; }
+.ride[data-state="on"] .ride-then:not(.is-here) > p { margin-top: 0; }
+.ride-go { display: inline-flex; min-height: 48px; align-items: center; padding-inline: 1.2rem; border-radius: 8px; background: #ffc02e; color: #14191f; font-weight: 700; text-decoration: none; }
+.ride-go.is-second { background: #fff; }
+.ride-go:hover { background: #14191f; color: #fff; }
+.ride-signs li > a { display: inline-flex; min-height: 44px; align-items: center; margin-top: 0.3rem; color: #fff; font-weight: 700; text-underline-offset: 4px; }
+.ride-end > div { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 1.1rem; }
+
+.ride-tag { position: absolute; left: 0; top: 0; display: flex; gap: 2px; font: 850 1.05rem/1 var(--font-display); pointer-events: none; opacity: 0; transition: opacity 0.25s; }
+.ride-tag span { padding: 0.4rem 0.65rem; background: #14191f; color: #fff; border-radius: 0 6px 6px 0; }
+.ride-tag span:first-child { background: #ffc02e; color: #14191f; border-radius: 6px 0 0 6px; }
+
+.ride-line { position: absolute; inset: auto 0 0; background: #14191f; color: #fff; }
+.ride-line > div { position: relative; display: grid; grid-template-columns: repeat(7, 1fr); max-width: 74rem; margin-inline: auto; padding-block: 0.7rem 0.6rem; }
+.ride-line > div::before { content: ""; position: absolute; inset: 1.35rem 7.14% auto; height: 6px; border-radius: 3px; background: #ffc02e; }
+.ride-line button { position: relative; min-height: 48px; padding: 1.75rem 0.2rem 0; font: 700 0.95rem/1.2 var(--font-display); color: #fff; }
+.ride-line button::before { content: ""; position: absolute; left: 50%; top: 0.35rem; width: 20px; height: 20px; border: 4px solid #14191f; border-radius: 50%; background: #fff; translate: -50% 0; }
+.ride-line button[aria-current] { color: #ffc02e; }
+.ride-line button:focus-visible { outline: 3px solid #fff; outline-offset: -3px; border-radius: 6px; }
+.ride-train { position: absolute; z-index: 1; top: 0.98rem; width: 34px; height: 16px; margin-left: -17px; border-radius: 5px 9px 9px 5px; background: var(--signal); box-shadow: inset 0 0 0 2px #fff; pointer-events: none; }
+
+@media (max-width: 760px), (orientation: portrait) {
+  .ride-title { top: 5.4rem; width: auto; right: 1.25rem; }
+  .ride-title h1 { font-size: clamp(2.3rem, 11vw, 5rem); }
+  .ride-title p { font-size: 1.05rem; }
+  .ride-signs li { left: 0.75rem; right: 0.75rem; bottom: 5.4rem; width: auto; padding: 1.15rem 1.25rem 0.8rem; }
+  .ride-signs p { margin-top: 0.5rem; }
+  .ride-line button { font-size: 0.72rem; }
+}
+@media (prefers-reduced-motion: reduce) { .ride { height: auto; } }
+.ride[data-state="off"] { height: auto; }
+.ride[data-state="off"] .ride-stage { position: static; height: auto; margin: 0; padding: 2rem max(1.25rem, 4vw) 3rem; }
+.ride[data-state="off"] :is(canvas, .ride-line, .ride-tag, .ride-hint) { display: none; }
+.ride[data-state="off"] :is(.ride-stage img, .ride-title, .ride-signs li) { position: static; width: auto; height: auto; opacity: 1; visibility: visible; translate: none; }
+.ride[data-state="off"] .ride-title { max-width: 44rem; margin-bottom: 2rem; }
+.ride[data-state="off"] .ride-signs { display: grid; gap: 1.25rem; margin-top: 2rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr)); }
+
+.habit { display: flex; flex-direction: column; overflow: hidden; border-radius: 14px; scroll-margin-top: 6rem; }
+.habit > img { width: 100%; }
+.habit > div { display: flex; flex: 1; flex-direction: column; padding: 1.5rem 1.6rem 1rem; }
+#habits .habit.bg-asphalt { background: #2c343d; }
+
+/* Two big doors, half the screen each */
+.doors { display: grid; }
+.door { position: relative; display: flex; flex-direction: column; justify-content: flex-end; min-height: 34rem; padding: 2rem max(1.25rem, 4vw) 2.5rem; overflow: hidden; text-decoration: none; }
+.door:hover { color: #14191f; }
+.door img { position: absolute; inset: 2rem 0 auto; width: 100%; height: 62%; object-fit: contain; transition: scale 0.5s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.door:hover img { scale: 1.05; }
+.door-text { position: relative; }
+.door-text strong { display: block; max-width: 13ch; font: 900 clamp(2rem, 3.6vw, 3.6rem)/0.98 var(--font-display); letter-spacing: -0.03em; }
+.door-text > span { display: inline-flex; min-height: 48px; align-items: center; gap: 0.6rem; margin-top: 1rem; padding-inline: 1.1rem; border-radius: 8px; background: #14191f; color: #fff; font-weight: 700; }
+.door:focus-visible { outline: 4px solid #14191f; outline-offset: -8px; }
+@media (min-width: 1024px) { .doors { grid-template-columns: 1fr 1fr; } .door { min-height: min(46rem, 88svh); } }
+@media (prefers-reduced-motion: reduce) { .door img { transition: none; } }
+.ride-pick, .ride[data-state="off"] .ride-drag { display: none; }
+.ride[data-state="off"] .ride-pick { display: inline; }
+.ride[data-state="off"] .ride-stage img { width: 100%; aspect-ratio: 16 / 9; object-position: 50% 100%; border-radius: 14px; margin-bottom: 2rem; }

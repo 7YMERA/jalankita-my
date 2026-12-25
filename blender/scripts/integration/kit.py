@@ -65,3 +65,14 @@ def text(s, x, z, y, size, c, face='up'):
     cu = bpy.data.curves.new(s, 'FONT'); cu.body = s; cu.size = size; cu.align_x = 'CENTER'; cu.align_y = 'CENTER'; cu.extrude = .01; cu.materials.append(mat(c))
     o = bpy.data.objects.new(s, cu); sc.collection.objects.link(o)
     o.matrix_world = Matrix.Translation((x, -z, y)) @ (Matrix.Rotation(math.radians(90), 4, 'X') if face == 'south' else Matrix.Identity(4)); return o
+def shoot(out, target, dist, az, el, lens=58, size=(1600, 900), scale=100, samples=40, sky=.95):
+    """light the scene and render one still. az is degrees round from south, positive to the west."""
+    w = bpy.data.worlds.new('w'); w.use_nodes = True; sc.world = w; bg = w.node_tree.nodes['Background']; bg.inputs[0].default_value = lin('#dbe8f4'); bg.inputs[1].default_value = sky
+    sun = bpy.data.objects.new('sun', bpy.data.lights.new('sun', 'SUN')); sun.data.energy = 2.6; sun.data.angle = .02; sun.data.color = (1, .95, .87); sun.rotation_euler = (math.radians(48), 0, math.radians(-32)); sc.collection.objects.link(sun)
+    r = sc.render; r.engine = 'CYCLES'; r.film_transparent = True; sc.cycles.use_denoising = True; sc.cycles.max_bounces = 4; sc.cycles.samples = samples
+    sc.view_settings.view_transform = 'Standard'; r.image_settings.file_format = 'PNG'; r.image_settings.color_mode = 'RGBA'
+    r.resolution_x, r.resolution_y, r.resolution_percentage = *size, scale
+    cam = bpy.data.objects.new('cam', bpy.data.cameras.new('cam')); sc.collection.objects.link(cam); sc.camera = cam; cam.data.lens = lens; cam.data.clip_end = 1500
+    t = Vector((target[0], -target[1], target[2])); a, e = math.radians(az), math.radians(el)
+    cam.location = t + dist * Vector((-math.sin(a) * math.cos(e), -math.cos(a) * math.cos(e), math.sin(e))); cam.rotation_euler = (t - cam.location).to_track_quat('-Z', 'Y').to_euler()
+    r.filepath = out; bpy.ops.render.render(write_still=True)

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
+import Crossing from "@/components/Crossing";
 import { home, singapore, steps } from "@/content/access";
 import type { Source } from "@/content/ideas";
 
@@ -40,6 +41,10 @@ export default function AccessPage() {
         />
         <figcaption className="mt-2 text-small text-muted">A concept, modelled in Blender. Homes, crossing, buses, bikes and trains share one front door.</figcaption>
       </figure>
+
+      <div className="mt-20">
+        <Crossing />
+      </div>
 
       <ol className="shell mt-20 grid gap-20 sm:gap-28">
         {steps.map((s, i) => (

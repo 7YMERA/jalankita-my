@@ -1,5 +1,14 @@
 # Jalan Kita (jalankita-my, formerly ruangkita-my / alif-manifesto) handoff & agent log
 
+## 2026-12-25 Car park scroll, under the highway, two new ideas
+- Main page is now a ride: `components/Ride.tsx` and `src/journey/ride.js` fly through the `/3d/map` world on scroll, with a 2026/2036 line (`world.setFront`), day to night light and a stop bar. With reduced motion or no WebGL it becomes a still map and a list. The crossing scene moved to `/oku-safety`. `public/img/ride-*.webp` are screenshots of the first view: retake them if that view changes.
+- Main page has a second scroll scene, `components/CarPark.tsx`: the hypermarket car park becomes a café crescent, then evening. Frames from `blender/scripts/integration/gather.py`. Both scroll scenes share `components/useFrames.ts`.
+- `/jalan-kita#under` (land under the DASH), `/ideas#highways` and `/ideas#trains` added, with renders from `blender/scripts/integration/visions.py`.
+- New pages: `/worth-it` (what doing nothing costs, who gains, a car cost calculator, what isn't costed yet) and `/nuclear-101` (cutaway from `blender/scripts/integration/reactor.py`, true or false quiz in `content/crash-course.ts`).
+- Parked: the owner's "strong commission" journal. Feedback given in chat, not published.
+- The 3D map's car park stop shows the same café crescent.
+- The owner is deleting the `jalankita-my` Vercel project and putting the site live on `kakilima-my` themselves. Don't touch Vercel until they say it's safe.
+
 ## 2026-12-25 One site: KakiLima and Jalan Kita merged, site rebuilt
 - Owner decision, same day: no logins, posting, wall or database. The site is a portfolio of ideas and a manifesto that credits the people already doing the work. `/report`, `/wall*` and `/admin` redirect to `/people`. The old code is still in the KakiLima repo.
 - `/3d/map` rebuilt (2026-12-25, owner's request) as "Home to KL": six stops, one 2026/2036 switch, `src/journey/`. The older detailed map moved to `/3d/klang-valley` (`klang-valley.html`). Old `?district=` links open the matching stop.

@@ -55,6 +55,11 @@ export default function IdeaBody({ idea, level = 4 }: { idea: Idea; level?: 3 | 
             the west coast to Singapore, across Ipoh, and through old Melaka. They’re my concepts, not government projects.
           </p>
         )}
+        {idea.id === "trains" && (
+          <p className="mt-6">
+            Factories also need steady power, and a lot of it. That’s the other half of this idea: <Link href="/clean-energy" className="link">run it on nuclear</Link>.
+          </p>
+        )}
         <Link href={`/jalan-kita#${idea.links.goal}`} className="link mt-6 inline-flex min-h-11 items-center">
           {idea.links.text}
         </Link>

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import IdeaBody from "@/components/IdeaBody";
+import { buttonVariants } from "@/components/ui/button";
 import { CHECKED, ideas } from "@/content/ideas";
 
 export const metadata: Metadata = {
@@ -25,6 +26,9 @@ export default function CleanEnergyPage() {
         People hear nuclear and think of a disaster. Meanwhile the coal we burn every day kills quietly, through the air. I want Malaysia to run its trains, and
         then its factories, on nuclear.
       </p>
+      <Link href="/nuclear-101" className={buttonVariants({ variant: "primary", className: "mt-6" })}>
+        New to this? Take the crash course
+      </Link>
 
       <figure className="mt-14">
         <figcaption>

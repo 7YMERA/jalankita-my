@@ -7,7 +7,7 @@ import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.j
  * Items are listed in build(); flipping the year grows one set and shrinks the other, starting at the stop you're on.
  * Metres. x runs home to KL, -z is north, y is up. Traffic keeps left.
  */
-const BASE = import.meta.env?.BASE_URL ?? './';
+const BASE = '/3d/';
 export const EDGE = { x0: -134, x1: 214, z0: -92, z1: 26 };
 const lin = (c) => new THREE.Color(c).convertSRGBToLinear();
 const items = [], movers = [];
@@ -45,6 +45,7 @@ const planter = (x, z, r, year) => { box(x, z, r ? 6.4 : 1.7, .35, r ? 1.7 : 6.4
 const sign30 = (x, z, year) => { box(x, z, .14, 2.6, .14, '#8d969e', { year }); add('sign', x, z, { y: 2.9, year }); };
 
 function build() {
+  items.length = movers.length = 0; seed = 11;
   const { x0, x1, z0, z1 } = EDGE, W = x1 - x0, cx = (x0 + x1) / 2, D = z1 - z0, cz = (z0 + z1) / 2;
   box(cx, cz, W, 7, D, '#6e5a45', { y: -7.3 }); flat(cx, cz, W, D, GRASS, 0);
 
@@ -95,16 +96,27 @@ function build() {
   for (let l = 0; l < 4; l++) { box(P - 17.5, -49, 13, .5, 16, WHITE, { y: 3 + l * 3, year: 36 }); box(P - 17.5, -40.9, 13, .9, .3, l % 2 ? BIKE : TACT, { y: 3.5 + l * 3, year: 36 }); for (let i = 0; i < 4; i++) add('car', P - 22 + i * 3, -44.5, { r: i % 2 * 180, c: pick(CARS), y: l * 3 + (l ? .5 : .1), year: 36 }); }
   for (const x of [-23.6, -11.4]) for (const z of [-56.6, -49, -41.4]) box(P + x, z, .6, 15, .6, WHITE, { year: 36 });
   for (let i = 0; i < 3; i++) box(P - 17.5, -52 + i * 3, 11, .5, 2, DEEP, { y: 12.5, year: 36 });
-  flat(P + 4, -36, 19, 11, '#2f7fc4', .16, { year: 36 }); // futsal court
-  for (const [x, z, w, d] of [[4, -30.8, 18.4, .2], [4, -41.2, 18.4, .2], [-5.1, -36, .2, 10.6], [13.1, -36, .2, 10.6], [4, -36, .2, 10.4]]) flat(P + x, z, w, d, WHITE, .19, { year: 36 });
-  for (const s of [-1, 1]) { for (const z of [-37.5, -34.5]) box(P + 4 + s * 9.1, z, .16, 2, .16, WHITE, { year: 36 }); box(P + 4 + s * 9.1, -36, .16, .16, 3.1, WHITE, { y: 2, year: 36 }); }
-  for (const [x, z] of [[0, -34], [3, -38], [7, -35], [10, -37.5]]) walker('Ped_Student', [P + x, z], [P + x + 2, z - 3], 36, 2.4, undefined, .18);
-  for (let i = 0; i < 4; i++) add('stall', P - 8 + i * 5.2, -25, { r: 180, s: 1.1, y: .1, year: 36 });
-  add('wakaf', P + 20, -34, { s: 1.2, y: .1, year: 36 });
-  box(P + 20.5, -42.6, 8, 3, 1.4, WHITE, { year: 36 }); box(P + 20.5, -41.7, 8.6, .8, 3.4, BIKE, { y: 3, year: 36 }); // recycling wall
-  [BUS, RED, '#8d969e', BIKE, TACT].forEach((c, i) => { box(P + 17.5 + i * 1.5, -41.86, 1.2, 1, .1, c, { y: .9, year: 36 }); });
-  person(P + 18, -40.4, 180, 36, 'Ped_Grandmother', .1); person(P + 21, -40.2, 180, 36, 'Ped_Wheelchair', .1);
-  for (const [x, z] of [[-24, -36], [-24, -26], [-14, -31], [-10, -39], [18, -24], [24, -26]]) tree(P + x, z, .5, 36);
+  // cafes in a curve round a garden, with a wide gap so the hypermarket's own front stays in view
+  const CX = P + 5, CZ = -29;
+  add('cyl', CX, CZ, { s: [13, .1, 13], y: .1, c: NEW, year: 36 }); add('cyl', CX, CZ, { s: [11.6, .1, 11.6], y: .14, c: '#79b457', year: 36 });
+  add('cyl', CX, CZ, { s: [5, .1, 5], y: .2, c: NEW, year: 36 }); add('cyl', CX, CZ, { s: [3.8, .1, 3.8], y: .26, c: '#6fb3cf', year: 36 });
+  for (let i = 0; i < 5; i++) { const a = i * 1.257; add('cyl', CX + Math.cos(a) * 1.1, CZ + Math.sin(a) * 1.1, { s: [.16, 1.5, .16], y: .3, c: WHITE, year: 36 }); }
+  [6, 29, 52, 128, 151, 174].forEach((d, i) => {
+    const a = d * Math.PI / 180, r = d - 90, h = i % 2 ? 3 : 5.2, at = (R) => [CX + R * Math.cos(a), CZ - R * Math.sin(a)];
+    box(...at(10.8), 4.3, h, 3.8, ['#e8d3ae', WHITE, '#d9a07a'][i % 3], { r, y: .1, year: 36 }); box(...at(10.8), 4.6, .3, 4.1, i % 2 ? DEEP : '#c4553e', { r, y: h + .1, year: 36 });
+    box(...at(8.85), 3.4, 1.7, .12, '#ffd48a', { r, y: .3, year: 36 }); box(...at(8.2), 4, .16, 1.5, [RED, BIKE, TACT, BUS, RED, TACT][i], { r, y: 2.3, year: 36 });
+    for (const s of [-.11, .11]) { const x = CX + 7.3 * Math.cos(a + s), z = CZ - 7.3 * Math.sin(a + s); add('cyl', x, z, { s: [.12, 1.7, .12], y: .1, c: '#8d969e', year: 36 }); add('cone', x, z, { s: [1.5, .5, 1.5], y: 1.7, c: s > 0 ? WHITE : RED, year: 36 }); }
+    person(...at(6.3), r, 36, undefined, .1);
+  });
+  flat(P + 19.5, -40.3, 10, 7, '#2f7fc4', .16, { year: 36 }); // futsal court
+  for (const [x, z, w, d] of [[19.5, -37, 9.6, .16], [19.5, -43.6, 9.6, .16], [14.7, -40.3, .16, 6.6], [24.3, -40.3, .16, 6.6], [19.5, -40.3, .16, 6.6]]) flat(P + x, z, w, d, WHITE, .19, { year: 36 });
+  for (const s of [-1, 1]) { for (const z of [-41.4, -39.2]) box(P + 19.5 + s * 4.7, z, .16, 1.7, .16, WHITE, { year: 36 }); box(P + 19.5 + s * 4.7, -40.3, .16, .16, 2.3, WHITE, { y: 1.7, year: 36 }); }
+  for (const [x, z] of [[16.5, -39], [19, -42], [22, -39.5]]) walker('Ped_Student', [P + x, z], [P + x + 1.4, z - 1], 36, 2, undefined, .18);
+  for (const x of [-12, 18.5, 23]) add('stall', P + x, -25, { r: 180, s: 1.1, y: .1, year: 36 });
+  box(P - 17.5, -36.4, 8, 3, 1.4, WHITE, { year: 36 }); box(P - 17.5, -35.5, 8.6, .8, 3.4, BIKE, { y: 3, year: 36 }); // recycling wall
+  [BUS, RED, '#8d969e', BIKE, TACT].forEach((c, i) => { box(P - 20.5 + i * 1.5, -35.66, 1.2, 1, .1, c, { y: .9, year: 36 }); });
+  person(P - 19, -34.2, 180, 36, 'Ped_Grandmother', .1); person(P - 16, -34, 180, 36, 'Ped_Wheelchair', .1);
+  for (const [x, z] of [[-24, -36], [-24, -26], [-10.5, -31], [-9.5, -41], [23.5, -31], [19, -33]]) tree(P + x, z, .5, 36);
   for (let i = 0; i < 6; i++) person(P - 9 + i * 4, -22.6 - rnd(), rnd() * 360, 36, undefined, .1);
 
   // 3. main road: stop, shops, footbridge
@@ -236,7 +248,7 @@ export async function createWorld(scene, shadows) {
     if (!it.mesh) return;
     const k = it.k * (it.edge ?? 1), [w, h, d] = it.s;
     if (k < .004) M.makeScale(0, 0, 0);
-    else { Q.setFromAxisAngle(UP, it.r); sv.set(it.grow === 'z' ? w : w * k, it.grow ? h : h * k, it.grow === 'x' ? d : d * k); M.compose(pv.set(it.x, it.y, it.z), Q, sv); }
+    else { Q.setFromAxisAngle(UP, it.r); sv.set(it.grow === 'z' ? w : w * k, it.grow ? h : h * k, it.grow === 'x' ? d : d * k); M.compose(pv.set(it.x + (it.slide ?? 0), it.y, it.z), Q, sv); }
     it.mesh.setMatrixAt(it.i, M); it.mesh.instanceMatrix.needsUpdate = true;
   };
   let year = 0, focus = 0;
@@ -246,16 +258,24 @@ export async function createWorld(scene, shadows) {
     const d = Math.min(1, Math.abs((it.grow === 'x' ? focus : it.x) - focus) / 190) * .5, p = clamp((year - d) / .5);
     return it.year === 36 ? pop(clamp(p * 1.7 - .7)) : 1 - clamp(p * 2);
   };
+  let front = null;
+  const side = (it) => {
+    if (it.grow === 'x') { const w = it.s[0], k = clamp((front - it.x + w / 2) / w); it.slide = -w * (1 - k) / 2; return k; }
+    const p = clamp((front - it.x) / 16 + .5);
+    return it.year === 36 ? pop(clamp(p * 1.8 - .8)) : 1 - clamp(p * 2);
+  };
   const world = {
     /** y: 0 is 2026, 1 is 2036. The change spreads out from x. */
     setYear(y, x) { year = y; focus = x; for (const it of use) { const k = grow(it); if (k !== it.k || !it.set) { it.k = k; it.set = true; place(it); } } },
-    move(t) { for (const it of movers) { if (it.k < .004) continue; it.move(t, it); place(it); } },
+    /** 2036 on the home side of x, 2026 on the KL side. Moving things change as they cross it. */
+    setFront(x) { front = x; for (const it of use) if (it.year || !it.set) { const k = it.year ? side(it) : 1; if (k !== it.k || !it.set) { it.k = k; it.set = true; place(it); } } },
+    move(t) { for (const it of movers) { if (front === null && it.k < .004) continue; it.move(t, it); if (front !== null && it.year) it.k = side(it); place(it); } },
     items: use,
   };
   kinds.filter((k) => geo[k]).forEach(make);
   world.ready = Promise.all(kinds.filter((k) => !geo[k]).map(async (k) => {
     const [f, node] = MODELS[k].split('#');
-    try { const g = await load(f); geo[k] = bake(node ? g.scene.getObjectByName(node) : g.scene); make(k); for (const it of use) if (it.shape === k) { it.k = grow(it); it.move?.(0, it); place(it); } }
+    try { const g = await load(f); geo[k] = bake(node ? g.scene.getObjectByName(node) : g.scene); make(k); for (const it of use) if (it.shape === k) { it.move?.(0, it); it.k = front === null ? grow(it) : it.year ? side(it) : 1; place(it); } }
     catch (e) { console.warn('map: could not load', f, e); }
   }));
   return world;

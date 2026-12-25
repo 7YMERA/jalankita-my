@@ -31,7 +31,7 @@ One site, merged on 2026-12-25 from two: **Jalan Kita** (the 2026 to 2036 plan a
 
 | Path | What it is | Where |
 |---|---|---|
-| `/` | A Blender street you cross by scrolling, three fixes, the street to scale, links out | `app/page.tsx`, `components/Crossing.tsx`, `content/ways.ts` |
+| `/` | One scroll through a 3D map from home to KL: a yellow line passes and 2026 turns into 2036, morning to night. Then three habits, the car park, two questions, people, links out | `app/page.tsx`, `components/Ride.tsx`, `src/journey/ride.js` (camera, light, yellow line), `src/journey/world.js` (shared with `/3d/map`), `src/journey/stops.js` (words) |
 | `/jalan-kita` | The plan, trade-offs, year by year, sources | `content/plan.ts`, `src/evidence.js`, `src/v2/data.js` |
 | `/clean-energy` | The case for nuclear, with each claim checked | `content/ideas.ts` |
 | `/ideas` | Every idea as a transit map, then buses and rail, fact checked | `components/IdeasMap.tsx`, `content/ideas.ts` |
@@ -52,7 +52,7 @@ There are no environment variables.
 
 ## Blender pictures
 
-`public/img/crossing/*.webp` (84 wide and 60 tall frames) and `public/img/still-*.webp` are rendered by `blender/scripts/integration/crossing.py`, then converted to WebP (quality 66 for frames, 82 for stills). `public/img/link-*.webp` are rendered by `blender/scripts/integration/station_link.py` from the models in `assets/models`. The header of the script says how to run it.
+`public/img/crossing/*.webp` (84 wide and 60 tall frames) and `public/img/still-*.webp` are rendered by `blender/scripts/integration/crossing.py`, then converted to WebP (quality 66 for frames, 82 for stills). `public/img/carpark/*.webp` (72 wide and 54 tall) and `carpark-2026/2036.webp` come from `gather.py` in the same folder, and `under-*`, `highway-rule` and `trains-here` from `visions.py`. `reactor.webp` is `reactor.py`, which also prints where the step numbers sit. `public/img/link-*.webp` are rendered by `blender/scripts/integration/station_link.py` from the models in `assets/models`. The header of the script says how to run it.
 
 ## Style
 

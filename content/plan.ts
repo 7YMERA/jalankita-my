@@ -74,14 +74,16 @@ export const goals: Goal[] = [
     id: "goal-3",
     title: "Car parks into places for people",
     short:
-      "Stack the parking in one building, keep the shop open, and hand the rest of the tarmac back as courts, shade and a pasar malam.",
+      "Stack the parking in one building, keep the hypermarket open, and turn the rest of the tarmac into cafés, a garden, courts and a pasar malam.",
     body: [
       "Landowners get a tax break for giving underused surface parking back to the neighbourhood. The cars move into one compact building or go underground.",
       "The ground floor of that building holds small shop lots, food stalls and a bus stop, so it works as a park and ride as well.",
+      "Then give people a reason to stay. A curved row of cafés around a garden, like the one in Bukit Tunku, except the front goes to people instead of parked cars.",
     ],
     does: [
       "Tax breaks for landowners who stack their parking",
-      "Futsal courts, wakaf and rain trees where the tarmac was",
+      "A low row of cafés around a garden with a fountain, with the hypermarket left as it is",
+      "Futsal, a playground, a pasar malam and an outdoor cinema where the tarmac was",
       "Stalls and a sheltered bus stop on the ground floor",
     ],
     cost: "You’d park in a shaded building a two-minute walk away, not right outside the shutter.",
@@ -89,13 +91,32 @@ export const goals: Goal[] = [
       text: "Near my home there’s a hypermarket with a car park the size of a neighbourhood. Most of it sits empty, and nobody goes there unless they’re shopping.",
       place: "Section 13, Shah Alam",
     },
-    before: "/img/parks-2026.webp",
-    after: "/img/parks-2036.webp",
-    beforeAlt: "3D model of a large tarmac car park beside a row of shophouses",
-    afterAlt: "The same land as a green park with a futsal pitch, stalls and large trees",
+    before: "/img/carpark-2026.webp",
+    after: "/img/carpark-2036.webp",
+    beforeAlt: "3D model of a hypermarket behind a huge, mostly empty tarmac car park",
+    afterAlt: "The same hypermarket with a curved row of cafés around a garden, a parking building, playground, futsal court, night market stalls and an outdoor cinema",
     see: { href: "/3d/map?stop=carpark&year=2036", label: "See it on the 3D map" },
   },
 ];
+
+export const under = {
+  title: "Give back the land under the highway",
+  body: [
+    "The highway already took the land once. What’s left underneath is shaded, it’s dry when it rains, and we use it to park cars on gravel.",
+    "Leave the road standing. Put courts, seats, a walking path and a bike lane below it. Where there’s a river, step the bank down so it has room when it floods.",
+  ],
+  does: ["Courts, seats and a playground in the shade of the deck", "A lit walking path and bike lane along the river", "A bus lane up on the highway itself"],
+  cost: "The free gravel parking goes. Lights, drains and cleaning cost money every year, or it turns back into a place people avoid.",
+  quote: { text: "It’s empty, full of cars and just ugly gravel.", place: "Under the DASH, by the Klang River in Shah Alam" },
+  before: "/img/under-2026.webp",
+  after: "/img/under-2036.webp",
+  beforeAlt: "3D model of a jammed elevated highway with cars parked on bare gravel underneath, beside a bare river bank",
+  afterAlt: "The same highway with a bus lane on top, and futsal courts, a playground, a bike lane and a tree-lined river path underneath",
+  proof: {
+    text: "It’s been done. Toronto turned vacant land and parking under its Gardiner Expressway into a public trail called The Bentway.",
+    source: { name: "Wikipedia, The Bentway", href: "https://en.wikipedia.org/wiki/The_Bentway" },
+  },
+};
 
 export const fixes = [
   {
@@ -113,10 +134,6 @@ export const fixes = [
   {
     title: "City streets that slow you down",
     body: "In dense areas, planters bend the lane, trees narrow it and crossings are raised, so the road itself holds cars to 30 km/h.",
-  },
-  {
-    title: "Something under the highway",
-    body: "Highways stay open. The gravel underneath becomes courts, paths and terraces that hold floodwater.",
   },
   {
     title: "Less noise",

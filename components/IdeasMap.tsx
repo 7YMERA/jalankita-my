@@ -26,17 +26,20 @@ const lines: Line[] = [
   {
     id: "rail", name: "Rail", bg: "bg-signal", stroke: "var(--signal)", path: "M600 330H1130",
     stops: [
-      { text: "Level boarding", href: "/oku-safety#platform", x: 760, y: 330, at: "above" },
-      { text: "Trains between states", href: "/ideas#rail", x: 920, y: 330, at: "below" },
+      { text: "Level boarding", href: "/oku-safety#platform", x: 700, y: 330, at: "above" },
+      { text: "Trains between states", href: "/ideas#rail", x: 795, y: 330, at: "below" },
+      { text: "Trains built here", href: "/ideas#trains", x: 890, y: 330, at: "above" },
+      { text: "Rail with highways", href: "/ideas#highways", x: 985, y: 330, at: "below" },
       { text: "Run on nuclear", href: "/clean-energy", x: 1080, y: 330, at: "above" },
     ],
   },
   {
-    id: "places", name: "Places", bg: "bg-lane-moto", stroke: "var(--lane-moto)", path: "M140 550H380L600 330",
+    id: "places", name: "Places", bg: "bg-lane-moto", stroke: "var(--lane-moto)", path: "M70 550H400L600 330",
     stops: [
-      { text: "Car parks into parks", href: "/jalan-kita#goal-3", x: 200, y: 550, at: "below" },
-      { text: "Recycling points", href: "/ideas#recycling", x: 290, y: 550, at: "above" },
-      { text: "Homes by the station", href: "/jalan-kita#goal-2", x: 380, y: 550, at: "below" },
+      { text: "Café street", href: "/#carpark", x: 105, y: 550, at: "below" },
+      { text: "Recycling points", href: "/ideas#recycling", x: 190, y: 550, at: "above" },
+      { text: "Under highways", href: "/jalan-kita#under", x: 225, y: 550, at: "below" },
+      { text: "Homes by the station", href: "/jalan-kita#goal-2", x: 395, y: 550, at: "below" },
     ],
   },
   {
@@ -77,7 +80,7 @@ export default function IdeasMap() {
           </Link>
           <text x="140" y="146" className="map-line">Bus and motorbike</text>
           <text x="1130" y="368" textAnchor="end" className="map-line">Rail</text>
-          <text x="140" y="526" className="map-line">Places</text>
+          <text x="70" y="526" className="map-line">Places</text>
           <text x="1110" y="526" textAnchor="end" className="map-line">Calmer streets</text>
           <text x="70" y="368" className="map-line">On foot</text>
         </svg>

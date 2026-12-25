@@ -4,6 +4,39 @@ These are first-hand experiences from the owner. Every design choice on the site
 
 ---
 
+## Musty car park to café crescent (2026-12-25)
+*Drives: the scrolling car park on the main page (`/#carpark`) and Goal 3.*
+
+> "imagine if there are buildings and cafes like the Bukit Tunku at the [hypermarket] carpark. It would attract more ppl to gather."
+
+- He sent two satellite views: the curved shop row round a garden in Bukit Tunku, and the big car park near home. He wants it to feel "more fun as well".
+- "not rebuild the whole hypermarket. but transforming the carpark": the shop itself stays exactly as it is, in view.
+- The old site had a scroll from the musty car park to a bustling place. He wants that back.
+- Don't name the hypermarket or the cafés.
+
+## "Some people will argue on the economics" (2026-12-25)
+*Drives: `/worth-it` and `/nuclear-101`.*
+
+- Explain how the ideas improve people's lives and the economy, for people who only ask about money.
+- One crash course page on nuclear for people who don't understand it. Keep it friendly: don't mock the reader.
+
+## Driving on the DASH (2026-12-25)
+*Drives: `/ideas#highways` and `/jalan-kita#under`.*
+
+- Force highway developers to include a railway or a bus lane if they want approval.
+
+## Build our own trains (2026-12-25)
+*Drives: `/ideas#trains`.*
+
+- Malaysia always has trouble ordering and maintaining trains and getting parts, and waits for deliveries when it runs short. He wants Proton or Perodua to build trains.
+- "if we want to really boost our manufacturing prowess, we need more energy, and nuclear is where its at" (also drives `/clean-energy`).
+- He had heard KTMB itself would be leased out. The fact check on the page corrects it: the trains would be leased, not KTMB.
+
+## One strong commission (journal, 2026-11-04)
+*Not on the site yet. His own notes say it needs work first.*
+
+- Bring back an independent land transport commission above every operator, use cameras to protect bus lanes, prove it on one corridor, then go national.
+
 ## RM16 for a short ride: just take the bus
 *Drives: `/ideas#buses` and `/3d/buses`, "What if the bus just came?".*
 

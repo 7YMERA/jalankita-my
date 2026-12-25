@@ -5,7 +5,7 @@ import Compare from "@/components/Compare";
 import { RouteShield } from "@/components/Mark";
 import { buttonVariants } from "@/components/ui/button";
 import { ideas } from "@/content/ideas";
-import { fixes, goals, path } from "@/content/plan";
+import { fixes, goals, path, under } from "@/content/plan";
 import { EVIDENCE_ITEMS } from "@/src/evidence.js";
 import { PERSONAS, TIMELAPSE_PHASES } from "@/src/v2/data.js";
 
@@ -16,6 +16,7 @@ export const metadata: Metadata = {
 
 const contents = [
   ...goals.map((g) => ({ id: g.id, text: g.title })),
+  { id: "under", text: "Under the highway" },
   { id: "fixes", text: "Smaller fixes" },
   { id: "decade", text: "Year by year" },
   { id: "tradeoffs", text: "Who gives something up" },
@@ -107,6 +108,45 @@ export default function PlanPage() {
             </section>
           ))}
 
+          <section id="under" aria-labelledby="under-title">
+            <h2 id="under-title" className={h2}>
+              {under.title}
+            </h2>
+            {under.body.map((p) => (
+              <p key={p} className="mt-5 text-lead">
+                {p}
+              </p>
+            ))}
+            <div className="mt-8">
+              <Compare before={under.before} after={under.after} beforeAlt={under.beforeAlt} afterAlt={under.afterAlt} label={under.title} />
+            </div>
+            <div className="mt-8 grid gap-8 sm:grid-cols-2">
+              <div>
+                <h3 className="text-h3">What gets built</h3>
+                <ul className="mt-2 list-disc space-y-2 pl-5 marker:text-brand">
+                  {under.does.map((d) => (
+                    <li key={d}>{d}</li>
+                  ))}
+                </ul>
+              </div>
+              <div>
+                <h3 className="text-h3">What it costs you</h3>
+                <p className="mt-2">{under.cost}</p>
+              </div>
+            </div>
+            <blockquote className="mt-10 font-display text-h3 leading-snug font-semibold">
+              “{under.quote.text}”
+              <footer className="mt-2 font-sans text-small font-normal text-muted">{under.quote.place}</footer>
+            </blockquote>
+            <p className="mt-6">
+              {under.proof.text}{" "}
+              <a href={under.proof.source.href} target="_blank" rel="noopener noreferrer" className="link">
+                {under.proof.source.name}
+                <span className="sr-only"> (opens in a new tab)</span>
+              </a>
+            </p>
+          </section>
+
           <section id="fixes" aria-labelledby="fixes-title">
             <h2 id="fixes-title" className={h2}>
               Smaller fixes that matter just as much
@@ -143,6 +183,9 @@ export default function PlanPage() {
               Who gains, and who gives something up
             </h2>
             <p className="mt-4 text-lead">A plan with no downsides is hiding them. These are the ones I know about.</p>
+            <p className="mt-3">
+              For what the country gets back, see <Link href="/worth-it" className="link">Is it worth the money?</Link>
+            </p>
             <div className="mt-4">
               {PERSONAS.map((p) => (
                 <details key={p.id} className="edge group border-x-0 border-b-0 border-border py-1">

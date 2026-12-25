@@ -1,92 +1,85 @@
 import { ArrowRight } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
-import Crossing from "@/components/Crossing";
+import CarPark from "@/components/CarPark";
 import Departures from "@/components/Departures";
-import Street from "@/components/Street";
+import Ride from "@/components/Ride";
 import { buttonVariants } from "@/components/ui/button";
 import { ways } from "@/content/ways";
-import { cn } from "@/lib/cn";
 import { groups } from "@/data/advocates";
 
 export default function Home() {
   return (
     <>
-      <Crossing />
+      <Ride />
 
-      <section id="ways" aria-labelledby="ways-title">
-        <h2 id="ways-title" className="shell pt-20 pb-14 text-hero leading-[0.92] font-black tracking-[-0.035em] sm:pt-28 sm:pb-20">
-          Luck isn’t a plan. <br className="max-sm:hidden" />
-          These are.
-        </h2>
-        {ways.map((w, i) => (
-          <article key={w.id} id={w.id} className={w.look}>
-            <div className="shell grid items-center gap-x-14 gap-y-6 py-14 lg:grid-cols-2 lg:py-20">
-              <Image src={w.img} alt={w.alt} width={1400} height={1000} sizes="(min-width: 1024px) 600px, 100vw" className={cn("rounded-md", i % 2 === 0 && "lg:order-2")} />
-              <div>
-                <h3 className="text-h1">{w.title}</h3>
-                <p className="mt-5 text-lead">{w.body}</p>
-                <p className="mt-6 font-bold">{w.fact}</p>
-                <a href={w.source.href} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center text-small text-current underline underline-offset-4">
-                  {w.source.name}
-                  <span className="sr-only"> (opens in a new tab)</span>
-                </a>
-              </div>
-            </div>
-          </article>
-        ))}
-      </section>
-
-      <section aria-labelledby="jalan-kita" className="pt-20 sm:pt-28">
-        <div className="shell mb-10 grid gap-x-14 gap-y-5 lg:grid-cols-[1.35fr_1fr] lg:items-end">
-          <h2 id="jalan-kita" className="text-h1">
-            Jalan Kita is the whole plan
+      <section id="habits" aria-labelledby="habits-title" className="bg-asphalt text-paint">
+        <div className="shell py-20 sm:py-28">
+          <h2 id="habits-title" className="text-hero leading-[0.92] font-black tracking-[-0.035em]">
+            Three things <br className="max-sm:hidden" />
+            that work anywhere
           </h2>
-          <div>
-            <p className="text-lead">Own lanes for buses and motorbikes, a city around every station, and car parks turned into places for people. By 2036.</p>
-            <div className="mt-4 flex flex-wrap gap-3">
-              <Link href="/jalan-kita" className={buttonVariants({ variant: "primary" })}>
-                Read Jalan Kita
-              </Link>
-              <Link href="/ideas" className={buttonVariants()}>
-                See the map of ideas
-              </Link>
-            </div>
+          <div className="mt-14 grid gap-6 lg:grid-cols-3">
+            {ways.map((w) => (
+              <article key={w.id} id={w.id} className={`habit ${w.look}`}>
+                <Image src={w.img} alt={w.alt} width={1400} height={1000} sizes="(min-width: 1024px) 400px, 100vw" />
+                <div>
+                  <h3 className="text-h2">{w.title}</h3>
+                  <p className="mt-3">{w.body}</p>
+                  <p className="mt-4 font-bold">{w.fact}</p>
+                  <a href={w.source.href} target="_blank" rel="noopener noreferrer" className="mt-auto inline-flex min-h-11 items-center text-small text-current underline underline-offset-4">
+                    {w.source.name}
+                    <span className="sr-only"> (opens in a new tab)</span>
+                  </a>
+                </div>
+              </article>
+            ))}
           </div>
         </div>
-        <Street />
       </section>
 
-      <section aria-labelledby="access" className="shell pt-20 sm:pt-28">
-        <h2 id="access" className="max-w-4xl text-h1">
-          From your front door to your seat, without one step
-        </h2>
-        <p className="mt-5 max-w-2xl text-lead">
-          If someone in a wheelchair can do the whole trip alone, everyone can. Sidewalk, crossing, bus, station, train: one broken link and it’s a car trip again.
-        </p>
-        <Image
-          src="/img/link-overview.webp"
-          alt="3D render from above: homes on one side of a street, a raised crossing, a covered walk, bus bays and bike parking, all leading to one station entrance"
-          width={1600}
-          height={900}
-          sizes="(min-width: 1248px) 1168px, 100vw"
-          className="mt-10 rounded-md"
-        />
-        <Link href="/oku-safety" className="link mt-4 inline-flex min-h-11 items-center gap-2">
-          Follow the trip, step by step <ArrowRight className="size-5 shrink-0" aria-hidden="true" />
-        </Link>
-      </section>
-
-      <section aria-labelledby="energy" className="bg-lane-moto text-asphalt">
-        <div className="shell py-20 sm:py-24">
-          <h2 id="energy" className="max-w-4xl text-h1">
-            Electric trains need clean power. I’d go nuclear.
+      <section id="carpark" aria-labelledby="carpark-title" className="carpark-section">
+        <div className="shell pt-20 pb-6 sm:pt-28">
+          <h2 id="carpark-title" className="max-w-4xl text-h1">
+            From musty car park to where everyone hangs out
           </h2>
           <p className="mt-5 max-w-2xl text-lead">
-            For the same electricity, nuclear causes over 99% fewer deaths than coal. It’s also slow and expensive to build, and I don’t hide that.
+            Near my home there’s a hypermarket with a car park the size of a neighbourhood. I’d leave the shop alone and change the car park. Keep scrolling.
           </p>
-          <Link href="/clean-energy" className="mt-5 inline-flex min-h-11 items-center gap-2 font-bold text-asphalt underline decoration-2 underline-offset-4">
-            The case, and the fact check <ArrowRight className="size-5 shrink-0" aria-hidden="true" />
+        </div>
+        <CarPark />
+      </section>
+      <div className="bg-[#10263f] text-paint">
+        <div className="shell flex flex-wrap items-center gap-x-8 gap-y-4 py-10">
+          <p className="max-w-2xl text-lead">Same hypermarket, new front yard. The difference is that you’d want to stay.</p>
+          <Link href="/jalan-kita#goal-3" className={buttonVariants({ className: "border-paint bg-paint text-[#14191f] hover:bg-white hover:text-[#14191f]" })}>
+            How it would happen
+          </Link>
+        </div>
+      </div>
+
+      <section aria-labelledby="doors">
+        <h2 id="doors" className="sr-only">
+          Two questions everyone asks
+        </h2>
+        <div className="doors">
+          <Link href="/worth-it" className="door bg-lane-moto text-[#14191f]">
+            <Image src="/img/trains-here.webp" alt="" width={1600} height={900} sizes="(min-width: 1024px) 50vw, 100vw" />
+            <span className="door-text">
+              <strong>“Who’s going to pay for this?”</strong>
+              <span>
+                Is it worth the money <ArrowRight className="size-6 shrink-0" aria-hidden="true" />
+              </span>
+            </span>
+          </Link>
+          <Link href="/nuclear-101" className="door bg-[#cfe6f5] text-[#14191f]">
+            <Image src="/img/reactor.webp" alt="" width={1600} height={800} sizes="(min-width: 1024px) 50vw, 100vw" />
+            <span className="door-text">
+              <strong>“Nuclear? Isn’t that dangerous?”</strong>
+              <span>
+                Take the crash course <ArrowRight className="size-6 shrink-0" aria-hidden="true" />
+              </span>
+            </span>
           </Link>
         </div>
       </section>
@@ -110,28 +103,6 @@ export default function Home() {
                 <li key={p.name}>{p.name}</li>
               ))}
           </ul>
-        </div>
-      </section>
-
-      <section aria-labelledby="explore" className="bg-sunk">
-        <div className="shell grid gap-x-12 gap-y-8 py-20 lg:grid-cols-[1fr_1.45fr] lg:items-center">
-          <div>
-            <h2 id="explore" className="text-h1">
-              Walk around in it
-            </h2>
-            <p className="mt-5 text-lead">Kota Kita is a whole 3D city built on this plan. Walk it, ride the MRT, or drive the bus.</p>
-            <Link href="/explore" className={buttonVariants({ variant: "primary", className: "mt-6" })}>
-              Explore in 3D
-            </Link>
-          </div>
-          <Image
-            src="/img/city.webp"
-            alt="Street view in Kota Kita: a blue bus lane, yellow motorbike lane and green bike track running towards the Kuala Lumpur skyline"
-            width={1440}
-            height={810}
-            sizes="(min-width: 1024px) 720px, 100vw"
-            className="rounded-md"
-          />
         </div>
       </section>
 
