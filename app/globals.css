@@ -374,7 +374,7 @@ main:focus-visible {
 
 /* The hypermarket car park. Same idea as the crossing: scrolling builds it, and the sky goes from day to evening. */
 .carpark-section { background: #a9d4ee; color: #14191f; }
-.carpark { height: 560svh; background: color-mix(in srgb, #10263f var(--night, 0%), #a9d4ee); }
+.carpark { height: calc(var(--steps, 6) * 93svh); background: color-mix(in srgb, #10263f var(--night, 0%), #a9d4ee); }
 .carpark-stage { position: sticky; top: 0; height: 100svh; overflow: hidden; }
 .carpark-stage :is(img, canvas) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .carpark-stage picture:has(+ canvas[data-ready]) { visibility: hidden; }

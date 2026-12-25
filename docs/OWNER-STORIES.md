@@ -2,7 +2,60 @@
 
 These are first-hand experiences from the owner. Every design choice on the site should answer at least one of them. Keep them in the owner's words where possible, and add new ones at the top.
 
+## Every idea, and where it lives
+
+| Idea | On the site | Status |
+| --- | --- | --- |
+| Own lanes for buses and motorbikes | `/jalan-kita#goal-1`, `/3d/drive` | Live |
+| A city around every station, grand stations | `/jalan-kita#goal-2` | Live |
+| Car parks into places for people, café crescent | `/jalan-kita#goal-3`, `/#carpark` | Live |
+| Land under highways as shared space | `/jalan-kita#under` | Live |
+| Walkway and bike lane under the LRT | `/jalan-kita#beams` | Live |
+| Stacked parking at PPRs and condos, and you have to use it | `/jalan-kita#flats` | Live |
+| Courtyard flats | `/courtyard-flats` | Built 2026-12-25 |
+| More buses, no surge pricing | `/ideas#buses`, `/3d/buses` | Live |
+| No new highway without rail or a bus lane | `/ideas#highways` | Live |
+| Trains between states | `/ideas#rail`, Mind the Train | Live |
+| Proton and Perodua build trains | `/ideas#trains` | Live |
+| Recycling points at malls and stations | `/ideas#recycling` | Live |
+| Nuclear for trains and factories | `/clean-energy`, `/nuclear-101` | Live |
+| Driving courses: let people pass first | `/#teach` | Live |
+| Cars climb the sidewalk | `/#sidewalk` | Live |
+| Streets that force low speed | `/#slow` | Live |
+| OKU access, lessons from Singapore | `/oku-safety` | Live |
+| Is it worth the money? | `/worth-it` | Live |
+| Credit the people already doing the work | `/people` | Live |
+| Early versions of both sites | `/early-days` | Built 2026-12-25 |
+| One strong transport commission | Not on the site | Parked: needs who appoints the board, camera data rules and pilot costs |
+| Social posting, logins, community wall | Removed | Dropped by the owner |
+
 ---
+
+## Courtyard flats (2026-12-25)
+*Drives: `/courtyard-flats`.*
+
+> "This kind of concept is cool and good."
+
+- He sent a [reel by mossfieldnotes](https://www.instagram.com/reel/DhWHt8ERJtc/) based on Alicia Pederson's courtyard urbanism. Ours is our own model and credits both.
+- Malaysian changes: shade and gaps for wind, a kaki lima on the street, a lift at every entrance, cars stacked first. For new flats only: nobody's home is knocked down.
+
+## His own line for the site (2026-12-25)
+*Drives: the home page and the README. Never reword it, only add under it.*
+
+> "what if i were to have power to change my country in 10 years? what would i do?"
+
+## Lintas dengan selamat dan tak harapkan nasib (2026-12-25)
+*Drives: the three points on the main page (`/#teach`, `/#sidewalk`, `/#slow`).*
+
+- Mindset alone isn't enough. Add a course that teaches drivers to respect pedestrians and let them pass before moving.
+- Cars should ride up over the sidewalk to enter offices and homes, which shows that people walking have right of way.
+- In dense cities, build things that slow cars, so the speed limit is kept.
+
+## Recycling at the mall (2026-12-25)
+*Drives: `/ideas#recycling`.*
+
+- He recycled 28.0 kg at a mall's recycling centre and thinks every mall and hypermarket should have one, for clothes too, with points or a bit of cash back.
+- Photos with other people in them aren't used.
 
 ## Musty car park to café crescent (2026-12-25)
 *Drives: the scrolling car park on the main page (`/#carpark`) and Goal 3.*
@@ -23,7 +76,7 @@ These are first-hand experiences from the owner. Every design choice on the site
 ## Driving on the DASH (2026-12-25)
 *Drives: `/ideas#highways` and `/jalan-kita#under`.*
 
-- PPRs and condos: stack the parking instead of flat gravel, and use the land for places to explore. Residents have to use it: the bay is part of the rent and the ground closes to cars.
+- PPRs and condos: stack the parking instead of flat gravel, and use the land for places to explore. Residents HAVE to use it: he was shocked that people skip it over the fee when they already pay rent. So the bay is part of the rent and the ground closes to cars.
 - Covered walkways hung under elevated LRT and highway beams. Shaded, Hong Kong feel. Bike lanes there too, like Xiamen and parts of Penang.
 - Force highway developers to include a railway or a bus lane if they want approval.
 

@@ -60,7 +60,7 @@ async function open(url, { w = 1440, h = 900, reduce = true, wait = 5000 } = {})
 }
 
 // ── suites ─────────────────────────────────────────────────────────────────
-const PAGES = arg('pages') ? arg('pages').split(',') : ['', 'jalan-kita', 'oku-safety', 'clean-energy', 'ideas', 'worth-it', 'nuclear-101', 'explore', 'people', 'early-days', 'about', '3d/map', '3d/drive', '3d/klang-valley', '3d/play', '3d/city.html', '3d/buses'];
+const PAGES = arg('pages') ? arg('pages').split(',') : ['', 'jalan-kita', 'oku-safety', 'clean-energy', 'ideas', 'worth-it', 'nuclear-101', 'courtyard-flats', 'explore', 'people', 'early-days', 'about', '3d/map', '3d/drive', '3d/klang-valley', '3d/play', '3d/city.html', '3d/buses'];
 
 async function suitePages() {
   for (const url of PAGES) for (const [w, h] of [[1440, 900], [390, 844]]) {

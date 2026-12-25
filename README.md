@@ -59,6 +59,7 @@ There’s more on the [map of ideas](https://kakilima-my.vercel.app/ideas).
 | Page | What’s there |
 |---|---|
 | [Jalan Kita](https://kakilima-my.vercel.app/jalan-kita) | The plan, what it costs and who gives something up |
+| [Courtyard flats](https://kakilima-my.vercel.app/courtyard-flats) | New flats around a garden every kitchen can see |
 | [OKU safety](https://kakilima-my.vercel.app/oku-safety) | One trip from front door to train seat, without a single step |
 | [Clean energy](https://kakilima-my.vercel.app/clean-energy) | Why I’d run the trains on nuclear, fact checked |
 | [Nuclear crash course](https://kakilima-my.vercel.app/nuclear-101) | How a reactor works, with a quiz |

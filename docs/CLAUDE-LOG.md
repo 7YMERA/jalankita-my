@@ -2,6 +2,8 @@
 
 ## 2026-12-25 Car park scroll, under the highway, two new ideas
 - [Pull request 1](https://github.com/7YMERA/kakilima-my/pull/1) merged 2026-12-25: the new site is live on `kakilima-my.vercel.app`.
+- New `/courtyard-flats`: a scroll scene (`components/Courtyard.tsx`, frames from `blender/scripts/integration/courtyard.py`), then the catch and a fact check. `components/Film.tsx` now runs both this and the car park. Lift costs and the number of homes aren't worked out.
+- `docs/OWNER-STORIES.md` starts with an index of every idea and where it lives. Update it when an idea is added, moved or dropped.
 - New `/early-days` (`content/early-days.ts`): both sites' history from the first commits, two lines joining at the merge. Pictures in `public/img/early` are old commits, built and photographed. The first manifesto shows the owner's age and job and some old buses show the route number, so those frames are left out: keep it that way. When something is retired, add it there.
 - Phones come first: most visitors open the link on one. The ride shows one slim sign with the words swapping by year, the camera stands further back, and long lists on Jalan Kita fold (`Fold.tsx`). In the 3D world the railway runs through the station, the KL street ends at a roundabout and the power plant has its own headland.
 - Drive my bus (`drive.html`, `src/journey/drive.js`) takes Kota Kita's place on Explore, in the footer and in goal 1. The owner called Kota Kita ugly. Kota Kita is deleted (owner's OK, 2026-12-25); the last commit with it is `7a67962`.
