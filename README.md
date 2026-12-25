@@ -92,6 +92,7 @@ Plain HTML5, Vanilla CSS, Vanilla JS (ES modules) + Three.js `0.128.0` from npm,
 | `src/scene.js` | Complete Three.js 3D Malaysian metropolis engine (see breakdown below). |
 | `src/scenarioCopy.js` | Short captions for the five scenarios played by scroll in `#stage-widen`. |
 | `src/simulator.js` | The congestion game on `play.html` (no longer in the scroll page). Induced Demand Test: the control panel and metrics. It drives the live 3D city (`ManifestoScene.setSimScenario`) while its section is on screen. Four steps: status quo, Bypass 2 (more flyovers), Bypass 3 (even more), mass rail instead. The copy's position: cars cause congestion, not people; mass transit fixes it; it is not too late for Malaysia. Metrics are an illustrative model and say so on the page. |
+| `buses.html`, `src/buses.js` | "What if the bus just came?": a small toy on bus frequency, built from the transit kit. |
 | `src/audio.js` | Scroll-driven Web Audio soundscape plus optional LRT pledge chime, tactile transit tick, and Bus 750 horn SFX. |
 | `src/whimsy.js` | Witness Pledge celebration (chime + self-cleaning RapidKL confetti burst), Share Manifesto button & toast (mobile Web Share / desktop clipboard fallback), micro-SFX wiring, and `H` Bus 750 jam-horn easter egg. |
 | `src/whimsy.css` | Styles for `.creed-actions`, `.share-btn`, `.share-toast` (clears `#compare-dock`), CTA sheen sweep, RapidKL-palette confetti burst, and reduced-motion parity. |

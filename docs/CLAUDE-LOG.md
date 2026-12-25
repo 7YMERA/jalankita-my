@@ -1,5 +1,10 @@
 # Jalan Kita (jalankita-my, formerly ruangkita-my / alif-manifesto) handoff & agent log
 
+## 2026-12-25 "More buses" suggestion (`suggestion/more-buses`, not merged)
+- New `buses.html` with `src/buses.js` and `src/buses.css`, all from the transit kit: slide how often the bus comes and watch the stop clear or people give up and take a car. Linked from the Build Street bar as "More buses".
+- Real: average wait is half the gap, buses needed is loop over gap, My50 is RM50. Toy: crowd size and patience, and the page says so. RM16 is one quote the owner got.
+- Added to `vite.config.js` and the smoke test pages. Software rendering only, no real phone.
+
 - Audio: city page now uses the landing's unified ambience engine (one Sound panel in the dock, scene-aware via `zoneAt`). Story narration ducking and scene cues go through new `amb.duck` / `amb.cue` in `src/ambience/engine.js`; `cityaudio.js` deleted. Finale ribbons brightened.
 ## 2026-12-19 First-visit onboarding as a phone sheet (stopped early)
 - "Three places to start" is now a compact bottom sheet on phones (was a 400 px floating card over the dock); swipe down or Got it closes it (`.onb` added to `swipe.js`). Rules at the end of `mobile.css`. Checked at 390x844 only.

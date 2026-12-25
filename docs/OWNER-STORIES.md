@@ -4,6 +4,14 @@ These are first-hand experiences from the owner. Every design choice on the site
 
 ---
 
+## RM16 for a short ride: just take the bus
+*Drives: `buses.html`, "What if the bus just came?" (suggestion, not merged).*
+
+> "hell na bro. im catching the bus"
+
+- He saw RM16 on Grab for a short ride in Shah Alam and took the bus. His question: why doesn't the country have more buses?
+- The bus has to come often enough that nobody checks the timetable. More buses only work with their own lane (Goal 1).
+
 ## Dream transit: build it like the Elizabeth line
 *Drives: the Dream transit stage and its tour site; bus fills, the Goal 2 camera, real bus turns, no crossroads on the highway, the KL skyline.*
 

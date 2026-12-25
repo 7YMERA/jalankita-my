@@ -66,7 +66,7 @@ async function open(url, { w = 1440, h = 900, reduce = true, wait = 5000 } = {})
 }
 
 // ── suites ─────────────────────────────────────────────────────────────────
-const PAGES = ['', 'city3d.html', 'play.html', 'transit.html', 'city.html', 'offline.html'];
+const PAGES = ['', 'city3d.html', 'play.html', 'transit.html', 'city.html', 'buses.html', 'offline.html'];
 
 async function suitePages() {
   for (const url of PAGES) for (const [w, h] of [[1440, 900], [390, 844]]) {

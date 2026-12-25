@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>One more bus · Jalan Kita</title>
+  <meta name="description" content="Slide the timetable and watch a bus stop fill up or clear out. A toy about how often the bus should come.">
+  <meta name="theme-color" content="#0047ab">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Albert+Sans:wght@400;500;600;700&family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&display=swap">
+  <link rel="stylesheet" href="./src/buses.css">
+</head>
+<body>
+  <header class="bz-top"><a href="./index.html">&larr; Jalan Kita</a></header>
+  <main>
+    <section class="bz-stage">
+      <div class="bz-head">
+        <h1>What if the bus just came?</h1>
+        <p>A short ride in Shah Alam was RM16 on Grab one night. I took the bus. It should always be the easy choice.</p>
+      </div>
+      <canvas id="bz-cv" role="img" aria-label="A bus stop beside a bus lane and two car lanes. People gather at the stop, board when a bus comes, or give up and take a car."></canvas>
+      <div class="bz-dock">
+        <label for="bz-every">A bus every <output id="bz-out" for="bz-every">30 minutes</output></label>
+        <input id="bz-every" type="range" min="3" max="45" step="1" value="30">
+        <div class="bz-pre" role="group" aria-label="Quick settings">
+          <button type="button" data-every="45">45 min</button><button type="button" data-every="20">20 min</button><button type="button" data-every="10">10 min</button><button type="button" data-every="5">5 min</button>
+        </div>
+        <button type="button" id="bz-play" class="bz-play" aria-pressed="false">Pause</button>
+      </div>
+    </section>
+
+    <section class="bz-nums" aria-label="What this timetable means">
+      <p><b id="n-wait">15 min</b>average wait if you just turn up</p>
+      <p><b id="n-bus">2 buses</b>to run a 45-minute loop</p>
+      <p><b id="n-on">0</b>caught the bus so far</p>
+      <p><b id="n-off">0</b>gave up and took a car</p>
+    </section>
+    <p class="bz-say" id="bz-say" role="status"></p>
+
+    <section class="bz-pay">
+      <h2>RM50 is about three of those rides</h2>
+      <div class="bz-two">
+        <div><b>RM48</b><span>Three short Grab rides at RM16</span></div>
+        <div class="is-bus"><b>RM50</b><span>A My50 pass: 30 days of Rapid KL trains and buses, for Malaysians</span></div>
+      </div>
+      <p>The price is already good. The wait is the problem, and only more buses, in their own lane, fix that.</p>
+      <a class="bz-go" href="./play.html">Build a street with a bus lane</a>
+    </section>
+
+    <section class="bz-how">
+      <h2>What is real and what is a toy</h2>
+      <ul>
+        <li>Average wait is half the gap between buses, if they keep to time and you turn up at random.</li>
+        <li>Buses needed is the loop time divided by the gap, rounded up. It leaves out spares and driver breaks.</li>
+        <li>The crowd is a toy. One second is one minute, 40 people an hour turn up, a bus fits 40, and each person gives up after 12 to 25 minutes. Those numbers are my guess, not a survey.</li>
+        <li>RM16 is one quote I got on one evening. Fares change all the time.</li>
+        <li>The My50 price is from <a href="https://paultan.org/2025/12/17/prices-of-some-rapid-kl-passes-to-be-adjusted-from-jan-1-2026-my50-emas-mesra-remains-unchanged/" target="_blank" rel="noopener">paultan.org, December 2025</a>.</li>
+      </ul>
+    </section>
+  </main>
+  <script type="module" src="./src/buses.js"></script>
+</body>
+</html>
