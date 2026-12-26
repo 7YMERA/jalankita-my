@@ -9,6 +9,7 @@
 - `lanes-*` and `station-*` pictures redone in `visions.py`. The old pairs came from two different models, so buildings seemed to vanish in 2036. Rule: a before and after pair keeps every building.
 - Drive my bus rebuilt in `src/drive/`: a 1.4 km winding road through a taman, shop lots, a park and school, a mall, flats and a masjid, then KL. Open the doors, people tap in and get off, wait at zebras, change lanes, honk, and switch between the outside, inside and driver's view.
 - [Pull request 5](https://github.com/7YMERA/kakilima-my/pull/5), merged 2026-12-26 and live.
+- [Pull request 7](https://github.com/7YMERA/kakilima-my/pull/7), merged 2026-12-26: the slower README videos.
 - README videos are slow and 16:9 (the owner's rule, 2026-12-26): at most three places or long shots in about 15 seconds, melting back to the start so they loop. GIFs are 800 x 450. `ride.gif` and `drive.gif` also show on his GitHub profile from `main`, so show him before merging.
 - `docs/clips/*.mp4` are HD versions of the README GIFs, for the owner's portfolio site. Remake both when a scene changes, and keep the names. The portfolio itself is updated in its own repo, not from here.
 - [Pull request 6](https://github.com/7YMERA/kakilima-my/pull/6), merged 2026-12-26 and live: the train meme and ticket demand.
