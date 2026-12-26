@@ -118,6 +118,28 @@ export default function Home() {
         </div>
       </section>
 
+      <section aria-labelledby="just-trains" className="bg-[#fff] text-[#14191f]">
+        <div className="shell grid gap-x-14 gap-y-8 py-20 lg:grid-cols-[1.35fr_1fr] lg:items-center">
+          <Image
+            src="/img/train-meme.webp"
+            alt="Meme. On the left, a crying face shouts: “The self-driving car problem will be solved by roads built for self-driving cars.” On the right, a calm bearded man, with a photo of railway tracks where his eyes should be."
+            width={1800}
+            height={903}
+            sizes="(min-width: 1024px) 700px, 100vw"
+            className="w-full"
+          />
+          <div>
+            <p className="text-lead">if only there was a road for self driving cars that can bring many people at once and doesnt have to experience traffic jams.</p>
+            <h2 id="just-trains" className="mt-4 text-h1">
+              my brother thats just trains <span aria-hidden="true">😭😭😭</span>
+            </h2>
+            <Link href="/ideas#rail" className={buttonVariants({ className: "mt-7 border-lane-bus bg-lane-bus text-paint hover:bg-asphalt hover:text-paint" })}>
+              Where I’d put the trains
+            </Link>
+          </div>
+        </div>
+      </section>
+
       <section aria-labelledby="departures" className="bg-asphalt text-paint">
         <div className="shell py-20 sm:py-28">
           <h2 id="departures" className="text-h1">

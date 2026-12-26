@@ -10,6 +10,7 @@
 - Drive my bus rebuilt in `src/drive/`: a 1.4 km winding road through a taman, shop lots, a park and school, a mall, flats and a masjid, then KL. Open the doors, people tap in and get off, wait at zebras, change lanes, honk, and switch between the outside, inside and driver's view.
 - [Pull request 5](https://github.com/7YMERA/kakilima-my/pull/5), merged 2026-12-26 and live.
 - `docs/clips/*.mp4` are HD versions of the README GIFs, for the owner's portfolio site. Remake both when a scene changes, and keep the names. The portfolio itself is updated in its own repo, not from here.
+- "my brother thats just trains" on the main page, just before the departures board (`public/img/train-meme.webp`). His caption stays word for word. The name, handle and photo of the person who posted the quote are left out on purpose.
 - The owner's nuclear meme sits beside the chart on `/clean-energy`: `public/img/nuclear-meme.webp`, upscaled from the small copy on his portfolio, with the words set again in a real font.
 - The game now has a button in the bar on every page, a button in the opening, and its own section with a film right after the ride (`components/DriveTeaser.tsx`).
 
