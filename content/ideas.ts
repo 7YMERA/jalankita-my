@@ -123,10 +123,10 @@ export const ideas: Idea[] = [
     checks: [
       {
         claim: "About 40,000 ECRL tickets sold in three hours",
-        finding: "True. Sales opened at noon on 5 December 2026 and nearly 40,000 were gone by 3 p.m. It was 111,000 after four days, and the line opened on 12 December.",
+        finding: "True. Sales opened at noon on 5 December 2026 and nearly 40,000 were gone by 3 p.m. It was 120,000 after a week, and the line opened on 12 December.",
         sources: [
           { name: "New Straits Times", href: "https://www.nst.com.my/news/nation/2026/12/1593015/nearly-40000-ecrl-tickets-sold-three-hours" },
-          { name: "paultan.org", href: "https://paultan.org/2026/12/10/111000-ecrl-tickets-sold-30-promo-still-available/" },
+          { name: "Malay Mail", href: "https://www.malaymail.com/news/malaysia/2026/12/12/ecrl-sells-120000-tickets-in-first-seven-days-more-bookings-expected-ahead-of-festive-seasons/246957" },
         ],
       },
       {
