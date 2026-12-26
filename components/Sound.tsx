@@ -26,7 +26,7 @@ export function SoundButton() {
       className={cn("flex min-h-11 min-w-11 cursor-pointer items-center justify-center gap-2 rounded-md px-2.5 font-bold", on ? "bg-brand text-brand-ink" : "text-text hover:bg-sunk hover:text-brand")}
     >
       <Icon className="size-6" aria-hidden="true" />
-      <span className="max-sm:hidden">Sound {on ? "on" : "off"}</span>
+      <span className="max-xl:hidden">Sound {on ? "on" : "off"}</span>
     </button>
   );
 }

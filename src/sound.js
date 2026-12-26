@@ -41,10 +41,10 @@ export const sound = {
     try { await load(); } catch { on = false; tell(); }
   },
   mood(m) { const next = { ...want, ...m }; if (Object.keys(next).every((k) => Math.abs(next[k] - want[k]) < 0.02)) return; want = next; mix(); },
-  /** Short notes for things the visitor does: 'board', 'lane', 'arrive'. In key with the music. */
+  /** Short notes for things the visitor does: 'lane', 'arrive', and on the bus 'tap', 'bell', 'door', 'horn'. In key with the music. */
   cue(name) {
     if (!on || !gains) return;
-    const notes = { board: [81, 86], lane: [74, 78, 81, 86], arrive: [74, 78, 81, 86, 90] }[name]; if (!notes) return;
+    const notes = { board: [81, 86], lane: [74, 78, 81, 86], arrive: [74, 78, 81, 86, 90], tap: [93], bell: [88, 84], door: [62, 57], horn: [57, 61] }[name]; if (!notes) return;
     notes.forEach((n, i) => { const t = ctx.currentTime + i * 0.09, o = ctx.createOscillator(), g = ctx.createGain(); o.frequency.value = 440 * 2 ** ((n - 69) / 12); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.09, t + 0.008); g.gain.exponentialRampToValueAtTime(0.0008, t + 0.7); o.connect(g).connect(master); o.start(t); o.stop(t + 0.75); });
   },
   onChange(f) { heard.add(f); return () => heard.delete(f); },

@@ -44,7 +44,7 @@ export function personas(ev, st) {
   const cross = crossingWidth(L);
   const rainy = st.rain;
   const aminah = clamp(100 - (cross - 14) * 1.8 + (L.walk - 2) * 14 + (L.wall ? 6 : 0) + (L.moto || L.bike ? 6 : 0) - (L.cars >= 4 ? 16 : 0), 5, 98);
-  const ali = clamp((L.bus ? 62 + (40 - ev.busMin) * 1.4 + (ev.shade >= 70 ? 8 : 0) : 100 - ev.busMin * 1.9 - (L.cars >= 4 ? 8 : 0)) - (rainy && ev.shade < 55 ? 14 : 0), 5, 98);
+  const ali = clamp((L.bus ? 62 + (75 - ev.busMin) * .72 + (ev.shade >= 70 ? 8 : 0) : 100 - ev.busMin * 1.01 - (L.cars >= 4 ? 8 : 0)) - (rainy && ev.shade < 55 ? 14 : 0), 5, 98);
   const siti = clamp((L.moto ? 86 : 30) + (L.wall ? 4 : 0) - (L.cars >= 4 ? 10 : 0) - (rainy && !L.moto ? 10 : 0), 5, 98);
   const ravi = clamp((L.bike ? 82 : 14) + (L.walk >= 2.2 ? 6 : 0) + (L.wall ? 4 : 0) - (L.cars >= 4 ? 8 : 0), 5, 98);
   const zainab = clamp(L.walk < 2 ? 18 + (L.walk - 1.5) * 40 : 48 + (L.walk - 2) * 45, 8, 96) - (L.overTotal > 0.1 ? 15 : 0) - (rainy && ev.shade < 55 ? 8 : 0);
@@ -72,10 +72,10 @@ const MISSIONS = [
     ]
   },
   {
-    id: 'bus', title: 'Beat the 40-minute bus', start: 'federal',
-    brief: 'The 18 km bus takes 40 minutes. Get it to 25 or less without leaving drivers with a single lane.',
+    id: 'bus', title: 'Beat the 75-minute trip', start: 'federal',
+    brief: 'Home to work takes 75 minutes. Get it to 43 or less without leaving drivers with a single lane.',
     rules: [
-      ['Bus journey 25 min or less', (c) => c.ev.busMin <= 25],
+      ['Trip to work 43 min or less', (c) => c.ev.busMin <= 43],
       ['At least 2 car lanes each way', (c) => c.state.cars >= 2],
       ['Fits inside 36.0 m', (c) => c.ev.layout.overTotal <= 0.05]
     ]

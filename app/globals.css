@@ -368,30 +368,36 @@ main:focus-visible {
   .crossing-signs { display: grid; gap: 1.5rem; margin-top: 2.5rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); }
 }
 
-/* The hypermarket car park. Same idea as the crossing: scrolling builds it, and the sky goes from day to evening. */
+/* 3D films (components/Film.tsx). The sky behind matches the one painted into the film. */
 .carpark-section { background: #a9d4ee; color: #14191f; }
-.carpark { height: calc(var(--steps, 6) * 93svh); }
-/* The sky is on the stage, not the whole scroll: repainting five screens of it made phones stutter. */
-.carpark-stage { position: sticky; top: 0; height: 100svh; overflow: hidden; background: color-mix(in srgb, #10263f var(--night, 0%), #a9d4ee); }
-.carpark-stage :is(img, canvas) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-.carpark-stage picture:has(+ canvas[data-ready]) { visibility: hidden; }
-.carpark-steps li {
-  position: absolute; left: 50%; bottom: 1.5rem; width: min(100% - 2.5rem, 40rem); translate: -50% 1rem; padding: 1rem 1.5rem;
-  border-radius: 8px; background: #14191f; color: #fff; opacity: 0; transition: opacity 0.25s, translate 0.35s;
-}
-.carpark-steps li.is-on { opacity: 1; translate: -50% 0; }
-.carpark-steps h3 { font: 800 clamp(1.35rem, 2vw, 1.7rem)/1.1 var(--font-display); }
-.carpark-steps p { margin-top: 0.35rem; }
-@media (orientation: portrait) {
-  .carpark-stage img { object-fit: contain; object-position: 50% 35%; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .carpark { height: auto; }
-  .carpark-stage { position: static; height: auto; padding-bottom: 3rem; }
-  .carpark-stage canvas { display: none; }
-  .carpark-stage img { position: static; height: auto; }
-  .carpark-steps { display: grid; gap: 1rem; margin-top: 1.5rem; padding-inline: 1.25rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); }
-  .carpark-steps li, .carpark-steps li.is-on { position: static; width: auto; opacity: 1; translate: none; }
+/* the bus game, right after the ride */
+.drive { position: relative; display: grid; align-items: end; min-height: min(46rem, calc(100svh - 3.8rem)); overflow: hidden; background: #14191f; }
+.drive video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.drive-sign { position: relative; width: min(100% - 2rem, 31rem); margin: 1rem 1rem 1.5rem; padding: 1.4rem 1.5rem 1.6rem; border: 5px solid #fff; border-radius: 14px; outline: 4px solid #0b55c4; background: #0b55c4; color: #fff; }
+.drive-sign h2 { font: 850 clamp(2rem, 4.4vw, 3.4rem)/1 var(--font-display); letter-spacing: -0.03em; }
+.drive-sign p { margin-top: 0.7rem; font-size: 1.15rem; line-height: 1.45; }
+.drive-sign a { display: flex; justify-content: center; align-items: center; gap: 0.6rem; min-height: 4rem; margin-top: 1.1rem; padding-top: 0.15rem; border-radius: 10px; background: #ffc02e; color: #14191f; font: 850 1.6rem/1 var(--font-display); text-decoration: none; }
+.drive-sign a:hover { background: #ffd05c; }
+.drive-sign a:focus-visible { outline: 4px solid #fff; outline-offset: 3px; }
+@media (min-width: 64rem) { .drive-sign { margin: 0 0 clamp(2rem, 5vh, 4rem) max(1.5rem, calc((100vw - 80rem) / 2)); } }
+.film { height: calc(100svh - 3.8rem); min-height: 30rem; display: grid; grid-template-rows: minmax(0, 1fr) auto; background: color-mix(in srgb, #10263f var(--night, 0%), #a9d4ee); }
+.film-picture { position: relative; min-height: 0; }
+.film-picture :is(img, video) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.film-words { width: min(100% - 2rem, 46rem); margin: 0 auto 1rem; display: grid; gap: 0.75rem; }
+.film-words ol { display: grid; border-radius: 8px; background: #14191f; color: #fff; }
+.film-words li { grid-area: 1 / 1; padding: 0.9rem 1.25rem; opacity: 0; transition: opacity 0.3s; }
+.film-words li.is-on { opacity: 1; }
+.film-words h3 { font: 800 clamp(1.3rem, 2vw, 1.7rem)/1.1 var(--font-display); }
+.film-words p { margin-top: 0.35rem; }
+.film-bar { flex: 1; min-width: 0; min-height: 3rem; display: grid; align-items: center; cursor: pointer; }
+.film-bar > span { display: block; height: 0.6rem; border-radius: 99px; background: #14191f; padding: 0.15rem; }
+.film-bar > span > span { display: block; height: 100%; border-radius: 99px; background: #ffc02e; transform-origin: left; scale: 0 1; }
+.film-bar:hover > span { outline: 2px solid #14191f; outline-offset: 2px; }
+@media (min-width: 64rem) and (orientation: landscape) {
+  /* the picture fills the screen and the words sit on it */
+  .film { position: relative; display: block; overflow: hidden; }
+  .film-picture { height: 100%; }
+  .film-words { position: absolute; inset: auto 0 1rem; }
 }
 
 /* The home page ride: one 3D map, scrolled from home to KL. The sky colours are set by src/journey/ride.js. */
@@ -413,6 +419,8 @@ body:has(.ride) header.sticky { background: color-mix(in srgb, var(--bg) 97%, tr
 .ride-title .ride-ask + p { margin-top: 0.4rem; }
 @media (max-height: 640px) and (min-width: 760px) { .ride-title { top: 4.9rem; } .ride-title .ride-ask { margin-top: 0.5rem; font-size: 1.15rem; } .ride-title .ride-ask + p { margin-top: 0.15rem; font-size: 1.05rem; } }
 .ride-sound { display: inline-flex; min-height: 48px; align-items: center; gap: 0.6rem; margin-top: 1rem; padding-inline: 1.1rem; border-radius: 8px; background: #fff; color: #14191f; font-weight: 700; cursor: pointer; pointer-events: auto; }
+.ride-drive { margin-left: 0.6rem; background: #ffc02e; text-decoration: none; }
+.ride-drive:hover { background: #fff; }
 .ride-sound:hover, .ride-sound[aria-pressed="true"] { background: #ffc02e; }
 .ride-title.is-away .ride-sound { pointer-events: none; }
 .ride-hint { position: absolute; left: max(1.25rem, 4vw); bottom: calc(6.4rem + var(--lift)); display: inline-flex; min-height: 48px; align-items: center; transition: opacity 0.3s; font-weight: 700; padding: 0 1.1rem; border-radius: 8px; background: #14191f; color: #fff; font-size: 1.05rem; }
@@ -536,3 +544,6 @@ body:has(.ride) header.sticky { background: color-mix(in srgb, var(--bg) 97%, tr
 .early-key [data-line="jalankita"]::before { background: var(--jk); }
 .early-key [data-line="both"]::before { background: var(--one); }
 @media (max-width: 639px) { .early > li { padding: 0 0 3.5rem 2.6rem; } }
+
+/* the two buttons in the opening sit side by side on phones */
+@media (max-width: 420px) { .ride-title .ride-sound { margin: 0.7rem 0.3rem 0 0; padding-inline: 0.5rem; gap: 0.3rem; font-size: 0.92rem; white-space: nowrap; } }

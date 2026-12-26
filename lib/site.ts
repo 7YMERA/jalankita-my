@@ -23,7 +23,7 @@ export const menu: { title: string; pages: Page[] }[] = [
     title: "Play in 3D",
     pages: [
       { href: "/explore", text: "Explore in 3D", note: "All of them, with pictures" },
-      { href: "/3d/drive", text: "Drive my bus", note: "Beat the 2026 jam", plain: true },
+      { href: "/3d/drive", text: "Drive my bus", note: "Pick people up on the way to KL", plain: true },
       { href: "/3d/map", text: "Home to KL", note: "Six stops, two years", plain: true },
       { href: "/3d/play", text: "Street builder", note: "You have 36 metres", plain: true },
       { href: "/3d/buses", text: "Run the bus stop", note: "How often should it come?", plain: true },
@@ -39,6 +39,9 @@ export const menu: { title: string; pages: Page[] }[] = [
     ],
   },
 ];
+
+/** The game, which gets its own button on every page. */
+export const DRIVE = menu.flatMap((g) => g.pages).find((p) => p.href === "/3d/drive")!;
 
 /** Shown in the bar on wide screens. */
 export const navLinks = ["/jalan-kita", "/oku-safety", "/ideas", "/clean-energy", "/people"].map((h) => menu.flatMap((g) => g.pages).find((p) => p.href === h)!);

@@ -74,7 +74,7 @@ export const stops: Stop[] = [
     title: "A name that lasted 86 minutes",
     body: ["At 3:12 pm the manifesto became Ruang Kita. At 4:38 pm it became Jalan Kita. This is a picture from in between."],
     shots: [{ src: "ruang", alt: "The Ruang Kita opening: an empty road beside a viaduct, KL in the haze, and the words 18 km. 40 minutes. Every morning." }],
-    kept: { text: "18 km, 40 minutes and the three goals.", link: { href: "/jalan-kita#goal-1", text: "See goal 1" } },
+    kept: { text: "The 18 km trip to work and the three goals.", link: { href: "/jalan-kita#goal-1", text: "See goal 1" } },
     gone: "Ruang Kita, 1 December to 1 December.",
   },
   {

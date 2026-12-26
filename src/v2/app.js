@@ -1271,7 +1271,7 @@ function initV2App() {
   function syncActionPassSummary() {
     const c = getCommuteState();
     if (passStatEl && c) {
-      passStatEl.textContent = `Illustrative: ~${c.hoursPerYear ?? 307} hrs/yr back (${c.minutesSaved ?? 18} min/trip)`;
+      passStatEl.textContent = `Illustrative: ~${c.hoursPerYear ?? 268} hrs/yr back (${c.minutesSaved ?? 35} min/trip)`;
     }
     if (witnessBtn) {
       witnessBtn.classList.toggle('is-stamped', state.witnessed);
@@ -1320,8 +1320,8 @@ function initV2App() {
       try {
         await exportCommuterPass({
           priority: state.selectedPriority,
-          minutesSaved: c ? c.minutesSaved : 18,
-          hoursPerYear: c ? c.hoursPerYear : 138,
+          minutesSaved: c ? c.minutesSaved : 35,
+          hoursPerYear: c ? c.hoursPerYear : 268,
         });
         MusicEngine.playCue('stamp');
         showToast('Saved your 2036 Commuter Pass!');
@@ -1341,7 +1341,7 @@ function initV2App() {
         canvas,
         title: d ? `KakiLima · ${d.name}` : 'KakiLima · Klang Valley 2036',
         subtitle: d ? d.subtitle : 'Floating Diamond Klang Valley — own lanes, station cities & shared parks.',
-        stat: state.xray ? 'Underground X-Ray · Dream Transit' : (state.year >= 0.5 ? '2036 · 22–26 min*' : '2026 · 40 min jam'),
+        stat: state.xray ? 'Underground X-Ray · Dream Transit' : (state.year >= 0.5 ? '2036 · about 40 min*' : '2026 · 60 to 90 min'),
         stageKey: state.districtId || 'diamond',
         yearLabel: state.year >= 0.5 ? '2036' : '2026',
       });

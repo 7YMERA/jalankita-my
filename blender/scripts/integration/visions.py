@@ -1,7 +1,7 @@
 """Pictures of the owner's stories (docs/OWNER-STORIES.md): the land under an elevated
 highway, a highway that has to carry a train, flats with stacked parking, a walkway hung under the LRT, and trains built here. No brands anywhere.
   MODELS=<unpacked glbs> python visions.py NAME OUT.png [scale] [samples]
-  NAME: shops-now shops-then deck-now deck-then flats-now flats-then walk-now walk-then rule trains
+  NAME: lanes-now lanes-then station-now station-then shops-now shops-then deck-now deck-then flats-now flats-then walk-now walk-then rule trains
 """
 import sys, random
 from kit import *
@@ -350,6 +350,87 @@ def shops(then):
     for i, (x, z, r) in enumerate(((10, 14, 30), (13, 10, 200), (15, 13, 90), (18, 20, 0), (22, 18, 90), (24, 16, 200), (14, 18, 270), (18, 26, 180))): ped((i * 3) % 6, x, z, r, .13)
     for z in range(-52, 58, 9): tree(-68, z, .45); tree(62, z + 3, .45)
 
+def lanes(then):
+    """Goal 1. The same shops, flats and masjid in both years: only the road between them changes."""
+    box(0, 0, 150, 92, '#6e5a45', top=-.3, h=4); box(0, 0, 150, 92, GRASS, top=0, h=.4)
+    for i in range(6): put('kl_shoplot_row', -62 + i * 24.4, -26, rot=-90) if i != 3 else None
+    for i in range(6): put('kl_shoplot_row', -62 + i * 24.4, 26, rot=90) if i in (0, 5) else None
+    street('Surau_Landmark', 11.2, -29, 0, 1.25); box(11.2, -24, 20, 10, NEW, top=.05, h=.1)
+    box(0, 28, 96, 14, '#8cb765', top=.06, h=.1); court(-32, 28, 17, 10, .12); street('Wakaf_Pavilion', -12, 28, 0, 1.4)
+    for x in (8, 22): box(x, 29, 11, 8, '#f0e6d2', top=4.4, h=4.4); box(x, 29, 12, 9, '#c4553e', top=5, h=.6); box(x, 24.9, 8, .2, '#5f7f95', top=3, h=1.8)
+    for x, z in ((-46, 24), (-20, 32), (-3, 25), (-3, 33), (34, 26), (42, 32)): tree(x, z, .42)
+    for i, x in enumerate((-46, -12, 32, 58)):
+        for f in range(7): box(x, -40, 20, 7, ('#f0e6d2', '#e2d6bf')[f % 2], top=(f + 1) * 3.1, h=3.1); box(x, -36.4, 18, .2, '#5f7f95', top=f * 3.1 + 2.4, h=1.3)
+        box(x, -40, 20.6, 7.6, (RED, BUS, BIKE, YEL)[i], top=22.6, h=.9)
+    for x, z in ((-3, -36), (22, -37), (-28, -37), (-72, -38), (71, -36), (-28, 36), (-47, 37), (10, 40), (48, 40), (-68, 40)): tree(x, z, .5)
+    box(0, 0, 150, 40, PAVE, top=.12, h=.2); box(0, 0, 150, 28, ROAD, top=.14, h=.1); box(0, 0, 150, .8, '#cfd3d5', top=.4, h=.4)
+    for s in (-1, 1): lines(-74, 74, s * 4.3, 6, 2.6, .16, y=.17)
+    if not then:
+        for s in (-1, 1):
+            lines(-74, 74, s * 7.8, 6, 2.6, .16, y=.17)
+            for l in (2.5, 6, 9.6):
+                x = -72 + R() * 5
+                while x < 71:
+                    if s > 0 and l > 9 and -7 < x < 9: x = 9.5
+                    car(x, s * l, 90 * s, y=.14); x += 5.9 + R() * 2
+            for i in range(9): put('kl_motorbike_rider', -66 + i * 16 + R() * 6, s * (4.3 if i % 2 else 7.8), rot=90 * s, y=.14)
+            for i in range(6): car(-60 + i * 22 + R() * 6, s * 15.6, 90 * s, y=.12)
+        put('rapidkl_750_bus', 1, 9.6, rot=90, y=.14)
+        for i in range(8): ped(i, -62 + i * 17, 18.4 if i % 2 else -18.4, (90, -90)[i % 2], .12)
+        return
+    for s in (-1, 1):
+        box(0, s * 9.8, 150, 3.5, BUS, top=.16, h=.06); box(0, s * 12, 150, .5, DEEP, top=.95, h=.85)
+        box(0, s * 13.7, 150, 2.8, YEL, top=.17, h=.08); box(0, s * 15.5, 150, .6, DEEP, top=.7, h=.6)
+        box(0, s * 16.8, 150, 1.9, BIKE, top=.17, h=.08); box(0, s * 18.9, 150, 2.2, NEW, top=.18, h=.08)
+        for l, g in ((2.5, 15), (6, 17)):
+            x = -68 + R() * 9
+            while x < 70:
+                if abs(x - 34) > 6: car(x, s * l, 90 * s, y=.14)
+                x += g + R() * 9
+        for i in range(6): put('kl_motorbike_rider', -64 + i * 24 + R() * 8, s * 13.7, rot=90 * s, y=.17)
+        for i in range(8): put('kl_bicycle_rider', -66 + i * 17 + R() * 6, s * 16.8, rot=90 * s, y=.17)
+        for i in range(15): ped(i, -70 + i * 9.8 + R() * 3, s * 18.9, (90, -90)[i % 2], .18)
+        for x in range(-70, 74, 12):
+            if abs(x - 34) > 6: tree(x, s * 15.5, .3, .1)
+    for x, s in ((-44, 1), (0, 1), (22, -1), (-58, -1)): put('rapidkl_750_bus', x, s * 9.8, rot=90 * s, y=.16)
+    box(34, 0, 7.5, 34, '#c4553e', top=.24, h=.2)
+    for i in range(16): box(34, -15.4 + i * 2.05, 5, 1, WHITE, top=.26, h=.05)
+    for i in range(5): ped(i, 32.6 + (i % 3), -10 + i * 4.6, (0, 180)[i % 2], .25)
+
+def station(then):
+    """Goal 2. Nothing that stands today goes: the homes are built on the station car park."""
+    box(0, 4, 156, 112, '#6e5a45', top=-.3, h=4); box(0, 4, 156, 112, GRASS, top=0, h=.4)
+    for i in range(6): put('kl_shoplot_row', -61 + i * 24.4, -43, rot=-90)
+    put('kl_station_grand', 0, -14, rot=90)
+    for s in (-1, 1):
+        box(s * 47.5, -14, 60, 10, '#d5d9db', top=8.4, h=1.4)
+        for z in (-19, -9): box(s * 47.5, z, 60, .3, WHITE, top=9.3, h=1)
+        for x in (32, 50, 68): box(s * x, -14, 2.4, 3, '#c3c7c9', top=7, h=7)
+    box(0, 52, 156, 14, ROAD, top=.06, h=.2); lines(-76, 76, 52, 6, 2.6, .16, y=.09)
+    for i in range(9): car(-72 + i * 17 + R() * 5, 49 if i % 2 else 55, (-90, 90)[i % 2], y=.06)
+    if not then:
+        box(0, 28, 150, 34, '#6f7276', top=.05, h=.2)
+        for z, r in ((14.5, 0), (24, 180), (30, 0), (40, 180)):
+            x = -72
+            while x < 73:
+                box(x - 1.5, z, .14, 5, WHITE, top=.08, h=.04)
+                if R() < .92 and not (z < 16 and abs(x) < 5): car(x, z, r + R() * 3, y=.05)
+                x += 3
+        for i in range(6): ped(i, -30 + i * 11, 19 + (i % 2) * 16, 180, .06)
+        return
+    box(0, 28, 150, 34, NEW, top=.1, h=.2); box(0, 43.4, 156, 3.2, BUS, top=.12, h=.1); box(0, 40.4, 156, 2.4, BIKE, top=.13, h=.1)
+    for n, x in (('TOD_Block_A', -46), ('TOD_Block_C', 46)): put('kl_tod_blocks', x, 24, only=n, size=.86, y=.1)
+    for x in (-22, 22): box(x, 27, 11, 20, '#8cb765', top=.2, h=.2)
+    for x, z in ((-25, 20), (-20, 27), (-25, 34), (25, 20), (20, 27), (25, 34), (-70, 20), (-70, 32), (70, 20), (70, 32), (-10, 36), (10, 36)): tree(x, z, .42, .1)
+    for x, z in ((-20, 21), (20, 34)): street('Wakaf_Pavilion', x, z, 0, 1.2, .2)
+    for x in (-11, 11): street('Pasar_Malam_Stall', x, 17, 0, 1.1, .1); street('Pasar_Malam_Stall', x, 24, 0, 1.1, .1)
+    for x in (-30, 6, 52): put('rapidkl_750_bus', x, 43.4, rot=-90, y=.12)
+    for i in range(34): ped(i, -9 + R() * 18, 13 + R() * 25, R() * 360, .12)
+    for i in range(18): ped(i, -72 + i * 8.4, 37.6 + R(), (90, -90)[i % 2], .12)
+    for i in range(9): put('kl_bicycle_rider', -68 + i * 16, 40.4, rot=(90, -90)[i % 2], y=.13)
+
+if NAME.startswith('lanes'): lanes(NAME == 'lanes-then')
+if NAME.startswith('station'): station(NAME == 'station-then')
 if NAME.startswith('flats'): flats(NAME == 'flats-then')
 if NAME.startswith('walk'): walk(NAME == 'walk-then')
 if NAME.startswith('shops'): shops(NAME == 'shops-then')
@@ -357,6 +438,6 @@ if NAME == 'deck-now': under(0)
 if NAME == 'deck-then': under(1)
 if NAME == 'rule': rule()
 if NAME == 'trains': trains()
-CAM = {'shops': ((1, 5, 1), 300, 20, 43), 'flats': ((-3, 0, 9), 212, 20, 28), 'walk': ((-3, 1, 8), 124, 22, 24), 'deck': ((0, -1, 4), 166, 20, 19), 'rule': ((2, 0, 3.4), 176, 32, 27), 'trains': ((0, -2, 4), 122, 22, 24)}
+CAM = {'lanes': ((-2, 0, 2), 190, 24, 40), 'station': ((0, 6, 6), 236, 20, 30), 'shops': ((1, 5, 1), 300, 20, 43), 'flats': ((-3, 0, 9), 212, 20, 28), 'walk': ((-3, 1, 8), 124, 22, 24), 'deck': ((0, -1, 4), 166, 20, 19), 'rule': ((2, 0, 3.4), 176, 32, 27), 'trains': ((0, -2, 4), 122, 22, 24)}
 t, d, a, e = CAM[NAME.split('-')[0]]
 shoot(OUT, t, d, a, e, lens=62, scale=SCALE, samples=SAMPLES)

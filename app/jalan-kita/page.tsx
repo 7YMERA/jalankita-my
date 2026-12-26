@@ -40,10 +40,10 @@ export default function PlanPage() {
         <div className="grid gap-x-16 gap-y-10 p-6 sm:p-12 lg:grid-cols-2 lg:items-center">
           <div>
             <h2 id="audit" className="text-h2">
-              18 km. 40 minutes. Every morning.
+              18 km. 60 to 90 minutes. Every day.
             </h2>
             <p className="mt-5 max-w-xl text-lead">
-              That’s my bus from Section 13 to Mid Valley, timed on a normal weekday. It isn’t a slow bus. It’s stuck in the same jam as every car around it.
+              That’s from my home to my workplace, by bus. The bus isn’t slow. It’s stuck in the same jam as every car around it.
             </p>
           </div>
           <Commute />
@@ -259,7 +259,7 @@ export default function PlanPage() {
             <h2 id="sources-title" className={h2}>
               Sources and working
             </h2>
-            <p className="mt-4 text-lead">Only the 40-minute bus trip was measured by me. Everything else is public data, published research or a projection, and says so.</p>
+            <p className="mt-4 text-lead">Only the 60 to 90 minutes is from my own trips. Everything else is public data, published research or a projection, and says so.</p>
             <div className="mt-4">
               {EVIDENCE_ITEMS.map((e) => (
                 <details key={e.id} id={`source-${e.id}`} className="edge group border-x-0 border-b-0 border-border py-1">

@@ -44,7 +44,7 @@ export default function CourtyardFlatsPage() {
             Every kitchen should look onto a garden
           </h1>
           <p className="mt-5 max-w-2xl text-lead">
-            Let’s design new flats by fixing one problem at a time. Keep scrolling. No one’s home gets knocked down for this. It’s for the ones we haven’t built yet.
+            Let’s design new flats by fixing one problem at a time. No one’s home gets knocked down for this. It’s for the ones we haven’t built yet.
           </p>
         </div>
         <h2 className="sr-only">From one block to a courtyard, step by step</h2>

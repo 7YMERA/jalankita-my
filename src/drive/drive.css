@@ -1,0 +1,42 @@
+/* Drive my bus (drive.html). Sits on top of journey.css. */
+html, body { background: linear-gradient(#7fc4ec, #e9f4fa); background-attachment: fixed; }
+#cv { height: 100%; cursor: pointer; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.plate { margin: 0; padding: 10px 18px 6px; border-radius: 10px; background: #14191f; color: #fff; font: 850 1.7rem/1 "Overpass Variable", sans-serif; font-variant-numeric: tabular-nums; transition: background .3s, color .3s; }
+.then .plate { background: #ffc02e; color: #14191f; }
+.card { z-index: 2; }
+.card .tip { font-size: 1rem; }
+.card[hidden] { display: none; }
+#say { position: fixed; left: 50%; top: 92px; translate: -50% 0; width: max-content; max-width: calc(100vw - 28px); margin: 0; padding: 10px 18px 8px; border-radius: 10px; background: #14191f; color: #fff; font-weight: 700; text-align: center; transition: opacity .25s; }
+#say:empty { opacity: 0; }
+.pedals { position: fixed; left: 0; right: 0; bottom: 104px; display: flex; justify-content: flex-end; align-items: center; gap: 16px; padding-inline: clamp(14px, 3vw, 36px); pointer-events: none; }
+.pedals[hidden] { display: none; }
+.pedals button { pointer-events: auto; border: 4px solid #fff; border-radius: 16px; font: 850 1.5rem/1.05 "Overpass Variable", sans-serif; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+#go { min-width: 168px; min-height: 92px; background: #0a7a52; color: #fff; }
+#go.down { background: #075a3c; translate: 0 4px; }
+#lane { min-height: 92px; padding: 6px 26px 2px; background: #ffc02e; color: #14191f; }
+#lane:hover { background: #ffd05c; }
+#lane[hidden] { display: none; }
+#go[data-mode="doors"] { background: #0b55c4; } #go[data-mode="busy"] { background: #14191f; }
+.steer { display: flex; gap: 8px; margin-right: auto; } .steer[hidden] { display: none; }
+.steer button { display: grid; place-items: center; width: 76px; min-height: 92px; background: #14191f; color: #fff; } .steer button[aria-pressed="true"] { background: #fff; color: #14191f; border-color: #14191f; }
+.tools { position: fixed; right: clamp(14px, 3vw, 36px); top: 84px; display: grid; justify-items: end; gap: 10px; } .tools[hidden] { display: none; }
+.tools button { display: inline-flex; align-items: center; gap: 8px; min-height: 48px; padding: 0 14px; border: 0; border-radius: 12px; background: #fff; color: #14191f; font-weight: 700; }
+.route { flex: 0 1 236px; min-width: 0; height: 100px; margin: -22px auto; overflow: visible; } #road { stroke: #ffc02e; stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
+#stops circle { fill: #fff; stroke: #14191f; stroke-width: 2; } #stops .got { fill: #35c98a; } #stops .missed { fill: #8b98a3; } #me { fill: #2f7bf0; stroke: #fff; stroke-width: 2.5; }
+#lane.nudge { animation: nudge .9s ease-in-out infinite alternate; }
+@keyframes nudge { to { scale: 1.07; } }
+.dash { position: fixed; inset: auto 0 0; display: flex; align-items: center; gap: clamp(14px, 3vw, 36px); padding: 12px clamp(14px, 3vw, 36px) max(12px, env(safe-area-inset-bottom)); min-height: 84px; background: rgb(20 25 31 / .92); color: #fff; }
+.dash p { margin: 0; font-weight: 700; white-space: nowrap; }
+.dash b { font: 850 2.3rem/1 "Overpass Variable", sans-serif; font-variant-numeric: tabular-nums; color: #ffc02e; }
+@media (max-width: 760px), (orientation: portrait) {
+  .card { bottom: 102px; }
+  .pedals { bottom: calc(74px + env(safe-area-inset-bottom)); gap: 10px; flex-wrap: wrap; }
+  .pedals button { min-height: 76px; border-width: 3px; } #go { min-width: 104px; font-size: 1.3rem; } .steer { gap: 6px; } .steer button { width: 52px; } .tools { top: 68px; right: 12px; gap: 8px; } .tools button { min-height: 44px; padding: 0 12px; font-size: .95rem; } .route { height: 66px; margin-block: -8px; } #lane { order: -1; flex: 1 0 100%; min-height: 58px; font-size: 1.25rem; }
+  .dash { min-height: 62px; padding-block: 8px max(8px, env(safe-area-inset-bottom)); } .dash b { font-size: 1.5rem; } .dash p { font-size: .9rem; }
+  .plate { font-size: 1.35rem; } #say { left: 12px; top: 70px; translate: none; max-width: calc(100vw - 156px); font-size: 1rem; text-align: left; } .card { bottom: calc(74px + env(safe-area-inset-bottom)) !important; }
+}
+@media (orientation: landscape) and (max-height: 560px) {
+  #say { top: 14px; max-width: 50vw; } .pedals { bottom: 72px; } .pedals button { min-height: 64px; font-size: 1.2rem; } .dash { min-height: 60px; padding-block: 6px; } .dash b { font-size: 1.5rem; }
+}
+@media (prefers-reduced-motion: reduce) { #lane.nudge { animation: none; } }

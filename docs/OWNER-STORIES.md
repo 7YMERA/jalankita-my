@@ -172,12 +172,12 @@ After: courts, seats, bike lanes, walk paths, parks, a riverside, flood mitigati
 ## The 750: stuck in the same jam as the cars
 *Drives: the whole site, the opening, `#frustration`, Goal 1.*
 
-**Site rule (owner, Dec 2026):** on the site, keep buses general ("the bus", "RapidKL bus"). Everyone takes buses and everyone gets stuck, so don't name route 750 in the UI, the copy or the bus signs. The measured 18 km / 40 min audit stays, as "my RapidKL bus".
+**Site rule (owner, Dec 2026):** on the site, keep buses general ("the bus", "RapidKL bus"). Everyone takes buses and everyone gets stuck, so don't name route 750 in the UI, the copy or the bus signs. The trip is "from my home to my workplace": 18 km, 60 to 90 minutes, every day (his correction, 2026-12-26). Don't name the workplace area.
 
-- The owner timed RapidKL 750 from Section 13, Shah Alam to Mid Valley: **18 km in 40 minutes**, every morning.
+- Home to work is 18 km and takes **60 to 90 minutes** by bus, every day. An early version of the site said 40 minutes, which was one timed bus ride.
 - The bus isn't the problem. It shares a lane with cars, so it crawls with them.
 - In the owner's words: *"You can add a bus every second, but if it still shares congestion with cars, what's the point?"*
-- With its own lane (a projection, not measured): ~22 minutes, or **≈140 hours a year back** for one daily rider.
+- With its own lane (a projection, not measured): about 40 minutes door to door, or **≈270 hours a year back** for one daily rider.
 - Bus stops today are "a pole and a puddle". Nobody uses the bus to go *jalan-jalan* in the evenings or at weekends.
 
 ## Crossing the road: safe, not lucky
@@ -205,3 +205,12 @@ After: courts, seats, bike lanes, walk paths, parks, a riverside, flood mitigati
 - The style: modern tropical mixed with heritage arches.
 - Build a real city around every station: homes, shops and a bus interchange within a 10-minute walk.
 - Bike & Ride parking at stops, Dutch style, with bicycles and motorbikes kept separate.
+
+## Drive my bus: how he wants it (2026-12-26)
+*Drives: `/3d/drive`.*
+
+- It was too hidden and "not really that interactive". It should be highlighted, because it's a good feature.
+- You drive, with an inside view and an outside, third-person view. You stop, pick people up, see them tap on the Touch 'n Go scanner, drive to the next stop, and people get off. "A very usual way of people taking the bus."
+- The road needs homes, malls, shop lots and parks, with twists and turns.
+- In a before and after picture, never make it look like a building was destroyed for a bike lane.
+

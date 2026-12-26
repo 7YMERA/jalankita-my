@@ -16,7 +16,7 @@
  */
 
 const WORK_WEEKS_PER_YEAR = 46; // 5 days/week * 46 weeks = 230 commuting days/year
-const EXPRESS_LANE_SAVING_RATIO = 0.45; // Matches the 40 -> 22 min (18 min) express-corridor projection
+const EXPRESS_LANE_SAVING_RATIO = 35 / 75; // the owner's trip: 60-90 min door to door (75 in the middle), about 40 with a lane
 
 const clamp = (n, min, max) => Math.max(min, Math.min(max, n));
 
@@ -40,8 +40,8 @@ const ICON_ARROW =
  * Pure commute calculation shared between the #frustration calculator and
  * downstream consumers (e.g., the 2036 Commuter Pass in Slice 5).
  */
-export function computeCommuteStats(oneWayMin = 40, daysPerWeek = 5) {
-  const safeOneWay = clamp(Math.round(Number(oneWayMin) || 40), 15, 120);
+export function computeCommuteStats(oneWayMin = 75, daysPerWeek = 5) {
+  const safeOneWay = clamp(Math.round(Number(oneWayMin) || 75), 15, 120);
   const safeDays = clamp(Math.round(Number(daysPerWeek) || 5), 1, 6);
   const commutingDaysPerYear = safeDays * WORK_WEEKS_PER_YEAR;
   const hoursPerYear = Math.round((safeOneWay * 2 * commutingDaysPerYear) / 60);
@@ -64,7 +64,7 @@ export function computeCommuteStats(oneWayMin = 40, daysPerWeek = 5) {
   };
 }
 
-let latestCommuteState = computeCommuteStats(40, 5);
+let latestCommuteState = computeCommuteStats(75, 5);
 
 /** Returns a shallow copy of the visitor's most recent commute calculator state. */
 export function getCommuteState() {
@@ -78,33 +78,33 @@ export function getCommuteState() {
 export const EVIDENCE_ITEMS = [
   {
     id: 'audit',
-    shortLabel: '18 km audit',
-    badge: 'Measured · Primary',
+    shortLabel: 'My trip to work',
+    badge: 'My own trip',
     tone: 'blue',
-    title: 'My morning bus: 18 km in 40 minutes',
+    title: 'My trip to work: 18 km in 60 to 90 minutes',
     summary:
-      'I timed my own bus in the morning peak, from Section 13, Shah Alam to Mid Valley. It covered 18 km in 40 minutes, which is an average of 27 km/h.',
+      'From my home to my workplace is 18 km. By bus it takes me 60 to 90 minutes, walking and waiting included, and it depends on the jam.',
     details: [
-      'The sum: 18 km in 40 minutes is 2.22 minutes per km, or 27 km/h.',
+      'The sum: 18 km in 60 to 90 minutes is 12 to 18 km/h from door to door. That’s bicycle speed.',
       'I don’t name the route, because buses all over the Klang Valley sit in the same jam.',
-      'It’s the only trip time on this site that was measured. Every other time is a projection or an example, and says so.'
+      'It’s the only trip time on this site from real life. Every other time is a projection or an example, and says so.'
     ],
-    source: 'My own timing, Section 13 to Mid Valley.'
+    source: 'My own trips, home to work.'
   },
   {
     id: 'projection',
-    shortLabel: '22–26 min math',
+    shortLabel: 'About 40 min math',
     badge: 'Projection · Assumptions shown',
     tone: 'amber',
-    title: 'With its own lane: 22 to 26 minutes, and about 140 hours a year back',
+    title: 'With its own lane: about 40 minutes, and about 270 hours a year back',
     summary:
-      'This is my estimate for an express bus in a protected lane that gets green lights first: 22 minutes at an average of 49 km/h, or about 26 at a more careful 42 km/h.',
+      'This is my estimate. An express bus in a protected lane that gets green lights first needs 22 to 26 minutes for 18 km. Add about 15 for walking and waiting, and it’s around 40 from door to door.',
     details: [
-      'The sum: 18 minutes saved, twice a day, 230 working days a year, is 138 hours. I round it to 140.',
-      '49 km/h only works for an express bus on a highway, with few stops and priority at junctions.',
-      'A bus that stops often usually averages 25 to 35 km/h, even with its own lane. The calculator at the top uses the same 45% saving as my trip, so treat your number as a rough guide.'
+      'The sum: 75 minutes is the middle of my 60 to 90. Saving 35 of them, twice a day, 230 working days a year, is 268 hours. I round it to 270.',
+      '22 minutes means an average of 49 km/h, and 26 means 42. That only works for an express bus on a highway, with few stops and priority at junctions.',
+      'A bus that stops often usually averages 25 to 35 km/h, even with its own lane. The calculator at the top uses the same saving as my trip, a bit under half, so treat your number as a rough guide.'
     ],
-    source: 'My own sums from the 40-minute trip, with bus speed benchmarks from ITDP and NACTO.'
+    source: 'My own sums from my trip to work, with bus speed benchmarks from ITDP and NACTO.'
   },
   {
     id: 'safety',
@@ -234,9 +234,9 @@ export function initCommuteCalculator(containerEl, { onChange } = {}) {
       <div class="commute-calc__field">
         <div class="commute-calc__label-row">
           <label for="${oneWayId}">One-way commute today</label>
-          <output class="commute-calc__output" for="${oneWayId}" data-cc="oneway-out">40 min</output>
+          <output class="commute-calc__output" for="${oneWayId}" data-cc="oneway-out">1 hr 15 min</output>
         </div>
-        <input class="commute-calc__range" id="${oneWayId}" type="range" min="15" max="120" step="1" value="40" aria-valuetext="40 minutes each way">
+        <input class="commute-calc__range" id="${oneWayId}" type="range" min="15" max="120" step="1" value="75" aria-valuetext="1 hr 15 min each way">
         <div class="commute-calc__ticks" aria-hidden="true"><span>15m</span><span>40m</span><span>1h</span><span>2h</span></div>
       </div>
       <div class="commute-calc__field">
@@ -251,17 +251,17 @@ export function initCommuteCalculator(containerEl, { onChange } = {}) {
     <div class="commute-calc__results" aria-live="polite" aria-atomic="true">
       <div class="commute-calc__stat commute-calc__stat--jam">
         <span class="commute-calc__eyebrow">Spent commuting / year</span>
-        <strong class="commute-calc__num" data-cc="hours-yr">307 hrs</strong>
-        <span class="commute-calc__meta" data-cc="days-lost">&approx; 12.8 full days sitting behind brake lights every year</span>
+        <strong class="commute-calc__num" data-cc="hours-yr">575 hrs</strong>
+        <span class="commute-calc__meta" data-cc="days-lost">&approx; 24 full days sitting behind brake lights every year</span>
       </div>
       <div class="commute-calc__stat commute-calc__stat--saved">
         <span class="commute-calc__eyebrow">Recoverable on own lane*</span>
-        <strong class="commute-calc__num" data-cc="saved-yr">&approx;138 hrs/yr</strong>
-        <span class="commute-calc__meta" data-cc="saved-meta">40 &rarr; 22 min each way &middot; &approx; 5.8 full days back</span>
+        <strong class="commute-calc__num" data-cc="saved-yr">&approx;268 hrs/yr</strong>
+        <span class="commute-calc__meta" data-cc="saved-meta">75 &rarr; 40 min each way &middot; &approx; 11.2 full days back</span>
       </div>
     </div>
     <p class="commute-calc__note">
-      *Illustrative ~45% dedicated-lane saving, matching the 40 &rarr; 22 min express-corridor projection (<span data-cc="workdays">230</span> commuting days/yr). Not guaranteed on every route.
+      *A projection that saves the same share as my own trip, 75 &rarr; 40 min with a bus lane the whole way (<span data-cc="workdays">230</span> commuting days/yr). Not guaranteed on every route.
       <button type="button" class="evidence-inline-link" data-evidence-open="projection"><span>Sources &amp; math</span>${ICON_ARROW}</button>
     </p>
   `;
@@ -327,7 +327,7 @@ export function initCommuteCalculator(containerEl, { onChange } = {}) {
   const api = {
     getState: getCommuteState,
     setValues(oneWayMin, daysPerWeek) {
-      if (oneWayMin !== undefined) oneWayInput.value = String(clamp(Math.round(Number(oneWayMin) || 40), 15, 120));
+      if (oneWayMin !== undefined) oneWayInput.value = String(clamp(Math.round(Number(oneWayMin) || 75), 15, 120));
       if (daysPerWeek !== undefined) daysInput.value = String(clamp(Math.round(Number(daysPerWeek) || 5), 1, 6));
       return render(true);
     },

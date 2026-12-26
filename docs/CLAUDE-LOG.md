@@ -4,6 +4,11 @@
 - New `/jalan-kita#shops` from the owner's Seri Iskandar story. Renders: `blender/scripts/integration/visions.py shops-now|shops-then`.
 - Ride map: the masjid sits beside the houses with its own way in, flats behind the railway have a road to the station, and the KL street goes round a block instead of ending at a roundabout. Cars there now keep left.
 - The jejantas model had its stair rails and roof sloping the wrong way. Fixed in `kl_jejantas_bridge.glb` itself.
+- The car park and courtyard are now 1080p films that play by themselves (`components/Film.tsx`), because the owner said nobody scrolls that slowly. Frames: `gather.py` and `courtyard.py`, then `tools/film.sh`. `smoke --only films` checks them. Only the crossing on `/oku-safety` still moves with scrolling.
+- The trip is now "from my home to my workplace": 18 km, 60 to 90 minutes every day (the owner's correction). Sums use 75, and about 40 with a lane (22 to 26 on the bus plus about 15 walking and waiting), so about 270 hours a year. The workplace area isn't named.
+- `lanes-*` and `station-*` pictures redone in `visions.py`. The old pairs came from two different models, so buildings seemed to vanish in 2036. Rule: a before and after pair keeps every building.
+- Drive my bus rebuilt in `src/drive/`: a 1.4 km winding road through a taman, shop lots, a park and school, a mall, flats and a masjid, then KL. Open the doors, people tap in and get off, wait at zebras, change lanes, honk, and switch between the outside, inside and driver's view.
+- The game now has a button in the bar on every page, a button in the opening, and its own section with a film right after the ride (`components/DriveTeaser.tsx`).
 
 ## 2026-12-26 Ride: no more cut-off land or floating train
 - From the owner's phone screenshots. In the ride and the bus game the land, road and rails run on past the letters and fade into the sky (`horizon()` in `src/journey/world.js`). `/3d/map` stays a model with edges.
@@ -13,7 +18,7 @@
 ## 2026-12-25 Phone test fixes: sound, menu, smoother scroll
 - One menu for every page, also on the 3D pages (`lib/site.ts`, `src/site-menu.js`). `smoke --only links` checks it.
 - Sound (`src/sound.js`, files from `tools/make-audio.py`), off until tapped. Contrast and text size settings removed.
-- Scroll scenes unpack frames off the main thread (`components/useFrames.ts`). Phone frames doubled; the wide sets were not, `N=143` and `N=131` in the Blender scripts would do it.
+- Scroll scenes unpack frames off the main thread (`components/useFrames.ts`). The car park and courtyard became films on 2026-12-26.
 - The ride only draws what is on screen (`world.cull`).
 - [Pull request 3](https://github.com/7YMERA/kakilima-my/pull/3) merged and live 2026-12-26.
 

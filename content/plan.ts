@@ -35,12 +35,12 @@ export const goals: Goal[] = [
     cost: "Cars give up one outer lane each way. No existing highway comes down.",
     quote: {
       text: "You can add a bus every second, but if it still shares congestion with cars, what’s the point?",
-      place: "On the bus from Shah Alam to Mid Valley",
+      place: "On the bus to work",
     },
     before: "/img/lanes-2026.webp",
     after: "/img/lanes-2036.webp",
-    beforeAlt: "3D model of a six-lane road full of cars, with a bus stuck among them",
-    afterAlt: "The same road with a blue bus lane, a yellow motorbike lane and a green bike track on each side",
+    beforeAlt: "3D model of a street of shops and a small masjid, its six lanes full of cars with a bus stuck among them",
+    afterAlt: "The same street with every building still there. The road now has a blue bus lane, a yellow motorbike lane, a green bike track and trees on each side",
     see: { href: "/3d/drive", label: "Drive my bus and feel it" },
   },
   {
@@ -65,8 +65,8 @@ export const goals: Goal[] = [
     },
     before: "/img/station-2026.webp",
     after: "/img/station-2036.webp",
-    beforeAlt: "3D model of an elevated station standing alone on bare paving beside a road",
-    afterAlt: "The same station surrounded by mid-rise homes and shops, trees and a planted river edge",
+    beforeAlt: "3D model of an elevated station with a big car park in front and a row of shops behind",
+    afterAlt: "The same station and shops, with homes, trees, market stalls and buses where the car park was",
     see: { href: "/3d/map?stop=station&year=2036", label: "See it on the 3D map" },
   },
   {

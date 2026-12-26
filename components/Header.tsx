@@ -1,11 +1,11 @@
 "use client";
 
-import { Menu, X } from "lucide-react";
+import { BusFront, Menu, X } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { cn } from "@/lib/cn";
-import { menu, navLinks } from "@/lib/site";
+import { DRIVE, menu, navLinks } from "@/lib/site";
 import { Mark } from "./Mark";
 import PageLink from "./PageLink";
 import { SoundButton } from "./Sound";
@@ -42,14 +42,14 @@ export default function Header() {
           <Mark className="size-8" />
           <span className="pt-[0.2em] font-display text-[1.3rem] leading-none font-extrabold tracking-tight">KakiLima</span>
         </Link>
-        <nav aria-label="Main" className="max-lg:hidden">
+        <nav aria-label="Main" className="max-[70rem]:hidden">
           <ul className="flex">
             {navLinks.map((l) => (
               <li key={l.href}>
                 <Link
                   href={l.href}
                   aria-current={pathname === l.href ? "page" : undefined}
-                  className={cn("flex min-h-11 items-center rounded-md px-3 font-bold no-underline hover:bg-sunk hover:text-brand", pathname === l.href ? "text-brand underline decoration-[3px] underline-offset-8" : "text-text")}
+                  className={cn("flex min-h-11 items-center rounded-md px-3 max-xl:px-2 font-bold whitespace-nowrap no-underline hover:bg-sunk hover:text-brand", pathname === l.href ? "text-brand underline decoration-[3px] underline-offset-8" : "text-text")}
                 >
                   {l.text}
                 </Link>
@@ -57,6 +57,10 @@ export default function Header() {
             ))}
           </ul>
         </nav>
+        <a href={DRIVE.href} className="mx-2 flex min-h-11 items-center gap-2 whitespace-nowrap rounded-md bg-lane-moto px-3.5 font-bold text-[#14191f] no-underline hover:underline max-sm:hidden">
+          <BusFront className="size-5" aria-hidden="true" />
+          Drive my bus
+        </a>
         <SoundButton />
         <button
           ref={button}
@@ -71,6 +75,12 @@ export default function Header() {
         </button>
       </div>
       <nav id="all-pages" aria-label="All pages" hidden={!open} className="edge absolute inset-x-0 top-full max-h-[calc(100dvh-4rem)] overflow-y-auto overscroll-contain border-x-0 border-t-0 border-border bg-bg shadow-lg">
+        <div className="shell pt-6 sm:hidden">
+          <a href={DRIVE.href} className="flex min-h-16 items-center gap-3 rounded-md bg-lane-moto px-4 font-display text-h3 font-extrabold text-[#14191f] no-underline">
+            <BusFront className="size-7" aria-hidden="true" />
+            Drive my bus <span aria-hidden="true" className="ml-auto">→</span>
+          </a>
+        </div>
         <div className="shell grid gap-x-8 gap-y-6 py-6 sm:grid-cols-2 lg:grid-cols-4">
           {menu.map((g) => (
             <div key={g.title}>

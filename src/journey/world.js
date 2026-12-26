@@ -27,7 +27,7 @@ const CARS = ['#d92332', '#eef0f1', '#8b98a3', '#0b55c4', '#2f3a44', '#eef0f1', 
 const RAILS = [-60.5, -70.5], PAST = 70; // how far the road and rails carry on beyond the letters
 let seed = 11; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647, pick = (a) => a[Math.floor(rnd() * a.length)];
 const tree = (x, z, s = .5, year = 0) => add('tree', x, z, { s: s * (.9 + rnd() * .25), r: rnd() * 360, year });
-const PEOPLE = ['Ped_Student', 'Ped_Worker', 'Ped_Grandmother', 'Ped_Child', 'Ped_Parent_Stroller', 'Ped_Wheelchair'];
+export const PEOPLE = ['Ped_Student', 'Ped_Worker', 'Ped_Grandmother', 'Ped_Child', 'Ped_Parent_Stroller', 'Ped_Wheelchair'];
 const person = (x, z, r, year, who, y = .2) => add(who ?? pick(PEOPLE), x, z, { r, year, y });
 /** someone walking back and forth between two points */
 function walker(who, a, b, year, speed = 1.3, at = rnd(), y = .2) {
@@ -252,15 +252,16 @@ const clamp01 = (v) => Math.max(0, Math.min(1, v));
 let hero = null, lead = -1e4, lane = null; // lane: set when a player drives the bus (drive.js)
 
 /* ── shapes ── */
-const MODELS = {
+export const MODELS = {
   car: 'map/kl_sedan', bus: 'map/rapidkl_750_bus', train: 'map/kl_lrt_train_set', moto: 'kl_motorbike_rider', bike: 'kl_bicycle_rider', tree: 'malaysian_rain_tree#Rain_Tree', planter: 'roadside_flower_planter',
   shops: 'malaysian_shophouse_row', shelter: 'kl_bus_shelter', bridge: 'kl_jejantas_bridge', station: 'kl_station_grand', stationOld: 'kl_station_old', walkway: 'kl_covered_walkway',
   blockA: 'kl_tod_blocks#TOD_Block_A', blockB: 'kl_tod_blocks#TOD_Block_B', blockC: 'kl_tod_blocks#TOD_Block_C',
   mosque: 'malaysian_street_life#Blue_Mosque_Silhouette', stall: 'malaysian_street_life#Pasar_Malam_Stall', wakaf: 'malaysian_street_life#Wakaf_Pavilion',
+  shoplot: 'kl_shoplot_row', surau: 'malaysian_street_life#Surau_Landmark', mamak: 'malaysian_street_life#Mamak_Corner',
   ...Object.fromEntries(PEOPLE.map((p) => [p, 'kl_pedestrians#' + p])),
 };
 const loader = new GLTFLoader(); loader.setMeshoptDecoder(MeshoptDecoder);
-const files = {}; const load = (f) => (files[f] ??= loader.loadAsync(`${BASE}assets/models/${f}.glb`));
+const files = {}; export const load = (f) => (files[f] ??= loader.loadAsync(`${BASE}assets/models/${f}.glb`));
 
 /** One geometry with the material colours baked into vertices. `tint` parts stay white so an instance colour shows. */
 export function bake(root) {
@@ -289,7 +290,7 @@ function signGeometry() {
   for (const y of [-.28, 0, .28]) bar(-.24, y, .32, .1); bar(-.1, 0, .1, .6); for (const y of [-.28, .28]) bar(.24, y, .32, .1); for (const x of [.1, .38]) bar(x, 0, .1, .6);
   return bake(g);
 }
-function shapes() {
+export function shapes() {
   const T = THREE, up = (g) => g.translate(0, .5, 0), roof = new T.CylinderGeometry(.577, .577, 1, 3).rotateX(-Math.PI / 2);
   roof.computeBoundingBox(); const bb = roof.boundingBox; roof.translate(-(bb.min.x + bb.max.x) / 2, -bb.min.y, 0).scale(1 / (bb.max.x - bb.min.x), 1 / (bb.max.y - bb.min.y), 1);
   const cool = new T.LatheGeometry([[8, 0], [6.4, 6], [5.2, 13], [4.9, 18], [5.5, 24], [4.9, 24], [4.4, 18]].map(([x, y]) => new T.Vector2(x, y)), 28);
