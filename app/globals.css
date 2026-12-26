@@ -399,7 +399,7 @@ main:focus-visible {
 .ride-stage { position: sticky; top: 0; height: 100svh; overflow: hidden; background: linear-gradient(var(--sky-top), var(--sky-low)); }
 .ride-stage :is(img, canvas) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 /* Chrome skips the part of a canvas under a fully opaque sticky bar, then shows the gap at the other end. Keep both bars slightly see-through. */
-body:has(.ride) header.sticky { background: rgb(255 255 255 / 0.97); }
+body:has(.ride) header.sticky { background: color-mix(in srgb, var(--bg) 97%, transparent); }
 .ride-stage canvas { cursor: grab; touch-action: pan-y; opacity: 0; transition: opacity 0.6s; }
 .ride-stage canvas:active { cursor: grabbing; }
 .ride[data-state="on"] canvas { opacity: 1; }

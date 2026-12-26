@@ -1,5 +1,9 @@
 # Jalan Kita (jalankita-my, formerly ruangkita-my / alif-manifesto) handoff & agent log
 
+## 2026-12-26 Ride: no more cut-off land or floating train
+- From the owner's phone screenshots. In the ride and the bus game the land, road and rails run on past the letters and fade into the sky (`horizon()` in `src/journey/world.js`). `/3d/map` stays a model with edges.
+- Traffic swaps right at the yellow line, so no toy-sized buses. The header on the home page follows dark mode.
+
 ## 2026-12-25 Phone test fixes: sound, menu, smoother scroll
 - One menu for every page, also on the 3D pages (`lib/site.ts`, `src/site-menu.js`). `smoke --only links` checks it.
 - Sound (`src/sound.js`, files from `tools/make-audio.py`), off until tapped. Contrast and text size settings removed.
