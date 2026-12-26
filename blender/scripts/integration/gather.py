@@ -5,7 +5,7 @@ The owner's story is in docs/OWNER-STORIES.md. No brands, no real shop names.
 import sys, random, os
 from kit import *
 SET, OUT = sys.argv[1], sys.argv[2]
-N = {'wide': 72, 'tall': 54, 'still': 2}[SET]
+N = int(os.environ.get('N', 0)) or {'wide': 72, 'tall': 54, 'still': 2}[SET]  # set N to render in-between frames
 F = sys.argv[3]; FRAMES = range(int(F.split('-')[0]), int(F.split('-')[1]) + 1) if '-' in F else [int(f) for f in F.split(',')]
 SCALE = int(sys.argv[4]) if len(sys.argv) > 4 else 100
 SAMPLES = int(sys.argv[5]) if len(sys.argv) > 5 else 24

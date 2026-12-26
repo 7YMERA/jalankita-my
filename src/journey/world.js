@@ -271,17 +271,21 @@ export async function createWorld(scene, shadows, west, extra) {
   const make = (k) => {
     const list = use.filter((i) => i.shape === k), mesh = new THREE.InstancedMesh(geo[k], mat, list.length);
     mesh.frustumCulled = false; mesh.receiveShadow = true; mesh.castShadow = shadows;
+    const g = geo[k]; g.computeBoundingSphere(); const s = g.boundingSphere;
+    // everything lives in `all`; cull() copies only what's on screen into the mesh
+    mesh.userData = { list, all: new Float32Array(list.length * 16), seen: new Int32Array(list.length).fill(-1), r: s.radius + Math.hypot(s.center.x, s.center.z), y: s.center.y };
     list.forEach((it, i) => { it.i = i; it.mesh = mesh; mesh.setColorAt(i, it.c ?? white); });
+    mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage); mesh.count = 0;
     sets[k] = mesh; scene.add(mesh);
   };
   const place = (it) => {
     if (!it.mesh) return;
     const k = it.k * (it.edge ?? 1), [w, h, d] = it.s;
-    if (k < .004) M.makeScale(0, 0, 0);
-    else { Q.setFromAxisAngle(UP, it.r); sv.set(it.grow === 'z' ? w : w * k, it.grow ? h : h * k, it.grow === 'x' ? d : d * k); M.compose(pv.set(it.x + (it.slide ?? 0), it.y, it.z), Q, sv); }
-    it.mesh.setMatrixAt(it.i, M); it.mesh.instanceMatrix.needsUpdate = true;
+    it.off = k < .004; if (it.off) return;
+    { Q.setFromAxisAngle(UP, it.r); sv.set(it.grow === 'z' ? w : w * k, it.grow ? h : h * k, it.grow === 'x' ? d : d * k); M.compose(pv.set(it.x + (it.slide ?? 0), it.y, it.z), Q, sv); }
+    M.toArray(it.mesh.userData.all, it.i * 16);
   };
-  let year = 0, focus = 0;
+  let year = 0, focus = 0; const frustum = new THREE.Frustum(), ball = new THREE.Sphere();
   const pop = (k) => (k <= 0 ? 0 : k >= 1 ? 1 : 1 + 2.2 * (k - 1) ** 3 + 1.2 * (k - 1) ** 2), clamp = (v) => Math.max(0, Math.min(1, v));
   const grow = (it) => {
     if (!it.year) return 1;
@@ -302,6 +306,24 @@ export async function createWorld(scene, shadows, west, extra) {
     /** nose of the player's bus, and its lane */
     setBus(x, z) { lead = x; lane = z; },
     move(t) { for (const it of movers) { if (front === null && it.k < .004) continue; it.move(t, it); if (hero && it !== hero && it.z === -9.8 && Math.abs(it.x - hero.x) < 16) it.edge = 0; if (lane !== null && it !== hero && it.z === -9.1 && it.x > hero.x - 15 && it.x < hero.x + 9) it.edge = 0; if (front !== null && it.year) it.k = side(it); place(it); } },
+    /** Call before every render. Things off screen, or not there that year, aren't drawn at all. */
+    cull(cam) {
+      cam.updateMatrixWorld(); frustum.setFromProjectionMatrix(M.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse));
+      for (const k in sets) {
+        const mesh = sets[k], u = mesh.userData, out = mesh.instanceMatrix.array; let n = 0, fresh = false;
+        for (const it of u.list) {
+          if (it.off) continue;
+          const s = Math.max(it.s[0], it.s[1], it.s[2]), r = u.r * s;
+          // a little extra, because tall things just out of view still throw a shadow into it
+          ball.center.set(it.x + (it.slide ?? 0), it.y + u.y * it.s[1], it.z); ball.radius = r + Math.min(r, 40) * .8;
+          if (!frustum.intersectsSphere(ball)) continue;
+          const a = it.i * 16, b = n * 16; for (let j = 0; j < 16; j++) out[b + j] = u.all[a + j];
+          if (u.seen[n] !== it.i) { u.seen[n] = it.i; const c = it.c ?? white; mesh.instanceColor.setXYZ(n, c.r, c.g, c.b); fresh = true; }
+          n++;
+        }
+        mesh.count = n; mesh.visible = n > 0; mesh.instanceMatrix.updateRange.count = n * 16; mesh.instanceMatrix.needsUpdate = n > 0; if (fresh) mesh.instanceColor.needsUpdate = true;
+      }
+    },
     items: use,
   };
   kinds.filter((k) => geo[k]).forEach(make);

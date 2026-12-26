@@ -35,13 +35,31 @@ const places = [
     img: "/img/map.webp",
     alt: "A 3D model of the whole route in 2036, from terraced houses to the KL skyline, along a road with bus, motorbike and bike lanes",
   },
+  {
+    href: "/3d/buses",
+    title: "Run the bus stop",
+    body: "Slide how often the bus comes. Watch the stop clear, or watch people give up and take a car.",
+    action: "Run the stop",
+    size: "Works on phones.",
+    img: "/img/buses.webp",
+    alt: "A bus in its own blue lane, passing a row of shophouses",
+  },
+  {
+    href: "/3d/klang-valley",
+    title: "Klang Valley",
+    body: "The big one. Five real districts, the rail lines and the fixes, all on one model you can spin.",
+    action: "Open Klang Valley",
+    size: "Heavy. Best on a laptop.",
+    img: "/img/klang.webp",
+    alt: "A 3D model of the Klang Valley with a blue mosque, rail lines and tree-lined streets",
+  },
 ];
 
 export default function ExplorePage() {
   return (
     <div className="shell pt-12 pb-24">
       <h1 className="text-h1">Explore in 3D</h1>
-      <p className="mt-4 max-w-2xl text-lead">Three ways into the plan. They load on demand and run in your browser, with nothing to install.</p>
+      <p className="mt-4 max-w-2xl text-lead">Five ways into the plan. They run in your browser, with nothing to install.</p>
       <div className="mt-12 grid gap-16">
         {places.map((p) => (
           <article key={p.href} className="grid gap-x-12 gap-y-5 lg:grid-cols-[1.45fr_1fr] lg:items-center">

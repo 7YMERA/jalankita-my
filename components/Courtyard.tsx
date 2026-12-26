@@ -1,10 +1,8 @@
 "use client";
 
-import Film, { fit, type FilmSteps } from "./Film";
+import Film, { makeFilm, type FilmSteps } from "./Film";
 
 // Frames come from blender/scripts/integration/courtyard.py. The yellow window is the kitchen, the yellow ring is the kid.
-const film = { dir: "courtyard", counts: { wide: 66, tall: 48 }, lazy: true, place: fit };
-
 const steps: FilmSteps = [
   { from: 0, to: 0.1, title: "You’re cooking. Your kid wants to play.", body: "The yellow window is your kitchen. The playground is past the parked cars and across the road." },
   { from: 0.1, to: 0.23, title: "First, stack the cars", body: "Same cars, one building, a garden on its roof. Now there’s land right outside your door." },
@@ -16,12 +14,13 @@ const steps: FilmSteps = [
   { from: 0.86, to: 2, title: "Dinner’s ready. Call them in.", body: "You can see them from the kitchen. So can everyone else’s mum." },
 ];
 
+const film = makeFilm("courtyard", { wide: 66, tall: 95 }, steps, 0.86);
+
 export default function Courtyard() {
   return (
     <Film
       film={film}
       steps={steps}
-      dusk={0.86}
       still="/img/courtyard.webp"
       alt="3D model of a plain block of flats behind a gravel car park. The cars get stacked, a playground and garden move in, and lower blocks with a kaki lima and lifts go up around it"
     />

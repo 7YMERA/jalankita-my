@@ -1,5 +1,12 @@
 # Jalan Kita (jalankita-my, formerly ruangkita-my / alif-manifesto) handoff & agent log
 
+## 2026-12-25 Phone test fixes: sound, menu, smoother scroll
+- One menu for every page, also on the 3D pages (`lib/site.ts`, `src/site-menu.js`). `smoke --only links` checks it.
+- Sound (`src/sound.js`, files from `tools/make-audio.py`), off until tapped. Contrast and text size settings removed.
+- Scroll scenes unpack frames off the main thread (`components/useFrames.ts`). Phone frames doubled; the wide sets were not, `N=143` and `N=131` in the Blender scripts would do it.
+- The ride only draws what is on screen (`world.cull`).
+- Not merged yet; waiting for the owner to try the preview.
+
 ## 2026-12-25 Car park scroll, under the highway, two new ideas
 - [Pull request 1](https://github.com/7YMERA/kakilima-my/pull/1) merged 2026-12-25: the new site is live on `kakilima-my.vercel.app`.
 - New `/courtyard-flats`: a scroll scene (`components/Courtyard.tsx`, frames from `blender/scripts/integration/courtyard.py`), then the catch and a fact check. `components/Film.tsx` now runs both this and the car park. Lift costs and the number of homes aren't worked out.

@@ -6,9 +6,9 @@ import Compare from "@/components/Compare";
 import { RouteShield } from "@/components/Mark";
 import { buttonVariants } from "@/components/ui/button";
 import { ideas } from "@/content/ideas";
-import { fixes, goals, land, path } from "@/content/plan";
+import { fixes, goals, land, path, years } from "@/content/plan";
 import { EVIDENCE_ITEMS } from "@/src/evidence.js";
-import { PERSONAS, TIMELAPSE_PHASES } from "@/src/v2/data.js";
+import { PERSONAS } from "@/src/v2/data.js";
 
 export const metadata: Metadata = {
   title: "Jalan Kita, the plan",
@@ -52,10 +52,11 @@ export default function PlanPage() {
 
       <div className="mt-12 grid gap-x-16 gap-y-10 lg:grid-cols-[15rem_minmax(0,1fr)]">
         <nav aria-label="On this page" className="lg:sticky lg:top-24 lg:self-start">
-          <ul className="edge border-y-0 border-r-0 border-border pl-4">
+          <p className="font-display text-h3 font-extrabold">On this page</p>
+          <ul className="mt-2 max-lg:grid max-lg:grid-cols-2 max-lg:gap-x-5">
             {contents.map((c) => (
               <li key={c.id}>
-                <a href={`#${c.id}`} className="flex min-h-11 items-center py-1 leading-snug text-text no-underline hover:text-brand hover:underline">
+                <a href={`#${c.id}`} className="flex min-h-11 items-center py-1 leading-snug font-bold text-brand underline decoration-1 underline-offset-4 hover:decoration-[3px]">
                   {c.text}
                 </a>
               </li>
@@ -193,12 +194,12 @@ export default function PlanPage() {
               Year by year
             </h2>
             <ol className="mt-6">
-              {TIMELAPSE_PHASES.map((p) => (
-                <li key={p.id} className="edge grid gap-x-8 gap-y-1 border-x-0 border-b-0 border-border py-5 sm:grid-cols-[8rem_1fr]">
-                  <span className="font-display text-h3 leading-tight font-extrabold tabular-nums">{p.spanLabel}</span>
+              {years.map((p) => (
+                <li key={p.when} className="edge grid gap-x-8 gap-y-1 border-x-0 border-b-0 border-border py-5 sm:grid-cols-[8rem_1fr]">
+                  <span className="font-display text-h3 leading-tight font-extrabold tabular-nums">{p.when}</span>
                   <div>
-                    <h3 className="text-h3">{p.title.replace(" — ", ", ")}</h3>
-                    <p className="mt-1">{p.summary}</p>
+                    <h3 className="text-h3">{p.what}</h3>
+                    <p className="mt-1">{p.how}</p>
                   </div>
                 </li>
               ))}
@@ -225,7 +226,7 @@ export default function PlanPage() {
                   <dl className="grid gap-4 pb-5 sm:grid-cols-2">
                     <div>
                       <dt className="font-bold text-green">Gains</dt>
-                      <dd>{p.gain}</dd>
+                      <dd>{p.gain.replace("*", "")}</dd>
                     </div>
                     <div>
                       <dt className="font-bold text-danger">Gives up</dt>

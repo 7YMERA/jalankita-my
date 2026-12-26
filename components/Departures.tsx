@@ -1,29 +1,12 @@
 "use client";
 
+import { ArrowUpRight } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
+import { MY_SITES } from "@/lib/site";
 
 // The way out of the site, as a split-flap station board. Names stay under COLS letters.
-const COLS = 21;
+const COLS = 14;
 const LETTERS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
-
-const groups = [
-  {
-    title: "My other lines",
-    sites: [
-      { name: "Mind the Train", note: "The west coast by rail, and stations you can roll into", href: "https://mindthetrain-my.vercel.app" },
-      { name: "LRT Laluan Ipoh", note: "A concept light rail from Ipoh to Seri Iskandar", href: "https://lrtlaluanipoh-my.vercel.app" },
-    ],
-  },
-  {
-    title: "Run by people I look up to",
-    sites: [
-      { name: "Commute Initiatives", note: "Safer streets for children", href: "https://www.commute.works/" },
-      { name: "Bike Commute Malaysia", note: "Everyday cycling, workshops and maps", href: "https://bikecommute.my/" },
-      { name: "Transit Malaysia", note: "A voice for bus and train passengers", href: "https://transitmalaysia.com/" },
-      { name: "OKU Rights Matter", note: "Disability and transit rights, in plain words", href: "https://okurightsmatter.com/public-transport/" },
-    ],
-  },
-];
 
 function Flaps({ text, run, delay }: { text: string; run: boolean; delay: number }) {
   const target = text.toUpperCase().padEnd(COLS, " ");
@@ -67,26 +50,23 @@ export default function Departures() {
     return () => seen.disconnect();
   }, []);
 
-  let row = 0;
   return (
-    <div ref={board} className="grid gap-x-14 gap-y-12 lg:grid-cols-2">
-      {groups.map((g) => (
-        <section key={g.title} aria-label={g.title}>
-          <h3 className="text-h3 text-lane-moto">{g.title}</h3>
-          <ul className="mt-4 grid gap-6">
-            {g.sites.map((s) => (
-              <li key={s.name}>
-                <a href={s.href} target="_blank" rel="noopener noreferrer" className="group block rounded-md text-paint no-underline">
-                  <span className="sr-only">{s.name}: </span>
-                  <Flaps text={s.name} run={run} delay={row++ * 140} />
-                  <span className="mt-2 block underline decoration-transparent underline-offset-4 group-hover:decoration-current">{s.note}</span>
-                  <span className="sr-only"> (opens in a new tab)</span>
-                </a>
-              </li>
-            ))}
-          </ul>
-        </section>
-      ))}
+    <div ref={board}>
+      <ul className="grid gap-6 lg:grid-cols-2">
+        {MY_SITES.map((s, i) => (
+          <li key={s.name}>
+            <a href={s.href} target="_blank" rel="noopener noreferrer" className="departure">
+              <span className="sr-only">{s.name}: </span>
+              <Flaps text={s.name} run={run} delay={i * 200} />
+              <span className="mt-4 block text-lead">{s.note}</span>
+              <span className="departure-go">
+                {s.name === "Alif Najmi" ? "Visit my portfolio" : `Visit ${s.name}`} <ArrowUpRight className="size-5 shrink-0" aria-hidden="true" />
+              </span>
+              <span className="sr-only"> (opens in a new tab)</span>
+            </a>
+          </li>
+        ))}
+      </ul>
     </div>
   );
 }

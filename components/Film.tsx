@@ -2,24 +2,42 @@
 
 import { useRef, type CSSProperties } from "react";
 import { cn } from "@/lib/cn";
-import { frameSrc, useFrames } from "./useFrames";
+import { sound } from "@/src/sound.js";
+import { frameSrc, useFrames, type FilmOptions } from "./useFrames";
 
 export type FilmSteps = { from: number; to: number; title: string; body: string }[];
 
-// A 3D model that builds itself as you scroll, with one caption at a time.
-export const fit: Parameters<typeof useFrames>[2]["place"] = (im, cv, set) => {
-  const k = set === "wide" ? Math.max(cv.width / im.width, cv.height / im.height) : cv.width / im.width;
-  return { k, x: (cv.width - im.width * k) / 2, y: set === "wide" ? (cv.height - im.height * k) / 2 : (cv.height - im.height * k) * 0.35 };
-};
+/** Settings for a scroll scene. Call it once per file, outside the component. The sky darkens and the street quietens from `dusk` on. */
+export function makeFilm(dir: string, counts: FilmOptions["counts"], steps: FilmSteps, dusk: number): FilmOptions {
+  let night = -1;
+  let inside = false;
+  return {
+    dir,
+    counts,
+    lazy: true,
+    marks: [...new Set(steps.flatMap((s) => [s.from, s.to]))],
+    place: (im, cv, set) => {
+      const k = set === "wide" ? Math.max(cv.width / im.width, cv.height / im.height) : cv.width / im.width;
+      return { k, x: (cv.width - im.width * k) / 2, y: (cv.height - im.height * k) * (set === "wide" ? 0.5 : 0.35) };
+    },
+    onMove: (p, cv) => {
+      const n = Math.round(Math.max(0, Math.min(1, (p - dusk) / 0.14)) * 100);
+      if (n !== night) cv.parentElement!.style.setProperty("--night", `${(night = n)}%`);
+      // Leaves the sound alone until the scene is really on screen.
+      const here = p > 0 && p < 1;
+      if (here || inside) sound.mood({ band: Math.min(1, p * 1.6), jam: Math.max(0, 0.7 - p * 2.4), day: Math.min(1, p * 2) * (1 - n / 100), night: n / 100 });
+      inside = here;
+    },
+  };
+}
 
-/** Pass a module-level `film`. `still` is shown with reduced motion, `dusk` is when the sky starts to darken. */
-export default function Film({ film, steps, still, alt, dusk }: { film: Parameters<typeof useFrames>[2]; steps: FilmSteps; still: string; alt: string; dusk: number }) {
+/** A 3D model that builds itself as you scroll, with one caption at a time. `still` is shown with reduced motion. */
+export default function Film({ film, steps, still, alt }: { film: FilmOptions; steps: FilmSteps; still: string; alt: string }) {
   const root = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const at = useFrames(root, canvas, film);
-  const night = Math.max(0, Math.min(1, (at - dusk) / 0.14));
   return (
-    <div ref={root} className="carpark" style={{ "--night": `${Math.round(night * 100)}%`, "--steps": steps.length } as CSSProperties}>
+    <div ref={root} className="carpark" style={{ "--steps": steps.length } as CSSProperties}>
       <div className="carpark-stage">
         <picture>
           <source media="(prefers-reduced-motion: reduce)" srcSet={still} />

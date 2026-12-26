@@ -1,3 +1,4 @@
+import { ArrowUpRight } from "lucide-react";
 import type { Metadata } from "next";
 import { groups } from "@/data/advocates";
 
@@ -25,9 +26,20 @@ export default function PeoplePage() {
           <ul>
             {g.people.map((a) => (
               <li key={a.name} className="edge border-x-0 border-b-0 border-border py-6">
-                <h3 className="text-h2">{a.name}</h3>
+                <h3 className="text-h2 [overflow-wrap:anywhere]">
+                  {a.ig ? (
+                    <a href={`https://www.instagram.com/${a.ig}/`} target="_blank" rel="noopener noreferrer" className="handle">
+                      @{a.ig}
+                      <ArrowUpRight aria-hidden="true" />
+                      <span className="sr-only"> on Instagram (opens in a new tab)</span>
+                    </a>
+                  ) : (
+                    a.name
+                  )}
+                </h3>
+                {a.ig && a.ig !== a.name && <p className="mt-1 font-bold">{a.name}</p>}
                 <p className="mt-2 max-w-2xl text-lead">{a.what}</p>
-                <ul className="mt-1 flex flex-wrap gap-x-6">
+                <ul className="mt-1 flex flex-wrap gap-x-6 empty:hidden">
                   {a.links.map((l) => (
                     <li key={l.href}>
                       <a href={l.href} target="_blank" rel="noopener noreferrer" className="link inline-flex min-h-11 items-center">

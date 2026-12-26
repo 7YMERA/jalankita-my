@@ -29,6 +29,6 @@ export const ways: { id: string; title: string; body: string; fact: string; sour
     source: { name: "paultan.org, June 2026", href: "https://paultan.org/2026/06/16/school-zones-to-be-expanded/" },
     img: "/img/still-slow.webp",
     alt: "3D render: a narrow city street with a 30 km/h sign and flower planters on alternating sides that make cars weave slowly",
-    look: "bg-asphalt text-paint",
+    look: "bg-lane-bike text-paint",
   },
 ];

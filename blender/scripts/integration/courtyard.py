@@ -5,7 +5,7 @@ Inspired by courtyard urbanism (Alicia Pederson) and the mossfieldnotes reel, re
 import sys, random, os
 from kit import *
 SET, OUT, F = sys.argv[1:4]
-N = {'wide': 66, 'tall': 48, 'still': 2}[SET]
+N = int(os.environ.get('N', 0)) or {'wide': 66, 'tall': 48, 'still': 2}[SET]  # set N to render in-between frames
 FRAMES = range(int(F.split('-')[0]), int(F.split('-')[1]) + 1) if '-' in F else [int(f) for f in F.split(',')]
 SCALE = int(sys.argv[4]) if len(sys.argv) > 4 else 100
 SAMPLES = int(sys.argv[5]) if len(sys.argv) > 5 else 24

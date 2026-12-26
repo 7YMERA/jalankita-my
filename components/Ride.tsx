@@ -2,7 +2,9 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
+import { PlayWithSound } from "@/components/Sound";
 import { cn } from "@/lib/cn";
+import { sound } from "@/src/sound.js";
 import { STOPS } from "@/src/journey/stops.js";
 
 // The ride itself is src/journey/ride.js. This file holds the words, so they work without 3D too.
@@ -33,7 +35,10 @@ export default function Ride() {
         stop = await startRide({
           canvas: canvas.current!,
           section: root.current!,
-          onTick: ({ i, done, away, line: at }: { i: number; done: number; away: boolean; line: [number, number] | null }) => {
+          onTick: ({ i, p, done, away, line: at }: { i: number; p: number; done: number; away: boolean; line: [number, number] | null }) => {
+            // The jam fades and the band joins in as the yellow line passes. After dark, the crickets take over.
+            const night = Math.max(0, Math.min(1, (p - 0.76) / 0.12));
+            if (p < 1) sound.mood({ band: Math.min(1, done + i * 0.06), jam: 0.9 * (1 - done) * (1 - night), day: done * (1 - night), night });
             setLeg(i);
             setThen(done > 0.5);
             setAway(away);
@@ -76,6 +81,7 @@ export default function Ride() {
           </h1>
           <p className="ride-ask">what if i were to have power to change my country in 10 years? what would i do?</p>
           <p>I’m Alif. Catch my bus and I’ll show you, one street at a time.</p>
+          <PlayWithSound className="ride-sound" />
         </div>
         <p className={cn("ride-hint", away && "is-away")} aria-hidden="true">
           Scroll to ride ↓
@@ -97,7 +103,7 @@ export default function Ride() {
                 <b>2036</b> It’s clear and level, so everyone gets the shade.
               </p>
             </div>
-            <Link href="/oku-safety">Why level matters</Link>
+            <Link href="/oku-safety">Why level matters <span aria-hidden="true">→</span></Link>
           </li>
           {stops.map((s, i) => (
             <li key={s.id} className={cn(leg === i + 1 && "is-on")}>
@@ -110,7 +116,7 @@ export default function Ride() {
                   <b>2036</b> {s.then}
                 </p>
               </div>
-              <Link href={s.link[0]}>{s.link[1]}</Link>
+              <Link href={s.link[0]}>{s.link[1]} <span aria-hidden="true">→</span></Link>
             </li>
           ))}
           <li className={cn("ride-end", leg === LAST && "is-on")}>

@@ -5,7 +5,7 @@
 
 /*
  * Design tokens. Components use them through Tailwind utilities (bg-surface, text-muted...).
- * Dark mode and high contrast swap the values here, never the classes.
+ * Dark mode swaps the values here, never the classes.
  * The road colours are paint on asphalt, so they stay the same in every theme.
  */
 :root {
@@ -37,7 +37,7 @@
 }
 
 @media (prefers-color-scheme: dark) {
-  :root:not([data-contrast="high"]) {
+  :root {
     --bg: #14181d;
     --surface: #1c2127;
     --sunk: #1c2127;
@@ -53,24 +53,6 @@
     --focus-inner: #14181d;
     color-scheme: dark;
   }
-}
-
-:root[data-contrast="high"] {
-  --bg: #ffffff;
-  --surface: #ffffff;
-  --sunk: #ffffff;
-  --text: #000000;
-  --muted: #000000;
-  --border: #000000;
-  --brand: #002f73;
-  --brand-hover: #000000;
-  --green: #003b2a;
-  --danger: #9b0000;
-  --focus: #000000;
-  --focus-inner: #ffffff;
-  --border-width: 2px;
-  --asphalt: #000000;
-  --asphalt-deep: #000000;
 }
 
 @theme {
@@ -111,7 +93,6 @@
   --text-hero: clamp(2.9rem, 1.2rem + 7.2vw, 7rem);
 }
 
-/* A border that follows the token width, so high contrast thickens every outline at once. */
 @utility edge {
   border-style: solid;
   border-width: var(--border-width);
@@ -136,16 +117,10 @@
 }
 
 @layer base {
-  /* Everything is sized in rem, so the text size setting scales the whole site. */
+  /* Everything is sized in rem, so the browser's own text size setting scales the whole site. */
   :root {
     font-size: 106.25%;
     scroll-padding-top: 5.5rem;
-  }
-  :root[data-text-size="large"] {
-    font-size: 125%;
-  }
-  :root[data-text-size="larger"] {
-    font-size: 150%;
   }
 
   body {
@@ -155,13 +130,15 @@
 
   h1,
   h2,
-  h3 {
+  h3,
+  h4 {
     @apply font-display text-balance;
     font-weight: 800;
     line-height: 1.08;
     letter-spacing: -0.02em;
   }
-  h3 {
+  h3,
+  h4 {
     line-height: 1.2;
     letter-spacing: -0.01em;
   }
@@ -197,10 +174,6 @@ label:has(> input:focus-visible) {
 }
 main:focus-visible {
   box-shadow: none;
-}
-
-:root[data-contrast="high"] a {
-  text-decoration: underline;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -321,7 +294,7 @@ main:focus-visible {
 
 /* The map of ideas: signage lettering, and the whole stop lights up. */
 .map-stop { text-decoration: none; }
-.map-stop text { font: 800 16.5px var(--font-display); fill: var(--text); }
+.map-stop text { font: 800 16.5px var(--font-display); fill: var(--brand); text-decoration: underline; text-underline-offset: 4px; }
 .map-hub text { font-size: 21px; }
 .map-stop:hover text { fill: var(--brand); text-decoration: underline; text-underline-offset: 4px; }
 .map-stop:hover circle { fill: var(--focus-inner); }
@@ -331,13 +304,36 @@ main:focus-visible {
 .map-line { font: 600 14px var(--font-sans); fill: var(--muted); }
 
 /* Split-flap letters on the departure board. They scale with the board, so a row never wraps. */
-.flaps { display: grid; grid-template-columns: repeat(21, 1fr); gap: 2px; container-type: inline-size; }
+.flaps { display: grid; grid-template-columns: repeat(14, 1fr); gap: 2px; container-type: inline-size; }
 .flaps > span {
   display: grid; place-items: center; aspect-ratio: 5 / 8; border-radius: 2px;
   background: linear-gradient(#0b0e11 0 48.5%, #000 48.5% 51.5%, #15191e 51.5%);
-  color: #ffc93c; font: 800 3.9cqw/1 var(--font-display); padding-top: 0.12em;
+  color: #ffc93c; font: 800 5.6cqw/1 var(--font-display); padding-top: 0.12em;
 }
-.group:hover .flaps > span { color: #fff; }
+.departure:hover .flaps > span { color: #fff; }
+.departure { display: block; height: 100%; padding: 1.25rem; border-radius: 14px; background: #20252b; color: #fff; text-decoration: none; }
+.departure-go { display: inline-flex; min-height: 48px; align-items: center; gap: 0.5rem; margin-top: 1rem; padding-inline: 1.1rem; border-radius: 8px; background: #ffc02e; color: #14191f; font-weight: 700; }
+.departure:hover .departure-go { background: #fff; }
+
+/* Somebody else's account: always looks like something you can tap */
+.tag { display: flex; height: 100%; min-height: 4rem; align-items: center; justify-content: space-between; gap: 0.75rem; padding: 0.7rem 1rem; border-radius: 10px; background: #fff; color: #0b3f94; text-decoration: none; }
+.tag strong { display: block; font: 800 1.2rem/1.2 var(--font-display); text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; overflow-wrap: anywhere; }
+.tag small { display: block; margin-top: 0.3rem; font-size: 0.9rem; color: #3d4752; }
+.tag:hover { background: #ffc02e; color: #14191f; }
+.tag:hover small { color: #14191f; }
+.handle { color: var(--brand); text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 6px; }
+.handle svg { display: inline; width: 0.8em; height: 0.8em; margin-left: 0.25em; }
+.handle:hover { color: var(--brand-hover); }
+
+/* The stops either side of a page */
+.stops { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); background: #ffc02e; }
+.stops > a { display: flex; align-items: center; gap: clamp(0.5rem, 2vw, 1rem); min-height: 7rem; padding: 1.5rem max(1rem, 4vw); color: #14191f; text-decoration: none; }
+.stops > a:last-child { justify-content: flex-end; text-align: right; background: #14191f; color: #fff; }
+.stops :is(small, strong) { display: block; }
+.stops small { font-size: 0.95rem; font-weight: 700; }
+.stops strong { font: 850 clamp(1.15rem, 0.8rem + 1.7vw, 2.1rem)/1.1 var(--font-display); letter-spacing: -0.02em; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 5px; }
+.stops > a:hover strong { text-decoration-thickness: 4px; }
+.stops > a:focus-visible { outline: 4px solid currentColor; outline-offset: -8px; box-shadow: none; }
 
 /* The opening scene. Scrolling walks you across the street; with reduced motion it is a plain picture and a list. */
 .crossing { height: 640svh; }
@@ -374,8 +370,9 @@ main:focus-visible {
 
 /* The hypermarket car park. Same idea as the crossing: scrolling builds it, and the sky goes from day to evening. */
 .carpark-section { background: #a9d4ee; color: #14191f; }
-.carpark { height: calc(var(--steps, 6) * 93svh); background: color-mix(in srgb, #10263f var(--night, 0%), #a9d4ee); }
-.carpark-stage { position: sticky; top: 0; height: 100svh; overflow: hidden; }
+.carpark { height: calc(var(--steps, 6) * 93svh); }
+/* The sky is on the stage, not the whole scroll: repainting five screens of it made phones stutter. */
+.carpark-stage { position: sticky; top: 0; height: 100svh; overflow: hidden; background: color-mix(in srgb, #10263f var(--night, 0%), #a9d4ee); }
 .carpark-stage :is(img, canvas) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .carpark-stage picture:has(+ canvas[data-ready]) { visibility: hidden; }
 .carpark-steps li {
@@ -415,6 +412,9 @@ body:has(.ride) header.sticky { background: rgb(255 255 255 / 0.97); }
 .ride-title .ride-ask { max-width: 58rem; }
 .ride-title .ride-ask + p { margin-top: 0.4rem; }
 @media (max-height: 640px) and (min-width: 760px) { .ride-title { top: 4.9rem; } .ride-title .ride-ask { margin-top: 0.5rem; font-size: 1.15rem; } .ride-title .ride-ask + p { margin-top: 0.15rem; font-size: 1.05rem; } }
+.ride-sound { display: inline-flex; min-height: 48px; align-items: center; gap: 0.6rem; margin-top: 1rem; padding-inline: 1.1rem; border-radius: 8px; background: #fff; color: #14191f; font-weight: 700; cursor: pointer; pointer-events: auto; }
+.ride-sound:hover, .ride-sound[aria-pressed="true"] { background: #ffc02e; }
+.ride-title.is-away .ride-sound { pointer-events: none; }
 .ride-hint { position: absolute; left: max(1.25rem, 4vw); bottom: calc(6.4rem + var(--lift)); display: inline-flex; min-height: 48px; align-items: center; transition: opacity 0.3s; font-weight: 700; padding: 0 1.1rem; border-radius: 8px; background: #14191f; color: #fff; font-size: 1.05rem; }
 
 /* Malaysian road sign: blue plate, white line inside the edge */
@@ -435,7 +435,7 @@ body:has(.ride) header.sticky { background: rgb(255 255 255 / 0.97); }
 .ride-go { display: inline-flex; min-height: 48px; align-items: center; padding-inline: 1.2rem; border-radius: 8px; background: #ffc02e; color: #14191f; font-weight: 700; text-decoration: none; }
 .ride-go.is-second { background: #fff; }
 .ride-go:hover { background: #14191f; color: #fff; }
-.ride-signs li > a { display: inline-flex; min-height: 44px; align-items: center; margin-top: 0.3rem; color: #fff; font-weight: 700; text-underline-offset: 4px; }
+.ride-signs li > a { display: inline-flex; gap: 0.4rem; min-height: 44px; align-items: center; margin-top: 0.3rem; color: #fff; font-weight: 700; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }
 .ride-end > div { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 1.1rem; }
 
 .ride-tag { position: absolute; left: 0; top: 0; display: flex; gap: 2px; font: 850 1.05rem/1 var(--font-display); pointer-events: none; opacity: 0; transition: opacity 0.25s; }
@@ -486,7 +486,6 @@ body:has(.ride) header.sticky { background: rgb(255 255 255 / 0.97); }
 .habit { display: flex; flex-direction: column; overflow: hidden; border-radius: 14px; scroll-margin-top: 6rem; }
 .habit > img { width: 100%; }
 .habit > div { display: flex; flex: 1; flex-direction: column; padding: 1.5rem 1.6rem 1rem; }
-#habits .habit.bg-asphalt { background: #2c343d; }
 
 /* Two big doors, half the screen each */
 .doors { display: grid; }

@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { createWorld, EDGE } from './world.js';
+import { mountSoundButton, sound } from '../sound.js';
 import { createStreet, STREET } from './street.js';
 
 /*
@@ -26,17 +27,18 @@ const drives = (e) => ['ArrowUp', 'w', 'W'].includes(e.key) || ([' ', 'Enter'].i
 addEventListener('keydown', (e) => { if (on && drives(e)) { e.preventDefault(); if (!e.repeat) press(); } }); addEventListener('keyup', (e) => { if (drives(e)) release(); }); addEventListener('blur', release);
 
 function begin() {
-  x = FROM; v = 0; z = -9.1; lane = false; front = STREET.x0 - 30; min = inLane = aboard = stuck = 0; over = false; held = latched = false; on = true;
+  sound.mood({ band: 0, jam: .9, day: 0, night: 0 }); x = FROM; v = 0; z = -9.1; lane = false; front = STREET.x0 - 30; min = inLane = aboard = stuck = 0; over = false; held = latched = false; on = true;
   HALTS.forEach((h, i) => { h.state = ''; h.at = 0; dots[i].className = ''; });
   document.body.classList.remove('then'); $('year').textContent = '2026'; $('card').hidden = true; $('pedals').hidden = false; $('lane').hidden = false; $('lane').classList.remove('nudge'); pedal(); $('go').focus({ preventScroll: true });
   say('Hold Go. First stop is just ahead.');
 }
 function own() {
   if (!on || lane) return;
-  lane = true; inLane = x; front = calm ? EDGE.x1 + 30 : x - 34; $('lane').hidden = true; $('go').focus({ preventScroll: true }); document.body.classList.add('then'); $('year').textContent = '2036';
+  sound.cue('lane'); sound.mood({ band: 1, jam: 0, day: 1, night: 0 }); lane = true; inLane = x; front = calm ? EDGE.x1 + 30 : x - 34; $('lane').hidden = true; $('go').focus({ preventScroll: true }); document.body.classList.add('then'); $('year').textContent = '2036';
   say('Now nobody’s in your way. Go!');
 }
 function finish() {
+  sound.cue('arrive');
   on = false; over = true; held = latched = false; $('pedals').hidden = true; $('say').textContent = '';
   const m = Math.round(min), missed = HALTS.filter((h) => h.state === 'missed').length * 5;
   $('title').textContent = `KL in ${m} minute${m === 1 ? '' : 's'}`;
@@ -44,6 +46,7 @@ function finish() {
   $('tip').textContent = (aboard ? `${aboard} people came with you.` : 'You didn’t pick anyone up. Bold.') + (missed ? ` ${missed} are still at the stop.` : '') + ` The ${JAM} is my real trip. The ${LANE} is my estimate.`;
   $('start').textContent = 'Drive again'; $('card').hidden = false; $('start').focus({ preventScroll: true });
 }
+mountSoundButton(document.querySelector('.plate')); sound.mood({ band: 0, jam: .9, day: 0, night: 0 });
 $('start').onclick = begin; $('lane').onclick = own; $('start').disabled = true; $('start').textContent = 'Loading the street';
 
 /* ── scene ── */
@@ -80,7 +83,7 @@ async function start() {
     const d = v * dt; x += d; if (on) min += d / (TO - FROM) * (lane ? LANE : JAM);
     HALTS.forEach((s, i) => {
       if (s.state || !on) return;
-      if (Math.abs(x - s.x) < 7.5 && v < .4 && !go) { s.state = 'got'; s.at = clock; aboard += s.n; dots[i].className = 'got'; say(`${s.name}: ${s.n} people get on.`); }
+      if (Math.abs(x - s.x) < 7.5 && v < .4 && !go) { s.state = 'got'; s.at = clock; aboard += s.n; sound.cue('board'); dots[i].className = 'got'; say(`${s.name}: ${s.n} people get on.`); }
       else if (x > s.x + 9) { s.state = 'missed'; dots[i].className = 'missed'; say(`${s.name}: you drove past ${s.n} people!`); }
     });
     if (stuck > 7 && !lane) { stuck = -14; $('lane').classList.add('nudge'); say('Stuck behind the same car? Press the yellow button.', 5); }
@@ -107,7 +110,7 @@ async function start() {
     eye.set(x - 6.6 - back * (1 - orbit) + 24 * orbit, (tall ? 13 : 10.5) * (1 - orbit) + 9 * orbit, z + 4 * (1 - orbit) + (tall ? 36 : 27) * orbit); look.set(x + 12 * (1 - orbit) - (tall ? 4 : 12) * orbit, 2.4 + (tall ? -3 : 2.6) * orbit, z + 1 - 4 * orbit); const over = Math.max(0, 1 - Math.abs(eye.x - 19.5) / 26); eye.y += 9 * over * over * (3 - 2 * over) * (1 - orbit); // clear the footbridge roof
     cam.position.copy(eye); cam.lookAt(look);
     sun.target.position.set(x + 25, 0, -8); sun.position.set(x + 25 - 95, 165, 98);
-    R.render(scene, cam);
+    world.cull(cam); R.render(scene, cam);
     $('min').textContent = Math.round(min); $('aboard').textContent = aboard; $('dot').style.left = `${clamp((x - FROM) / (TO - FROM)) * 100}%`;
   }
   world.setBus(x, z); world.setFront(front); requestAnimationFrame(frame); await world.ready;
