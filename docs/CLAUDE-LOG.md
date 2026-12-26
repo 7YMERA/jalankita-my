@@ -5,7 +5,7 @@
 - Sound (`src/sound.js`, files from `tools/make-audio.py`), off until tapped. Contrast and text size settings removed.
 - Scroll scenes unpack frames off the main thread (`components/useFrames.ts`). Phone frames doubled; the wide sets were not, `N=143` and `N=131` in the Blender scripts would do it.
 - The ride only draws what is on screen (`world.cull`).
-- Not merged yet; waiting for the owner to try the preview.
+- [Pull request 3](https://github.com/7YMERA/kakilima-my/pull/3) merged and live 2026-12-26.
 
 ## 2026-12-25 Car park scroll, under the highway, two new ideas
 - [Pull request 1](https://github.com/7YMERA/kakilima-my/pull/1) merged 2026-12-25: the new site is live on `kakilima-my.vercel.app`.
