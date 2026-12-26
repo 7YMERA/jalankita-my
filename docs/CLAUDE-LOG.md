@@ -8,6 +8,7 @@
 - The trip is now "from my home to my workplace": 18 km, 60 to 90 minutes every day (the owner's correction). Sums use 75, and about 40 with a lane (22 to 26 on the bus plus about 15 walking and waiting), so about 270 hours a year. The workplace area isn't named.
 - `lanes-*` and `station-*` pictures redone in `visions.py`. The old pairs came from two different models, so buildings seemed to vanish in 2036. Rule: a before and after pair keeps every building.
 - Drive my bus rebuilt in `src/drive/`: a 1.4 km winding road through a taman, shop lots, a park and school, a mall, flats and a masjid, then KL. Open the doors, people tap in and get off, wait at zebras, change lanes, honk, and switch between the outside, inside and driver's view.
+- [Pull request 5](https://github.com/7YMERA/kakilima-my/pull/5), merged 2026-12-26 and live.
 - `docs/clips/*.mp4` are HD versions of the README GIFs, for the owner's portfolio site. Remake both when a scene changes, and keep the names. The portfolio itself is updated in its own repo, not from here.
 - The owner's nuclear meme sits beside the chart on `/clean-energy`: `public/img/nuclear-meme.webp`, upscaled from the small copy on his portfolio, with the words set again in a real font.
 - The game now has a button in the bar on every page, a button in the opening, and its own section with a film right after the ride (`components/DriveTeaser.tsx`).
