@@ -1,11 +1,15 @@
 # Jalan Kita (jalankita-my, formerly ruangkita-my / alif-manifesto) handoff & agent log
 
+## 2026-12-26 Ride: no more cut-off land or floating train
+- From the owner's phone screenshots. In the ride and the bus game the land, road and rails run on past the letters and fade into the sky (`horizon()` in `src/journey/world.js`). `/3d/map` stays a model with edges.
+- Traffic swaps right at the yellow line, so no toy-sized buses. The header on the home page follows dark mode.
+
 ## 2026-12-25 Phone test fixes: sound, menu, smoother scroll
 - One menu for every page, also on the 3D pages (`lib/site.ts`, `src/site-menu.js`). `smoke --only links` checks it.
 - Sound (`src/sound.js`, files from `tools/make-audio.py`), off until tapped. Contrast and text size settings removed.
 - Scroll scenes unpack frames off the main thread (`components/useFrames.ts`). Phone frames doubled; the wide sets were not, `N=143` and `N=131` in the Blender scripts would do it.
 - The ride only draws what is on screen (`world.cull`).
-- Not merged yet; waiting for the owner to try the preview.
+- [Pull request 3](https://github.com/7YMERA/kakilima-my/pull/3) merged and live 2026-12-26.
 
 ## 2026-12-25 Car park scroll, under the highway, two new ideas
 - [Pull request 1](https://github.com/7YMERA/kakilima-my/pull/1) merged 2026-12-25: the new site is live on `kakilima-my.vercel.app`.

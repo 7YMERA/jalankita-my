@@ -116,7 +116,7 @@ export async function startRide({ canvas, section, onTick }) {
     // the bus drives in from the left when the page opens
     if (open < 1) { open = s.i ? 1 : Math.min(1, open + dt / 2.6); f = Math.min(f, mix(STREET.x0, f, 1 - (1 - open) ** 3)); }
     if (f !== front) { front = f; world.setFront(f); street.setFront(f); }
-    const wide = clamp((f - EDGE.x0) / 3 + 1); gate.position.set(f, .7, mix(-6, (EDGE.z0 + EDGE.z1) / 2, wide)); veil.material.uniforms.a.value = mix(.1, .34, wide); gate.scale.z = mix(69 / (EDGE.z1 - EDGE.z0 + 5), 1, wide); gate.visible = f > STREET.x0 + 1 && f < EDGE.x1 + 2;
+    const wide = clamp((f - EDGE.x0) / 30 + 1); gate.position.x = f; veil.material.uniforms.a.value = mix(.1, .34, wide); gate.visible = f > STREET.x0 + 1 && f < EDGE.x1 + 2;
     world.move(clock); light(tgt, d); world.cull(cam);
     R.shadowMap.needsUpdate = !small || slow > 0 && tick % 3 === 0 || !slow && tick % 2 === 0; tick++; // phones redraw the shadows every other frame
     R.render(scene, cam);

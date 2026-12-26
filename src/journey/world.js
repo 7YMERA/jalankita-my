@@ -24,7 +24,7 @@ const flat = (x, z, w, d, c, y, o = {}) => add('box', x, z, { ...o, s: [w, .3, d
 
 const ROAD = '#39414a', PAVE = '#b8b3a6', NEW = '#eadfc8', GRASS = '#7fa35c', DEEP = '#4c8f55', TACT = '#f5b518', WHITE = '#f4f5f5', BUS = '#0b55c4', BIKE = '#11875f', RED = '#d92332', BRICK = '#c4553e';
 const CARS = ['#d92332', '#eef0f1', '#8b98a3', '#0b55c4', '#2f3a44', '#eef0f1', '#c9ccd0'];
-const RAILS = [-60.5, -70.5];
+const RAILS = [-60.5, -70.5], PAST = 70; // how far the road and rails carry on beyond the letters
 let seed = 11; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647, pick = (a) => a[Math.floor(rnd() * a.length)];
 const tree = (x, z, s = .5, year = 0) => add('tree', x, z, { s: s * (.9 + rnd() * .25), r: rnd() * 360, year });
 const PEOPLE = ['Ped_Student', 'Ped_Worker', 'Ped_Grandmother', 'Ped_Child', 'Ped_Parent_Stroller', 'Ped_Wheelchair'];
@@ -48,12 +48,13 @@ const sign30 = (x, z, year) => { box(x, z, .14, 2.6, .14, '#8d969e', { year }); 
 /** west: how far the main road carries on past the home street, for the opening of the home page ride. */
 function build(west = 0, extra) {
   items.length = movers.length = 0; seed = 11;
-  const { x0, x1, z0, z1 } = EDGE, W = x1 - x0, cx = (x0 + x1) / 2, D = z1 - z0, cz = (z0 + z1) / 2;
-  box(cx, cz, W, 7, D, '#6e5a45', { y: -7.3 }); flat(cx, cz, W, D, GRASS, 0);
+  // the ride has no edges: the land runs on past the letters, and horizon() fades it into the sky
+  const { x0, x1, z0, z1 } = EDGE, xa = x0 - west - (west ? PAST : 0), W = x1 - xa, cx = (xa + x1) / 2, D = z1 - z0, cz = (z0 + z1) / 2;
+  if (!west) box(cx, cz, W, 7, D, '#6e5a45', { y: -7.3 });
+  flat(cx, cz, W, D, GRASS, 0);
 
   // main road: 28 m between sidewalks in both years
-  const xa = x0 - west, RW = x1 - xa, rx = (xa + x1) / 2;
-  if (west) { box((xa + x0) / 2, -6, west, 7, 64, '#6e5a45', { y: -7.3 }); flat((xa + x0) / 2, -6, west, 64, GRASS, 0); }
+  const RW = W, rx = cx;
   flat(rx, 0, RW, 28, ROAD, .06);
   for (const s of [-1, 1]) {
     flat(rx, s * 17, RW, 6, PAVE, .16);
@@ -68,8 +69,8 @@ function build(west = 0, extra) {
 
   // railway along the back. Both station models carry their own 50 m of track, so the line stops at x 23 and carries on at x 73.
   flat(cx, -65.5, W, 15, '#8f897c', .08); flat(cx, -65.5, W, 4.4, DEEP, .3);
-  for (const z of RAILS) for (const [a, b] of [[x0, 23], [73, x1]]) { for (const o of [-.75, .75]) box((a + b) / 2, z + o, b - a, .3, .16, '#4a525a'); for (let x = a + 1.5; x < b; x += 3) box(x, z, .5, .2, 2.4, '#6b6256'); }
-  for (const [a, b] of [[x0, 22], [74, x1]]) box((a + b) / 2, -57.6, b - a, 1.3, .7, DEEP);
+  for (const z of RAILS) for (const [a, b] of [[xa, 23], [73, x1]]) { for (const o of [-.75, .75]) box((a + b) / 2, z + o, b - a, .3, .16, '#4a525a'); for (let x = a + 1.5; x < b; x += 3) box(x, z, .5, .2, 2.4, '#6b6256'); }
+  for (const [a, b] of [[xa, 22], [74, x1]]) box((a + b) / 2, -57.6, b - a, 1.3, .7, DEEP);
 
   // 1. home street
   const H = -98;
@@ -195,7 +196,7 @@ function build(west = 0, extra) {
     for (let a = 5; a < L; a += 40 + rnd() * 9) drive('moto', s * 7.4, -s, -s * a, 5, 26);
   }
   for (const [z, d, a] of [[RAILS[0], 1, 20], [RAILS[1], -1, 190]]) drive('train', z, d, a, 15, 0, null, .4);
-  if (west) opening(xa, x0);
+  if (west) opening(x0 - west, x0);
   extra?.(add, PEOPLE);
 }
 
@@ -209,8 +210,11 @@ function opening(xa, xb) {
   for (let i = 0; i < 14; i++) walker(PEOPLE[(i * 5) % 6], [a + i * 5.6, -18.9 - (i % 3) * .6], [a + 14 + i * 5.6, -18.9 - (i % 3) * .6], 36, .8 + rnd() * .5);
   for (let i = 0; i < 6; i++) walker(PEOPLE[i], [a + 8 + i * 13, 17.8], [a + 20 + i * 13, 17.8], 36, 1.1);
   for (let x = a + 3; x < b; x += 9) { tree(x, -30 - rnd() * 4, .5, x % 2 > 1 ? 0 : 36); tree(x + 4, 21.5, .2, 36); }
+  // a green edge along the railway, and a few trees past it
+  for (let x = a - 50; x < b; x += 13) tree(x + rnd() * 4, -50 - rnd() * 4, .5);
+  for (let x = a - 60; x < EDGE.x1 - 70; x += 17) tree(x + rnd() * 8, -98 - rnd() * 34, .6);
   // your bus: the yellow line is always at its nose
-  hero = add('bus', 0, -9.8, { r: 90, y: .1, move: (t, it) => { it.x = lead - 6.6; if (lane !== null) it.z = lane; it.edge = clamp01((it.x - xa - 4) / 5) * clamp01((EDGE.x1 - 7 - it.x) / 5); } });
+  hero = add('bus', 0, -9.8, { r: 90, y: .1, move: (t, it) => { it.x = lead - 6.6; if (lane !== null) it.z = lane; it.edge = clamp01((it.x - xa + PAST - 4) / 5) * clamp01((EDGE.x1 - 7 - it.x) / 5); } });
 }
 const clamp01 = (v) => Math.max(0, Math.min(1, v));
 let hero = null, lead = -1e4, lane = null; // lane: set when a player drives the bus (drive.js)
@@ -263,9 +267,22 @@ function shapes() {
   };
 }
 
+/** Land, road and rails carrying on past the map and fading out, so the ride never shows an edge. */
+function horizon(xa) {
+  const { x1, z0, z1 } = EDGE, KEEP = 40, FADE = 150, pos = [], col = [];
+  const alpha = (x, z) => { const d = Math.hypot(Math.max(xa - x, x - x1, 0), Math.max(z0 - z, z - z1, 0)), k = Math.max(0, Math.min(1, 1 - (d - KEEP) / FADE)); return k * k * (3 - 2 * k); };
+  const sheet = (xs, zs, y, c) => { c = lin(c); for (let i = 1; i < xs.length; i++) for (let j = 1; j < zs.length; j++) for (const [a, b] of [[0, 0], [0, 1], [1, 1], [0, 0], [1, 1], [1, 0]]) { const x = xs[i - 1 + a], z = zs[j - 1 + b]; pos.push(x, y, z); col.push(c.r, c.g, c.b, alpha(x, z)); } };
+  const steps = (a, b, s) => { const n = Math.ceil((b - a) / s); return Array.from({ length: n + 1 }, (_, i) => a + ((b - a) * i) / n); };
+  sheet(steps(xa - 190, x1 + 190, 20), steps(z0 - 190, z1 + 190, 20), -.015, GRASS);
+  for (const [a, b] of [[xa - 190, xa], [x1, x1 + 190]]) for (const [z, w, y, c] of [[0, 28, .04, ROAD], [17, 6, .14, PAVE], [-17, 6, .14, PAVE], [-65.5, 15, .06, '#8f897c'], [-65.5, 4.4, .28, DEEP]]) sheet(steps(a, b, 19), [z - w / 2, z + w / 2], y, c);
+  const g = new THREE.BufferGeometry(), up = new Float32Array(pos.length); for (let i = 1; i < up.length; i += 3) up[i] = 1;
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.BufferAttribute(up, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 4));
+  const m = new THREE.Mesh(g, new THREE.MeshLambertMaterial({ vertexColors: true, transparent: true, depthWrite: false })); m.receiveShadow = true; m.frustumCulled = false; m.renderOrder = -1; return m;
+}
+
 /* ── instances ── */
 export async function createWorld(scene, shadows, west, extra) {
-  hero = lane = null; build(west, extra);
+  hero = lane = null; build(west, extra); if (west) scene.add(horizon(EDGE.x0 - west - PAST));
   const use = items, kinds = [...new Set(use.map((i) => i.shape))], geo = shapes(), sets = {};
   const mat = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.FrontSide }), white = new THREE.Color(1, 1, 1), M = new THREE.Matrix4(), Q = new THREE.Quaternion(), UP = new THREE.Vector3(0, 1, 0), pv = new THREE.Vector3(), sv = new THREE.Vector3();
   const make = (k) => {
@@ -295,7 +312,7 @@ export async function createWorld(scene, shadows, west, extra) {
   let front = null;
   const side = (it) => {
     if (it.grow === 'x') { const w = it.s[0], k = clamp((front - it.x + w / 2) / w); it.slide = -w * (1 - k) / 2; return k; }
-    const p = clamp((front - it.x) / 16 + .5);
+    const p = clamp((front - it.x) / (it.move ? 3 : 16) + .5); // traffic swaps right at the line, so no toy-sized buses
     return it.year === 36 ? pop(clamp(p * 1.8 - .8)) : 1 - clamp(p * 2);
   };
   const world = {
