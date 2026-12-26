@@ -197,7 +197,40 @@ const flats = {
   ],
 };
 
-export const land: (Omit<typeof under, "quote"> & { quote?: typeof under.quote; rule?: typeof flats.rule })[] = [under, beams, flats];
+const shops = {
+  id: "shops",
+  menu: "Shop lots",
+  title: "Shop lots for people, not just their cars",
+  body: [
+    "From the ground, shop lots look practical. You park, walk ten steps and eat. Then you see one from above, like this one in Seri Iskandar, and it’s just roofs and tar.",
+    "Keep every shop. Stack the cars in one building at the edge, and turn the streets between the rows into places to walk, sit and eat.",
+  ],
+  does: [
+    "One stacked car park at the edge, with solar panels on top",
+    "Trees, tables, stalls and a bike lane where the double-parking was",
+    "A square with a playground in place of the open lot",
+    "Vans deliver from the back lanes, and OKU bays stay by the shops",
+    "A bus stop and a raised crossing right outside",
+  ],
+  quote: { text: "It may seem practical from below, but from a higher view, it’s just so ugly.", place: "On the shop lots in Seri Iskandar, Perak" },
+  cost: "You’d walk two or three minutes from your car. Shop owners will worry about losing customers, and that’s fair. So build the stacked parking first, close one street on weekends, count the customers, and only then make it permanent.",
+  before: "/img/shops-2026.webp",
+  after: "/img/shops-2036.webp",
+  beforeAlt: "3D model of rows of shop lots seen from above, with parked and double-parked cars covering all the ground between them",
+  afterAlt: "The same shop lots with the cars stacked in one building with solar panels, and trees, stalls, bike lanes and a small square between the rows",
+  proofs: [
+    {
+      text: "Why it looks like this: a common rule here is two parking bays for every 1,000 sq ft of shop or office. That makes the parking almost 70% as big as the usable space inside the building.",
+      source: { name: "EdgeProp", href: "https://www.edgeprop.my/content/1905864/reduce-parking-reduce-traffic-congestion" },
+    },
+    {
+      text: "Will the shops lose money? A study of card payments in Spain found shops on walking streets tend to sell more than shops on other streets. The gain was mostly for cafés and restaurants, so it won’t be the same for every shop.",
+      source: { name: "Yoshimura and others, Cities, 2022", href: "https://doi.org/10.1016/j.cities.2021.103468" },
+    },
+  ],
+};
+
+export const land: (Omit<typeof under, "quote"> & { quote?: typeof under.quote; rule?: typeof flats.rule })[] = [under, beams, flats, shops];
 
 export const fixes = [
   {

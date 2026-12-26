@@ -86,13 +86,34 @@ function build(west = 0, extra) {
     for (let i = 0; i < 3; i++) { const z = -27 - i * 9.2; box(H + s * 3.3, z, 1.7, .35, 3.4, NEW, { year: 36 }); box(H + s * 3.3, z, 1.2, .5, 2.9, DEEP, { year: 36 }); tree(H + s * 3.3, z, .36, 36); }
   }
   for (const [a, b] of [[-103.6, -31], [-92.8, -44], [-104, -47]]) flat(a, b, 1.5, 1.6, '#4a3f35', .19, { year: 26 });
-  flat(H, -16.9, 8.2, 6.2, NEW, .21, { year: 36 }); flat(H, -18.7, 24, .5, TACT, .24, { year: 36 });
+  flat(H, -17, 8, 6.4, ROAD, .22, { year: 26 }); flat(H, -16.9, 8.2, 6.2, NEW, .21, { year: 36 }); flat(H, -18.7, 24, .5, TACT, .24, { year: 36 });
   zebra(H, -42, 'x', 8, .24, 36, true); sign30(H + 5.2, -22, 36);
   for (const [w, z, sp] of [['Ped_Grandmother', -17.6, .8], ['Ped_Wheelchair', -18.2, 1], ['Ped_Child', -17.2, 1.2]]) walker(w, [H - 11, z], [H + 11, z], 36, sp);
   walker('Ped_Student', [H - 7, -42.6], [H + 7, -42.6], 36, 1); walker('Ped_Parent_Stroller', [H - 7, -41], [H + 7, -41], 36, .9);
   walker('Ped_Student', [H - 2, -50], [H - 2, -24], 26, 1.2, .3, .1); walker('Ped_Grandmother', [H + 2.2, -24], [H + 2.2, -50], 26, .8, .7, .1);
   add('car', H, -23.4, { c: RED, y: .1, year: 36 });
-  add('mosque', -119, -78, { s: .42 });
+  // the masjid, beside the houses, with its own way in from the sidewalk
+  const Q = -126.5;
+  flat(Q, -42, 15, 21, PAVE, .14); flat(Q, -26, 6, 13, PAVE, .14); flat(Q, -42, 15, 21, NEW, .19, { year: 36, grow: 'z' }); flat(Q, -26, 6, 13, NEW, .19, { year: 36, grow: 'z' });
+  add('mosque', Q, -45, { s: .42, y: .15 });
+  for (const s of [-1, 1]) { tree(Q + s * 5.6, -28, .34); for (const z of [-23, -26]) box(Q + s * 3.6, z, .7, .7, 2.4, DEEP); }
+  for (let i = 0; i < 4; i++) add('moto', Q - 5.6 + i * 1.3, -34, { r: 180, y: .15, year: 26 });
+  walker('Ped_Worker', [Q - 1.2, -20], [Q - 1.2, -37], 0, 1.1); walker('Ped_Grandmother', [Q + 1.2, -36], [Q + 1.2, -20], 0, .8); walker('Ped_Wheelchair', [Q + .2, -20], [Q + .2, -36], 36, 1);
+  // homes across the railway. Their road runs along the tracks to the back of the station
+  const B0 = -136, B1 = 12;
+  flat((B0 + B1) / 2, -77.6, B1 - B0, 6, ROAD, .06); flat((B0 + B1) / 2, -81.6, B1 - B0, 2, PAVE, .15); flat((B0 + B1) / 2, -81.6, B1 - B0, 2, NEW, .19, { year: 36 });
+  for (let x = B0 + 4; x < B1; x += 9) flat(x, -77.6, 3, .16, WHITE, .09);
+  [[-124, 5, '#efe3cd', RED], [-101, 7, '#dfe6ea', BUS], [-78, 4, '#f0d8cc', BIKE], [-55, 6, '#efe3cd', TACT], [-32, 5, '#cfe0d4', RED], [-9, 7, '#dfe6ea', BUS]].forEach(([x, n, c, k]) => {
+    const h = n * 3.1; box(x, -87.2, 17, h, 7, c); box(x, -87.2, 17.6, .7, 7.6, k, { y: h }); box(x + 7, -83.6, 2.2, h + 1.6, 1, k);
+    for (let i = 0; i < n; i++) { box(x - 1.6, -83.65, 13, 1.3, .12, '#2f6f9e', { y: i * 3.1 + 1.2 }); if (i) box(x - 1.6, -83.2, 13.4, .8, .9, WHITE, { y: i * 3.1 + .2 }); }
+    tree(x + 11.6, -86, .42);
+  });
+  for (const x of [-113, -66, -20]) add('car', x, -76.2, { r: 90, c: pick(CARS), y: .1 });
+  for (let i = 0; i < 4; i++) walker(PEOPLE[i], [-122 + i * 32, -81.6], [-98 + i * 32, -81.6], 0, 1.1, undefined, .2);
+  // 2036: a bridge with a lift at each end, from the homes to the masjid
+  box(Q - 4.5, -66.3, 3.4, .5, 25, WHITE, { y: 7, year: 36 }); box(Q - 4.5, -66.3, 4, .3, 26, BIKE, { y: 10.4, year: 36 });
+  for (const s of [-1, 1]) { box(Q - 4.5 + s * 1.65, -66.3, .12, 1.1, 25, '#7fb6d9', { y: 7.5, year: 36 }); box(Q - 4.5, -66.3 + s * 12.6, 3.6, 11, 2.6, BUS, { year: 36 }); for (const z of [-73.6, -65.5, -57]) box(Q - 4.5 + s * 1.6, z, .2, z < -60 && z > -70 ? 7 : 10.4, .2, WHITE, { year: 36 }); }
+  walker('Ped_Parent_Stroller', [Q - 4.8, -56], [Q - 4.8, -76], 36, .9, undefined, 7.5); walker('Ped_Student', [Q - 4, -76], [Q - 4, -56], 36, 1.2, undefined, 7.5);
 
   // 2. the big car park
   const P = -51;
@@ -132,7 +153,7 @@ function build(west = 0, extra) {
   for (let i = 0; i < 7; i++) person(-1.5 + i * 1.15, -16.2 - (i % 2) * .7, 0, 26, PEOPLE[i % 6], .16);
   for (let i = 0; i < 3; i++) person(.5 + i * 1.5, -16.9, 0, 36, PEOPLE[i], .2);
   for (const [w, z] of [['Ped_Worker', -19], ['Ped_Parent_Stroller', -20], ['Ped_Wheelchair', -21.2], ['Ped_Grandmother', 18.4]]) walker(w, [-26, z], [28, z], 36, 1.2);
-  for (let x = x0 + 12; x < x1 - 8; x += 13) for (const s of [-1, 1]) if (!(s < 0 && (Math.abs(x - H) < 9 || Math.abs(x - 2) < 8 || Math.abs(x - 126) < 9)) && Math.abs(x - 19.5) > 7) tree(x, s * 18.6, .34, 36);
+  for (let x = x0 + 12; x < x1 - 8; x += 13) for (const s of [-1, 1]) if (!(s < 0 && (Math.abs(x - H) < 9 || Math.abs(x - 2) < 8 || Math.abs(x - 126) < 9 || Math.abs(x - 158) < 8)) && Math.abs(x - 19.5) > 7) tree(x, s * 18.6, .34, 36);
 
   // 4. station
   const T = 48;
@@ -148,23 +169,34 @@ function build(west = 0, extra) {
 
   // 5. KL
   const K = 126;
-  flat(K, -31, 11, 34, ROAD, .06); // ends at a roundabout, not at the railway
-  add('cyl', K, -49.5, { s: [19, .1, 19], y: 0, c: PAVE }); add('cyl', K, -49.5, { s: [16, .1, 16], y: .05, c: ROAD }); add('cyl', K, -49.5, { s: [6.4, .5, 6.4], c: WHITE }); add('cyl', K, -49.5, { s: [5.8, .6, 5.8], c: DEEP }); tree(K, -49.5, .42);
-  for (const s of [-1, 1]) { flat(K + s * 8.5, -30.5, 6, 33, PAVE, .15); flat(K + s * 8, -30.5, 5, 33, NEW, .2, { year: 36, grow: 'z' }); }
-  for (let z = -20; z > -38; z -= 6) flat(K, z, .18, 2.8, WHITE, .1);
+  // the street goes round the block: in from the main road, along the railway, and back out past the towers
+  const K2 = 158, BACK = -52.5;
+  flat(K, -35, 11, 42, ROAD, .06); flat((K + K2) / 2, BACK, K2 - K + 9, 7.4, ROAD, .062); flat(K2, -35, 9, 42, ROAD, .06);
+  for (const [x, w] of [[K, 11], [K2, 9]]) flat(x, -17, w, 6.4, ROAD, .22, { year: 26 }); // the road runs straight through the sidewalk
+  flat(K - 8.5, -36.5, 6, 39, PAVE, .15); flat(K - 8, -36.5, 5, 39, NEW, .2, { year: 36, grow: 'z' });
+  flat(K + 8.5, -34, 6, 28, PAVE, .15); flat(K + 8, -34, 5, 28, NEW, .2, { year: 36, grow: 'z' });
+  flat(K2 - 6, -34, 3, 28, PAVE, .15); flat(K2 - 6, -34, 3, 28, NEW, .2, { year: 36, grow: 'z' });
+  for (let z = -22; z > -47; z -= 6) { flat(K, z, .18, 2.8, WHITE, .1); flat(K2, z, .18, 2.8, WHITE, .1); }
+  for (let x = K + 9; x < K2 - 5; x += 6) flat(x, BACK, 2.8, .18, WHITE, .1);
+  for (const [x, w] of [[K - 2.7, 4.6], [K2 - 2.2, 3.6]]) flat(x, -20.6, w, .35, WHITE, .1); // stop lines
   const tower = (x, z, w, h, d, c, g) => { box(x, z, w, h, d, c); for (let y = 2; y < h - 1.5; y += 3.2) box(x, z, w + .3, 1.5, d + .3, g, { y }); box(x, z, w * .9, .6, d * .9, DEEP, { y: h, year: 36 }); box(x, z, w * .5, 1.6, d * .5, '#aeb6bd', { y: h, year: 26 }); };
   tower(K - 18, -32, 12, 26, 12, '#eef0f1', '#2f6f9e'); tower(K - 18, -50, 12, 38, 12, '#e8d3ae', '#39414a'); tower(K + 18, -29, 12, 20, 10, '#efe3cd', '#11875f'); tower(K + 18, -43, 12, 32, 11, '#dfe6ea', '#0b55c4');
   for (const x of [K - 9, K + 7]) { let y = 0; for (const [w, h] of [[10, 34], [8.4, 14], [6.4, 9], [4, 6]]) { add('cyl', x, -80, { s: [w, h, w], y, c: '#d3dbe1' }); for (let b = 2; b < h; b += 3.4) add('cyl', x, -80, { s: [w * 1.03, 1.1, w * 1.03], y: y + b, c: '#7f97a8' }); y += h; } add('cone', x, -80, { s: [1.6, 13, 1.6], y, c: '#eef0f1' }); }
   box(K - 1, -80, 7, 2, 2.4, '#d3dbe1', { y: 24 });
   add('cyl', K + 28, -78, { s: [4, 44, 4], c: '#e9e4d8' }); add('cyl', K + 28, -78, { s: [11, 5, 11], y: 42, c: '#d8b25a' }); add('cone', K + 28, -78, { s: [2.4, 20, 2.4], y: 47, c: RED });
   for (let i = 0; i < 2; i++) for (const s of [-1, 1]) if ((i + (s > 0)) % 2) { const z = -24 - i * 9.4; box(K + s * 3.6, z, 3.6, .35, 6.6, NEW, { year: 36 }); box(K + s * 3.6, z, 2.8, .5, 5.8, DEEP, { year: 36 }); tree(K + s * 3.6, z, .42, 36); }
-  zebra(K, -38.4, 'x', 11, .24, 36, true); flat(K, -16.9, 11.2, 6.2, NEW, .21, { year: 36 }); sign30(K + 6.6, -21.6, 36);
+  zebra(K, -38.4, 'x', 11, .24, 36, true); flat(K, -16.9, 11.2, 6.2, NEW, .21, { year: 36 }); flat(K2, -16.9, 9.2, 6.2, NEW, .21, { year: 36 }); sign30(K + 6.6, -21.6, 36);
   for (let i = 0; i < 6; i++) walker(PEOPLE[i], [K - 9, -36.6 - (i % 4) * 1.1], [K + 9, -37 - (i % 4) * 1.1], 36, .9 + rnd() * .4);
   for (const s of [-1, 1]) for (let i = 0; i < 3; i++) walker(PEOPLE[(i * 2 + (s > 0)) % 6], [K + s * 9, -22], [K + s * 9.4, -44], 36, 1.1);
-  // 2026: a few cars, driven fast
-  for (let i = 0; i < 4; i++) { const s = i % 2 ? 1 : -1; add('car', K + s * 2.7, 0, { r: s > 0 ? 180 : 0, c: pick(CARS), y: .1, year: 26, move: (n, it) => { const p = ((n * 15 + i * 13) % 26 + 26) % 26; it.z = s > 0 ? -17 - p : -43 + p; it.edge = Math.min(1, p / 4, (26 - p) / 4); } }); }
+  // 2026: a few cars, driven fast round the block
+  const LOOP = [[K - 2.7, -14.5], [K - 2.7, BACK - 1.8], [K2 + 2.2, BACK - 1.8], [K2 + 2.2, -14.5]];
+  const sides = [0, 1, 2].map((i) => { const [a, b] = LOOP[i], [c, d] = LOOP[i + 1]; return { a, b, dx: Math.sign(c - a), dz: Math.sign(d - b), len: Math.abs(c - a) + Math.abs(d - b) }; }), round = sides.reduce((s, q) => s + q.len, 0);
+  for (let i = 0; i < 6; i++) add('car', K, -30, { c: pick(CARS), y: .1, year: 26, move: (n, it) => {
+    const p = (n * 13 + i * round / 6) % round; let q = 0, d = p; while (q < 2 && d > sides[q].len) d -= sides[q++].len;
+    const s = sides[q]; it.x = s.a + s.dx * d; it.z = s.b + s.dz * d; it.r = Math.atan2(s.dx, s.dz); it.y = it.z > -20.4 ? .24 : .1; it.edge = Math.min(1, p / 4, (round - p) / 4);
+  } });
   person(K + 9, -40, -90, 26); person(K + 9, -42, -90, 26, 'Ped_Wheelchair');
-  add('car', K - 2.6, -36, { c: '#0b55c4', y: .1, year: 36 }); add('car', K + 2.6, -30, { r: 180, c: WHITE, y: .1, year: 36 });
+  add('car', K - 2.6, -25, { r: 180, c: '#0b55c4', y: .1, year: 36 }); add('car', K + 2.6, -32, { c: WHITE, y: .1, year: 36 }); add('car', K2 + 2.2, -36, { c: RED, y: .1, year: 36 });
 
   // 6. power, on its own headland behind the railway, well away from the road
   const N = 184, Z = -72; box(182, -118, 64, 7, 52, '#6e5a45', { y: -7.3 }); flat(182, -118, 64, 52, GRASS, 0);
@@ -178,11 +210,11 @@ function build(west = 0, extra) {
   // the power walks to the railway
   for (const [x, z] of [[N - 7, -94], [N - 7, -80]]) { box(x, z, .6, 15, .6, '#8d969e'); for (const y of [10, 13]) box(x, z, 7, .4, .4, '#8d969e', { y }); }
   box(N - 7, -53, 9, 3.4, 5, WHITE); box(N - 7, -53, 9.4, .5, 5.4, BUS, { y: 3.4 });
-  for (const [x, z] of [[-30, -28], [-22, -40], [-26, -50], [-12, -30], [2, -26], [10, -38], [-4, -42], [12, -52], [-31, -98], [-31, -122], [14, -98], [13, -116]]) tree(N + x, z, .5);
-  for (const [x, z] of [[-28, -34], [-14, -48], [6, -47], [12, -28]]) tree(N + x, z, .5, 36);
+  for (const [x, z] of [[-17, -30], [-17, -42], [-12, -30], [2, -26], [10, -38], [-4, -42], [12, -52], [-31, -98], [-31, -122], [14, -98], [13, -116]]) tree(N + x, z, .5);
+  for (const [x, z] of [[-14, -48], [6, -47], [12, -28]]) tree(N + x, z, .5, 36);
 
   // empty bits get trees in both years
-  for (const [x, z] of [[-128, -30], [-128, -46], [-124, -56], [-100, -80], [-84, -78], [-66, -82], [-48, -78], [-30, -83], [-14, -78], [2, -84], [92, -80], [148, -80], [-22, -45], [-6, -48], [12, -46], [152, -50], [-80, -30]]) tree(x, z, .55);
+  for (const [x, z] of [[92, -80], [148, -80], [-22, -45], [-6, -48], [12, -46], [-80, -30]]) tree(x, z, .55);
 
   // traffic. Each lane is a queue that wraps around at the ends.
   const L = RW - 6, wrap = (v) => ((v % L) + L) % L + xa + 3;

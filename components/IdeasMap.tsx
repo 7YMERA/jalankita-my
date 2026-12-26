@@ -42,7 +42,8 @@ const lines: Line[] = [
       { text: "Under highways", href: "/jalan-kita#under", x: 225, y: 550, at: "below" },
       { text: "Stacked parking", href: "/jalan-kita#flats", x: 325, y: 550, at: "above" },
       { text: "Homes by the station", href: "/jalan-kita#goal-2", x: 395, y: 550, at: "below" },
-      { text: "Courtyard flats", href: "/courtyard-flats", x: 490, y: 451, at: "left" },
+      { text: "Shop lots", href: "/jalan-kita#shops", x: 445, y: 500, at: "left" },
+      { text: "Courtyard flats", href: "/courtyard-flats", x: 520, y: 418, at: "left" },
     ],
   },
   {

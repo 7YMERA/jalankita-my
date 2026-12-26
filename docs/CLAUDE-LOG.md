@@ -1,5 +1,10 @@
 # Jalan Kita (jalankita-my, formerly ruangkita-my / alif-manifesto) handoff & agent log
 
+## 2026-12-26 Shop lots, a real neighbourhood, and films that play by themselves
+- New `/jalan-kita#shops` from the owner's Seri Iskandar story. Renders: `blender/scripts/integration/visions.py shops-now|shops-then`.
+- Ride map: the masjid sits beside the houses with its own way in, flats behind the railway have a road to the station, and the KL street goes round a block instead of ending at a roundabout. Cars there now keep left.
+- The jejantas model had its stair rails and roof sloping the wrong way. Fixed in `kl_jejantas_bridge.glb` itself.
+
 ## 2026-12-26 Ride: no more cut-off land or floating train
 - From the owner's phone screenshots. In the ride and the bus game the land, road and rails run on past the letters and fade into the sky (`horizon()` in `src/journey/world.js`). `/3d/map` stays a model with edges.
 - Traffic swaps right at the yellow line, so no toy-sized buses. The header on the home page follows dark mode.

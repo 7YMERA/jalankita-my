@@ -1,7 +1,7 @@
 """Pictures of the owner's stories (docs/OWNER-STORIES.md): the land under an elevated
 highway, a highway that has to carry a train, flats with stacked parking, a walkway hung under the LRT, and trains built here. No brands anywhere.
   MODELS=<unpacked glbs> python visions.py NAME OUT.png [scale] [samples]
-  NAME: deck-now deck-then flats-now flats-then walk-now walk-then rule trains
+  NAME: shops-now shops-then deck-now deck-then flats-now flats-then walk-now walk-then rule trains
 """
 import sys, random
 from kit import *
@@ -269,12 +269,94 @@ def walk(then):
         if min(abs(x + 32), abs(x - 18)) > 5 and abs(x + 7) > 10: tree(x, 28.6, .4)
     for i in range(9): ped(i, -54 + i * 13, 22 + R(), (90, -90)[i % 2], .02)
 
+def shops(then):
+    """Rows of shop lots seen from above. Same shops both years: only the space between them changes."""
+    box(-3, 3, 142, 118, '#6e5a45', top=-.3, h=4); box(-3, 3, 142, 118, '#8a8a84' if not then else GRASS, top=0, h=.4)
+    row = lambda x, z, r: put('kl_shoplot_row', x, z, rot=r)
+    for x in (-48, -23.9): row(x, -35, 90); row(x, -21, -90); row(x, 11, 90); row(x, 25, -90)
+    for x in (18, 42.1): row(x, -35, 90); row(x, -21, -90)
+    A, B, C = -49, -5, 41   # the three streets, and the avenue at x = -3
+    if not then:
+        for z, w in ((A, 16), (B, 21), (C, 21)): box(-3, z, 142, w, ROAD, top=.05, h=.1)
+        box(-3, 3, 18, 118, ROAD, top=.055, h=.1); box(30, 18, 48, 25, ROAD, top=.053, h=.1); box(61, 3, 13.9, 118, ROAD, top=.056, h=.1); box(-67, 3, 13.9, 118, ROAD, top=.057, h=.1); box(-3, 57, 142, 10, GRASS, top=.07, h=.2)
+        for z in (-28, 18): box(-36, z, 48, 3.6, '#6f7276', top=.05, h=.1)
+        box(30, -28, 48, 3.6, '#6f7276', top=.05, h=.1)
+        def bays(x0, x1, z, d, full=.93):
+            x = x0 + 1.4
+            while x < x1:
+                box(x - 1.4, z, .12, 5, WHITE, top=.08, h=.04)
+                if R() < full: car(x, z + R() * .4, d, y=.05)
+                x += 2.8
+        for x0, x1 in ((-60, -12), (6, 54)): bays(x0, x1, A + 5, 0); bays(x0, x1, B - 7.6, 180); bays(x0, x1, C - 7.6, 180) if x0 < 0 else None
+        bays(-60, -12, B + 7.6, 0); bays(6, 54, B + 7.6, 0); bays(-60, 54, C + 7.6, 0, .8)
+        for z in (12, 20, 28): bays(8, 53, z, 0 if z < 20 else 180, .9)
+        # double-parked, and the ones going round looking for a space
+        for z, s in ((B - 3.4, 1), (B + 3.4, -1), (C - 3.4, 1), (A, 1)):
+            x = -57 + R() * 5
+            while x < 56:
+                if abs(x + 3) > 10: car(x, z, 90 * s, y=.05)
+                x += 6 + R() * 9
+        for z, s in ((B, 1), (C + 1.5, -1), (A - 4, -1)):
+            for x in (-50, -30, -4, 17, 38): car(x + R() * 8, z, 90 * s, y=.05)
+        for z in (-38, -24, 8, 24): car(-5.5, z, 0, y=.06); car(-.5, z + 9, 180, y=.06)
+        for x in (-41, 24): ped(1, x, B - 1.6, 180, .06); ped(3, x + 1, B - 1.6, 180, .06)
+        ped(5, -20, C - 1.6, 90, .06); ped(2, 12, 24, 0, .06)
+        return
+    # the middle street is for people. Bikes, seats and shade; vans use the back lanes
+    box(-3, B, 142, 20.4, NEW, top=.1, h=.2); box(-3, B, 142, 3.2, BIKE, top=.12, h=.1); lines(-70, 66, B, 5, 2, .14, y=.14)
+    box(-3, 3, 15, 118, NEW, top=.11, h=.2); box(-3, 3, 3.2, 118, BIKE, top=.13, h=.1)
+    for z in (-28, 18): box(-36, z, 48, 3.6, '#6f7276', top=.08, h=.1); car(-30, z, 90, WHITE, .08)
+    box(30, -28, 48, 3.6, '#6f7276', top=.08, h=.1); box(-67, 3, 13, 118, '#8cb765', top=.07, h=.2)
+    # the outer streets keep a car lane each way and a bus lane
+    for z, s in ((A, -1), (C, 1)):
+        box(-3, z, 142, 17 if s > 0 else 14, NEW, top=.08, h=.2); box(-3, z + s * 1.5, 142, 10, ROAD, top=.1, h=.1); box(-3, z + s * 4.8, 142, 3.4, BUS, top=.12, h=.06); lines(-70, 66, z - s * .2, 6, 2.6, .16, y=.12)
+        for x in (-52, -20, 22, 47): car(x + R() * 6, z - s * 1.9, 90 * s, y=.1)
+        for x in range(-66, 64, 11):
+            if abs(x + 3) > 9 and not (s > 0 and -24 < x < -11): tree(x, z - s * 6.4, .36)
+        put('rapidkl_750_bus', -26 if s > 0 else 34, z + s * 4.8, rot=90 * s, y=.12); ramped(-3, z + s * 1.2, 9, 12, NEW, .3, 1.4)
+        for i in range(5): box(-6.4 + i * 1.7, z + s * 1.2, .9, 8, WHITE, top=.32, h=.04)
+    for x in (-15, -19.4): box(x, 33.2, 3.8, 5, BUS, top=.13, h=.1); box(x, 33.2, 1.4, 1.4, WHITE, top=.15, h=.04)
+    car(-15, 33.2, 180, WHITE, .12); ped(5, -20, 31.4, 0, .12)
+    put('kl_bus_shelter', -26, 50.6, rot=180, y=.08)
+    for x in range(-58, 60, 9):
+        if abs(x + 3) > 9: tree(x, B - 5.4, .4); tree(x + 4.4, B + 5.4, .4)
+    for x in (-55, -37, -19, 11, 29, 47): street('Pasar_Malam_Stall', x + 1.5, B + 7.6, 180, 1.05, .1)
+    for i, x in enumerate(range(-54, 56, 9)):
+        if abs(x + 3) > 9:
+            for d in (-1.3, 1.3): box(x + 4 + d, B - 7.4, .7, .7, '#a8713f', top=.55, h=.45)
+            box(x + 4, B - 7.4, 1.1, 1.1, WHITE, top=.85, h=.12); street('Wakaf_Pavilion', x + 2, B + 3.4, 0, .75, .1) if i % 4 == 1 else None
+    for z in range(-42, 38, 9):
+        if abs(z - B) > 9: tree(-8.6, z, .36); tree(2.8, z + 4, .36)
+    for i in range(34): ped(i, -66 + i * 3.9 + R() * 2, B + (-3.4, 3, -4.6, 8.4)[i % 4] + R(), (90, -90)[i % 2], .1)
+    for i in range(12): ped(i + 2, (-6.3, .6)[i % 2], -40 + i * 7, (0, 180)[i % 2], .11)
+    for i in range(8): put('kl_bicycle_rider', -60 + i * 16 + R() * 4, B + (.75 if i % 2 else -.75), rot=(-90, 90)[i % 2], y=.12)
+    # the open lot: half stacked parking with shops' roofs of solar, half a square
+    px, pz = 42, 18
+    for f in range(4):
+        y = f * 3.1; c = (BUS, YEL, BIKE, YEL)[f]
+        box(px, pz, 23, 23, '#dfe3e6', top=y + .3, h=.45)
+        for s in (-1, 1): box(px, pz + s * 11.5, 23, .3, c, top=y + 1.3, h=1); box(px + s * 11.5, pz, .3, 23, c, top=y + 1.3, h=1)
+        for i in range(7): car(px - 9 + i * 3, pz + 8.4, 0, y=y + .3); car(px - 8.4, pz - 9 + i * 2.7, 90, y=y + .3)
+        if not f:
+            for a in (-10.5, 0, 10.5):
+                for b in (-10.5, 10.5): box(px + a, pz + b, .6, .6, WHITE, top=12.2, h=12.2)
+    box(px, pz, 23.6, 23.6, WHITE, top=12.7, h=.5)
+    for i in range(6):
+        for j in range(3): box(px - 9 + i * 3.6, pz - 7 + j * 7, 3, 5.4, '#1d3f72', top=13, h=.15)
+    box(18, pz, 24, 24.6, '#8cb765', top=.1, h=.2); box(18, pz, 24, 3, NEW, top=.13, h=.1); box(18, pz, 3, 24.6, NEW, top=.135, h=.1)
+    box(11, 11.6, 9, 7, '#d9a35c', top=.14, h=.1); box(9.6, 11, 4, 3, RED, top=.6, h=.5); box(13, 12.6, 2.6, 2.6, YEL, top=1.1, h=1)
+    street('Wakaf_Pavilion', 25, 12, 0, 1.3, .1); street('Wakaf_Pavilion', 11, 25, 0, 1.3, .1)
+    for x, z in ((7.6, 7.6), (28.6, 7.6), (7.6, 29), (28.6, 29), (24, 24), (20, 29)): tree(x, z, .42)
+    for i, (x, z, r) in enumerate(((10, 14, 30), (13, 10, 200), (15, 13, 90), (18, 20, 0), (22, 18, 90), (24, 16, 200), (14, 18, 270), (18, 26, 180))): ped((i * 3) % 6, x, z, r, .13)
+    for z in range(-52, 58, 9): tree(-68, z, .45); tree(62, z + 3, .45)
+
 if NAME.startswith('flats'): flats(NAME == 'flats-then')
 if NAME.startswith('walk'): walk(NAME == 'walk-then')
+if NAME.startswith('shops'): shops(NAME == 'shops-then')
 if NAME == 'deck-now': under(0)
 if NAME == 'deck-then': under(1)
 if NAME == 'rule': rule()
 if NAME == 'trains': trains()
-CAM = {'flats': ((-3, 0, 9), 212, 20, 28), 'walk': ((-3, 1, 8), 124, 22, 24), 'deck': ((0, -1, 4), 166, 20, 19), 'rule': ((2, 0, 3.4), 176, 32, 27), 'trains': ((0, -2, 4), 122, 22, 24)}
+CAM = {'shops': ((1, 5, 1), 300, 20, 43), 'flats': ((-3, 0, 9), 212, 20, 28), 'walk': ((-3, 1, 8), 124, 22, 24), 'deck': ((0, -1, 4), 166, 20, 19), 'rule': ((2, 0, 3.4), 176, 32, 27), 'trains': ((0, -2, 4), 122, 22, 24)}
 t, d, a, e = CAM[NAME.split('-')[0]]
 shoot(OUT, t, d, a, e, lens=62, scale=SCALE, samples=SAMPLES)

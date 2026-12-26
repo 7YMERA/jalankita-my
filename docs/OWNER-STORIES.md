@@ -12,6 +12,7 @@ These are first-hand experiences from the owner. Every design choice on the site
 | Land under highways as shared space | `/jalan-kita#under` | Live |
 | Walkway and bike lane under the LRT | `/jalan-kita#beams` | Live |
 | Stacked parking at PPRs and condos, and you have to use it | `/jalan-kita#flats` | Live |
+| Shop lots for people, not just their cars | `/jalan-kita#shops` | Built, not live yet |
 | Courtyard flats | `/courtyard-flats` | Live |
 | More buses, no surge pricing | `/ideas#buses`, `/3d/buses` | Live |
 | No new highway without rail or a bus lane | `/ideas#highways` | Live |
@@ -41,6 +42,12 @@ These are first-hand experiences from the owner. Every design choice on the site
 - Every page has to reach every other page. `lib/site.ts` is the one list, and `npm run smoke -- --only links` checks it.
 - He has three main sites: this one, his portfolio and Mind the Train. Only link the other two at the bottom.
 - His main repo will use the GIFs in `docs/gifs`, so don't rename them.
+
+## Shop lots in Seri Iskandar (2026-12-26)
+*Drives: `/jalan-kita#shops`.*
+
+- He sent a satellite view of the shop lots in Seri Iskandar, Perak: "how much i hate carcentric shop lots like this... it may seem practical to see it from below, but from a higher view, its just so ugly".
+- Our answer keeps every shop. Only the parking moves. The satellite picture belongs to Google, so the site shows our own model instead.
 
 ## Courtyard flats (2026-12-25)
 *Drives: `/courtyard-flats`.*
