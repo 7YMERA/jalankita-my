@@ -6,7 +6,7 @@
 </p>
 
 <p align="center">
-  <a href="https://kakilima-my.vercel.app/"><img src="docs/gifs/ride.gif" alt="A row of grey shophouses spells KAKILIMA above a traffic jam. A bus pulls a yellow line past them, the letters turn bright, and the ride carries on over a 3D map to Kuala Lumpur." width="100%"></a>
+  <a href="https://kakilima-my.vercel.app/"><img src="docs/gifs/ride.gif" alt="A row of grey shophouses spells KAKILIMA above a traffic jam. A bus slowly pulls a yellow line past them and the letters turn bright. The ride carries on to a home street, then a hypermarket car park that turns into a garden with cafés." width="100%"></a>
 </p>
 
 <p align="center">
@@ -25,7 +25,7 @@ I’m Alif, and I’d start with the street outside your house. Getting to work 
 
 Don't take my word for it. [Drive my bus](https://kakilima-my.vercel.app/3d/drive): sit in the 2026 jam, pick people up, watch them tap in, then give the bus its own lane.
 
-<a href="https://kakilima-my.vercel.app/3d/drive"><img src="docs/gifs/drive.gif" alt="A bus creeps along behind cars. A yellow line sweeps down the road and a blue bus lane opens up. People get on, tap a card reader, and the bus drives through town to Kuala Lumpur." width="100%"></a>
+<a href="https://kakilima-my.vercel.app/3d/drive"><img src="docs/gifs/drive.gif" alt="A bus stops in a jammed neighbourhood street and people get on. Then it drives through town in its own blue lane, and the view moves to the driver's seat on the way into Kuala Lumpur." width="100%"></a>
 
 ### Turn the car park into a place to hang out
 
@@ -84,15 +84,15 @@ https://raw.githubusercontent.com/7YMERA/kakilima-my/main/docs/gifs/ride.gif
 
 | File | What it shows |
 |---|---|
-| `ride.gif` | The opening ride from home to KL |
-| `drive.gif` | Drive my bus: the jam, the new lane, a stop, and the view from inside |
+| `ride.gif` | The opening ride: the KakiLima letters, a home street and the car park |
+| `drive.gif` | Drive my bus: a stop, the bus's own lane, and the driver's view |
 | `car-park.gif` | The hypermarket car park turning into a hangout |
 | `courtyard.gif` | Flats built around a garden |
 | `crossing.gif` | A raised crossing |
 | `beams.gif` | The walkway and bike lane under the LRT |
 | `flats.gif` | Stacked parking at a PPR |
 
-For a website, use the HD videos in [`docs/clips`](docs/clips) instead. They're smoother and most are smaller: `ride.mp4`, `drive.mp4`, `car-park.mp4`, `courtyard.mp4` and `crossing.mp4`, all 1280 × 720 with no sound.
+For a website, use the HD videos in [`docs/clips`](docs/clips) instead. They're smoother and smaller: `ride.mp4`, `drive.mp4`, `car-park.mp4`, `courtyard.mp4` and `crossing.mp4`, all 1280 × 720 with no sound.
 
 ## Run it yourself
 
