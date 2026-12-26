@@ -74,7 +74,7 @@ There’s more on the [map of ideas](https://kakilima-my.vercel.app/ideas).
 | [Early days](https://kakilima-my.vercel.app/early-days) | How both sites looked before they became one |
 | [People](https://kakilima-my.vercel.app/people) | The Malaysians who were doing this before me |
 
-## Use the GIFs
+## Use the GIFs and videos
 
 They all live in [`docs/gifs`](docs/gifs), and the names won’t change. To show one somewhere else, link to it like this:
 
@@ -91,6 +91,8 @@ https://raw.githubusercontent.com/7YMERA/kakilima-my/main/docs/gifs/ride.gif
 | `crossing.gif` | A raised crossing |
 | `beams.gif` | The walkway and bike lane under the LRT |
 | `flats.gif` | Stacked parking at a PPR |
+
+For a website, use the HD videos in [`docs/clips`](docs/clips) instead. They're smoother and most are smaller: `ride.mp4`, `drive.mp4`, `car-park.mp4`, `courtyard.mp4` and `crossing.mp4`, all 1280 × 720 with no sound.
 
 ## Run it yourself
 
