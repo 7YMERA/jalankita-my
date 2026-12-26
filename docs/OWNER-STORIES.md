@@ -12,7 +12,7 @@ These are first-hand experiences from the owner. Every design choice on the site
 | Land under highways as shared space | `/jalan-kita#under` | Live |
 | Walkway and bike lane under the LRT | `/jalan-kita#beams` | Live |
 | Stacked parking at PPRs and condos, and you have to use it | `/jalan-kita#flats` | Live |
-| Shop lots for people, not just their cars | `/jalan-kita#shops` | Built, not live yet |
+| Shop lots for people, not just their cars | `/jalan-kita#shops` | Live |
 | Courtyard flats | `/courtyard-flats` | Live |
 | More buses, no surge pricing | `/ideas#buses`, `/3d/buses` | Live |
 | No new highway without rail or a bus lane | `/ideas#highways` | Live |
