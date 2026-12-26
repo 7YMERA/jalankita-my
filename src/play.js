@@ -98,14 +98,14 @@ export function evaluateStreet(cfg) {
   const busPphE = busPph + E.stops * 500 + (E.lrt ? 3200 : 0);
   totalPph = carPph + busPphE + motoPphE + bikePphE + walkPphE;
 
-  // 18 km morning bus time (measured 40 min baseline; 22-24 min* express bus lane projection)
-  let busMin = 40;
+  // 18 km morning bus time door to door (60-90 min today, 75 in the middle; about 40 with a bus lane, a projection)
+  let busMin = 75;
   if (L.bus) {
-    busMin = (L.wall || L.cars <= 2 ? 22 : 24) + (E.stops ? 0 : 1);
+    busMin = (L.wall || L.cars <= 2 ? 40 : 42) + (E.stops ? 0 : 1);
   } else if (L.cars >= 4) {
-    busMin = 41; // Induced demand fills widened road & lengthens signal queues
+    busMin = 78; // Induced demand fills widened road & lengthens signal queues
   } else if (L.cars === 1) {
-    busMin = 36;
+    busMin = 70;
   }
 
   // Illustrative street-edge noise (6-step noise hierarchy; trees alone cut only ~1-2 dB)
@@ -149,13 +149,13 @@ export function evaluateStreet(cfg) {
     verdict = `Over the 36.0 m right-of-way by ${L.overTotal.toFixed(1)} m: shophouse five-foot ways are eaten away. Trim car lanes or footpath width to keep storefronts alive.`;
   } else if (L.cars >= 4 && !L.bus) {
     verdictTone = 'bad';
-    verdict = 'Induced demand trap (Duranton & Turner, 2011): 4+4 car lanes refill with new cars, the bus stays stuck at 41 min, and shaded footpaths disappear.';
+    verdict = 'Induced demand trap (Duranton & Turner, 2011): 4+4 car lanes refill with new cars, the bus stays stuck at 78 min, and shaded footpaths disappear.';
   } else if (L.bus && L.moto && L.walk >= 2.0) {
     verdictTone = 'good';
     verdict = `Balanced Malaysian corridor: moves ${totalPph.toLocaleString()} people/hr inside 36.0 m — more than 2x a car-only highway — while keeping riders dry and protected.`;
   } else if (!L.bus) {
     verdictTone = 'bad';
-    verdict = 'Without a dedicated cobalt bus lane, RapidKL buses stay trapped behind single-occupant cars at 40 min for 18 km.';
+    verdict = 'Without a dedicated cobalt bus lane, RapidKL buses stay trapped behind single-occupant cars for 60 to 90 minutes over 18 km.';
   } else {
     verdictTone = 'neutral';
     verdict = `Bus priority cuts the 18 km commute to ~${busMin} min*. Add separated motorbike/bike lanes and a 1.2 m noise wall for Grade A safety.`;

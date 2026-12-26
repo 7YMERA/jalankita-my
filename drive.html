@@ -4,47 +4,55 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Drive my bus · KakiLima</title>
-  <meta name="description" content="Get stuck in the 2026 jam. Then give the bus its own lane.">
+  <meta name="description" content="Drive the bus from home to KL. Pick people up, watch them tap in, and give the bus its own lane.">
   <meta name="theme-color" content="#f5b518">
   <meta property="og:title" content="Drive my bus">
-  <meta property="og:description" content="Get stuck in the 2026 jam. Then give the bus its own lane.">
+  <meta property="og:description" content="Drive the bus from home to KL. Pick people up, watch them tap in, and give the bus its own lane.">
   <meta property="og:image" content="https://kakilima-my.vercel.app/img/drive.webp">
   <meta property="og:url" content="https://kakilima-my.vercel.app/3d/drive">
   <link rel="canonical" href="https://kakilima-my.vercel.app/3d/drive">
   <link rel="icon" href="/icon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="./src/theme.css">
   <link rel="stylesheet" href="./src/journey/journey.css">
-  <link rel="stylesheet" href="./src/journey/drive.css">
+  <link rel="stylesheet" href="./src/drive/drive.css">
 </head>
 <body>
-  <canvas id="cv" role="img" aria-label="3D street in the Klang Valley, seen from behind a bus on its way to Kuala Lumpur."></canvas>
+  <canvas id="cv" role="img" aria-label="3D town in the Klang Valley, with homes, shops, a park, a mall and flats along a winding road, and a bus on its way to Kuala Lumpur."></canvas>
   <header class="top">
     <a class="brand" href="/" aria-label="Back to KakiLima"><svg viewBox="0 0 32 32" width="32" height="32" aria-hidden="true"><rect width="32" height="32" rx="5" fill="#2b3138"/><path d="M5 27 13 5" stroke="#f7f8f8" stroke-width="2.4" stroke-dasharray="5 3.4"/><path d="M10.5 27 16 5h4l-2.5 22z" fill="#2f7bf0"/><path d="M18.7 27 21 5h3v22z" fill="#f5b518"/><path d="M25.2 27V5h2.3v22z" fill="#1fa877"/></svg><span class="brand-name">KakiLima</span></a>
-    <p class="plate"><span class="sr">Year: </span><b id="year">2026</b></p>
+    <p class="plate" id="plate"><span class="sr">Year: </span><b id="year">2026</b></p>
   </header>
   <main>
     <section class="card" id="card" aria-labelledby="title">
       <h1 id="title">Drive my bus</h1>
-      <p id="text">18 km to KL. It takes me 40 minutes, because the bus sits in the same jam as every car. Your turn.</p>
-      <p id="tip" class="tip">Hold <b>Go</b> to drive. Let go at a yellow stop to pick people up.</p>
+      <p id="text">Take five stops of people from my home to KL. It takes me 60 to 90 minutes every day, stuck in the jam. Your turn.</p>
+      <p id="tip" class="tip">Hold <b>Go</b> to drive. Let go at a yellow box, then open the doors.</p>
       <div class="do">
         <button type="button" id="start">Start driving</button>
         <a id="more" href="/jalan-kita#goal-1">Read goal 1</a>
       </div>
     </section>
     <p id="say" role="status"></p>
+    <div class="tools" id="tools" hidden>
+      <button type="button" id="view" aria-label="Change the view. Now: Outside"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.4"/></svg><span id="view-name">Outside</span></button>
+      <button type="button" id="horn"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10v4h4l9 5V5l-9 5z"/><path d="M20 9v6"/></svg><span>Horn</span></button>
+    </div>
     <div class="pedals" id="pedals" hidden>
+      <div class="steer" id="steer" role="group" aria-label="Lane">
+        <button type="button" id="left" aria-pressed="true" aria-label="Left lane, for the stops"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 5 7 12l7 7"/></svg></button>
+        <button type="button" id="right" aria-pressed="false" aria-label="Right lane"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m10 5 7 7-7 7"/></svg></button>
+      </div>
       <button type="button" id="lane">Give the bus its own lane</button>
       <button type="button" id="go" aria-pressed="false">Go</button>
     </div>
   </main>
   <footer class="dash">
     <p><b id="min">0</b> min</p>
-    <div class="track" aria-hidden="true"><i id="dot"></i></div>
+    <svg class="route" viewBox="0 0 150 74" aria-hidden="true"><path id="road" fill="none"/><g id="stops"/><circle id="me" r="5.5"/></svg>
     <p><b id="aboard">0</b> aboard</p>
   </footer>
   <noscript>This game needs JavaScript. The idea behind it is goal 1 of the plan, at /jalan-kita.</noscript>
-  <script type="module" src="./src/journey/drive.js"></script>
+  <script type="module" src="./src/drive/game.js"></script>
   <script type="module" src="./src/site-menu.js"></script>
 </body>
 </html>

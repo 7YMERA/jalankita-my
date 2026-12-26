@@ -4,7 +4,7 @@ import { useState } from "react";
 import { computeCommuteStats } from "@/src/evidence.js";
 
 export default function Commute() {
-  const [min, setMin] = useState(40);
+  const [min, setMin] = useState(75);
   const s = computeCommuteStats(min, 5);
   return (
     <div>

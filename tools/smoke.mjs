@@ -165,11 +165,16 @@ async function suiteDialogs() {
   await d.focus('#start'); await d.keyboard.press('Enter'); await d.waitForTimeout(300);
   ok('starting moves focus to Go', (await d.evaluate(() => document.activeElement.id)) === 'go');
   await d.keyboard.down('Space'); await d.evaluate(() => window.DRIVE.tick(2)); await d.keyboard.up('Space');
-  ok('holding Space drives the bus', await d.evaluate(() => window.DRIVE.state.x > -217));
+  ok('holding Space drives the bus', await d.evaluate(() => window.DRIVE.state.s > 17));
   await d.focus('#lane'); await d.keyboard.press('Enter'); await d.waitForTimeout(300);
   ok('the lane button turns the street to 2036', (await d.textContent('#year')) === '2036' && await d.evaluate(() => window.DRIVE.state.lane));
-  await d.evaluate(() => { window.DRIVE.at(121); window.DRIVE.tick(1); });
-  ok('arriving shows the result and moves focus there', (await d.textContent('#title')).startsWith('KL in') && (await d.evaluate(() => document.activeElement.id)) === 'start');
+  await d.evaluate(() => { window.DRIVE.release(); window.DRIVE.at(72); window.DRIVE.tick(1); });
+  ok('stopping at a stop offers to open the doors', (await d.textContent('#go')) === 'Open doors');
+  await d.focus('#go'); await d.keyboard.press('Enter'); await d.evaluate(() => window.DRIVE.tick(18));
+  ok('people get on and tap in', await d.evaluate(() => window.DRIVE.state.tapped === 5 && window.DRIVE.state.aboard === 5 && !window.DRIVE.state.doors));
+  for (const v of ['Inside', 'Driver', 'Outside']) { await d.focus('#view'); await d.keyboard.press('Enter'); ok(`the view changes to ${v}`, (await d.textContent('#view-name')) === v); }
+  await d.evaluate(() => { window.DRIVE.at(1299); window.DRIVE.tick(1); }); await d.focus('#go'); await d.keyboard.press('Enter'); await d.evaluate(() => window.DRIVE.tick(15));
+  ok('arriving shows the result and moves focus there', (await d.textContent('#title')).startsWith('To KL in') && (await d.evaluate(() => document.activeElement.id)) === 'start');
   await d.close2();
 
   console.log('dialogs  builder coach');
@@ -187,6 +192,24 @@ async function suiteDialogs() {
 }
 
 // Text over 3D or imagery: sample the real pixels behind each label.
+// The 3D films start on their own when they are on screen, and stop when told to.
+async function suiteFilms() {
+  await Promise.all(['', 'courtyard-flats'].flatMap((path) => [[390, 844], [1280, 800]].map(async ([w, h]) => {
+    const name = `${path || 'home'} ${w}`;
+    const p = await open(path, { w, h, reduce: false, wait: 500 });
+    const film = () => p.evaluate(() => { const v = document.querySelector('.film video'); return { t: v.currentTime, paused: v.paused, w: v.videoWidth, wide: innerWidth > innerHeight }; });
+    await p.evaluate(() => scrollTo(0, document.querySelector('.film').getBoundingClientRect().top + scrollY - 60));
+    await p.waitForFunction(() => document.querySelector('.film video').currentTime > 0.5, null, { timeout: 25000 }).catch(() => {});
+    const a = await film();
+    ok(`${name} film plays by itself`, a.t > 0.5 && !a.paused, JSON.stringify(a));
+    ok(`${name} film is HD and the right shape`, a.w === (a.wide ? 1920 : 1080), String(a.w));
+    await p.click('.film-bar:nth-child(3)'); await p.waitForTimeout(600);
+    ok(`${name} film jumps to a part`, await p.evaluate(() => document.querySelectorAll('.film-words li')[2].classList.contains('is-on')));
+    await p.click('.film-words button[aria-label=Pause]'); await p.waitForTimeout(300);
+    ok(`${name} film pauses`, (await film()).paused);
+    await p.close2();
+  })));
+}
 async function suiteContrastOver3D() {
   for (const url of ['3d/map?stop=station&year=2036', '3d/drive', '3d/city.html']) {
     console.log(`contrast  ${url}`);
@@ -258,7 +281,7 @@ async function suiteLinks() {
   }
 }
 
-const SUITES = { links: suiteLinks, pages: suitePages, keyboard: suiteKeyboard, dialogs: suiteDialogs, contrast: suiteContrastOver3D };
+const SUITES = { links: suiteLinks, pages: suitePages, keyboard: suiteKeyboard, dialogs: suiteDialogs, films: suiteFilms, contrast: suiteContrastOver3D };
 for (const [name, fn] of Object.entries(SUITES)) {
   if (only.length && !only.includes(name)) continue;
   try { await fn(); } catch (e) { failed++; console.log(`  FAIL suite ${name} crashed: ${e.message.split('\n')[0]}`); }

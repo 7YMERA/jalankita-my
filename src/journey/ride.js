@@ -63,7 +63,7 @@ export async function startRide({ canvas, section, onTick }) {
   gate.add(veil);
 
   // street lamps that come on in the evening
-  const posts = []; for (let x = EDGE.x0 + 6; x < EDGE.x1; x += 14) for (const s of [-1, 1]) posts.push([x, s * 19.2]);
+  const posts = []; for (let x = EDGE.x0 + 6; x < EDGE.x1; x += 14) for (const s of [-1, 1]) posts.push([s < 0 && [-126.5, -98, 126, 158].some((r) => Math.abs(x - r) < 6) ? x + 8 : x, s * 19.2]); // keep clear of side streets
   const pole = new THREE.InstancedMesh(new THREE.CylinderGeometry(.09, .12, 5.4, 6).translate(0, 2.7, 0), new THREE.MeshLambertMaterial({ color: 0x4a5560 }), posts.length);
   const lampMat = new THREE.MeshBasicMaterial({ color: 0xfff6dd }), lamp = new THREE.InstancedMesh(new THREE.SphereGeometry(.42, 10, 8), lampMat, posts.length);
   const poolMat = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: { on: { value: 0 } },

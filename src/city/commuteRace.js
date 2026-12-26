@@ -6,8 +6,8 @@ const lerp = (a, b, t) => a + (b - a) * t;
 /**
  * Live 3D "My Commute" Head-to-Head Race (<= 4 draws total).
  * Races two simultaneous glowing 3D corridor beacons & trails from origin -> destination:
- *  - Signal Red (#D92332): 2026 car/mixed commute crawling through two realistic highway bottlenecks (~27 km/h -> ~40 min full corridor)
- *  - RapidKL Cobalt (#0047AB) + Emerald (#0E7C59) collar: 2036 dedicated bus/bike express (~49 km/h -> ~22 min full corridor)
+ *  - Signal Red (#D92332): 2026 car/mixed commute crawling through two realistic highway bottlenecks (~75 min door to door)
+ *  - RapidKL Cobalt (#0047AB) + Emerald (#0E7C59) collar: 2036 dedicated bus/bike express (~40 min door to door)
  * Strictly Section 5 palette (zero purple/magenta/pink), full prefers-reduced-motion parity.
  */
 export function createCommuteRace(world) {
@@ -192,10 +192,10 @@ export function createCommuteRace(world) {
     race.path = path;
     race.onUpdate = onUpdate || null;
 
-    // Scale illustrative commute minutes cleanly to world corridor distance (full ~240 m corridor = 40 min vs 22 min)
+    // Scale illustrative commute minutes cleanly to world corridor distance (full ~240 m corridor = 75 min vs 40 min)
     const distRatio = clamp(path.total / 230, 0.42, 1.15);
-    race.targetMin26 = Math.max(18, Math.round(40 * distRatio));
-    race.targetMin36 = Math.max(10, Math.round(22 * distRatio));
+    race.targetMin26 = Math.max(18, Math.round(75 * distRatio));
+    race.targetMin36 = Math.max(10, Math.round(40 * distRatio));
     race.dur26 = lerp(9.5, 14.0, clamp((distRatio - 0.42) / 0.73, 0, 1));
     race.dur36 = race.dur26 * (race.targetMin36 / race.targetMin26);
     race.clock = 0;

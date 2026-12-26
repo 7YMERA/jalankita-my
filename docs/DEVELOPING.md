@@ -29,11 +29,12 @@ Run lint, check, build and smoke before pushing.
 | `/explore` | The way into the 3D pages | `app/explore/page.tsx` |
 | `/3d/map` | Home to KL: six stops, 2026 and 2036 | `map.html`, `src/journey/` (words in `stops.js`, scene in `world.js`) |
 | `/3d/klang-valley` | The older, detailed Klang Valley map | `klang-valley.html`, `src/mapMode.js`, `src/v2/` |
+| `/3d/drive` | Drive my bus | `drive.html`, `src/drive/` (`route.js` the winding road, `town.js` what stands along it, `bus.js` the bus and its people, `game.js` the rules, controls and camera) |
 | `/3d/play`, `/3d/buses` | Vite and Three.js pages | `play.html`, `buses.html`, `src/` |
 
 ## Blender pictures
 
-`public/img/crossing/*.webp` (84 wide and 60 tall frames) and `public/img/still-*.webp` are rendered by `blender/scripts/integration/crossing.py`, then converted to WebP (quality 66 for frames, 82 for stills). `public/img/carpark/*.webp` (72 wide and 54 tall) and `carpark-2026/2036.webp` come from `gather.py` in the same folder, and `under-*`, `highway-rule` and `trains-here` from `visions.py`. `reactor.webp` is `reactor.py`, which also prints where the step numbers sit. `public/img/link-*.webp` are rendered by `blender/scripts/integration/station_link.py` from the models in `assets/models`. The header of the script says how to run it.
+`public/img/crossing/*.webp` (84 wide and 60 tall frames) and `public/img/still-*.webp` are rendered by `blender/scripts/integration/crossing.py`, then converted to WebP (quality 66 for frames, 82 for stills). The films in `public/video` are frames from `gather.py` (car park) and `courtyard.py`, joined by `tools/film.sh`, which paints the sky and adds in-between frames. `carpark-2026/2036.webp` come from `gather.py still`, and `shops-*`, `under-*`, `highway-rule` and `trains-here` from `visions.py`. `reactor.webp` is `reactor.py`, which also prints where the step numbers sit. `public/img/link-*.webp` are rendered by `blender/scripts/integration/station_link.py` from the models in `assets/models`. The header of the script says how to run it.
 
 The README GIFs in `docs/gifs` come from the same frames, except `ride.gif`, which is recorded from the main page. Remake them if those scenes change.
 

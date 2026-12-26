@@ -11,11 +11,11 @@ const places = [
   {
     href: "/3d/drive",
     title: "Drive my bus",
-    body: "Get stuck in the 2026 jam, like I do every morning. Then press one button, give the bus its own lane and drive to KL.",
+    body: "Drive from my home to KL through a taman, shop lots, a park and a mall. Stop for people, watch them tap in, and switch between the outside, inside and driver’s view. Then give the bus its own lane.",
     action: "Start driving",
     size: "Works on phones. One button to drive.",
     img: "/img/drive.webp",
-    alt: "Behind a bus in its own blue lane. A yellow line crosses the road ahead, and past it every lane is still jammed with cars",
+    alt: "Behind a bus in its own blue lane, on a winding road past trees, shops and a mall",
   },
   {
     href: "/3d/play",
@@ -24,7 +24,7 @@ const places = [
     action: "Build a street",
     size: "Works on phones.",
     img: "/img/lanes-2036.webp",
-    alt: "A street in the builder with separate bus, motorbike and bike lanes",
+    alt: "A street of shops with separate bus, motorbike and bike lanes",
   },
   {
     href: "/3d/map",

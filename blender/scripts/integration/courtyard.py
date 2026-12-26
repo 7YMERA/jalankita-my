@@ -5,10 +5,10 @@ Inspired by courtyard urbanism (Alicia Pederson) and the mossfieldnotes reel, re
 import sys, random, os
 from kit import *
 SET, OUT, F = sys.argv[1:4]
-N = int(os.environ.get('N', 0)) or {'wide': 66, 'tall': 48, 'still': 2}[SET]  # set N to render in-between frames
+N = int(os.environ.get('N', 0)) or {'wide': 217, 'tall': 217, 'still': 2}[SET]  # set N to render in-between frames
 FRAMES = range(int(F.split('-')[0]), int(F.split('-')[1]) + 1) if '-' in F else [int(f) for f in F.split(',')]
 SCALE = int(sys.argv[4]) if len(sys.argv) > 4 else 100
-SAMPLES = int(sys.argv[5]) if len(sys.argv) > 5 else 24
+SAMPLES = int(sys.argv[5]) if len(sys.argv) > 5 else 6
 random.seed(5); R = random.random; ri = lambda a: a[int(R() * len(a))]
 ROAD, PAVE, NEW, GRASS, LAWN, DEEP, YEL, WHITE, BUS, BIKE, RED, INK, SAND, CREAM = '#39414a', '#b8b3a6', '#eadfc8', '#7fa35c', '#8cb765', '#4c8f55', '#f5b518', '#f4f5f5', '#0b55c4', '#11875f', '#d92332', '#1b2127', '#e8d3ae', '#f0e6d2'
 CARS = ['#d92332', '#eef0f1', '#8b98a3', '#0b55c4', '#2f3a44', '#eef0f1', '#c9ccd0']
@@ -159,11 +159,12 @@ def pose(t):
     bg.inputs[0].default_value = (*mix(lin('#dbe8f4')[:3], lin('#6a88c4')[:3], n), 1); bg.inputs[1].default_value = .92 - .22 * n
     sun.data.energy = 2.6 - 1.4 * n; sun.data.color = mix((1, .95, .87), (1, .58, .3), n); sun.rotation_euler = (math.radians(44 + 20 * n), 0, math.radians(-32 - 26 * n))
 
-r = sc.render; r.engine = 'CYCLES'; r.film_transparent = True; r.use_persistent_data = True; sc.cycles.samples = SAMPLES; sc.cycles.use_denoising = True; sc.cycles.max_bounces = 3
+r = sc.render; r.engine = 'CYCLES'; r.film_transparent = True; r.use_persistent_data = True; sc.cycles.samples = SAMPLES; sc.cycles.use_denoising = True; sc.cycles.max_bounces = 2; sc.cycles.denoising_prefilter = 'FAST'; sc.cycles.denoising_quality = 'BALANCED'; r.image_settings.compression = 5
 sc.view_settings.view_transform = 'Standard'; r.image_settings.file_format = 'PNG'; r.image_settings.color_mode = 'RGBA'
-r.resolution_x, r.resolution_y = {'wide': (1440, 810), 'tall': (720, 1200), 'still': (1440, 810)}[SET]; r.resolution_percentage = SCALE
+r.resolution_x, r.resolution_y = {'wide': (1920, 1080), 'tall': (1080, 1800), 'still': (1440, 810)}[SET]; r.resolution_percentage = SCALE
 cam = bpy.data.objects.new('cam', bpy.data.cameras.new('cam')); sc.collection.objects.link(cam); sc.camera = cam; cam.data.clip_end = 900; cam.data.lens = 60
 for f in FRAMES:
+    if SET != 'still' and os.path.exists(os.path.join(OUT, f'{SET}-{f:03d}.png')): continue  # picks up where it stopped
     t = (0, .8)[f] if SET == 'still' else f / (N - 1); pose(t); m = ease(t, .08, .5); o = ease(t, .82, 1)
     if SET == 'still': d, az, el, tgt = 208, math.radians(-14), math.radians(38), Vector((0, -5, 2)); cam.data.shift_y = -.01
     elif SET == 'wide': d = 226 - 24 * m - 54 * o; az = math.radians(24 - 38 * m + 16 * o); el = math.radians(29 + 13 * m - 1 * o); tgt = Vector((-2 * (1 - o) - 9 * o, -8 + 6 * m + 5 * o, 3)); cam.data.shift_y = .01

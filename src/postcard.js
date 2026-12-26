@@ -329,7 +329,7 @@ export async function exportStagePostcard({
   canvas = null,
   title = 'Own lanes for buses & motorbikes',
   subtitle = 'One painted lane, one solid barrier, and Klang Valley moves on time.',
-  stat = '40 min → 22 min',
+  stat = '75 min → 40 min',
   stageKey = 'lane',
   yearLabel = '2036 VISION',
   filename = null,
@@ -525,8 +525,8 @@ export async function exportCommuterPass({
   const cleanPriority = sanitizeCopy(priority, 'Own lanes for buses & motorbikes');
   const hasMinutes = typeof minutesSaved === 'number' && Number.isFinite(minutesSaved) && minutesSaved > 0;
   const hasHours = typeof hoursPerYear === 'number' && Number.isFinite(hoursPerYear) && hoursPerYear > 0;
-  const minDisplay = hasMinutes ? `~${Math.round(minutesSaved)} min / trip` : '40 → 22 min';
-  const hrsDisplay = hasHours ? `~${Math.round(hoursPerYear)} hrs / yr` : '~140 hrs / yr';
+  const minDisplay = hasMinutes ? `~${Math.round(minutesSaved)} min / trip` : '75 → 40 min';
+  const hrsDisplay = hasHours ? `~${Math.round(hoursPerYear)} hrs / yr` : '~270 hrs / yr';
   const daysDisplay = hasHours
     ? `≈ ${(hoursPerYear / 24).toFixed(1)} full days back each year`
     : 'Illustrative express-corridor saving';

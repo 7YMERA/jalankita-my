@@ -17,15 +17,15 @@
 
 > what if i were to have power to change my country in 10 years? what would i do? welcome to my manifesto, in an interactive web page of course
 
-I’m Alif, and I’d start with the street outside your house. My bus takes 40 minutes to go 18 km, because it sits in the same jam as every car. So by 2036 I’d give buses their own lane, make every sidewalk level enough for a wheelchair, build homes around the stations, and run the trains on clean power. Nothing gets torn down.
+I’m Alif, and I’d start with the street outside your house. Getting to work takes me 60 to 90 minutes for 18 km, because the bus sits in the same jam as every car. So by 2036 I’d give buses their own lane, make every sidewalk level enough for a wheelchair, build homes around the stations, and run the trains on clean power. Nothing gets torn down.
 
 ## The ideas
 
 ### Give the bus its own lane
 
-Don't take my word for it. [Drive my bus](https://kakilima-my.vercel.app/3d/drive): sit in the 2026 jam, then press one button.
+Don't take my word for it. [Drive my bus](https://kakilima-my.vercel.app/3d/drive): sit in the 2026 jam, pick people up, watch them tap in, then give the bus its own lane.
 
-<a href="https://kakilima-my.vercel.app/3d/drive"><img src="docs/gifs/drive.gif" alt="A bus creeps along behind cars. A yellow line sweeps down the road, a blue bus lane opens up, and the bus drives off towards Kuala Lumpur." width="100%"></a>
+<a href="https://kakilima-my.vercel.app/3d/drive"><img src="docs/gifs/drive.gif" alt="A bus creeps along behind cars. A yellow line sweeps down the road and a blue bus lane opens up. People get on, tap a card reader, and the bus drives through town to Kuala Lumpur." width="100%"></a>
 
 ### Turn the car park into a place to hang out
 
@@ -74,7 +74,7 @@ There’s more on the [map of ideas](https://kakilima-my.vercel.app/ideas).
 | [Early days](https://kakilima-my.vercel.app/early-days) | How both sites looked before they became one |
 | [People](https://kakilima-my.vercel.app/people) | The Malaysians who were doing this before me |
 
-## Use the GIFs
+## Use the GIFs and videos
 
 They all live in [`docs/gifs`](docs/gifs), and the names won’t change. To show one somewhere else, link to it like this:
 
@@ -85,12 +85,14 @@ https://raw.githubusercontent.com/7YMERA/kakilima-my/main/docs/gifs/ride.gif
 | File | What it shows |
 |---|---|
 | `ride.gif` | The opening ride from home to KL |
-| `drive.gif` | The bus getting its own lane |
+| `drive.gif` | Drive my bus: the jam, the new lane, a stop, and the view from inside |
 | `car-park.gif` | The hypermarket car park turning into a hangout |
 | `courtyard.gif` | Flats built around a garden |
 | `crossing.gif` | A raised crossing |
 | `beams.gif` | The walkway and bike lane under the LRT |
 | `flats.gif` | Stacked parking at a PPR |
+
+For a website, use the HD videos in [`docs/clips`](docs/clips) instead. They're smoother and most are smaller: `ride.mp4`, `drive.mp4`, `car-park.mp4`, `courtyard.mp4` and `crossing.mp4`, all 1280 × 720 with no sound.
 
 ## Run it yourself
 

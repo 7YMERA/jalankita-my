@@ -1,5 +1,6 @@
 "use client";
 
+import { BusFront } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { PlayWithSound } from "@/components/Sound";
@@ -82,6 +83,9 @@ export default function Ride() {
           <p className="ride-ask">what if i were to have power to change my country in 10 years? what would i do?</p>
           <p>I’m Alif. Catch my bus and I’ll show you, one street at a time.</p>
           <PlayWithSound className="ride-sound" />
+          <a href="/3d/drive" className="ride-sound ride-drive">
+            <BusFront className="size-5" aria-hidden="true" /> Drive it yourself
+          </a>
         </div>
         <p className={cn("ride-hint", away && "is-away")} aria-hidden="true">
           Scroll to ride ↓
@@ -128,7 +132,10 @@ export default function Ride() {
               <Link href="/jalan-kita" className={"ride-go"}>
                 Read the plan
               </Link>
-              {/* A static 3D page outside the Next router, so it needs a full page load. */}
+              {/* Static 3D pages outside the Next router, so they need a full page load. */}
+              <a href="/3d/drive" className={"ride-go is-second"}>
+                Drive my bus
+              </a>
               <a href="/3d/map?year=2036" className={"ride-go is-second"}>
                 Explore the map
               </a>

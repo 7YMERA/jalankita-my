@@ -304,7 +304,7 @@ export const BUILDER_HTML = `
         <div class="formula-box__body">
           <strong>Illustrative corridor model — not live telemetry.</strong> Every parameter traces to public transport benchmarks:
           <ul>
-            <li><strong>18 km / 40 min baseline:</strong> Author's timed morning RapidKL bus audit (Section 13, Shah Alam &rarr; Mid Valley). Dedicated lane projection (*22–26 min) assumes an express highway bus lane with signal priority.</li>
+            <li><strong>18 km in 60 to 90 minutes:</strong> my own trip to work by bus, walking and waiting included (75 minutes in the middle). About 40* is a projection: 22 to 26 minutes on an express bus with its own lane and green lights first, plus walking and waiting.</li>
             <li><strong>Induced demand:</strong> Duranton &amp; Turner (2011, <em>American Economic Review</em>) — urban VMT grows roughly 1-for-1 with added car lanes, refilling widened roads within years.</li>
             <li><strong>Lane throughput:</strong> NACTO / ITDP ranges (~1,250 people/hr per urban mixed car lane vs ~4,500/hr/dir on a defended frequent bus lane, ~2,400/hr/dir on a steady motorbike lane, ~1,800/hr on a protected bike track).</li>
             <li><strong>Road safety:</strong> PDRM &amp; MIROS report motorcyclists represent &gt;60% of Malaysia's road fatalities; WHO data shows pedestrian survival rises sharply at &le;30 km/h with physical separation.</li>

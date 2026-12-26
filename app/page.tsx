@@ -3,6 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import CarPark from "@/components/CarPark";
 import Departures from "@/components/Departures";
+import DriveTeaser from "@/components/DriveTeaser";
 import Ride from "@/components/Ride";
 import { buttonVariants } from "@/components/ui/button";
 import { ways } from "@/content/ways";
@@ -14,6 +15,7 @@ export default function Home() {
       <Ride />
 
       <div id="after-ride" />
+      <DriveTeaser />
       <section id="habits" aria-labelledby="habits-title" className="bg-asphalt text-paint">
         <div className="shell py-20 sm:py-28">
           <h2 id="habits-title" className="text-hero leading-[0.92] font-black tracking-[-0.035em]">
@@ -45,7 +47,7 @@ export default function Home() {
             From musty car park to where everyone hangs out
           </h2>
           <p className="mt-5 max-w-2xl text-lead">
-            Near my home there’s a hypermarket with a car park the size of a neighbourhood. I’d leave the shop alone and change the car park. Keep scrolling.
+            Near my home there’s a hypermarket with a car park the size of a neighbourhood. I’d leave the shop alone and change the car park. Watch.
           </p>
         </div>
         <CarPark />

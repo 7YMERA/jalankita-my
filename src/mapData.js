@@ -123,7 +123,7 @@ export const MAP_PLACES = [
     before2026: 'Morning tail lights backed up from Shah Alam toward KL. Even the RapidKL bus sits trapped in the same lane.',
     after2036: 'Protected home bike lanes feed straight to the Bike & Ride hub and a cobalt bus lane moving freely toward KL.',
     metrics: {
-      time: '40 min -> 22–26 min* (18 km corridor)',
+      time: '60–90 min -> about 40 min* (18 km corridor)',
       safety: 'Separated bus, moto & bike flows',
       noise: '~84 dB kerb -> ~61 dB behind noise wall*',
       shade: 'Tree-lined 7.5 m promenade + covered stops',
@@ -144,7 +144,7 @@ export const MAP_PLACES = [
     before2026: 'Buses stuck behind single-occupant cars; motorbikes squeezed through narrow damp tunnels and gutter gaps.',
     after2036: 'Dedicated cobalt bus lane, wide lit dry motorbike lane & tunnel (50 km/h cap), and a 7.5 m shaded bike-and-walk promenade.',
     metrics: {
-      time: '~138–140 hrs/yr recoverable*',
+      time: '~270 hrs/yr recoverable*',
       safety: 'Addresses >60% motorcyclist fatality share (PDRM/MIROS)',
       noise: '1.2 m green noise wall + quiet asphalt + exhaust cameras',
       shade: 'Continuous canopy trees every ~20 m',
@@ -380,25 +380,25 @@ export const MAP_PERSONAS = [
   {
     id: 'bus-rider',
     name: 'Daily bus rider',
-    role: 'Section 13 Shah Alam -> Mid Valley',
+    role: 'Home to work',
     color: '#0047AB',
     focusPlaceId: 'federal-corridor',
     routePoints: [[-X.busC, 160], [-X.busC, 40], [-X.busC, -60], [-X.busC, -178], [-X.busC, -240]],
     before2026: {
-      time: '40 min stuck in mixed traffic (18 km)',
+      time: '60–90 min stuck in mixed traffic (18 km)',
       safety: 'Waiting at an exposed kerb pole beside roaring traffic',
       noise: '~84 dB highway edge',
       shade: 'Pole and puddle in 4:30 p.m. rain',
-      summary: 'Leaves early every morning because one fender-bender turns 40 minutes into an hour.'
+      summary: 'Leaves early every morning because one fender-bender turns an hour into an hour and a half.'
     },
     after2036: {
-      time: '22–26 min* in defended cobalt bus lane',
+      time: 'About 40 min* in defended cobalt bus lane',
       safety: 'Set back 1.5 m behind island barrier + raised zebra',
       noise: '~61 dB behind 1.2 m green noise wall*',
       shade: 'Wide rain roof, seats & live arrival board',
-      summary: 'Glides past stalled car lanes reliably, recovering ~138–140 hours a year*.'
+      summary: 'Glides past stalled car lanes reliably, recovering ~270 hours a year*.'
     },
-    gain: 'Predictable commute, dry sheltered stops, and ~140 hours/year back* without buying a car.',
+    gain: 'Predictable commute, dry sheltered stops, and ~270 hours/year back* without buying a car.',
     tradeoff: 'Requires walking or cycling 3–6 minutes to a consolidated island stop rather than informal hail-and-ride kerb drop-offs.'
   },
   {
@@ -446,7 +446,7 @@ export const MAP_PERSONAS = [
       shade: 'Cool multi-storey/underground parking buildings',
       summary: 'Existing highways stay open and maintained; fewer forced solo commuters share the road.'
     },
-    gain: 'Existing highways are never demolished, motorbikes stop weaving through blind spots, parking is shaded/stacked, and a real 22–26 min transit backup exists.',
+    gain: 'Existing highways are never demolished, motorbikes stop weaving through blind spots, parking is shaded/stacked, and a real 40-minute transit backup exists.',
     tradeoff: 'Honest trade-off: general cars give up 1 outer lane to buses/motorbikes, slow to 30 km/h on residential streets, and must yield at every zebra crossing.'
   },
   {
@@ -789,12 +789,12 @@ export const MAP_DISCOVERIES = [
 export const COMMUTE_RACE_PRESETS = [
   {
     id: 'shah-alam-kl',
-    label: 'Section 13 → Mid Valley (18 km)',
+    label: 'My home → my workplace (18 km)',
     fromId: 'section-13',
     toId: 'mid-valley-gateway',
     distanceKm: 18,
-    est2026Min: 40,
-    est2036Min: 22,
+    est2026Min: 75,
+    est2036Min: 40,
     costNote: 'Illustrative corridor model: My50 unlimited transit pass (RM 50/mo) vs ~RM 320–550/mo fuel, highway tolls & city parking.'
   },
   {
